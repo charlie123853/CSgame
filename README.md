@@ -39,19 +39,9 @@ class code (at sign-up, or later from **Learn** or **Profile**) and can leave a 
 
 **Teachers** create classes with join codes, build lessons from text, runnable examples, auto-marked
 exercises and quick questions (or copy a starter lesson), publish them to classes, see every student's progress
-and code, reset a student's password and remove students from a class. Creating a teacher account needs the
-**teacher code** (see below), so students can't make one.
-
-### The teacher code
-
-The first time the server starts it makes up a code like `K7QX-M2PD`, saves it in the database and prints it:
-
-```
-Teacher sign-up code: K7QX-M2PD  (teachers need this to create an account; ...)
-```
-
-With PM2, find it with `pm2 logs CsGame`. Any teacher can also see it (and copy it for a colleague) on their
-dashboard. To choose your own code, set `TEACHER_SIGNUP_CODE` instead. The code isn't case-sensitive.
+and code, reset a student's password and remove students from a class. Anyone can create a teacher account at
+`/teacher`, and a teacher only ever sees their own classes and lessons. To limit who can, set `TEACHER_SIGNUP_CODE`
+(see below): teachers then need that code to sign up, and any teacher can see it on their dashboard to pass on.
 
 ## Running it
 
@@ -98,7 +88,7 @@ npm start       # http://localhost:1001
 ```
 
 With PM2: `pm2 restart CsGame` (or `pm2 start server.js --name CsGame`), then `pm2 logs CsGame` to see that it
-connected and to find the teacher code. CSGame always reads the `.env` in its own folder, wherever it is started from.
+connected. CSGame always reads the `.env` in its own folder, wherever it is started from.
 
 Pyodide is an optional dependency. If it isn't installed, browsers download Python from the jsDelivr CDN instead.
 Serving it locally is faster and works on school networks that block CDNs.
@@ -114,7 +104,7 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `DB_SSL` | `false` | `true` to connect over TLS (most cloud databases need this) |
 | `DB_SOCKET` | *(found automatically)* | MySQL's socket file. With `DB_HOST=localhost` CSGame uses the socket, like the `mysql` command does; set this only if it's somewhere unusual. `DB_HOST=127.0.0.1` connects over TCP instead. |
 | `PORT` | `1001` | Port to listen on |
-| `TEACHER_SIGNUP_CODE` | *(generated)* | The code teachers need to create an account. If unset, one is generated and saved in the database. |
+| `TEACHER_SIGNUP_CODE` | *(unset)* | Optional. If set, teachers need this code to create an account (it isn't case-sensitive). |
 
 Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
 
@@ -134,7 +124,7 @@ CSGame's log (`pm2 logs CsGame`) says what went wrong and how to fix it. The usu
 ### Upgrading from `db.json`
 
 Before MySQL, CSGame kept everything in `data/db.json`. If that file is there the first time CSGame connects to
-an empty database, it's imported: teachers, students, classes, lessons, progress, the teacher code and even
+an empty database, it's imported: teachers, students, classes, lessons, progress and even
 logged-in sessions. The file is left in place as a backup and is never imported twice.
 
 ### Tests
@@ -161,7 +151,8 @@ the server starts, so restart it after editing anything in `public/`.
 ### Security notes
 
 - Passwords are hashed with scrypt; sessions are random tokens in `HttpOnly`, `SameSite=Lax` cookies.
-- Teacher accounts always need the teacher code. It's compared in constant time and never shown to students.
+- Teacher accounts are open unless `TEACHER_SIGNUP_CODE` is set (it's then compared in constant time and never shown
+  to students). A teacher can only see and change their own classes, lessons and students.
 - Logins, registration and class joins are rate-limited; cross-site writes are rejected.
 - A student's saved progress is merged, never overwritten, so two devices can't wipe each other's XP. The
   server only embeds a student's own progress in the pages they're served.
@@ -201,7 +192,7 @@ routes/pages.js           page routes (rendered with EJS); old *.html addresses 
 routes/api.js             JSON API under /api
 lib/db.js                 MySQL connection pool, tables and connection advice
 lib/legacy-import.js      the one-off import of data/db.json
-lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, teacher code
+lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head

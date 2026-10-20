@@ -17,6 +17,6 @@
         </form>
       </div>
       <p class="auth-links">Already have an account? <a href="/login<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Log in</a></p>
-      <p class="auth-links">Are you a teacher? <a href="/teacher?mode=register">Create a teacher account</a> (you'll need the teacher code)</p>
+      <p class="auth-links">Are you a teacher? <a href="/teacher?mode=register">Create a teacher account</a></p>
     </div>
 <%- include('../partials/bottom', { scripts: ['pages/account'] }) %>

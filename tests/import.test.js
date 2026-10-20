@@ -21,12 +21,11 @@ const hash = secret => {
 const sha256 = s => crypto.createHash("sha256").update(s).digest("hex");
 
 // Everything an old db.json could hold: PIN students (two with the same name), an account, a class whose
-// teacher is gone, progress for a deleted lesson, a live session and the generated teacher code.
+// teacher is gone, progress for a deleted lesson and a live session.
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "csgame-import-"));
 process.env.DATA_DIR = dataDir;
 delete process.env.TEACHER_SIGNUP_CODE;
 fs.writeFileSync(path.join(dataDir, "db.json"), JSON.stringify({
-  settings: { teacherCode: "KEEP-M3E2" },
   teachers: [{ id: "t1", name: "Ms Old", email: "old@school.test", passwordHash: hash("oldpassword"), createdAt: 1 }],
   classes: [
     { id: "c1", teacherId: "t1", name: "Old class", code: "OLDOLD", createdAt: 1 },
@@ -54,7 +53,6 @@ fs.writeFileSync(path.join(dataDir, "db.json"), JSON.stringify({
 
 const { server } = require("../server.js");
 const db = require("../lib/db");
-const { teacherCode } = require("../lib/teacher-code.js");
 
 let base, dropDatabase;
 before(async () => {
@@ -103,7 +101,7 @@ test("accounts keep their password, classes and saved progress", async () => {
   assert.equal(progress.lessons.loops.e1.passed, true);
 });
 
-test("teachers, lessons, progress, live sessions and the teacher code come across", async () => {
+test("teachers, lessons, progress and live sessions come across", async () => {
   const cookie = `sid=old-token`;
   assert.equal((await call("GET", "/api/me", null, cookie)).body.role, "teacher", "still logged in");
   assert.equal((await call("GET", "/api/me", null, "sid=expired")).body.role, null);
@@ -111,7 +109,6 @@ test("teachers, lessons, progress, live sessions and the teacher code come acros
   assert.equal(detail.students.length, 3);
   assert.equal(detail.students.find(s => s.id === "s1").progress.l1, 1);
   assert.deepEqual((await call("GET", "/api/lessons/l1", null, cookie)).body.classIds, ["c1"]);
-  assert.equal(teacherCode(), "KEEP-M3E2");
   await login("old@school.test", "oldpassword");
 });
 

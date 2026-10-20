@@ -114,7 +114,7 @@ router.get("/teacher", page(async (req, res) => {
   if (!isTeacher(req)) {
     return res.render("teacher/auth", {
       title: "Teacher Login – CSGame", active: "teacher",
-      mode: req.query.mode === "register" ? "register" : "login",
+      mode: req.query.mode === "register" ? "register" : "login", codeRequired: Boolean(teacherCode()),
     });
   }
   const teacher = req.user.teacher;

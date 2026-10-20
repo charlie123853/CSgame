@@ -15,15 +15,17 @@
 <% } -%>
     </div>
 
+<% if (teacherCode) { -%>
     <div class="card mb-3">
       <div class="card__head" style="margin-bottom:0">
         <div><div class="card__title"><%- icon('key', 16) %> Invite a colleague</div>
-          <div class="card__sub">Teacher accounts need this code, so students can't make one. Share it only with staff.</div></div>
+          <div class="card__sub">Teacher accounts need this code (it's set by TEACHER_SIGNUP_CODE). Share it only with staff.</div></div>
         <div class="hstack"><code class="inline t-mono" id="teacher-code" style="font-size:15px;letter-spacing:0.08em"><%= teacherCode %></code>
           <button class="btn btn--secondary btn--sm" id="copy-code"><%- icon('copy', 14) %> Copy</button></div>
       </div>
     </div>
 
+<% } -%>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="classes" aria-selected="true"><%- icon('users', 16) %> Classes</button>
       <button class="tab" role="tab" data-tab="lessons" aria-selected="false"><%- icon('book', 16) %> Lessons</button>

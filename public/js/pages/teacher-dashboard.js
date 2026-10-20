@@ -11,7 +11,8 @@ function showTab(tab) {
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 try { const saved = sessionStorage.getItem("teacher-tab"); if (saved) showTab(saved); } catch {}
 
-document.getElementById("copy-code").onclick = async () => {
+const copyCode = document.getElementById("copy-code");
+if (copyCode) copyCode.onclick = async () => {
   const code = document.getElementById("teacher-code").textContent.trim();
   try { await navigator.clipboard.writeText(code); toast("Teacher code copied", { emoji: "🔑" }); }
   catch { toast(`The teacher code is ${escapeHtml(code)}`, { kind: "error" }); }

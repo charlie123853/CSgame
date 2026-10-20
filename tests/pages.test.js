@@ -14,7 +14,6 @@ delete process.env.TEACHER_SIGNUP_CODE;
 const { server } = require("../server.js");
 const db = require("../lib/db");
 const { GAMES } = require("../public/js/catalog.js");
-const { teacherCode } = require("../lib/teacher-code.js");
 
 let base, dropDatabase;
 before(async () => {
@@ -113,7 +112,7 @@ test("teacher pages need a teacher; class lessons need a student", async () => {
 });
 
 test("teacher dashboard, class and editor are rendered from the server, escaped", async () => {
-  const reg = await teacher("POST", "/api/teacher/register", { name: "Ms <b>Bold</b>", email: "bold@school.test", password: "password123", signupCode: teacherCode().toLowerCase() });
+  const reg = await teacher("POST", "/api/teacher/register", { name: "Ms <b>Bold</b>", email: "bold@school.test", password: "password123" });
   assert.equal(reg.status, 200);
   const cls = (await teacher("POST", "/api/classes", { name: "<script>alert(1)</script>" })).body;
   const lesson = (await teacher("POST", "/api/lessons/from-template", { slug: "loops" })).body;
@@ -138,8 +137,7 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   r = await teacher("GET", `/teacher/lessons/${lesson.id}/preview`);
   assert.ok(pageData(r.body).lesson.sections.some(s => s.solution), "preview includes solutions");
 
-  // The dashboard shows the teacher code so they can invite colleagues.
-  assert.match((await teacher("GET", "/teacher")).body, new RegExp(teacherCode()));
+  assert.doesNotMatch((await teacher("GET", "/teacher")).body, /Invite a colleague/, "no teacher code to share");
 
   // A student signs up with the class code and sees the lesson server-rendered, without solutions.
   await student("POST", "/api/account/register", { name: "Sam", username: "sam", password: "password123", classCode: cls.code });
@@ -159,21 +157,16 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
 
   // Another teacher can't see this class.
   const other = client();
-  await other("POST", "/api/teacher/register", { name: "Other", email: "other@school.test", password: "password123", signupCode: teacherCode() });
+  await other("POST", "/api/teacher/register", { name: "Other", email: "other@school.test", password: "password123" });
   assert.equal((await other("GET", `/teacher/classes/${cls.id}`)).status, 404);
 });
 
-test("a teacher code is generated, saved, and always required", async () => {
-  const code = teacherCode();
-  assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-  assert.equal((await db.one("SELECT value FROM settings WHERE name = 'teacherCode'")).value, code);
+test("teachers don't need a code by default", async () => {
   const c = client();
-  let r = await c("POST", "/api/teacher/register", { name: "No Code", email: "nocode@school.test", password: "password123" });
-  assert.equal(r.status, 403);
-  r = await c("GET", "/teacher?mode=register");
-  assert.match(r.body, /name="signupCode" required/);
-  assert.doesNotMatch(r.body, new RegExp(code), "the code is never shown to people who aren't teachers");
-  assert.doesNotMatch((await c("GET", "/signup")).body, new RegExp(code));
+  assert.doesNotMatch((await c("GET", "/teacher?mode=register")).body, /name="signupCode"/);
+  const r = await c("POST", "/api/teacher/register", { name: "No Code", email: "nocode@school.test", password: "password123" });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.role, "teacher");
 });
 
 test("a signed-in student's saved progress is embedded for the browser; nobody else's is", async () => {

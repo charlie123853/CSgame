@@ -69,7 +69,7 @@ test("static files and security headers are served", async () => {
   assert.notEqual(traversal.status, 200);
 });
 
-test("teacher registration always requires the teacher code and a valid password", async () => {
+test("with TEACHER_SIGNUP_CODE set, teacher registration needs that code and a valid password", async () => {
   let r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "ada@school.test", password: "password123" });
   assert.equal(r.status, 403);
   r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "ada@school.test", password: "password123", signupCode: "wrong" });
