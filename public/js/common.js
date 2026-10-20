@@ -492,7 +492,8 @@ const Arcade = {
   _levelUp(level) {
     Sfx.play("levelup");
     confetti(220);
-    toast(`<b>Level ${level}!</b> You're now a ${Levels.rankOf(level)}.`, { emoji: "🚀", ms: 5000 });
+    const rank = Levels.rankOf(level);
+    toast(rank !== Levels.rankOf(level - 1) ? `<b>Level ${level}!</b> New rank: <b>${rank}</b>` : `<b>Level ${level}</b> reached – keep going!`, { emoji: "🚀", ms: 5000 });
     if (level >= 5) Arcade.unlock("level-5");
     if (level >= 10) Arcade.unlock("level-10");
     if (level >= 20) Arcade.unlock("level-20");
