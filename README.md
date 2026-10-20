@@ -43,7 +43,7 @@ Needs [Node.js](https://nodejs.org) 18 or newer. CSGame is an [Express](https://
 
 ```sh
 npm install     # Express, EJS – and Pyodide, so Python is served locally
-npm start       # http://localhost:3000
+npm start       # http://localhost:1001
 npm test        # API and page tests, plus every starter lesson's model solution run in real Python
 ```
 
@@ -54,7 +54,7 @@ Serving it locally is faster and works on school networks that block CDNs.
 
 | Variable | Default | |
 | --- | --- | --- |
-| `PORT` | `3000` | Port to listen on |
+| `PORT` | `1001` | Port to listen on |
 | `DATA_DIR` | `./data` | Where `db.json` (accounts, classes, lessons, progress) is stored |
 | `TEACHER_SIGNUP_CODE` | *(unset)* | If set, teachers need this code to create an account. **Set this on any public server.** |
 

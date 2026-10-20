@@ -1,4 +1,4 @@
-// Starts CSGame: `npm start` (or `node server.js`), then open http://localhost:3000.
+// Starts CSGame: `npm start` (or `node server.js`), then open http://localhost:1001.
 "use strict";
 
 const http = require("node:http");

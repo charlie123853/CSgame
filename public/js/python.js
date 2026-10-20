@@ -29,7 +29,7 @@ const Python = (() => {
 
   function boot() {
     if (booting) return booting;
-    if (location.protocol === "file:") return Promise.reject(new Error("Python needs the site to be served over http – run `npm start` and open http://localhost:3000."));
+    if (location.protocol === "file:") return Promise.reject(new Error("Python needs the site to be served over http – run `npm start` and open http://localhost:1001."));
     setStatus("loading");
     booting = (async () => {
       indexURL ??= await findIndexURL();
