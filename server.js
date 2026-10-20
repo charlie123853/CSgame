@@ -16,6 +16,20 @@ const db = require("./lib/db");
 const PORT = Number(process.env.PORT) || 1001;
 const server = http.createServer(app);
 
+// Straight after the server reboots, PM2 can start CSGame before MySQL is ready, so wait a while for it.
+async function connectToDatabase() {
+  const giveUpAt = Date.now() + 2 * 60 * 1000;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await db.connect();
+    } catch (err) {
+      if (!err.retryable || Date.now() > giveUpAt) throw err;
+      if (attempt === 1) console.error(`${err.message}\nWaiting for MySQL: trying again every 5 seconds for 2 minutes.`);
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+  }
+}
+
 function start() {
   server.on("error", err => {
     if (err.code === "EADDRINUSE") {
@@ -29,8 +43,8 @@ function start() {
     process.exit(1);
   });
 
-  db.connect().then(c => {
-    console.log(`Database: connected to ${c.database} on ${c.host}:${c.port}.`);
+  connectToDatabase().then(c => {
+    console.log(`Database: connected to ${c.database} as ${c.user} ${c.socket ? `through ${c.socket}` : `on ${c.host}:${c.port}`}.`);
     server.listen(PORT, () => {
       console.log(`CSGame running at http://localhost:${PORT}`);
       console.log(fs.existsSync(path.join(__dirname, "node_modules", "pyodide", "pyodide.js"))

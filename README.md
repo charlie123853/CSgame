@@ -112,10 +112,24 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `DB_NAME` | `csgame` | The database to use. It's created if it doesn't exist and the user is allowed to. |
 | `DATABASE_URL` | | Instead of the `DB_` settings: `mysql://user:password@host:3306/csgame` |
 | `DB_SSL` | `false` | `true` to connect over TLS (most cloud databases need this) |
+| `DB_SOCKET` | *(found automatically)* | MySQL's socket file. With `DB_HOST=localhost` CSGame uses the socket, like the `mysql` command does; set this only if it's somewhere unusual. `DB_HOST=127.0.0.1` connects over TCP instead. |
 | `PORT` | `1001` | Port to listen on |
 | `TEACHER_SIGNUP_CODE` | *(generated)* | The code teachers need to create an account. If unset, one is generated and saved in the database. |
 
 Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
+
+### If it can't connect
+
+CSGame's log (`pm2 logs CsGame`) says what went wrong and how to fix it. The usual causes:
+
+- **Wrong port.** `DB_PORT` is MySQL's own port, normally `3306`, not the address of phpMyAdmin or a hosting panel
+  (often `8080`). If you point it at a website, CSGame tells you so.
+- **MySQL is on the same server** – use `DB_HOST=localhost`, not the server's public IP. Connecting to the public
+  IP makes MySQL treat CSGame as an outside computer, so a `'user'@'localhost'` account won't match.
+- **Login turned down** – the log quotes MySQL, e.g. `Access denied for user 'csgame'@'localhost' (using password: YES)`.
+  Check the login with `mysql -u csgame -p`; the log lists the commands to create the user or reset its password.
+  A password containing `#` must be in quotes in `.env` (`DB_PASSWORD="my#password"`), because `#` starts a comment.
+- **Right after a reboot** MySQL may still be starting, so CSGame keeps trying for two minutes before giving up.
 
 ### Upgrading from `db.json`
 
