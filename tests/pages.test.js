@@ -60,6 +60,16 @@ test("every public page renders with the Shift One shell", async () => {
   }
 });
 
+test("the logo, favicon and link-preview image are served", async () => {
+  const html = (await anon("GET", "/")).body;
+  assert.match(html, /<a class="brand" href="\/"/);
+  const og = new URL(html.match(/<meta property="og:image" content="([^"]+)"/)[1]);
+  assert.equal(og.origin, base, "the preview image has an absolute address");
+  for (const url of ["/favicon.ico", "/img/logo.svg", "/img/logo-mark.svg", "/img/apple-touch-icon.png", og.pathname + og.search]) {
+    assert.equal((await anon("GET", url)).status, 200, url);
+  }
+});
+
 test("the current page is marked in the navigation", async () => {
   const r = await anon("GET", "/invaders");
   assert.match(r.body, /<a class="nav-link" href="\/invaders" aria-current="page">/);

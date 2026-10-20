@@ -1,6 +1,7 @@
 <%# The Shift One sidebar. The player's name, level, XP and daily challenge live in their
     browser, so common.js fills those in after the page loads. %>
   <aside class="sidebar" aria-label="Main menu">
+    <a class="brand" href="/" aria-label="CSGame home"><%- include('logo-mark', { size: 32 }) %><span class="brand__text"><span class="brand__name"><span class="brand__cs">CS</span>Game</span><span class="brand__tag">GCSE Computer Science</span></span></a>
     <a class="identity" href="/profile" title="Your profile">
       <span class="identity__avatar"><span class="avatar-emoji" data-identity-avatar>🙂</span><span class="identity__level" data-identity-level>1</span></span>
       <span class="identity__text"><span class="identity__name" data-identity-name><%= locals.user && user.role === 'student' ? user.student.name : 'Player' %></span><span class="identity__meta" data-identity-rank>Level 1</span><% if (locals.user && user.role === 'student') { %><span class="identity__meta">@<%= user.student.username %></span><% } %></span>

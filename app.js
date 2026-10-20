@@ -33,6 +33,7 @@ app.set("views", path.join(__dirname, "views"));
 // Shift One links its stylesheet with a stamp taken from the file's bytes.
 app.locals.styleVersion = stamp(path.join(PUBLIC_DIR, "css"));
 app.locals.assetVersion = stamp(path.join(PUBLIC_DIR, "js"));
+app.locals.imageVersion = stamp(path.join(PUBLIC_DIR, "img"));
 app.locals.icon = catalog.icon;
 app.locals.nav = catalog.NAV;
 app.locals.games = catalog.GAMES;
@@ -77,6 +78,11 @@ app.use(express.static(PUBLIC_DIR, staticOptions));
 
 // Static files are served above without touching the database; everything below knows who is signed in.
 app.use(loadUser);
+// The site's own address, for links that must be absolute (the link-preview image).
+app.use((req, res, next) => {
+  res.locals.origin = `${req.get("x-forwarded-proto") === "https" ? "https" : req.protocol}://${req.get("host")}`;
+  next();
+});
 // A signed-in student's saved progress goes into every page (see views/partials/bottom.ejs),
 // so the browser can reconcile it before any page script runs.
 app.use((req, res, next) => {

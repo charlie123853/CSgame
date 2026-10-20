@@ -9,7 +9,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %></title>
-  <meta name="description" content="<%= locals.description || 'Revision games and Python lessons for OCR GCSE Computer Science (J277).' %>">
+<% const summary = locals.description || 'Revision games and Python lessons for OCR GCSE Computer Science (J277).'; -%>
+  <meta name="description" content="<%= summary %>">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/img/logo-mark.svg?v=<%= imageVersion %>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=<%= imageVersion %>">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta property="og:site_name" content="CSGame">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= summary %>">
+  <meta property="og:image" content="<%= origin %>/img/social.png?v=<%= imageVersion %>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <script src="/js/theme.js?v=<%= assetVersion %>"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

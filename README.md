@@ -1,4 +1,4 @@
-# CSGame
+# <img src="public/img/logo.svg" alt="CSGame" width="280">
 
 Revision games and Python lessons for **OCR GCSE (9–1) Computer Science (J277)**, built for 14–16 year olds,
 with student accounts that save progress and teacher accounts for creating Python lessons and tracking classes.
@@ -170,6 +170,14 @@ input box and Stop restarts the worker.
 When checking an exercise, each test's `input` lines are fed to `input()` and the printed output is compared
 with `expected`, ignoring trailing spaces and blank lines. Prompts inside `input()` don't count.
 
+## Logo
+
+The mark is a play button that is also a code prompt (`▶_`): games and programming. The files are in
+`public/img`. `logo.svg` is the mark with the wordmark, and its text switches between dark and light with the
+viewer's theme. `logo-mark.svg` is the mark alone, which is also the favicon. `social.png` is the preview image
+shown when someone shares a link to the site. `apple-touch-icon.png` is the home-screen icon, and
+`public/favicon.ico` is for older browsers. In pages, `views/partials/logo-mark.ejs` draws the mark inline.
+
 ## Project layout
 
 ```
@@ -188,6 +196,7 @@ public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
   css/pages/*.css         what single pages add
+  img/                    logo, favicon and link-preview image
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
   js/progress-merge.js    merges two copies of a player's progress – shared by the server and browser

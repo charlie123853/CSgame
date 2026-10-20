@@ -1,6 +1,7 @@
 <%- include('../partials/top', { title, styles: ['teacher'] }) %>
     <div class="auth">
       <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <%- include('../partials/logo-mark', { size: 56, cls: 'auth__mark' }) %>
         <div class="page-head__eyebrow">For teachers</div>
         <h1 class="t-large-title"><%= mode === 'login' ? 'Welcome back' : 'Create a teacher account' %></h1>
         <p class="page-head__sub">Create classes, build Python lessons with auto-marked tasks, and follow every student's progress.</p>
