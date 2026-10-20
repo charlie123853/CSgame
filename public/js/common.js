@@ -37,8 +37,17 @@ const Profile = (() => {
       stats: {}, sound: true, created: Date.now(),
     };
   }
+  // Fills in anything missing, e.g. from a profile saved by an older version or a partial copy from the server.
+  function complete(p) {
+    const base = fresh();
+    return {
+      ...base, ...p, badges: { ...p.badges }, games: { ...p.games }, stats: { ...p.stats },
+      streak: { ...base.streak, ...p.streak }, daily: { ...base.daily, ...p.daily },
+    };
+  }
   function load() {
     try { data = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch { data = null; }
+    if (data && data.v === 1) data = complete(data);
     if (!data || data.v !== 1) {
       data = fresh();
       // Carry over best scores saved by the first version of the site.
@@ -58,7 +67,7 @@ const Profile = (() => {
       try { localStorage.setItem(PROFILE_KEY, JSON.stringify(Profile.get())); } catch {}
       if (sync) window.CSAccount?.schedule();
     },
-    replace(profile, { sync = true } = {}) { data = profile; Profile.save(sync); },
+    replace(profile, { sync = true } = {}) { data = complete(profile); Profile.save(sync); },
     reset() { data = fresh(); Profile.save(false); },
     fresh,
   };
