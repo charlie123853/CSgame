@@ -1,0 +1,17 @@
+{
+  "name": "csgame",
+  "version": "2.0.0",
+  "description": "OCR GCSE Computer Science (J277) revision games and Python lessons with teacher accounts",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "pyodide": "0.26.4"
+  }
+}
