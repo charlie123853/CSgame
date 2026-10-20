@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Tracer – CSGame</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>🧾 Code Tracer</h1>
+    <p class="lead">Spec 2.2 and 2.3 – read programs written in <b>OCR Exam Reference Language</b>. Dry-run them in your head (or on paper with a trace table) and predict the output, or hunt down the bug.</p>
+
+    <div class="tabs" id="modes">
+      <button data-mode="output" class="active">Predict the output</button>
+      <button data-mode="bug">Find the bug</button>
+    </div>
+
+    <div class="hud">
+      <div class="stat">Score <b id="score">0</b></div>
+      <div class="stat">Streak <b id="streak">0</b></div>
+      <div class="stat">Best <b id="best">0</b></div>
+    </div>
+
+    <div class="card">
+      <span class="spec-tag" id="tag"></span>
+      <div class="question" id="prompt"></div>
+      <pre class="code" id="code"></pre>
+
+      <form id="answer-form" autocomplete="off">
+        <textarea id="answer" rows="3" placeholder="Type the output here" spellcheck="false"
+          style="font:1.1rem var(--mono);width:100%;max-width:420px;background:var(--panel-2);color:var(--text);border:1px solid #475569;border-radius:8px;padding:.5rem"></textarea>
+        <div class="row" style="margin-top:.5rem">
+          <button type="submit">Check</button>
+          <button type="button" class="secondary" id="reveal">Show answer</button>
+          <span style="color:var(--muted);font-size:.85rem">Ctrl + Enter to check</span>
+        </div>
+      </form>
+
+      <div id="bug-ui" class="row hidden">
+        <select id="bug-line"></select>
+        <select id="bug-type">
+          <option value="syntax">Syntax error</option>
+          <option value="logic">Logic error</option>
+        </select>
+        <button id="bug-check">Check</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <div style="margin-top:1rem"><button id="next" class="hidden">Next program →</button></div>
+    </div>
+
+    <details class="card" style="margin-top:1.5rem">
+      <summary><b>Exam Reference Language quick guide</b></summary>
+      <pre class="code">x = 5                     // assignment
+const VAT = 0.2           // constant
+name = input("Name?")     // input (always a string)
+print("Hi " + name)       // output and concatenation
+if x > 3 then … elseif … else … endif
+switch x: case 1: … default: … endswitch
+for i = 1 to 10 step 2 … next i
+while x < 10 … endwhile
+do … until x == 10
+array nums = [3, 7, 1]    // arrays start at index 0
+grid[1,2]                 // 2D array
+word.length  word.upper  word.lower
+word.substring(start, length)  word.left(n)  word.right(n)
+ASC("A") → 65    CHR(65) → "A"
+str(5)  int("5")  float("2.5")  bool("True")   // casting
++ - * /   ^ (power)   MOD (remainder)   DIV (whole-number division)
+==  !=  <  <=  >  >=     AND  OR  NOT
+function f(x) … return … endfunction
+procedure p(x) … endprocedure
+random(1, 6)              // random integer 1 to 6</pre>
+    </details>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/tracer.js"></script>
+</body>
+</html>

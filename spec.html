@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spec Map – CSGame</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>📋 Specification map</h1>
+    <p class="lead">How CSGame covers the <a href="https://www.ocr.org.uk/qualifications/gcse/computer-science-j277-from-2020/" target="_blank" rel="noopener">OCR GCSE (9–1) Computer Science J277</a> specification.</p>
+
+    <div id="map"></div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/glossary.js"></script>
+  <script>
+    renderChrome("spec");
+    const SPEC = [
+      { code: "1.1", content: ["Architecture of the CPU: purpose, fetch-execute cycle, ALU, CU, cache, registers (MAR, MDR, PC, ACC), Von Neumann architecture",
+        "CPU performance: clock speed, cache size, number of cores", "Embedded systems"], games: ["quiz", "match"] },
+      { code: "1.2", content: ["Primary storage: RAM, ROM, virtual memory", "Secondary storage: optical, magnetic, solid state and their characteristics",
+        "Units: bit, nibble, byte, KB, MB, GB, TB, PB", "Numbers: binary ↔ denary ↔ hex, binary addition, overflow, binary shifts",
+        "Characters: character sets, ASCII, Unicode", "Images: pixels, colour depth, resolution, metadata, file size",
+        "Sound: sample rate, duration, bit depth, file size", "Compression: lossy and lossless"], games: ["binary", "quiz", "match", "tracer"] },
+      { code: "1.3", content: ["Types of network: LAN, WAN; factors affecting performance", "Client-server and peer-to-peer",
+        "Hardware: WAP, routers, switches, NIC, transmission media", "The Internet: DNS, hosting, the cloud", "Star and mesh topologies",
+        "Wired and wireless: Ethernet, Wi-Fi, Bluetooth, encryption, IP and MAC addressing", "Standards and protocols: TCP/IP, HTTP, HTTPS, FTP, POP, IMAP, SMTP; layers"], games: ["quiz", "match"] },
+      { code: "1.4", content: ["Threats: malware, social engineering (phishing), brute-force, denial of service, data interception and theft, SQL injection",
+        "Prevention: penetration testing, anti-malware, firewalls, user access levels, passwords, encryption, physical security"], games: ["quiz", "match"] },
+      { code: "1.5", content: ["Operating systems: user interface, memory management and multitasking, peripheral management and drivers, user management, file management",
+        "Utility software: encryption, defragmentation, data compression"], games: ["quiz", "match"] },
+      { code: "1.6", content: ["Ethical, legal, cultural, environmental and privacy issues", "Data Protection Act 2018, Computer Misuse Act 1990, Copyright Designs and Patents Act 1988",
+        "Open source vs proprietary software licences"], games: ["quiz", "match"] },
+      { code: "2.1", content: ["Computational thinking: abstraction, decomposition, algorithmic thinking", "Designing algorithms: structure diagrams, pseudocode, flowcharts, trace tables",
+        "Searching: binary search, linear search", "Sorting: bubble sort, merge sort, insertion sort"], games: ["algorithms", "tracer", "quiz", "match"] },
+      { code: "2.2", content: ["Variables, constants, operators, inputs, outputs, assignments", "Sequence, selection, iteration (count- and condition-controlled)",
+        "Arithmetic (incl. MOD, DIV, ^), comparison and Boolean operators", "Data types and casting",
+        "String manipulation, file handling, records, SQL, 1D and 2D arrays", "Sub programs: functions, procedures, local and global variables, random numbers"], games: ["tracer", "quiz", "match"] },
+      { code: "2.3", content: ["Defensive design: anticipating misuse, authentication, input validation", "Maintainability: sub programs, naming, indentation, comments",
+        "Testing: iterative and final testing; syntax and logic errors; normal, boundary, invalid and erroneous test data"], games: ["tracer", "quiz", "match"] },
+      { code: "2.4", content: ["AND, OR and NOT gates", "Truth tables", "Combining gates into logic diagrams with up to three inputs"], games: ["logic", "quiz", "match"] },
+      { code: "2.5", content: ["High-level and low-level languages", "Translators: compiler, interpreter, assembler",
+        "IDE features: editors, error diagnostics, run-time environment, translators"], games: ["quiz", "match"] },
+    ];
+    const byId = Object.fromEntries(GAMES.map(g => [g.id, g]));
+    document.getElementById("map").innerHTML =
+      `<h2>J277/01 · Computer systems</h2>` + SPEC.filter(s => s.code.startsWith("1")).map(card).join("") +
+      `<h2>J277/02 · Computational thinking, algorithms and programming</h2>` + SPEC.filter(s => s.code.startsWith("2")).map(card).join("");
+
+    function card(s) {
+      const qs = QUESTIONS.filter(q => q.t === s.code).length;
+      const terms = (GLOSSARY[s.code] || []).length;
+      return `<div class="card" style="margin-bottom:1rem">
+        <h3>${s.code} ${TOPICS[s.code]}</h3>
+        <ul class="spec">${s.content.map(c => `<li>${c}</li>`).join("")}</ul>
+        <div class="row">${s.games.map(g => `<a class="btn" style="text-decoration:none" href="${byId[g].href}">${byId[g].icon} ${byId[g].name}</a>`).join("")}</div>
+        <p style="color:var(--muted);margin-bottom:0;font-size:.9rem">${qs} quiz questions · ${terms} key terms</p>
+      </div>`;
+    }
+  </script>
+</body>
+</html>

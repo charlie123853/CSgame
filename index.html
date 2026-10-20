@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSGame – OCR GCSE Computer Science Revision Games</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>CS<span style="color:var(--accent)">Game</span></h1>
+    <p class="lead">Revision games for <strong>OCR GCSE (9–1) Computer Science (J277)</strong>.
+      Every game is mapped to the specification — pick one and beat your best score.</p>
+
+    <div class="grid" id="games"></div>
+
+    <h2>The two components</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>J277/01 · Computer systems</h3>
+        <p>Systems architecture, memory and storage, networks, network security, systems software,
+          and ethical, legal, cultural and environmental impacts.</p>
+      </div>
+      <div class="card">
+        <h3>J277/02 · Computational thinking, algorithms and programming</h3>
+        <p>Algorithms, programming fundamentals, producing robust programs, Boolean logic,
+          and programming languages and IDEs.</p>
+      </div>
+    </div>
+    <p><a href="spec.html">See exactly which game covers which part of the spec →</a></p>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>
+    renderChrome("home");
+    const blurbs = {
+      quiz: ["Fast multiple-choice questions on every topic, with explanations.", ["1.1–1.6", "2.1–2.5"]],
+      binary: ["Convert binary, denary and hex, add binary, shift bits and calculate file sizes against the clock.", ["1.2"]],
+      logic: ["Read logic circuits and complete truth tables for AND, OR and NOT.", ["2.4"]],
+      algorithms: ["Step through bubble, insertion and merge sort, plus linear and binary search.", ["2.1"]],
+      tracer: ["Read OCR Exam Reference Language and predict exactly what it outputs.", ["2.2", "2.3"]],
+      match: ["Pair key terms with their definitions as quickly as you can.", ["1.1–1.6", "2.1–2.5"]],
+    };
+    document.getElementById("games").innerHTML = GAMES.map(g => {
+      const [text, tags] = blurbs[g.id];
+      const best = getBest(g.id);
+      return `<a class="card" href="${g.href}">
+        <div class="icon">${g.icon}</div>
+        <h3>${g.name}</h3>
+        ${tags.map(t => `<span class="spec-tag">${t}</span>`).join("")}
+        <p>${text}</p>
+        <div class="best">${best ? "🏆 Best: " + best : "Not played yet"}</div>
+      </a>`;
+    }).join("");
+  </script>
+</body>
+</html>

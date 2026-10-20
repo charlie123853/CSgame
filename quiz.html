@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Blitz – CSGame</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>⚡ Quiz Blitz</h1>
+    <p class="lead">Answer quickly for bonus points. Build a streak for a multiplier. Every question is tied to a J277 spec section.</p>
+
+    <section id="setup" class="card">
+      <h3>Choose your topics</h3>
+      <div class="row" style="margin-bottom:.5rem">
+        <button class="secondary" id="all-01">All Paper 1</button>
+        <button class="secondary" id="all-02">All Paper 2</button>
+        <button class="secondary" id="all">Everything</button>
+        <button class="secondary" id="none">Clear</button>
+      </div>
+      <div id="topic-list" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.3rem"></div>
+      <div class="row" style="margin-top:1rem">
+        <label>Questions:
+          <select id="count">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="40">40</option>
+            <option value="999">All selected</option>
+          </select>
+        </label>
+        <button id="start">Start quiz</button>
+      </div>
+      <p class="best" id="best"></p>
+    </section>
+
+    <section id="play" class="hidden">
+      <div class="hud">
+        <div class="stat">Question <b id="qnum"></b></div>
+        <div class="stat">Score <b id="score">0</b></div>
+        <div class="stat">Streak <b id="streak">0</b></div>
+        <div class="stat">Time <b id="timer">20</b>s</div>
+      </div>
+      <div class="progress"><div id="bar" style="width:0"></div></div>
+      <div class="card">
+        <span class="spec-tag" id="qtag"></span>
+        <div class="question" id="qtext"></div>
+        <div id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div style="margin-top:1rem"><button id="next" class="hidden">Next →</button></div>
+      </div>
+    </section>
+
+    <section id="results" class="hidden card">
+      <h2 style="margin-top:0">Results</h2>
+      <p id="summary" class="question"></p>
+      <h3>By topic</h3>
+      <table class="tt" id="breakdown"></table>
+      <h3 id="review-title">Questions to review</h3>
+      <div id="review"></div>
+      <div class="row" style="margin-top:1rem">
+        <button id="again">Play again</button>
+        <button class="secondary" onclick="location.href='index.html'">Home</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/questions.js"></script>
+  <script>
+    renderChrome("quiz");
+    const $ = id => document.getElementById(id);
+    const QUESTION_TIME = 20;
+
+    $("topic-list").innerHTML = Object.entries(TOPICS).map(([code, name]) => {
+      const n = QUESTIONS.filter(q => q.t === code).length;
+      return `<label><input type="checkbox" value="${code}" checked> <b>${code}</b> ${name} <span style="color:var(--muted)">(${n})</span></label>`;
+    }).join("");
+    const boxes = () => [...document.querySelectorAll("#topic-list input")];
+    const setBoxes = test => boxes().forEach(b => b.checked = test(b.value));
+    $("all-01").onclick = () => setBoxes(v => v.startsWith("1."));
+    $("all-02").onclick = () => setBoxes(v => v.startsWith("2."));
+    $("all").onclick = () => setBoxes(() => true);
+    $("none").onclick = () => setBoxes(() => false);
+    const showBest = () => { const b = getBest("quiz"); $("best").textContent = b ? "🏆 Best score: " + b : ""; };
+    showBest();
+
+    let deck, idx, score, streak, timeLeft, timerId, log;
+
+    $("start").onclick = start;
+    $("again").onclick = () => { $("results").classList.add("hidden"); $("setup").classList.remove("hidden"); showBest(); };
+    $("next").onclick = () => { idx++; idx < deck.length ? showQuestion() : finish(); };
+
+    function start() {
+      const chosen = boxes().filter(b => b.checked).map(b => b.value);
+      if (!chosen.length) { alert("Pick at least one topic."); return; }
+      deck = shuffle(QUESTIONS.filter(q => chosen.includes(q.t))).slice(0, Number($("count").value));
+      idx = 0; score = 0; streak = 0; log = [];
+      $("setup").classList.add("hidden");
+      $("play").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = deck[idx];
+      $("qnum").textContent = `${idx + 1}/${deck.length}`;
+      $("score").textContent = score;
+      $("streak").textContent = streak;
+      $("bar").style.width = (idx / deck.length * 100) + "%";
+      $("qtag").textContent = `${q.t} ${TOPICS[q.t]}`;
+      $("qtext").textContent = q.q;
+      hideFeedback($("feedback"));
+      $("next").classList.add("hidden");
+      $("options").innerHTML = "";
+      shuffle(q.o.map((text, i) => ({ text, correct: i === 0 }))).forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "option";
+        b.textContent = opt.text;
+        b.dataset.correct = opt.correct;
+        b.onclick = () => answer(b);
+        $("options").append(b);
+      });
+      timeLeft = QUESTION_TIME;
+      $("timer").textContent = timeLeft;
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        $("timer").textContent = timeLeft;
+        if (timeLeft <= 0) answer(null);
+      }, 1000);
+    }
+
+    function answer(btn) {
+      clearInterval(timerId);
+      const q = deck[idx];
+      const buttons = [...$("options").children];
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "true") b.classList.add("correct");
+      });
+      const ok = btn && btn.dataset.correct === "true";
+      if (ok) {
+        streak++;
+        const mult = Math.min(1 + Math.floor(streak / 3) * 0.5, 3);
+        const gained = Math.round((100 + timeLeft * 5) * mult);
+        score += gained;
+        showFeedback($("feedback"), true, `✅ Correct! +${gained}${mult > 1 ? ` (×${mult} streak)` : ""}<br>${escapeHtml(q.e)}`);
+      } else {
+        streak = 0;
+        if (btn) btn.classList.add("wrong");
+        showFeedback($("feedback"), false, `${btn ? "❌ Not quite." : "⏰ Time's up!"} The answer is <b>${escapeHtml(q.o[0])}</b>.<br>${escapeHtml(q.e)}`);
+      }
+      log.push({ q, ok });
+      $("score").textContent = score;
+      $("streak").textContent = streak;
+      $("next").classList.remove("hidden");
+      $("next").textContent = idx + 1 < deck.length ? "Next →" : "See results";
+      $("next").focus();
+    }
+
+    function finish() {
+      $("play").classList.add("hidden");
+      $("results").classList.remove("hidden");
+      const right = log.filter(l => l.ok).length;
+      const record = saveBest("quiz", score);
+      $("summary").innerHTML = `You scored <b>${score}</b> points and got ${right}/${log.length} correct (${Math.round(right / log.length * 100)}%).` +
+        (record ? " 🏆 New best!" : "");
+      const byTopic = {};
+      log.forEach(({ q, ok }) => {
+        byTopic[q.t] ??= [0, 0];
+        byTopic[q.t][1]++;
+        if (ok) byTopic[q.t][0]++;
+      });
+      $("breakdown").innerHTML = "<tr><th>Spec</th><th>Topic</th><th>Correct</th></tr>" +
+        Object.keys(byTopic).sort().map(t => {
+          const [r, n] = byTopic[t];
+          const colour = r / n >= 0.7 ? "var(--good)" : r / n >= 0.4 ? "var(--warn)" : "var(--bad)";
+          return `<tr><td>${t}</td><td style="text-align:left">${TOPICS[t]}</td><td style="color:${colour}">${r}/${n}</td></tr>`;
+        }).join("");
+      const wrong = log.filter(l => !l.ok);
+      $("review-title").classList.toggle("hidden", !wrong.length);
+      $("review").innerHTML = wrong.map(({ q }) =>
+        `<div class="card" style="margin:.5rem 0"><span class="spec-tag">${q.t}</span> <b>${escapeHtml(q.q)}</b><br>
+         ✔ ${escapeHtml(q.o[0])}<br><span style="color:var(--muted)">${escapeHtml(q.e)}</span></div>`).join("");
+    }
+  </script>
+</body>
+</html>

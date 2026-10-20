@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binary Blaster – CSGame</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>🔢 Binary Blaster</h1>
+    <p class="lead">Spec 1.2 – units, binary, denary, hexadecimal, binary addition and overflow, binary shifts, and image and sound file sizes.
+      You have 90 seconds: answer as many as you can!</p>
+
+    <div class="tabs" id="modes"></div>
+
+    <section id="intro" class="card">
+      <h3 id="mode-title"></h3>
+      <p id="mode-help" style="color:var(--muted)"></p>
+      <div class="row">
+        <button id="start">Start 90s round</button>
+        <button id="practice" class="secondary">Practice (no timer)</button>
+      </div>
+      <p class="best" id="best"></p>
+    </section>
+
+    <section id="play" class="hidden">
+      <div class="hud">
+        <div class="stat">Score <b id="score">0</b></div>
+        <div class="stat">Streak <b id="streak">0</b></div>
+        <div class="stat" id="timer-box">Time <b id="timer">90</b>s</div>
+        <button class="secondary" id="stop">End round</button>
+      </div>
+      <div class="card">
+        <span class="spec-tag" id="qtag"></span>
+        <div class="question" id="prompt"></div>
+        <form id="answer-form" autocomplete="off">
+          <div id="bits" class="bits hidden"></div>
+          <div class="row">
+            <input id="answer" class="answer" type="text" placeholder="Your answer">
+            <label id="overflow-wrap" class="hidden"><input type="checkbox" id="overflow"> Overflow occurred</label>
+            <button type="submit">Check</button>
+            <button type="button" class="secondary" id="skip">Skip</button>
+          </div>
+        </form>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </section>
+
+    <section id="results" class="card hidden">
+      <h2 style="margin-top:0">Time's up!</h2>
+      <p class="question" id="summary"></p>
+      <div class="row">
+        <button id="again">Play again</button>
+        <button class="secondary" onclick="location.href='index.html'">Home</button>
+      </div>
+    </section>
+
+    <details class="card" style="margin-top:1.5rem">
+      <summary><b>Cheat sheet</b></summary>
+      <ul>
+        <li>Place values (8 bits): 128 64 32 16 8 4 2 1 – max value 255.</li>
+        <li>Hex digits: 0–9 then A=10, B=11, C=12, D=13, E=14, F=15. One hex digit = one nibble (4 bits).</li>
+        <li>Binary addition: 0+0=0, 0+1=1, 1+1=0 carry 1, 1+1+1=1 carry 1. A carry out of the 8th bit is an <b>overflow</b>.</li>
+        <li>Left shift by n = multiply by 2ⁿ. Right shift by n = divide by 2ⁿ (bits shifted off the end are lost).</li>
+        <li>Units: 8 bits = 1 byte, 4 bits = 1 nibble, 1000 bytes = 1 KB, 1000 KB = 1 MB, 1000 MB = 1 GB, 1000 GB = 1 TB, 1000 TB = 1 PB.</li>
+        <li>Image size (bits) = width × height × colour depth.</li>
+        <li>Sound size (bits) = sample rate × duration × bit depth.</li>
+      </ul>
+    </details>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/binary.js"></script>
+</body>
+</html>

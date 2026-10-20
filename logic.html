@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logic Lab – CSGame</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>🔌 Logic Lab</h1>
+    <p class="lead">Spec 2.4 – AND, OR and NOT gates, truth tables, and logic diagrams with up to three inputs.</p>
+
+    <div class="row">
+      <div class="tabs" id="modes">
+        <button data-mode="table" class="active">Complete the truth table</button>
+        <button data-mode="expr">Match the expression</button>
+        <button data-mode="output">Predict the output</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:1rem">
+      <label>Difficulty:
+        <select id="level">
+          <option value="1">1 – single gate</option>
+          <option value="2" selected>2 – two inputs, two gates</option>
+          <option value="3">3 – three inputs</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="labels" checked> Show gate names</label>
+    </div>
+
+    <div class="hud">
+      <div class="stat">Score <b id="score">0</b></div>
+      <div class="stat">Streak <b id="streak">0</b></div>
+      <div class="stat">Best <b id="best">0</b></div>
+    </div>
+
+    <div class="card">
+      <span class="spec-tag">2.4 Boolean logic</span>
+      <div class="question" id="prompt"></div>
+      <svg id="circuit" class="gate-svg"></svg>
+      <div id="work"></div>
+      <div class="row" style="margin-top:1rem">
+        <button id="check">Check</button>
+        <button id="next" class="secondary">New circuit</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <details class="card" style="margin-top:1.5rem">
+      <summary><b>Gate reference</b></summary>
+      <table class="tt">
+        <tr><th>A</th><th>B</th><th>A AND B</th><th>A OR B</th><th>NOT A</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+      </table>
+      <p>AND is a "D" shape, OR has a curved back and pointed front, NOT is a triangle with a small circle.</p>
+    </details>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/logic.js"></script>
+</body>
+</html>
