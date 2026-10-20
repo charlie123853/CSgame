@@ -1,4 +1,3 @@
-renderChrome("byteword");
 const $ = id => document.getElementById(id);
 
 const WORDS = [

@@ -1,0 +1,30 @@
+<%- include('partials/top', {"title": "Profile – CSGame", "wrap": "wrap--column"}) %>
+<div class="card mb-3">
+  <div class="hstack" style="gap:20px;align-items:center">
+    <div class="avatar-emoji avatar-emoji--xl" id="big-avatar" data-identity-avatar></div>
+    <div style="flex:1;min-width:220px">
+      <label class="field"><span class="field__label">Display name</span>
+        <input class="input" id="name" maxlength="24" style="font-size:18px;font-weight:600;max-width:340px"></label>
+      <div class="mt-1 t-subhead c-2" data-identity-rank></div>
+      <div class="progress mt-1" style="max-width:420px"><div data-xpbar></div></div>
+      <div class="t-footnote muted mt-1" data-xptext></div>
+    </div>
+  </div>
+  <div class="pane-head"><div class="pane-head__title">Choose your avatar</div></div>
+  <div class="emoji-picker" id="avatars" role="group" aria-label="Avatars"></div>
+</div>
+
+<div class="grid grid--4 mb-3" id="stats"></div>
+
+<div class="pane-head"><div class="pane-head__title">Badges</div><div class="pane-head__actions"><span class="badge badge--accent" id="badge-count"></span></div></div>
+<div class="badge-grid" id="badges"></div>
+
+<div class="pane-head"><div class="pane-head__title">Personal bests</div></div>
+<div class="card card--flush"><div class="table-scroll"><table class="table"><thead><tr><th>Game</th><th>Spec</th><th>Best score</th><th>Played</th></tr></thead><tbody id="bests"></tbody></table></div></div>
+
+<div class="pane-head"><div class="pane-head__title">Your data</div></div>
+<div class="card">
+  <p class="card__sub" id="class-note">Your XP, badges and scores are saved in this browser.</p>
+  <div class="hstack mt-2"><button class="btn btn--danger" id="reset">Reset all progress</button></div>
+</div>
+<%- include('partials/bottom', {"scripts": ["pages/profile"]}) %>

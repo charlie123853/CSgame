@@ -203,3 +203,5 @@ const QUESTIONS = [
   { t: "2.5", q: "What is the purpose of the run-time environment in an IDE?", o: ["It lets the programmer run the program within the IDE to test it", "It compiles the program into a report", "It provides a code editor", "It stores the program in the cloud"], e: "The run-time environment lets you execute and test code, and see run-time errors, without leaving the IDE." },
   { t: "2.5", q: "Which editor feature colours keywords, strings and comments differently?", o: ["Syntax highlighting", "Auto-indentation", "Breakpoints", "Translator"], e: "Syntax highlighting makes code easier to read and helps spot errors." },
 ];
+
+if (typeof module !== "undefined") module.exports = { TOPICS, QUESTIONS };

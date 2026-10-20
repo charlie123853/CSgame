@@ -1,5 +1,5 @@
 // Renders a Python lesson (text, runnable examples, auto-marked exercises and quick
-// questions). Used by lesson.html for starter lessons and class lessons, and for previews.
+// questions). Used by the lesson page for starter lessons, class lessons and teacher previews.
 
 function bindPythonStatus(el) {
   const labels = { idle: "Python sleeping", loading: "Starting Python…", ready: "Python ready", running: "Running…", error: "Python couldn't start" };

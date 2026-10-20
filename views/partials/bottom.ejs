@@ -1,0 +1,21 @@
+<%#
+  Closes every page: the footer, any data the server hands to the page's script, and the
+  scripts (catalog and common first). Params: scripts? (names under /js), pageData?
+%>
+  </div>
+  <footer class="legal-footer">
+    <p class="legal-footer__line">Revision games for OCR GCSE (9–1) Computer Science J277. Not affiliated with or endorsed by OCR.</p>
+    <div class="legal-footer__links"><a href="/spec">Specification map</a><a href="/learn">Python lessons</a><a href="/teacher">For teachers</a></div>
+  </footer>
+  </main>
+</div>
+<% if (locals.pageData !== undefined) { -%>
+<script type="application/json" id="page-data"><%- json(pageData) %></script>
+<% } -%>
+<script src="/js/catalog.js?v=<%= assetVersion %>"></script>
+<script src="/js/common.js?v=<%= assetVersion %>"></script>
+<% for (const script of (locals.scripts || [])) { -%>
+<script src="/js/<%= script %>.js?v=<%= assetVersion %>"></script>
+<% } -%>
+</body>
+</html>

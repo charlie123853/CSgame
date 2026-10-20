@@ -1,0 +1,41 @@
+<%- include('../partials/top', {"title": "CPU Simulator – CSGame", "styles": ["cpu"]}) %>
+<%- include('../partials/page-head', {"emoji": "🧠", "eyebrow": "Spec 1.1 · Von Neumann architecture", "heading": "CPU Simulator", "sub": "You're the Control Unit. Choose each step of the fetch–decode–execute cycle to run the program.", "best": true, "actions": "<select id=\"program\" class=\"select\" style=\"width:auto\" aria-label=\"Program\"></select>"}) %>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat hud__stat--danger">Mistakes <b id="mistakes">0</b></div>
+      <div class="hud__stat">Cycle <b id="cycle">1</b></div>
+      <span class="spacer"></span>
+      <div class="stage-pill" aria-label="Current stage"><span data-stage="fetch">Fetch</span><span data-stage="decode">Decode</span><span data-stage="execute">Execute</span></div>
+    </div>
+
+    <div class="machine">
+      <div class="cpu">
+        <div class="cpu__title">CPU</div>
+        <div class="regs">
+          <div class="reg" id="r-pc"><div class="reg__name">PC</div><div class="reg__full">Program Counter</div><div class="reg__val" id="v-pc"></div></div>
+          <div class="reg" id="r-mar"><div class="reg__name">MAR</div><div class="reg__full">Memory Address Register</div><div class="reg__val" id="v-mar"></div></div>
+          <div class="reg" id="r-mdr"><div class="reg__name">MDR</div><div class="reg__full">Memory Data Register</div><div class="reg__val" id="v-mdr"></div></div>
+          <div class="reg" id="r-acc"><div class="reg__name">ACC</div><div class="reg__full">Accumulator</div><div class="reg__val" id="v-acc"></div></div>
+          <div class="reg" id="r-cu"><div class="reg__name">CU</div><div class="reg__full">Control Unit – decoded instruction</div><div class="reg__val" id="v-cu"></div></div>
+          <div class="reg" id="r-alu"><div class="reg__name">ALU</div><div class="reg__full">Arithmetic Logic Unit</div><div class="reg__val" id="v-alu"></div></div>
+        </div>
+      </div>
+      <div class="card ram" style="padding:16px">
+        <div class="card__title">RAM</div>
+        <div class="card__sub">Instructions and data share the same memory (Von Neumann).</div>
+        <table id="ram" class="mt-1"></table>
+      </div>
+    </div>
+
+    <div class="card mt-2">
+      <div class="hstack"><div class="t-headline" id="prompt">What should the CPU do next?</div><span class="spacer"></span><button class="btn btn--ghost btn--sm" id="hint">💡 Hint</button></div>
+      <div class="ops" id="ops"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <details class="disclosure mt-2" open>
+      <summary>Trace <span class="disclosure__count" id="trace-count"></span></summary>
+      <div class="disclosure__body cpu-log" id="log"></div>
+    </details>
+<%- include('../partials/bottom', {"scripts": ["cpu"]}) %>

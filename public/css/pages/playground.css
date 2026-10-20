@@ -1,0 +1,4 @@
+/* Python Playground: what this page adds to Shift One and games.css. */
+.pg { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pg .console { min-height: 320px; max-height: 70vh; }
+@media (max-width: 960px) { .pg { grid-template-columns: minmax(0, 1fr); } }

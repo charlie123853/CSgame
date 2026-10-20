@@ -1,0 +1,70 @@
+<%- include('../partials/top', { title, styles: ['teacher'] }) %>
+<% const students = classes.reduce((n, c) => n + c.studentCount, 0); const published = lessons.filter(l => l.published).length; -%>
+    <div class="greeting">
+      <div>
+        <div class="greeting__date" data-today>&nbsp;</div>
+        <div class="greeting__title"><span data-greeting>Hello</span>, <%= teacher.name %></div>
+        <div class="greeting__sub">Build Python lessons, set them for your classes and watch the progress roll in.</div>
+      </div>
+      <button class="btn btn--ghost" id="logout"><%- icon('logout', 16) %> Log out</button>
+    </div>
+
+    <div class="grid grid--4 mb-3">
+<% for (const [label, value, meta, ic] of [['Classes', classes.length, 'with join codes', 'users'], ['Students', students, 'across all classes', 'user'], ['Lessons', lessons.length, "you've created", 'book'], ['Published', published, 'visible to students', 'eye']]) { -%>
+      <div class="stat"><div class="stat__label"><%- icon(ic) %> <%= label %></div><div class="stat__meta"><%= meta %></div><div class="stat__value"><%= value %></div></div>
+<% } -%>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="classes" aria-selected="true"><%- icon('users', 16) %> Classes</button>
+      <button class="tab" role="tab" data-tab="lessons" aria-selected="false"><%- icon('book', 16) %> Lessons</button>
+      <button class="tab" role="tab" data-tab="templates" aria-selected="false"><%- icon('star', 16) %> Starter templates</button>
+    </div>
+
+    <div class="tab-panel" data-panel="classes">
+      <div class="item-stack">
+        <button class="create-card" id="new-class"><span class="create-card__icon"><%- icon('plus') %></span><span><span class="create-card__title" style="display:block">New class</span><span class="create-card__sub">You'll get a join code to give your students.</span></span></button>
+<% for (const c of classes) { -%>
+        <a class="item" href="/teacher/classes/<%= c.id %>">
+          <span class="avatar-emoji" aria-hidden="true">🏫</span>
+          <span class="item__main"><span class="item__title"><%= c.name %></span>
+            <span class="item__meta"><span><%- icon('users', 13) %> <%= c.studentCount %> student<%= c.studentCount === 1 ? '' : 's' %></span><span><%- icon('book', 13) %> <%= c.lessonCount %> lesson<%= c.lessonCount === 1 ? '' : 's' %></span></span></span>
+          <span class="item__aside"><span class="badge badge--accent join-code" title="Join code"><%- icon('key', 12) %> <%= c.code %></span><%- icon('chevron') %></span>
+        </a>
+<% } -%>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="lessons" hidden>
+      <div class="item-stack">
+        <button class="create-card" id="new-lesson"><span class="create-card__icon"><%- icon('plus') %></span><span><span class="create-card__title" style="display:block">New lesson</span><span class="create-card__sub">Start blank, or pick a starter template from the next tab.</span></span></button>
+<% for (const l of lessons) { -%>
+        <div class="item">
+          <span class="avatar-emoji" aria-hidden="true">📘</span>
+          <span class="item__main"><span class="item__title"><%= l.title %> <% if (l.spec) { %><span class="spec-tag"><%= l.spec %></span><% } %>
+            <% if (l.published) { %><span class="badge badge--success">● Published</span><% } else { %><span class="badge">○ Draft</span><% } %></span>
+            <span class="item__meta"><span><%= l.taskCount %> task<%= l.taskCount === 1 ? '' : 's' %></span><span><%= l.classIds.length ? l.classIds.map(className).filter(Boolean).join(', ') : 'Not set for any class' %></span><span>Edited <%= timeAgo(l.updatedAt) %></span></span></span>
+          <span class="item__aside">
+            <a class="icon-btn" href="/teacher/lessons/<%= l.id %>/preview" title="Preview" aria-label="Preview <%= l.title %>"><%- icon('eye') %></a>
+            <a class="btn btn--secondary btn--sm" href="/teacher/lessons/<%= l.id %>"><%- icon('edit', 14) %> Edit</a>
+            <button class="icon-btn icon-btn--danger" data-delete="<%= l.id %>" data-title="<%= l.title %>" title="Delete" aria-label="Delete <%= l.title %>"><%- icon('trash') %></button>
+          </span>
+        </div>
+<% } -%>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="templates" hidden>
+      <p class="muted mb-2">Copy a ready-made lesson into your account, then change anything you like. Every task comes with tests and a model solution.</p>
+      <div class="item-stack">
+<% for (const t of templates) { -%>
+        <div class="item">
+          <span class="avatar-emoji" aria-hidden="true"><%= t.emoji %></span>
+          <span class="item__main"><span class="item__title"><%= t.title %> <span class="spec-tag"><%= t.spec %></span></span>
+            <span class="item__meta"><span><%= t.summary %></span><span><%= t.sections.filter(s => s.type === 'exercise').length %> exercises</span></span></span>
+          <span class="item__aside"><a class="btn btn--ghost btn--sm" href="/learn/<%= t.slug %>"><%- icon('eye', 14) %> View</a><button class="btn btn--primary btn--sm" data-template="<%= t.slug %>">Use template</button></span>
+        </div>
+<% } -%>
+      </div>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/teacher-dashboard'] }) %>

@@ -1,0 +1,54 @@
+<%- include('partials/top', { title, styles: ['leaderboard'], wrap: 'wrap--column' }) %>
+<%- include('partials/page-head', { emoji: '🏆', eyebrow: 'Compete', heading: 'Leaderboard', sub: 'Earn XP from every game and Python lesson to climb your class leaderboard.' }) %>
+<% if (classes && classes.length > 1) { -%>
+    <form method="get" action="/leaderboard" class="hstack mb-2">
+      <label class="field__label" for="class-pick">Class</label>
+      <select class="select" name="class" id="class-pick" style="width:auto">
+<% for (const c of classes) { -%>
+        <option value="<%= c.id %>"<%= board && board.class.id === c.id ? ' selected' : '' %>><%= c.name %></option>
+<% } -%>
+      </select>
+      <noscript><button class="btn btn--secondary btn--sm">Show</button></noscript>
+    </form>
+<% } -%>
+
+    <div id="board" class="mb-3">
+<% if (board && board.players.length) { const p = board.players; const podium = [[p[1], 2], [p[0], 1], [p[2], 3]].filter(([s]) => s); -%>
+      <div class="card">
+        <div class="card__head"><div><div class="card__title"><%= board.class.name %></div><div class="card__sub"><%= p.length %> player<%= p.length === 1 ? '' : 's' %> · ranked by XP</div></div>
+          <a class="btn btn--ghost btn--sm" href="">↻ Refresh</a></div>
+        <div class="podium">
+<% for (const [s, place] of podium) { -%>
+          <div class="podium__place podium__place--<%= place %>">
+            <div class="podium__avatar avatar-emoji"><%= s.avatar %></div><div class="podium__name"><%= s.name %><%= s.id === meId ? ' (you)' : '' %></div>
+            <div class="podium__figure"><%= fmtNum(s.xp) %> XP · Lv <%= s.level %></div><div class="podium__block"><%= place %></div>
+          </div>
+<% } -%>
+        </div>
+        <div class="ranked">
+<% p.slice(3).forEach((s, i) => { -%>
+          <div class="ranked__row<%= s.id === meId ? ' me' : '' %>"><span class="ranked__place"><%= i + 4 %></span><span><%= s.avatar %></span><span><%= s.name %><% if (s.id === meId) { %> <b>(you)</b><% } %></span><span class="ranked__figure"><%= fmtNum(s.xp) %> XP · Lv <%= s.level %></span></div>
+<% }) -%>
+        </div>
+      </div>
+<% } else if (board) { -%>
+      <div class="empty"><div class="empty__title">Nobody here yet</div><div class="empty__body">When students join <%= board.class.name %> and earn XP, they'll appear here.</div></div>
+<% } else if (locals.user && user.role === 'teacher') { -%>
+      <div class="empty"><div class="empty__title">No classes yet</div><div class="empty__body">Create a class and its leaderboard will appear here.</div><a class="btn btn--primary" href="/teacher">Teacher dashboard</a></div>
+<% } else { -%>
+      <div class="card daily"><div class="card__head"><div><div class="card__title">Join your class to compete</div>
+        <div class="card__sub">Ask your teacher for your class code. Your XP will appear on the class leaderboard.</div></div>
+        <a class="btn btn--primary" href="/learn">Join a class</a></div></div>
+<% } -%>
+    </div>
+
+    <div class="pane-head"><div class="pane-head__title">Your hall of fame</div><div class="pane-head__actions"><a class="btn btn--ghost btn--sm" href="/profile">Profile & badges →</a></div></div>
+    <div class="covers">
+<% for (const g of games) { -%>
+      <a class="cover" href="<%= g.href %>" style="--c1:<%= g.c1 %>;--c2:<%= g.c2 %>"><div class="cover__art"></div>
+        <div class="cover__icon cover__emoji" aria-hidden="true"><%= g.icon %></div>
+        <div class="cover__text"><span class="cover__name"><%= g.name %></span><span class="cover__meta" data-best="<%= g.id %>">Not played yet – set a score!</span></div>
+        <span class="cover__go" aria-hidden="true"><%- icon('arrow', 16) %></span></a>
+<% } -%>
+    </div>
+<%- include('partials/bottom', { scripts: ['pages/leaderboard'] }) %>

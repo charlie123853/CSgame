@@ -1,0 +1,51 @@
+<%- include('../partials/top', { title }) %>
+<%- include('../partials/page-head', { emoji: '🐍', eyebrow: 'Spec 2.1–2.3 · Programming', heading: 'Python lessons', sub: 'Write real Python in your browser. Every task is checked automatically – and earns XP.', actions: `<a class="btn btn--secondary" href="/playground">${icon('terminal', 16)} Open the playground</a>` }) %>
+
+    <section id="class-area" class="mb-3">
+<% if (locals.user && user.role === 'teacher') { -%>
+      <div class="card daily"><div class="card__head"><div><div class="card__title">You're signed in as a teacher</div><div class="card__sub">Create lessons, set them for your classes and track progress from your dashboard.</div></div><a class="btn btn--primary" href="/teacher">Teacher dashboard →</a></div></div>
+<% } else if (locals.user && user.role === 'student') { -%>
+      <div class="pane-head" style="margin-top:0"><div class="pane-head__title"><%- icon('users') %> <%= user.cls ? user.cls.name : 'My class' %></div>
+        <div class="pane-head__actions"><span class="muted t-footnote">Signed in as <b><%= user.student.name %></b></span><button class="btn btn--ghost btn--sm" id="leave"><%- icon('logout', 15) %> Sign out</button></div></div>
+<% if (classLessons.length) { -%>
+      <div class="item-stack">
+<% for (const l of classLessons) { const pct = l.taskCount ? Math.round(l.passed / l.taskCount * 100) : 0; -%>
+        <a class="item" href="/lessons/<%= l.id %>"><span class="avatar-emoji" aria-hidden="true">📘</span>
+          <span class="item__main"><span class="item__title"><%= l.title %><% if (l.spec) { %> <span class="spec-tag"><%= l.spec %></span><% } %></span>
+          <span class="item__meta"><span><%= l.summary %></span></span>
+          <div class="progress mt-1" style="max-width:240px"><div style="width:<%= pct %>%"></div></div></span>
+          <span class="item__aside"><% if (l.taskCount && l.passed === l.taskCount) { %><span class="badge badge--success">✓ Complete</span><% } else { %><span class="badge<%= l.passed ? ' badge--warning' : '' %>"><%= l.passed %>/<%= l.taskCount %> tasks</span><% } %><%- icon('chevron') %></span></a>
+<% } -%>
+      </div>
+<% } else { -%>
+      <div class="empty"><div class="empty__icon"><%- icon('book', 22) %></div><div class="empty__title">No lessons set yet</div><div class="empty__body">When your teacher sets a lesson it will appear here. Try a starter lesson below in the meantime!</div></div>
+<% } -%>
+<% } else { -%>
+<% if (joinNotice) { -%>
+      <div class="feedback show bad mb-2">Join your class first to open lessons your teacher has set.</div>
+<% } -%>
+      <div class="card daily">
+        <div class="card__head"><div><div class="card__title">Join your class</div><div class="card__sub">Your teacher will give you a class code. Pick a 4-digit PIN you'll remember – you'll need it to sign back in.</div></div></div>
+        <form id="join" class="grid grid--4" style="align-items:end" autocomplete="off">
+          <label class="field"><span class="field__label">Class code</span><input class="input t-mono" name="code" required maxlength="12" placeholder="e.g. K7M2QX" style="text-transform:uppercase"></label>
+          <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="30" placeholder="First name and initial"></label>
+          <label class="field"><span class="field__label">4-digit PIN</span><input class="input t-mono" name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" type="password"></label>
+          <button class="btn btn--primary" type="submit">Join class</button>
+        </form>
+        <div class="field__error mt-1" id="join-error" role="alert"></div>
+      </div>
+<% } -%>
+    </section>
+
+    <div class="pane-head"><div class="pane-head__title">Starter lessons</div><div class="pane-head__actions"><span class="muted t-footnote">Anyone can do these – progress is saved in this browser.</span></div></div>
+    <div class="item-stack" id="templates">
+<% templates.forEach((l, i) => { -%>
+      <a class="item" href="/learn/<%= l.slug %>" data-slug="<%= l.slug %>">
+        <span class="avatar-emoji" aria-hidden="true"><%= l.emoji %></span>
+        <span class="item__main"><span class="item__title"><%= i + 1 %>. <%= l.title %> <span class="spec-tag"><%= l.spec %></span></span>
+        <span class="item__meta"><span><%= l.summary %></span></span></span>
+        <span class="item__aside"><span class="badge" data-progress><%= taskCount(l) %> tasks</span><%- icon('chevron') %></span>
+      </a>
+<% }) -%>
+    </div>
+<%- include('../partials/bottom', { scripts: ['lesson-templates', 'pages/learn'] }) %>

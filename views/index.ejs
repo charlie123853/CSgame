@@ -1,0 +1,45 @@
+<%- include('partials/top', { title, styles: ['home'] }) %>
+    <div class="greeting fade-in">
+      <div>
+        <div class="greeting__date" id="date">&nbsp;</div>
+        <div class="greeting__title" id="hello">Welcome to CSGame 👋</div>
+        <div class="greeting__sub" id="hello-sub"><%= games.length %> games and <%= templates.length %> Python lessons, all built around the OCR J277 spec. Earn XP, level up and unlock badges.</div>
+      </div>
+      <a href="/profile" class="avatar-emoji avatar-emoji--xl" id="hello-avatar" title="Change your avatar" data-identity-avatar>🙂</a>
+    </div>
+
+    <div class="grid grid--4 mb-3" id="stats">
+<% for (const [ic, label, key, meta, cls] of [['star', 'Level', 'level', 'Boot Sequence', ''], ['flame', 'Day streak', 'streak', 'play today to start one', 'stat--warning'], ['trophy', 'Badges', 'badges', 'unlocked', 'stat--success'], ['gamepad', 'Games played', 'played', 'try them all', 'stat--quiet']]) { -%>
+      <div class="stat <%= cls %>"><div class="stat__label"><%- icon(ic) %> <%= label %></div><div class="stat__meta" data-stat-meta="<%= key %>"><%= meta %></div><div class="stat__value" data-stat="<%= key %>"><%= key === 'badges' ? `0/${badgeCount}` : key === 'played' ? `0/${games.length}` : key === 'level' ? 1 : 0 %></div></div>
+<% } -%>
+    </div>
+
+    <div class="home-split">
+      <div class="card daily" id="daily"></div>
+      <div class="card" id="learn-card"></div>
+    </div>
+
+<% const blurbs = { Arcade: 'Fast and furious – beat your high score.', Puzzles: 'Think it through – logic, data and detective work.', Practice: 'Drill the skills examiners love to test.' }; -%>
+<% for (const cat of ['Arcade', 'Puzzles', 'Practice']) { -%>
+    <div class="pane-head"><div class="pane-head__title"><%= cat %></div><div class="pane-head__actions"><span class="muted t-footnote"><%= blurbs[cat] %></span></div></div>
+    <div class="covers">
+<% for (const g of games.filter(x => x.cat === cat)) { -%>
+      <a class="cover" href="<%= g.href %>" style="--c1:<%= g.c1 %>;--c2:<%= g.c2 %>">
+        <div class="cover__art"></div>
+        <div class="cover__icon cover__emoji" aria-hidden="true"><%= g.icon %></div>
+        <div class="cover__tags"><% if (g.isNew) { %><span class="cover__chip cover__chip--new">NEW</span><% } %><span class="cover__chip"><%= g.spec === 'All' ? 'All topics' : 'Spec ' + g.spec %></span></div>
+        <div class="cover__text"><span class="cover__name"><%= g.name %></span><span class="cover__meta"><span class="cover__best" data-best="<%= g.id %>"></span><%= g.blurb %></span></div>
+        <span class="cover__go" aria-hidden="true"><%- icon('arrow', 16) %></span>
+      </a>
+<% } -%>
+    </div>
+<% } -%>
+
+    <div class="card mt-4">
+      <div class="card__head">
+        <div><div class="card__title">Teaching GCSE Computer Science?</div>
+        <div class="card__sub">Create a free teacher account to make Python lessons with auto-marked tasks, give your class a join code and track their progress and XP.</div></div>
+        <a class="btn btn--primary" href="/teacher"><%= locals.user && user.role === 'teacher' ? 'Your dashboard →' : 'For teachers →' %></a>
+      </div>
+    </div>
+<%- include('partials/bottom', { scripts: ['lesson-templates', 'pages/home'] }) %>

@@ -1,0 +1,22 @@
+<%- include('../partials/top', { title, wrap: 'wrap--narrow' }) %>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+<% for (const c of crumbs) { -%>
+      <a href="<%= c.href %>"><%= c.label %></a><span aria-hidden="true">›</span>
+<% } -%>
+      <span><%= lesson.title %></span>
+    </nav>
+<%- include('../partials/page-head', { emoji: lesson.emoji || '🐍', eyebrow, heading: lesson.title, sub: lesson.summary }) %>
+<% if (locals.preview) { -%>
+    <div class="feedback show good">👀 <b>Preview.</b> This is what students see. Solutions are shown and nothing is saved. <a href="/teacher/lessons/<%= lesson.id %>" style="text-decoration:underline">Back to editing</a></div>
+<% } -%>
+    <div id="lesson"></div>
+    <div class="hstack mt-3">
+<% if (next) { -%>
+      <a class="btn btn--primary" href="/learn/<%= next.slug %>">Next lesson: <%= next.title %> →</a><a class="btn btn--secondary" href="/learn">All lessons</a>
+<% } else if (pageData.mode === 'template') { -%>
+      <a class="btn btn--primary" href="/playground">Open the playground →</a><a class="btn btn--secondary" href="/learn">All lessons</a>
+<% } else if (pageData.mode === 'class') { -%>
+      <a class="btn btn--secondary" href="/learn">← Back to my lessons</a>
+<% } -%>
+    </div>
+<%- include('../partials/bottom', { scripts: ['python', 'editor', 'lesson-view', 'pages/lesson'], pageData }) %>

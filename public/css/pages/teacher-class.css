@@ -1,0 +1,9 @@
+/* Teacher Class: what this page adds to Shift One and games.css. */
+.code-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.code-hero__code { font: 800 40px var(--font-mono); letter-spacing: 0.18em; color: var(--accent); }
+.podium__avatar.avatar-emoji { display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.podium__place--1 .podium__avatar.avatar-emoji { font-size: 36px; }
+.cell-btn { font: inherit; cursor: pointer; }
+.progress-table td, .progress-table th { white-space: nowrap; }
+.progress-table td:first-child { position: sticky; left: 0; background: var(--bg-elevated); z-index: 1; }
+.modal__box.wide { max-width: 760px; }

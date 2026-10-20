@@ -1,4 +1,3 @@
-renderChrome("firewall");
 const $ = id => document.getElementById(id);
 
 const DEFENCES = [

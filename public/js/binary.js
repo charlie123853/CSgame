@@ -1,4 +1,3 @@
-renderChrome("binary");
 const $ = id => document.getElementById(id);
 const ROUND_TIME = 90;
 

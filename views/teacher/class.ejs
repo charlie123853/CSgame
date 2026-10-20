@@ -1,0 +1,67 @@
+<%- include('../partials/top', { title, styles: ['teacher-class'] }) %>
+<% const cls = locals.class; const podium = [[byXp[1], 2], [byXp[0], 1], [byXp[2], 3]].filter(([s]) => s); -%>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span><%= cls.name %></span></nav>
+<%- include('../partials/page-head', { emoji: '🏫', eyebrow: 'Class', heading: cls.name, sub: `${students.length} student${students.length === 1 ? '' : 's'} · ${lessons.length} lesson${lessons.length === 1 ? '' : 's'} set`, actions: `<button class="btn btn--secondary" id="rename">${icon('edit', 15)} Rename</button><button class="btn btn--danger" id="delete">${icon('trash', 15)} Delete class</button>` }) %>
+
+    <div class="card daily mb-3">
+      <div class="code-hero">
+        <div><div class="t-subhead c-2">Join code</div><div class="code-hero__code" id="code"><%= cls.code %></div></div>
+        <div style="flex:1;min-width:240px" class="t-callout c-2">Students go to <b><%= joinUrl %></b>, type this code, their name and a 4-digit PIN they choose. If someone forgets their PIN, reset it below.</div>
+        <button class="btn btn--primary" id="copy"><%- icon('copy', 15) %> Copy instructions</button>
+      </div>
+    </div>
+
+    <div class="grid grid--3 mb-3">
+      <div class="stat"><div class="stat__label"><%- icon('users') %> Students</div><div class="stat__meta">joined with the code</div><div class="stat__value"><%= students.length %></div></div>
+      <div class="stat"><div class="stat__label"><%- icon('book') %> Lessons set</div><div class="stat__meta">assigned to this class</div><div class="stat__value"><%= lessons.length %></div></div>
+      <div class="stat stat--success"><div class="stat__label"><%- icon('check') %> Average completion</div><div class="stat__meta">of all set tasks</div><div class="stat__value"><%= average %>%</div></div>
+    </div>
+
+<% if (students.length) { -%>
+    <div class="grid grid--2" style="align-items:start">
+      <div class="card">
+        <div class="card__head"><div><div class="card__title">XP leaderboard</div><div class="card__sub">Earned from games and lessons</div></div></div>
+        <div class="podium">
+<% for (const [s, place] of podium) { -%>
+          <div class="podium__place podium__place--<%= place %>">
+            <div class="podium__avatar avatar-emoji"><%= s.avatar %></div><div class="podium__name"><%= s.name %></div>
+            <div class="podium__figure"><%= fmtNum(s.xp) %> XP</div><div class="podium__block"><%= place %></div>
+          </div>
+<% } -%>
+        </div>
+        <div class="ranked">
+<% byXp.slice(3, 10).forEach((s, i) => { -%>
+          <div class="ranked__row"><span class="ranked__place"><%= i + 4 %></span><span><%= s.avatar %></span><span><%= s.name %></span><span class="ranked__figure"><%= fmtNum(s.xp) %> XP · Lv <%= s.level %></span></div>
+<% }) -%>
+        </div>
+      </div>
+      <div class="card card--flush">
+        <div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Students</div><div class="card__sub">Click a lesson score below to see their code</div></div></div>
+        <div class="rows">
+<% for (const s of byName) { -%>
+          <div class="row">
+            <span class="avatar-emoji" aria-hidden="true"><%= s.avatar %></span>
+            <div class="row__main"><div class="row__title"><%= s.name %></div><div class="row__meta"><span>Lv <%= s.level %></span><span class="sep">·</span><span><%= pct(s) %>% done</span><span class="sep">·</span><span>seen <%= timeAgo(s.lastSeen) %></span></div></div>
+            <div class="row__aside"><button class="btn btn--ghost btn--sm" data-pin="<%= s.id %>" data-name="<%= s.name %>"><%- icon('key', 14) %> Reset PIN</button><button class="icon-btn icon-btn--danger" data-remove="<%= s.id %>" data-name="<%= s.name %>" aria-label="Remove <%= s.name %>"><%- icon('trash') %></button></div>
+          </div>
+<% } -%>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane-head"><div class="pane-head__title">Lesson progress</div><div class="pane-head__actions"><a class="btn btn--secondary btn--sm" href="/teacher">Set more lessons</a></div></div>
+<% if (lessons.length) { -%>
+    <div class="card card--flush"><div class="table-scroll"><table class="table progress-table">
+      <thead><tr><th>Student</th><% for (const l of lessons) { %><th title="<%= l.title %>"><%= l.title.length > 22 ? l.title.slice(0, 21) + '…' : l.title %><%= l.published ? '' : ' (draft)' %></th><% } %></tr></thead>
+      <tbody>
+<% for (const s of byName) { -%>
+        <tr><td><b><%= s.name %></b></td><% for (const l of lessons) { const n = s.progress[l.id] || 0; const state = !l.taskCount ? '' : n === l.taskCount ? 'badge--success' : n ? 'badge--warning' : ''; const glyph = !l.taskCount ? '' : n === l.taskCount ? '✓ ' : n ? '◐ ' : '○ '; %><td><button class="badge <%= state %> cell-btn" data-student="<%= s.id %>" data-lesson="<%= l.id %>"><%= glyph %><%= n %>/<%= l.taskCount %></button></td><% } %></tr>
+<% } -%>
+      </tbody></table></div></div>
+<% } else { -%>
+    <div class="empty"><div class="empty__title">No lessons set for this class</div><div class="empty__body">Open a lesson in the editor and tick this class under "Set for these classes".</div><a class="btn btn--primary" href="/teacher">Go to lessons</a></div>
+<% } -%>
+<% } else { -%>
+    <div class="empty"><div class="empty__icon"><%- icon('users', 22) %></div><div class="empty__title">No students yet</div><div class="empty__body">Share the join code above. Students appear here as soon as they join.</div><a class="btn btn--secondary" href="">↻ Refresh</a></div>
+<% } -%>
+<%- include('../partials/bottom', { scripts: ['editor', 'pages/teacher-class'], pageData }) %>

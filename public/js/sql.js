@@ -1,4 +1,3 @@
-renderChrome("sql");
 const $ = id => document.getElementById(id);
 
 const table = (columns, rows) => ({ columns, rows: rows.map(r => Object.fromEntries(columns.map((c, i) => [c, r[i]]))) });

@@ -1,4 +1,3 @@
-renderChrome("invaders");
 const $ = id => document.getElementById(id);
 
 const W = 960, H = 540, GROUND = 470, PX = 4;

@@ -1,0 +1,29 @@
+<%# The Shift One sidebar. The player's name, level, XP and daily challenge live in their
+    browser, so common.js fills those in after the page loads. %>
+  <aside class="sidebar" aria-label="Main menu">
+    <a class="identity" href="/profile" title="Your profile">
+      <span class="identity__avatar"><span class="avatar-emoji" data-identity-avatar>🙂</span><span class="identity__level" data-identity-level>1</span></span>
+      <span class="identity__text"><span class="identity__name" data-identity-name><%= locals.user && user.role === 'student' ? user.student.name : 'Player' %></span><span class="identity__meta" data-identity-rank>Level 1</span></span>
+    </a>
+    <div class="xpwrap"><div class="xpbar"><div data-xpbar style="width:0%"></div></div><div class="xpbar__text" data-xptext>&nbsp;</div></div>
+<% for (const group of nav) { -%>
+    <nav class="nav" aria-label="<%= group.label %>"><div class="nav__label"><%= group.label %></div>
+<% for (const link of group.links) { -%>
+      <a class="nav-link" href="<%= link.href %>"<% if (link.id === locals.active) { %> aria-current="page"<% } %>>
+        <% if (link.svg) { %><%- icon(link.svg) %><% } else { %><span class="nav-emoji" aria-hidden="true"><%= link.emoji %></span><% } %><span><%= link.id === 'teacher' && locals.user && user.role === 'teacher' ? 'My classes & lessons' : link.name %></span><% if (link.isNew) { %><span class="badge badge--accent nav-new">New</span><% } %>
+      </a>
+<% } -%>
+    </nav>
+<% } -%>
+    <div class="sidebar__footer">
+      <a class="promo promo--daily" href="/" data-daily-promo>
+        <div class="promo__title"><%- icon('calendar', 16) %> Daily challenge</div>
+        <div class="promo__body" data-daily-text>&nbsp;</div>
+      </a>
+      <div class="sidebar__tools">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><span class="theme-toggle__sun"><%- icon('sun') %></span><span class="theme-toggle__moon"><%- icon('moon') %></span></button>
+        <button class="icon-btn" type="button" id="sound-toggle" aria-label="Sound effects"><%- icon('volume') %></button>
+        <span class="badge badge--warning hidden" data-streak title="Days in a row"></span>
+      </div>
+    </div>
+  </aside>

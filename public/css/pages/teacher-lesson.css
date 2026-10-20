@@ -1,0 +1,19 @@
+/* Teacher Lesson: what this page adds to Shift One and games.css. */
+.sec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.sec-body { display: flex; flex-direction: column; gap: 14px; }
+.test-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.test-row .textarea { min-height: 64px; font-family: var(--font-mono); font-size: 13px; }
+.test-row__n { padding-top: 10px; font-size: 12px; font-weight: 700; color: var(--label-3); }
+.opt-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.opt-row input[type=radio] { width: 18px; height: 18px; accent-color: var(--success-solid); }
+.add-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.add-bar .create-card { padding: 12px 14px; }
+.savebar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 12px 16px;
+  background: var(--chrome-strong); border: 1px solid var(--separator); border-radius: var(--r-lg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--shadow-2); }
+.class-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.class-checks label { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: var(--r-pill); border: 1px solid var(--separator-firm); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.class-checks label:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); color: var(--accent); }
+.class-checks input, .switch input { accent-color: var(--accent-fill); }
+.switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; }
+@media (max-width: 640px) { .add-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .test-row { grid-template-columns: minmax(0, 1fr) auto; } .test-row__n { display: none; } }

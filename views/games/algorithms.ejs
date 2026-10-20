@@ -1,0 +1,42 @@
+<%- include('../partials/top', {"title": "Algorithm Arena – CSGame", "wrap": "wrap--narrow"}) %>
+<%- include('../partials/page-head', {"emoji": "📊", "eyebrow": "Spec 2.1 · Algorithms", "heading": "Algorithm Arena", "sub": "Be the computer! Step through searching and sorting one decision at a time."}) %>
+
+    <div class="segmented mb-2" role="tablist" aria-label="Algorithm" id="modes" style="flex-wrap:wrap">
+      <button role="tab" aria-selected="true" data-mode="bubble">Bubble sort</button>
+      <button role="tab" aria-selected="false" data-mode="insertion">Insertion sort</button>
+      <button role="tab" aria-selected="false" data-mode="merge">Merge sort</button>
+      <button role="tab" aria-selected="false" data-mode="binary">Binary search</button>
+      <button role="tab" aria-selected="false" data-mode="linear">Linear search</button>
+    </div>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat hud__stat--danger">Mistakes <b id="mistakes">0</b></div>
+      <div class="hud__stat">Best <b id="best">0</b></div>
+    </div>
+
+    <div class="card">
+      <span class="spec-tag" id="tag"></span>
+      <div class="question" id="prompt"></div>
+      <p id="help" class="muted"></p>
+      <div id="extra" class="mt-1"></div>
+      <div class="array" id="array"></div>
+      <div class="hstack" id="controls"></div>
+      <div class="feedback" id="feedback"></div>
+      <div id="log" class="mt-2 t-mono muted" style="font-size:13px;line-height:1.7"></div>
+      <div class="hstack mt-2"><button class="btn btn--ghost btn--sm" id="restart">↻ New list</button></div>
+    </div>
+
+    <details class="disclosure mt-3">
+      <summary>How the algorithms work</summary>
+      <div class="disclosure__body prose">
+        <ul>
+          <li><b>Linear search</b> – check each item in turn from the start until the target is found or the list ends. Works on unsorted data.</li>
+          <li><b>Binary search</b> – the list must be <b>sorted</b>. Check the middle item (mid = (low + high) DIV 2). If it is the target, stop. If the target is bigger, discard the left half; if smaller, discard the right half. Repeat.</li>
+          <li><b>Bubble sort</b> – compare each adjacent pair and swap if they're in the wrong order. After each pass the largest unsorted item has "bubbled" to the end. Stop when a pass makes no swaps.</li>
+          <li><b>Insertion sort</b> – take each item in turn and insert it into the correct position in the sorted part on the left.</li>
+          <li><b>Merge sort</b> – split the list in half repeatedly until every list has one item, then merge pairs of lists back together in order by repeatedly taking the smaller front item.</li>
+        </ul>
+      </div>
+    </details>
+<%- include('../partials/bottom', {"scripts": ["algorithms"]}) %>

@@ -1,0 +1,24 @@
+<%- include('partials/top', {"title": "Python Playground – CSGame", "styles": ["playground"]}) %>
+<%- include('partials/page-head', {"emoji": "🧪", "eyebrow": "Spec 2.2 · Python", "heading": "Python playground", "sub": "Write and run any Python. Your code is saved in this browser as you type.", "actions": "<select class=\"select\" id=\"examples\" style=\"width:auto\" aria-label=\"Load an example\"></select>"}) %>
+
+    <div class="pg">
+      <div class="card" style="padding:16px">
+        <div id="editor"></div>
+        <div class="runbar">
+          <button class="btn btn--primary" id="run">▶ Run</button>
+          <button class="btn btn--ghost hidden" id="stop">⏹ Stop</button>
+          <span class="muted t-footnote"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></span>
+          <span class="spacer"></span>
+          <button class="btn btn--ghost btn--sm" id="copy" title="Copy code">Copy</button>
+          <button class="btn btn--ghost btn--sm" id="download">⬇ .py</button>
+        </div>
+        <details class="disclosure hidden" id="input-wrap"><summary>Program input <span class="disclosure__count">one line per input()</span></summary>
+          <div class="disclosure__body"><textarea class="textarea t-mono" id="stdin" rows="3" placeholder="Lines your program will read with input()"></textarea></div></details>
+      </div>
+      <div class="card" style="padding:16px">
+        <div class="hstack mb-2"><div class="card__title">Output</div><span class="spacer"></span><span class="py-status" id="py-status"></span><button class="btn btn--ghost btn--sm" id="clear">Clear</button></div>
+        <pre class="console" id="console" data-placeholder="Press Run (or Ctrl + Enter) to see your program's output here."></pre>
+        <div class="err-help hidden" id="help"></div>
+      </div>
+    </div>
+<%- include('partials/bottom', {"scripts": ["python", "editor", "lesson-view", "pages/playground"]}) %>

@@ -21,8 +21,8 @@ const Python = (() => {
 
   async function findIndexURL() {
     try {
-      const res = await fetch("pyodide/pyodide.js", { method: "HEAD", cache: "no-store" });
-      if (res.ok) return new URL("pyodide/", location.href).href;
+      const res = await fetch("/pyodide/pyodide.js", { method: "HEAD", cache: "no-store" });
+      if (res.ok) return new URL("/pyodide/", location.href).href;
     } catch {}
     return PYODIDE_CDN;
   }
@@ -33,7 +33,7 @@ const Python = (() => {
     setStatus("loading");
     booting = (async () => {
       indexURL ??= await findIndexURL();
-      worker = new Worker("js/py-worker.js");
+      worker = new Worker("/js/py-worker.js");
       worker.onmessage = onMessage;
       worker.onerror = e => pendingInit?.reject(new Error(e.message || "The Python worker failed to start."));
       await new Promise((resolve, reject) => {

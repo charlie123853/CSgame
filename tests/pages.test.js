@@ -1,0 +1,144 @@
+// Tests of the EJS pages: rendering, navigation, asset stamps, redirects and access control.
+"use strict";
+
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "csgame-pages-"));
+process.env.DATA_DIR = dataDir;
+delete process.env.TEACHER_SIGNUP_CODE;
+const { server } = require("../server.js");
+const { GAMES } = require("../public/js/catalog.js");
+
+let base;
+before(async () => {
+  await new Promise(resolve => server.listen(0, resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => {
+  server.close();
+  fs.rmSync(dataDir, { recursive: true, force: true });
+});
+
+function client() {
+  let cookie = "";
+  return async (method, url, body) => {
+    const res = await fetch(base + url, {
+      method, redirect: "manual",
+      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(cookie ? { Cookie: cookie } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const set = res.headers.get("set-cookie");
+    if (set) cookie = set.split(";")[0];
+    const type = res.headers.get("content-type") || "";
+    return { status: res.status, headers: res.headers, body: type.includes("json") ? await res.json() : await res.text() };
+  };
+}
+
+const anon = client();
+const teacher = client();
+const student = client();
+const pageData = html => JSON.parse(html.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/)[1]);
+
+test("every public page renders with the Shift One shell", async () => {
+  const pages = ["/", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", ...GAMES.map(g => g.href)];
+  for (const url of pages) {
+    const r = await anon("GET", url);
+    assert.equal(r.status, 200, url);
+    assert.match(r.body, /<aside class="sidebar"/, `${url} has the sidebar`);
+    assert.match(r.body, /\/css\/shift-one\.css\?v=[0-9a-f]{10}/, `${url} links Shift One with a stamp`);
+    assert.match(r.body, /<footer class="legal-footer">/, `${url} has the footer`);
+  }
+});
+
+test("the current page is marked in the navigation", async () => {
+  const r = await anon("GET", "/invaders");
+  assert.match(r.body, /<a class="nav-link" href="\/invaders" aria-current="page">/);
+  assert.doesNotMatch(r.body, /href="\/quiz" aria-current/);
+});
+
+test("stamped assets are cached for a year, unstamped ones revalidate", async () => {
+  const html = (await anon("GET", "/")).body;
+  const stamped = html.match(/\/css\/shift-one\.css\?v=[0-9a-f]+/)[0];
+  let r = await anon("GET", stamped);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("cache-control"), /immutable/);
+  r = await anon("GET", "/js/common.js");
+  assert.equal(r.headers.get("cache-control"), "no-cache");
+  assert.equal((await anon("GET", "/")).headers.get("cache-control"), "no-store");
+  assert.equal((await anon("GET", "/")).headers.get("cross-origin-opener-policy"), "same-origin");
+});
+
+test("old .html addresses redirect to the new pages", async () => {
+  const cases = { "/index.html": "/", "/quiz.html": "/quiz", "/lesson.html?t=loops": "/learn/loops", "/lesson.html?id=abc": "/lessons/abc", "/teacher-class.html?id=x": "/teacher/classes/x", "/teacher-lesson.html?id=y": "/teacher/lessons/y" };
+  for (const [from, to] of Object.entries(cases)) {
+    const r = await anon("GET", from);
+    assert.equal(r.status, 301, from);
+    assert.equal(r.headers.get("location"), to, from);
+  }
+});
+
+test("unknown pages and lessons are 404s rendered with the shell", async () => {
+  for (const url of ["/nope", "/learn/not-a-lesson"]) {
+    const r = await anon("GET", url);
+    assert.equal(r.status, 404);
+    assert.match(r.body, /<aside class="sidebar"/);
+  }
+});
+
+test("teacher pages need a teacher; class lessons need a student", async () => {
+  assert.match((await anon("GET", "/teacher")).body, /id="auth-form"/);
+  assert.equal((await anon("GET", "/teacher/classes/x")).headers.get("location"), "/teacher");
+  assert.equal((await anon("GET", "/teacher/lessons/x")).headers.get("location"), "/teacher");
+  assert.equal((await anon("GET", "/lessons/x")).headers.get("location"), "/learn?join=1");
+});
+
+test("teacher dashboard, class and editor are rendered from the server, escaped", async () => {
+  await teacher("POST", "/api/teacher/register", { name: "Ms <b>Bold</b>", email: "bold@school.test", password: "password123" });
+  const cls = (await teacher("POST", "/api/classes", { name: "<script>alert(1)</script>" })).body;
+  const lesson = (await teacher("POST", "/api/lessons/from-template", { slug: "loops" })).body;
+  assert.equal(lesson.title, "Loops: iteration");
+  await teacher("PUT", `/api/lessons/${lesson.id}`, { ...lesson, published: true, classIds: [cls.id] });
+
+  let r = await teacher("GET", "/teacher");
+  assert.equal(r.status, 200);
+  assert.match(r.body, /class="greeting"/);
+  assert.match(r.body, /Ms &lt;b&gt;Bold&lt;\/b&gt;/);
+  assert.match(r.body, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(r.body, /<script>alert\(1\)<\/script>/);
+  assert.match(r.body, new RegExp(cls.code));
+
+  r = await teacher("GET", `/teacher/classes/${cls.id}`);
+  assert.equal(r.status, 200);
+  assert.match(r.body, /No students yet/);
+  assert.equal(pageData(r.body).code, cls.code);
+
+  r = await teacher("GET", `/teacher/lessons/${lesson.id}`);
+  assert.equal(pageData(r.body).lesson.id, lesson.id);
+  r = await teacher("GET", `/teacher/lessons/${lesson.id}/preview`);
+  assert.ok(pageData(r.body).lesson.sections.some(s => s.solution), "preview includes solutions");
+
+  // A student joins and sees the lesson server-rendered, without solutions.
+  await student("POST", "/api/student/join", { code: cls.code, name: "Sam", pin: "1234" });
+  r = await student("GET", "/learn");
+  assert.match(r.body, /Loops: iteration/);
+  assert.match(r.body, new RegExp(`href="/lessons/${lesson.id}"`));
+  r = await student("GET", `/lessons/${lesson.id}`);
+  assert.equal(r.status, 200);
+  const data = pageData(r.body);
+  assert.equal(data.mode, "class");
+  assert.ok(data.lesson.sections.every(s => s.solution === undefined && s.answer === undefined));
+  assert.doesNotMatch(r.body, /<\/script><script>/);
+
+  r = await student("GET", "/leaderboard");
+  assert.match(r.body, /class="podium"/);
+  assert.match(r.body, /Sam \(you\)/);
+
+  // Another teacher can't see this class.
+  const other = client();
+  await other("POST", "/api/teacher/register", { name: "Other", email: "other@school.test", password: "password123" });
+  assert.equal((await other("GET", `/teacher/classes/${cls.id}`)).status, 404);
+});

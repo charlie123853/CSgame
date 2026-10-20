@@ -1,4 +1,3 @@
-renderChrome("logic");
 const $ = id => document.getElementById(id);
 
 // Expression trees: { v: "A" } | { op: "NOT", c } | { op: "AND"|"OR", l, r }

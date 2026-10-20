@@ -1,0 +1,11 @@
+<%- include('../partials/top', { title, styles: ['teacher-lesson'], wrap: 'wrap--narrow' }) %>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span>Edit lesson</span></nav>
+    <header class="page-head">
+      <div class="page-head__text">
+        <div class="page-head__eyebrow">Lesson editor</div>
+        <h1 class="t-large-title" id="title-display"><%= lesson.title %></h1>
+        <p class="page-head__sub">Build the lesson from sections. Exercises are marked automatically by comparing output with your tests.</p>
+      </div>
+    </header>
+    <div id="editor-root"><p class="muted">Loading the editor…</p></div>
+<%- include('../partials/bottom', { scripts: ['python', 'editor', 'lesson-view', 'pages/teacher-lesson'], pageData }) %>

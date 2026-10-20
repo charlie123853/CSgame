@@ -1,0 +1,68 @@
+<%- include('../partials/top', {"title": "Quiz Blitz – CSGame", "styles": ["quiz"], "wrap": "wrap--narrow"}) %>
+<%- include('../partials/page-head', {"emoji": "⚡", "eyebrow": "All topics · Paper 1 and 2", "heading": "Quiz Blitz", "sub": "Answer fast for bonus points. Every three in a row raises your multiplier.", "best": true}) %>
+
+    <section id="setup" class="card">
+      <div class="card__head">
+        <div><div class="card__title">Choose your topics</div><div class="card__sub">Pick a paper or mix and match spec sections.</div></div>
+      </div>
+      <div class="hstack">
+        <button class="btn btn--secondary btn--sm" id="all-01">Paper 1</button>
+        <button class="btn btn--secondary btn--sm" id="all-02">Paper 2</button>
+        <button class="btn btn--secondary btn--sm" id="all">Everything</button>
+        <button class="btn btn--ghost btn--sm" id="none">Clear</button>
+      </div>
+      <div id="topic-list" class="topic-grid">
+<% for (const [code, name] of Object.entries(topics)) { -%>
+        <label><input type="checkbox" value="<%= code %>" checked> <b><%= code %></b> <%= name %> <span class="muted">(<%= topicCounts[code] %>)</span></label>
+<% } -%>
+      </div>
+      <div class="hstack">
+        <div class="segmented" role="tablist" aria-label="Game mode" id="mode">
+          <button role="tab" aria-selected="true" data-mode="classic">Classic</button>
+          <button role="tab" aria-selected="false" data-mode="sudden">Sudden death</button>
+        </div>
+        <select id="count" class="select" style="width:auto" aria-label="Number of questions">
+          <option value="10">10 questions</option>
+          <option value="20" selected>20 questions</option>
+          <option value="40">40 questions</option>
+          <option value="999">All selected</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn btn--primary btn--lg" id="start">Start quiz</button>
+      </div>
+      <p class="muted t-footnote mt-2" id="mode-help">Classic: a fixed number of questions, 20 seconds each.</p>
+    </section>
+
+    <section id="play" class="hidden">
+      <div class="hud">
+        <div class="hud__stat">Question <b id="qnum"></b></div>
+        <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+        <div class="hud__stat">Multiplier <b id="mult">×1</b></div>
+        <span class="spacer"></span>
+        <div class="timer-ring" id="timer-ring"><span id="timer">20</span></div>
+      </div>
+      <div class="progress mb-2"><div id="bar" style="width:0"></div></div>
+      <div class="card">
+        <span class="spec-tag" id="qtag"></span>
+        <div class="question" id="qtext"></div>
+        <div id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="mt-2"><button id="next" class="btn btn--primary hidden">Next →</button></div>
+      </div>
+    </section>
+
+    <section id="results" class="hidden">
+      <div class="card">
+        <div class="card__head"><div><div class="card__title t-title-2" id="results-title">Results</div><div class="card__sub" id="summary"></div></div></div>
+        <div class="grid grid--3" id="result-stats"></div>
+        <div class="pane-head"><div class="pane-head__title">By topic</div></div>
+        <div class="table-wrap"><table class="table" id="breakdown"></table></div>
+        <div class="pane-head" id="review-title"><div class="pane-head__title">Questions to review</div></div>
+        <div id="review" class="item-stack"></div>
+        <div class="hstack mt-3">
+          <button class="btn btn--primary" id="again">Play again</button>
+          <a class="btn btn--secondary" href="/">More games</a>
+        </div>
+      </div>
+    </section>
+<%- include('../partials/bottom', {"scripts": ["questions", "pages/quiz"]}) %>

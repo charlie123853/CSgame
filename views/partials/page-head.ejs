@@ -1,0 +1,16 @@
+<%# A page heading with its emoji tile. Params: emoji, eyebrow, heading, sub?, best? (show a best-score badge), actions? (raw HTML) %>
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true"><%= emoji %></div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow"><%= eyebrow %></div>
+          <h1 class="t-large-title"><%= heading %></h1>
+<% if (locals.sub) { -%>
+          <p class="page-head__sub"><%= sub %></p>
+<% } -%>
+        </div>
+      </div>
+<% if (locals.best || locals.actions) { -%>
+      <div class="page-head__actions"><%- locals.actions || '' %><% if (locals.best) { %><span class="badge badge--warning">🏆 Best <span id="best">0</span></span><% } %></div>
+<% } -%>
+    </header>

@@ -1,0 +1,31 @@
+<%- include('../partials/top', { title, styles: ['teacher'] }) %>
+    <div class="auth">
+      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <div class="page-head__eyebrow">For teachers</div>
+        <h1 class="t-large-title"><%= mode === 'login' ? 'Welcome back' : 'Create a teacher account' %></h1>
+        <p class="page-head__sub">Create classes, build Python lessons with auto-marked tasks, and follow every student's progress.</p>
+      </div></div>
+<% if (locals.user && user.role === 'student') { -%>
+      <div class="feedback show bad mb-2">You're signed in as a student (<%= user.student.name %>) on this device. Logging in as a teacher will sign them out.</div>
+<% } -%>
+      <div class="card">
+        <div class="segmented mb-3" role="tablist" style="display:flex">
+          <a role="tab" class="seg-link" href="/teacher" aria-selected="<%= mode === 'login' %>">Log in</a>
+          <a role="tab" class="seg-link" href="/teacher?mode=register" aria-selected="<%= mode === 'register' %>">Create account</a>
+        </div>
+        <form id="auth-form" class="vstack" data-mode="<%= mode %>" autocomplete="on">
+<% if (mode === 'register') { -%>
+          <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="60" placeholder="e.g. Ms Lovelace" autocomplete="name" autofocus><span class="field__hint">This is what your students see.</span></label>
+<% } -%>
+          <label class="field"><span class="field__label">School email</span><input class="input" name="email" type="email" required maxlength="120" autocomplete="email"<%= mode === 'login' ? ' autofocus' : '' %>></label>
+          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>"><% if (mode === 'register') { %><span class="field__hint">At least 8 characters.</span><% } %></label>
+<% if (mode === 'register' && signupCodeRequired) { -%>
+          <label class="field"><span class="field__label">Teacher sign-up code</span><input class="input" name="signupCode" required autocomplete="off"><span class="field__hint">Your school's admin set this code so that only staff can create accounts.</span></label>
+<% } -%>
+          <div class="field__error" id="auth-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit"><%= mode === 'login' ? 'Log in' : 'Create account' %></button>
+        </form>
+      </div>
+      <p class="muted t-footnote mt-2" style="text-align:center">Students don't need an account – they join with your class code on the <a href="/learn" style="text-decoration:underline">Python lessons</a> page.</p>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/teacher-auth'] }) %>

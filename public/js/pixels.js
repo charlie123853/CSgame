@@ -1,4 +1,3 @@
-renderChrome("pixels");
 const $ = id => document.getElementById(id);
 
 // 1-bit images: "1" = coloured pixel, "0" = blank.

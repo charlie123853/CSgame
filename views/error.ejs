@@ -1,0 +1,8 @@
+<%- include('partials/top', { title, wrap: 'wrap--column' }) %>
+    <div class="empty mt-4">
+      <div class="empty__icon" style="font-size:26px"><%= status === 404 ? '🔍' : '⚠️' %></div>
+      <div class="empty__title"><%= status === 404 ? 'Not found' : 'Something went wrong' %></div>
+      <div class="empty__body"><%= message %></div>
+      <div class="hstack" style="justify-content:center"><a class="btn btn--primary" href="/">Go home</a><a class="btn btn--secondary" href="/learn">Python lessons</a></div>
+    </div>
+<%- include('partials/bottom') %>

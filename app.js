@@ -1,0 +1,95 @@
+// The Express app: EJS pages, the JSON API, static assets and Pyodide.
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const express = require("express");
+const { loadUser } = require("./lib/sessions");
+const { HttpError } = require("./lib/security");
+const catalog = require("./public/js/catalog.js");
+
+const PUBLIC_DIR = path.join(__dirname, "public");
+const PYODIDE_DIR = path.join(__dirname, "node_modules", "pyodide");
+
+// A short hash of every file in a folder, so asset URLs change whenever their bytes do.
+function stamp(dir) {
+  const hash = crypto.createHash("sha256");
+  (function walk(d) {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const p = path.join(d, entry.name);
+      if (entry.isDirectory()) walk(p);
+      else hash.update(entry.name).update(fs.readFileSync(p));
+    }
+  })(dir);
+  return hash.digest("hex").slice(0, 10);
+}
+
+const app = express();
+app.disable("x-powered-by");
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+// Shift One links its stylesheet with a stamp taken from the file's bytes.
+app.locals.styleVersion = stamp(path.join(PUBLIC_DIR, "css"));
+app.locals.assetVersion = stamp(path.join(PUBLIC_DIR, "js"));
+app.locals.icon = catalog.icon;
+app.locals.nav = catalog.NAV;
+app.locals.games = catalog.GAMES;
+app.locals.fmtNum = n => Number(n).toLocaleString("en-GB");
+app.locals.timeAgo = ms => {
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 60) return "just now";
+  const m = Math.round(s / 60); if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} hr ago`;
+  const d = Math.round(h / 24); if (d < 30) return `${d} day${d === 1 ? "" : "s"} ago`;
+  return new Date(ms).toLocaleDateString("en-GB");
+};
+// JSON that is safe to place inside <script type="application/json">.
+app.locals.json = value => JSON.stringify(value ?? null)
+  .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
+  .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "X-Frame-Options": "SAMEORIGIN",
+    // Cross-origin isolation lets the Python runner pause for input() in a worker.
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Embedder-Policy": "credentialless",
+  });
+  next();
+});
+
+app.use(loadUser);
+app.use("/api", require("./routes/api"));
+
+// Stamped asset URLs (?v=…) never change, so they can be cached for a year.
+const staticOptions = {
+  index: false,
+  cacheControl: false,
+  setHeaders: res => { if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache"); },
+};
+app.use((req, res, next) => {
+  if (req.query.v && (req.method === "GET" || req.method === "HEAD")) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  next();
+});
+app.use("/pyodide", express.static(PYODIDE_DIR, { ...staticOptions, setHeaders: res => res.setHeader("Cache-Control", "public, max-age=604800") }));
+app.use(express.static(PUBLIC_DIR, staticOptions));
+
+app.use(require("./routes/pages"));
+
+app.use((req, res) => res.status(404).render("error", { title: "Page not found – CSGame", status: 404, message: "We couldn't find that page." }));
+
+app.use((err, req, res, next) => {
+  if (!(err instanceof HttpError)) console.error(err);
+  const status = err instanceof HttpError ? err.status : 500;
+  res.status(status).render("error", {
+    title: status === 404 ? "Not found – CSGame" : "Something went wrong – CSGame",
+    status,
+    message: err instanceof HttpError ? err.message : "Something went wrong on the server.",
+  });
+});
+
+module.exports = app;

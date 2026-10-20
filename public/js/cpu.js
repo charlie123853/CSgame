@@ -1,4 +1,3 @@
-renderChrome("cpu");
 const $ = id => document.getElementById(id);
 
 const PROGRAMS = [

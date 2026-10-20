@@ -1,0 +1,19 @@
+<%- include('../partials/top', {"title": "Keyword Match – CSGame"}) %>
+<%- include('../partials/page-head', {"emoji": "🧩", "eyebrow": "All topics · Key terms", "heading": "Keyword Match", "sub": "Click a term, then its definition. Clear the board fast – mistakes cost points.", "actions": "<select id=\"topic\" class=\"select\" style=\"width:auto\" aria-label=\"Topic\"></select> <button class=\"btn btn--primary\" id=\"start\">New round</button>"}) %>
+
+    <div class="hud">
+      <div class="hud__stat">Round <b id="round">1</b></div>
+      <div class="hud__stat">Time <b id="time">0</b>s</div>
+      <div class="hud__stat hud__stat--danger">Mistakes <b id="mistakes">0</b></div>
+      <div class="hud__stat hud__stat--accent">Total <b id="total">0</b></div>
+      <div class="hud__stat">Best <b id="best">0</b></div>
+    </div>
+
+    <div class="card">
+      <div class="match-cols">
+        <div id="terms"></div>
+        <div id="defs"></div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+<%- include('../partials/bottom', {"scripts": ["questions", "glossary", "pages/match"]}) %>

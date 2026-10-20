@@ -1,0 +1,4 @@
+/* Leaderboard: what this page adds to Shift One and games.css. */
+.podium__avatar.avatar-emoji { display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.podium__place--1 .podium__avatar.avatar-emoji { font-size: 36px; }
+.ranked__row.me { background: var(--accent-wash); border-radius: var(--r-md); }

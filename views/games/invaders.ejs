@@ -1,0 +1,37 @@
+<%- include('../partials/top', {"title": "Binary Invaders – CSGame", "styles": ["invaders"]}) %>
+<%- include('../partials/page-head', {"emoji": "👾", "eyebrow": "Spec 1.2 · Binary and hexadecimal", "heading": "Binary Invaders", "sub": "Set your cannon's 8 bits to an invader's number, then fire. Don't let them land!", "best": true}) %>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Wave <b id="wave">1</b></div>
+      <div class="hud__stat">Lives <b id="lives" class="hearts">❤️❤️❤️</b></div>
+      <span class="spacer"></span>
+      <button class="btn btn--ghost btn--sm" id="pause" disabled>Pause</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas" width="960" height="540" aria-label="Binary Invaders game area"></canvas>
+      <div class="stage__overlay" id="overlay">
+        <div class="stage__title" id="ov-title">Binary Invaders</div>
+        <p class="c-2" id="ov-text" style="max-width:520px">Each invader carries a number. Set the bits on your cannon to the same value in binary, then <b>fire</b>. From wave 3, hex invaders (marked <b>₁₆</b>) join the attack.</p>
+        <div class="segmented" role="tablist" aria-label="Difficulty" id="difficulty">
+          <button role="tab" aria-selected="true" data-diff="rookie">Rookie · shows value</button>
+          <button role="tab" aria-selected="false" data-diff="pro">Pro · no help, ×2 points</button>
+        </div>
+        <button class="btn btn--primary btn--lg" id="start">Start game</button>
+      </div>
+    </div>
+
+    <div class="cannon-panel">
+      <div class="bits" id="bits"></div>
+      <div class="readout" id="readout" aria-live="polite">0</div>
+      <button class="btn btn--secondary" id="clear">Clear</button>
+      <button class="btn btn--primary btn--lg fire" id="fire">🔥 Fire</button>
+    </div>
+    <div class="controls-help">
+      <span><span class="kbd">1</span>–<span class="kbd">8</span> toggle bits (128 … 1)</span>
+      <span><span class="kbd">Space</span> fire</span>
+      <span><span class="kbd">Backspace</span> clear</span>
+      <span><span class="kbd">P</span> pause</span>
+    </div>
+<%- include('../partials/bottom', {"scripts": ["invaders"]}) %>

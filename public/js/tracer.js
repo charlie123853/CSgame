@@ -1,4 +1,3 @@
-renderChrome("tracer");
 const $ = id => document.getElementById(id);
 
 // Builds an HTML trace table from column names and rows of values.

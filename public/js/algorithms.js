@@ -1,4 +1,3 @@
-renderChrome("algorithms");
 const $ = id => document.getElementById(id);
 
 let mode = "bubble", state, score = 0, mistakes = 0;

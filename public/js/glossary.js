@@ -148,3 +148,5 @@ const GLOSSARY = {
     ["Run-time environment", "Lets a program be run and tested inside the IDE"],
   ],
 };
+
+if (typeof module !== "undefined") module.exports = { GLOSSARY };

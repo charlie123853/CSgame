@@ -1,0 +1,175 @@
+// Page routes, rendered with EJS. Data that lives on the server (classes, lessons,
+// progress, leaderboards) is rendered here; each player's XP and scores live in their browser.
+"use strict";
+
+const express = require("express");
+const { HttpError } = require("../lib/security");
+const m = require("../lib/model");
+const { GAMES, BADGES } = require("../public/js/catalog.js");
+const { TOPICS, QUESTIONS } = require("../public/js/questions.js");
+const { GLOSSARY } = require("../public/js/glossary.js");
+const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
+const SPEC = require("../lib/spec");
+
+const router = express.Router();
+const isTeacher = req => req.user?.role === "teacher";
+const isStudent = req => req.user?.role === "student";
+const taskCount = lesson => lesson.sections.filter(s => s.type === "exercise" || s.type === "question").length;
+
+// Pages that depend on who's signed in must never be cached.
+router.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+
+router.get("/", (req, res) => res.render("index", {
+  title: "CSGame – GCSE Computer Science Games", active: "home", templates: LESSON_TEMPLATES, badgeCount: BADGES.length,
+}));
+
+for (const game of GAMES) {
+  router.get(game.href, (req, res) => res.render(`games/${game.id}`, {
+    title: `${game.name} – CSGame`, active: game.id, game,
+    topicCounts: Object.fromEntries(Object.keys(TOPICS).map(t => [t, QUESTIONS.filter(q => q.t === t).length])),
+    topics: TOPICS,
+  }));
+}
+
+// --- Python ------------------------------------------------------------------
+router.get("/learn", (req, res) => {
+  const classLessons = isStudent(req) ? m.studentLessons(req.user.student) : null;
+  res.render("learn/index", {
+    title: "Python Lessons – CSGame", active: "learn", templates: LESSON_TEMPLATES, classLessons, taskCount,
+    joinNotice: req.query.join === "1",
+  });
+});
+
+router.get("/learn/:slug", (req, res, next) => {
+  const index = LESSON_TEMPLATES.findIndex(t => t.slug === req.params.slug);
+  if (index === -1) return next(new HttpError(404, "That lesson doesn't exist."));
+  const lesson = LESSON_TEMPLATES[index];
+  res.render("learn/lesson", {
+    title: `${lesson.title} – CSGame`, active: "learn", lesson,
+    eyebrow: `Starter lesson ${index + 1} · Spec ${lesson.spec}`,
+    crumbs: [{ href: "/learn", label: "Python lessons" }],
+    next: LESSON_TEMPLATES[index + 1] || null,
+    pageData: { mode: "template", lesson },
+  });
+});
+
+router.get("/lessons/:id", (req, res, next) => {
+  if (!isStudent(req)) return res.redirect("/learn?join=1");
+  try {
+    const student = req.user.student;
+    const lesson = m.assignedLesson(student, req.params.id);
+    const view = m.lessonForStudent(lesson);
+    res.render("learn/lesson", {
+      title: `${lesson.title} – CSGame`, active: "learn", lesson: view,
+      eyebrow: `Set by ${view.teacher || "your teacher"}${lesson.spec ? " · Spec " + lesson.spec : ""}`,
+      crumbs: [{ href: "/learn", label: "Python lessons" }],
+      next: null,
+      pageData: { mode: "class", lesson: view, progress: m.studentProgress(student, lesson) },
+    });
+  } catch (err) { next(err); }
+});
+
+router.get("/playground", (req, res) => res.render("playground", { title: "Python Playground – CSGame", active: "playground" }));
+
+// --- Players -----------------------------------------------------------------
+router.get("/profile", (req, res) => res.render("profile", { title: "Profile – CSGame", active: "profile" }));
+
+router.get("/leaderboard", (req, res, next) => {
+  try {
+    let board = null, classes = null;
+    if (isStudent(req)) board = m.leaderboard(req.user.student.classId);
+    else if (isTeacher(req)) {
+      classes = m.teacherClasses(req.user.teacher);
+      const chosen = classes.find(c => c.id === req.query.class) || classes[0];
+      if (chosen) board = m.leaderboard(chosen.id);
+    }
+    res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, meId: isStudent(req) ? req.user.student.id : null });
+  } catch (err) { next(err); }
+});
+
+router.get("/spec", (req, res) => res.render("spec", {
+  title: "Spec Map – CSGame", active: "spec", spec: SPEC, topics: TOPICS,
+  questionCount: code => QUESTIONS.filter(q => q.t === code).length,
+  termCount: code => (GLOSSARY[code] || []).length,
+  gameById: Object.fromEntries(GAMES.map(g => [g.id, g])),
+  lessonBySlug: Object.fromEntries(LESSON_TEMPLATES.map(l => [l.slug, l])),
+}));
+
+// --- Teachers ----------------------------------------------------------------
+router.get("/teacher", (req, res) => {
+  if (!isTeacher(req)) {
+    return res.render("teacher/auth", {
+      title: "Teacher Login – CSGame", active: "teacher",
+      mode: req.query.mode === "register" ? "register" : "login",
+      signupCodeRequired: Boolean(process.env.TEACHER_SIGNUP_CODE),
+    });
+  }
+  const teacher = req.user.teacher;
+  const classes = m.teacherClasses(teacher);
+  res.render("teacher/dashboard", {
+    title: "Teacher Dashboard – CSGame", active: "teacher", teacher, classes,
+    lessons: m.teacherLessons(teacher), templates: LESSON_TEMPLATES,
+    className: id => classes.find(c => c.id === id)?.name,
+  });
+});
+
+const teacherOnly = (req, res, next) => (isTeacher(req) ? next() : res.redirect("/teacher"));
+
+router.get("/teacher/classes/:id", teacherOnly, (req, res, next) => {
+  try {
+    const teacher = req.user.teacher;
+    const detail = m.classDetail(teacher, m.ownClass(teacher, req.params.id));
+    const total = detail.lessons.reduce((n, l) => n + l.taskCount, 0);
+    const pct = s => total ? Math.round(detail.lessons.reduce((n, l) => n + (s.progress[l.id] || 0), 0) / total * 100) : 0;
+    res.render("teacher/class", {
+      title: `${detail.class.name} – CSGame`, active: "teacher", ...detail, pct,
+      average: detail.students.length ? Math.round(detail.students.reduce((n, s) => n + pct(s), 0) / detail.students.length) : 0,
+      joinUrl: `${req.protocol}://${req.get("host")}/learn`,
+      byName: detail.students.slice().sort((a, b) => a.name.localeCompare(b.name)),
+      byXp: detail.students.slice().sort((a, b) => b.xp - a.xp),
+      pageData: { classId: detail.class.id, code: detail.class.code, name: detail.class.name, joinUrl: `${req.protocol}://${req.get("host")}/learn` },
+    });
+  } catch (err) { next(err); }
+});
+
+router.get("/teacher/lessons/:id", teacherOnly, (req, res, next) => {
+  try {
+    const teacher = req.user.teacher;
+    const lesson = m.ownLesson(teacher, req.params.id);
+    res.render("teacher/lesson", {
+      title: `Edit: ${lesson.title} – CSGame`, active: "teacher", lesson,
+      pageData: { lesson, classes: m.teacherClasses(teacher), topics: TOPICS },
+    });
+  } catch (err) { next(err); }
+});
+
+router.get("/teacher/lessons/:id/preview", teacherOnly, (req, res, next) => {
+  try {
+    const lesson = m.ownLesson(req.user.teacher, req.params.id);
+    res.render("learn/lesson", {
+      title: `Preview: ${lesson.title} – CSGame`, active: "teacher", lesson,
+      eyebrow: "Teacher preview",
+      crumbs: [{ href: "/teacher", label: "Teacher dashboard" }, { href: `/teacher/lessons/${lesson.id}`, label: "Edit lesson" }],
+      next: null, preview: true,
+      pageData: { mode: "preview", lesson },
+    });
+  } catch (err) { next(err); }
+});
+
+// --- Old .html addresses ------------------------------------------------------
+const OLD_PAGES = new Set(["learn", "playground", "leaderboard", "profile", "teacher", "spec", ...GAMES.map(g => g.id)]);
+router.get("/:page.html", (req, res, next) => {
+  const { page } = req.params;
+  const q = req.query;
+  const enc = encodeURIComponent;
+  let to = null;
+  if (page === "index") to = "/";
+  else if (OLD_PAGES.has(page)) to = "/" + page;
+  else if (page === "lesson") to = q.t ? `/learn/${enc(q.t)}` : q.id ? `/lessons/${enc(q.id)}` : q.preview ? `/teacher/lessons/${enc(q.preview)}/preview` : "/learn";
+  else if (page === "teacher-lesson") to = q.id ? `/teacher/lessons/${enc(q.id)}` : "/teacher";
+  else if (page === "teacher-class") to = q.id ? `/teacher/classes/${enc(q.id)}` : "/teacher";
+  if (!to) return next();
+  res.redirect(301, to);
+});
+
+module.exports = router;
