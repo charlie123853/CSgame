@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard – CSGame</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .podium__avatar.avatar-emoji { display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .podium__place--1 .podium__avatar.avatar-emoji { font-size: 36px; }
+    .ranked__row.me { background: var(--accent-wash); border-radius: var(--r-md); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="wrap wrap--column">
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true">🏆</div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow">Compete</div>
+          <h1 class="t-large-title">Leaderboard</h1>
+          <p class="page-head__sub">Earn XP from every game and Python lesson to climb your class leaderboard.</p>
+        </div>
+      </div>
+      <div class="page-head__actions" id="actions"></div>
+    </header>
+    <div id="board" class="mb-3"></div>
+    <div class="pane-head"><div class="pane-head__title">Your hall of fame</div><div class="pane-head__actions"><a class="btn btn--ghost btn--sm" href="profile.html">Profile & badges →</a></div></div>
+    <div class="covers" id="bests"></div>
+  </div></main>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+  renderChrome("leaderboard");
+  const $ = id => document.getElementById(id);
+
+  function renderBoard(data, meId) {
+    const players = data.players;
+    if (!players.length) {
+      $("board").innerHTML = `<div class="empty"><div class="empty__title">Nobody here yet</div><div class="empty__body">When students join ${escapeHtml(data.class.name)} and earn XP, they'll appear here.</div></div>`;
+      return;
+    }
+    const podium = [players[1], players[0], players[2]].map((s, i) => s ? { s, place: [2, 1, 3][i] } : null).filter(Boolean);
+    $("board").innerHTML = `<div class="card">
+      <div class="card__head"><div><div class="card__title">${escapeHtml(data.class.name)}</div><div class="card__sub">${players.length} player${players.length === 1 ? "" : "s"} · ranked by XP</div></div>
+        <button class="btn btn--ghost btn--sm" id="refresh">↻ Refresh</button></div>
+      <div class="podium">${podium.map(({ s, place }) => `<div class="podium__place podium__place--${place}">
+        <div class="podium__avatar avatar-emoji">${escapeHtml(s.avatar)}</div><div class="podium__name">${escapeHtml(s.name)}${s.id === meId ? " (you)" : ""}</div>
+        <div class="podium__figure">${fmtNum(s.xp)} XP · Lv ${s.level}</div><div class="podium__block">${place}</div></div>`).join("")}</div>
+      <div class="ranked">${players.slice(3).map((s, i) => `<div class="ranked__row${s.id === meId ? " me" : ""}"><span class="ranked__place">${i + 4}</span><span>${escapeHtml(s.avatar)}</span><span>${escapeHtml(s.name)}${s.id === meId ? " <b>(you)</b>" : ""}</span><span class="ranked__figure">${fmtNum(s.xp)} XP · Lv ${s.level}</span></div>`).join("")}</div>
+    </div>`;
+    $("refresh").onclick = init;
+  }
+
+  async function init() {
+    const me = await Api.me(true);
+    try {
+      if (me.role === "student") {
+        scheduleSync();
+        renderBoard(await Api.call("GET", "/api/leaderboard"), me.user.id);
+      } else if (me.role === "teacher") {
+        const classes = await Api.call("GET", "/api/classes");
+        if (!classes.length) {
+          $("board").innerHTML = `<div class="empty"><div class="empty__title">No classes yet</div><div class="empty__body">Create a class and its leaderboard will appear here.</div><a class="btn btn--primary" href="teacher.html">Teacher dashboard</a></div>`;
+          return;
+        }
+        $("actions").innerHTML = `<select class="select" id="class-pick" style="width:auto" aria-label="Class">${classes.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}</select>`;
+        const show = async () => renderBoard(await Api.call("GET", `/api/leaderboard?classId=${encodeURIComponent($("class-pick").value)}`));
+        $("class-pick").onchange = show;
+        await show();
+      } else {
+        $("board").innerHTML = `<div class="card daily"><div class="card__head"><div><div class="card__title">Join your class to compete</div>
+          <div class="card__sub">${me.offline ? "Class leaderboards need the CSGame server." : "Ask your teacher for your class code. Your XP will appear on the class leaderboard."}</div></div>
+          ${me.offline ? "" : `<a class="btn btn--primary" href="learn.html">Join a class</a>`}</div></div>`;
+      }
+    } catch (err) {
+      $("board").innerHTML = `<div class="feedback show bad">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  $("bests").innerHTML = GAMES.map(g => {
+    const best = getBest(g.id);
+    return `<a class="cover" href="${g.href}" style="--c1:${g.c1};--c2:${g.c2}"><div class="cover__art"></div>
+      <div class="cover__icon cover__emoji" aria-hidden="true">${g.icon}</div>
+      <div class="cover__text"><span class="cover__name">${g.name}</span><span class="cover__meta">${best ? `🏆 Personal best: <b>${fmtNum(best)}</b>` : "Not played yet – set a score!"}</span></div>
+      <span class="cover__go" aria-hidden="true">${icon("arrow", 16)}</span></a>`;
+  }).join("");
+  init();
+</script>
+</body>
+</html>

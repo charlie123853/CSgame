@@ -592,3 +592,61 @@ function renderChrome(activeId) {
     }
   });
 }
+
+// ---------------------------------------------------------------------------
+// Modal dialogs (Shift One .modal). Resolves with the clicked action's value.
+// ---------------------------------------------------------------------------
+function openModal({ title, sub = "", body = "", actions = [{ label: "OK", value: true, primary: true }], onOpen } = {}) {
+  return new Promise(resolve => {
+    const previous = document.activeElement;
+    const wrap = document.createElement("div");
+    wrap.className = "modal is-open";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-labelledby", "modal-title");
+    wrap.innerHTML = `<form class="modal__box" method="dialog" novalidate>
+      <div class="modal__title" id="modal-title">${title}</div>
+      ${sub ? `<div class="modal__sub">${sub}</div>` : ""}
+      ${body ? `<div class="modal__body">${body}</div>` : ""}
+      <div class="field__error mt-1" data-modal-error role="alert"></div>
+      <div class="modal__actions">${actions.map((a, i) => `<button type="${a.primary ? "submit" : "button"}" class="btn ${a.primary ? "btn--primary" : a.danger ? "btn--danger" : "btn--secondary"}" data-i="${i}">${a.label}</button>`).join("")}</div>
+    </form>`;
+    document.body.append(wrap);
+    const form = wrap.querySelector("form");
+    const close = value => {
+      wrap.remove();
+      document.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+      resolve(value);
+    };
+    const run = async action => {
+      if (!action.onClick) return close(action.value);
+      const err = wrap.querySelector("[data-modal-error]");
+      err.textContent = "";
+      try {
+        const result = await action.onClick(form);
+        if (result !== false) close(result === undefined ? action.value : result);
+      } catch (e) { err.textContent = e.message; }
+    };
+    const onKey = e => { if (e.key === "Escape") close(null); };
+    document.addEventListener("keydown", onKey);
+    wrap.addEventListener("mousedown", e => { if (e.target === wrap) close(null); });
+    wrap.querySelectorAll("[data-i]").forEach(b => { if (b.type === "button") b.onclick = () => run(actions[Number(b.dataset.i)]); });
+    form.onsubmit = e => { e.preventDefault(); run(actions.find(a => a.primary)); };
+    onOpen?.(form);
+    (form.querySelector("input, textarea, select") || form.querySelector(".btn--primary"))?.focus();
+  });
+}
+
+function confirmDialog(title, sub, label = "Delete") {
+  return openModal({ title, sub, actions: [{ label: "Cancel", value: false }, { label, value: true, danger: true }] });
+}
+
+function timeAgo(ms) {
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (s < 60) return "just now";
+  const m = Math.round(s / 60); if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} hr ago`;
+  const d = Math.round(h / 24); if (d < 30) return `${d} day${d === 1 ? "" : "s"} ago`;
+  return new Date(ms).toLocaleDateString("en-GB");
+}

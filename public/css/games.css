@@ -310,3 +310,6 @@ div.cover__art { background: linear-gradient(135deg, var(--c1), var(--c2)); filt
 .lesson-progress { position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--chrome); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 @media (max-width: 640px) { .test { grid-template-columns: auto minmax(0, 1fr); } }
 @media (max-width: 900px) { .lesson-progress { top: 58px; } }
+.cover .cover__meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* aspect-ratio + min-height would otherwise give covers a 330px minimum width wider than their grid track. */
+.covers .cover { min-width: 0; }

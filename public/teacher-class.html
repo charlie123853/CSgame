@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class – CSGame</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .code-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .code-hero__code { font: 800 40px var(--font-mono); letter-spacing: 0.18em; color: var(--accent); }
+    .podium__avatar.avatar-emoji { display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .podium__place--1 .podium__avatar.avatar-emoji { font-size: 36px; }
+    .cell-btn { font: inherit; cursor: pointer; }
+    .progress-table td, .progress-table th { white-space: nowrap; }
+    .progress-table td:first-child { position: sticky; left: 0; background: var(--bg-elevated); z-index: 1; }
+    .modal__box.wide { max-width: 760px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="wrap" id="root">
+    <p class="muted">Loading…</p>
+  </div></main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/editor.js"></script>
+<script>
+  renderChrome("teacher");
+  const root = document.getElementById("root");
+  const classId = new URLSearchParams(location.search).get("id");
+  let data;
+
+  async function load() {
+    const me = await Api.me();
+    if (me.role !== "teacher") { location.href = "teacher.html"; return; }
+    try {
+      data = await Api.call("GET", `/api/classes/${encodeURIComponent(classId)}`);
+    } catch (err) {
+      root.innerHTML = `<div class="feedback show bad">${escapeHtml(err.message)} <a href="teacher.html" style="text-decoration:underline">Back to dashboard</a></div>`;
+      return;
+    }
+    render();
+  }
+
+  function pct(student) {
+    const total = data.lessons.reduce((n, l) => n + l.taskCount, 0);
+    const done = data.lessons.reduce((n, l) => n + (student.progress[l.id] || 0), 0);
+    return total ? Math.round(done / total * 100) : 0;
+  }
+
+  function render() {
+    const { class: cls, students, lessons } = data;
+    const joinUrl = new URL("learn.html", location.href).href;
+    const avg = students.length ? Math.round(students.reduce((n, s) => n + pct(s), 0) / students.length) : 0;
+    const ranked = students.slice().sort((a, b) => b.xp - a.xp);
+    const podium = [ranked[1], ranked[0], ranked[2]].map((s, i) => s ? { s, place: [2, 1, 3][i] } : null).filter(Boolean);
+    document.title = `${cls.name} – CSGame`;
+
+    root.innerHTML = `
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="teacher.html">Teacher dashboard</a><span aria-hidden="true">›</span><span>${escapeHtml(cls.name)}</span></nav>
+      <header class="page-head">
+        <div class="page-head__lead"><div class="page-tile page-tile--emoji" aria-hidden="true">🏫</div>
+          <div class="page-head__text"><div class="page-head__eyebrow">Class</div><h1 class="t-large-title">${escapeHtml(cls.name)}</h1>
+          <p class="page-head__sub">${students.length} student${students.length === 1 ? "" : "s"} · ${lessons.length} lesson${lessons.length === 1 ? "" : "s"} set</p></div></div>
+        <div class="page-head__actions"><button class="btn btn--secondary" id="rename">${icon("edit", 15)} Rename</button><button class="btn btn--danger" id="delete">${icon("trash", 15)} Delete class</button></div>
+      </header>
+
+      <div class="card daily mb-3">
+        <div class="code-hero">
+          <div><div class="t-subhead c-2">Join code</div><div class="code-hero__code" id="code">${cls.code}</div></div>
+          <div style="flex:1;min-width:240px" class="t-callout c-2">Students go to <b>${escapeHtml(joinUrl)}</b>, type this code, their name and a 4-digit PIN they choose. If someone forgets their PIN, reset it below.</div>
+          <button class="btn btn--primary" id="copy">${icon("copy", 15)} Copy instructions</button>
+        </div>
+      </div>
+
+      <div class="grid grid--3 mb-3">
+        <div class="stat"><div class="stat__label">${icon("users")} Students</div><div class="stat__meta">joined with the code</div><div class="stat__value">${students.length}</div></div>
+        <div class="stat"><div class="stat__label">${icon("book")} Lessons set</div><div class="stat__meta">assigned to this class</div><div class="stat__value">${lessons.length}</div></div>
+        <div class="stat stat--success"><div class="stat__label">${icon("check")} Average completion</div><div class="stat__meta">of all set tasks</div><div class="stat__value">${avg}%</div></div>
+      </div>
+
+      ${students.length ? `
+      <div class="grid grid--2" style="align-items:start">
+        <div class="card">
+          <div class="card__head"><div><div class="card__title">XP leaderboard</div><div class="card__sub">Earned from games and lessons</div></div></div>
+          <div class="podium">${podium.map(({ s, place }) => `<div class="podium__place podium__place--${place}">
+            <div class="podium__avatar avatar-emoji">${escapeHtml(s.avatar)}</div><div class="podium__name">${escapeHtml(s.name)}</div>
+            <div class="podium__figure">${fmtNum(s.xp)} XP</div><div class="podium__block">${place}</div></div>`).join("")}</div>
+          <div class="ranked">${ranked.slice(3, 10).map((s, i) => `<div class="ranked__row"><span class="ranked__place">${i + 4}</span><span>${escapeHtml(s.avatar)}</span><span>${escapeHtml(s.name)}</span><span class="ranked__figure">${fmtNum(s.xp)} XP · Lv ${s.level}</span></div>`).join("")}</div>
+        </div>
+        <div class="card card--flush">
+          <div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Students</div><div class="card__sub">Click a lesson score to see their code</div></div></div>
+          <div class="rows">${students.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => `<div class="row">
+            <span class="avatar-emoji" aria-hidden="true">${escapeHtml(s.avatar)}</span>
+            <div class="row__main"><div class="row__title">${escapeHtml(s.name)}</div><div class="row__meta"><span>Lv ${s.level}</span><span class="sep">·</span><span>${pct(s)}% done</span><span class="sep">·</span><span>seen ${timeAgo(s.lastSeen)}</span></div></div>
+            <div class="row__aside"><button class="btn btn--ghost btn--sm" data-pin="${s.id}">${icon("key", 14)} Reset PIN</button><button class="icon-btn icon-btn--danger" data-remove="${s.id}" aria-label="Remove ${escapeHtml(s.name)}">${icon("trash")}</button></div></div>`).join("")}</div>
+        </div>
+      </div>
+
+      <div class="pane-head"><div class="pane-head__title">Lesson progress</div><div class="pane-head__actions"><a class="btn btn--secondary btn--sm" href="teacher.html">Set more lessons</a></div></div>
+      ${lessons.length ? `<div class="card card--flush"><div class="table-scroll"><table class="table progress-table">
+        <thead><tr><th>Student</th>${lessons.map(l => `<th title="${escapeHtml(l.title)}">${escapeHtml(l.title.length > 22 ? l.title.slice(0, 21) + "…" : l.title)}${l.published ? "" : " (draft)"}</th>`).join("")}</tr></thead>
+        <tbody>${students.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s => `<tr><td><b>${escapeHtml(s.name)}</b></td>${lessons.map(l => {
+          const n = s.progress[l.id] || 0;
+          const cls = !l.taskCount ? "" : n === l.taskCount ? "badge--success" : n ? "badge--warning" : "";
+          const glyph = !l.taskCount ? "" : n === l.taskCount ? "✓ " : n ? "◐ " : "○ ";
+          return `<td><button class="badge ${cls} cell-btn" data-student="${s.id}" data-lesson="${l.id}">${glyph}${n}/${l.taskCount}</button></td>`;
+        }).join("")}</tr>`).join("")}</tbody></table></div></div>`
+        : `<div class="empty"><div class="empty__title">No lessons set for this class</div><div class="empty__body">Open a lesson in the editor and tick this class under "Set for these classes".</div><a class="btn btn--primary" href="teacher.html">Go to lessons</a></div>`}`
+      : `<div class="empty"><div class="empty__icon">${icon("users", 22)}</div><div class="empty__title">No students yet</div><div class="empty__body">Share the join code above. Students appear here as soon as they join.</div><button class="btn btn--secondary" id="refresh">↻ Refresh</button></div>`}`;
+
+    document.getElementById("copy").onclick = async () => {
+      const text = `Join our CSGame class!\n1. Go to ${joinUrl}\n2. Enter the class code: ${cls.code}\n3. Type your name and choose a 4-digit PIN (remember it!)`;
+      try { await navigator.clipboard.writeText(text); toast("Instructions copied – paste them into Teams, Classroom or the board", { emoji: "📋" }); }
+      catch { toast("Couldn't copy – the code is " + cls.code, { kind: "error" }); }
+    };
+    document.getElementById("refresh")?.addEventListener("click", load);
+    document.getElementById("rename").onclick = async () => {
+      const res = await openModal({
+        title: "Rename class",
+        body: `<label class="field"><span class="field__label">Class name</span><input class="input" name="name" required maxlength="60" value="${escapeHtml(cls.name)}"></label>`,
+        actions: [{ label: "Cancel", value: null }, { label: "Save", primary: true, onClick: f => Api.call("PATCH", `/api/classes/${cls.id}`, { name: f.name.value }) }],
+      });
+      if (res) load();
+    };
+    document.getElementById("delete").onclick = async () => {
+      if (!await confirmDialog(`Delete ${escapeHtml(cls.name)}?`, "All students in this class, and their progress, will be removed. Your lessons are kept. This can't be undone.", "Delete class")) return;
+      await Api.call("DELETE", `/api/classes/${cls.id}`);
+      location.href = "teacher.html";
+    };
+    root.querySelectorAll("[data-pin]").forEach(b => b.onclick = async () => {
+      const s = students.find(x => x.id === b.dataset.pin);
+      const res = await openModal({
+        title: `Reset ${escapeHtml(s.name)}'s PIN`,
+        sub: "Tell them the new PIN. They'll be signed out and can sign back in with it.",
+        body: `<label class="field"><span class="field__label">New 4-digit PIN</span><input class="input t-mono" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required value="${String(randInt(0, 9999)).padStart(4, "0")}"></label>`,
+        actions: [{ label: "Cancel", value: null }, { label: "Reset PIN", primary: true, onClick: async f => { await Api.call("POST", `/api/classes/${cls.id}/students/${s.id}/pin`, { pin: f.pin.value }); return f.pin.value; } }],
+      });
+      if (res) toast(`${escapeHtml(s.name)}'s new PIN is <b>${res}</b>`, { emoji: "🔑", ms: 8000 });
+    });
+    root.querySelectorAll("[data-remove]").forEach(b => b.onclick = async () => {
+      const s = students.find(x => x.id === b.dataset.remove);
+      if (!await confirmDialog(`Remove ${escapeHtml(s.name)}?`, "Their progress in this class will be deleted.", "Remove")) return;
+      await Api.call("DELETE", `/api/classes/${cls.id}/students/${s.id}`);
+      load();
+    });
+    root.querySelectorAll("[data-student]").forEach(b => b.onclick = () => showWork(b.dataset.student, b.dataset.lesson));
+  }
+
+  async function showWork(studentId, lessonId) {
+    let work;
+    try { work = await Api.call("GET", `/api/classes/${encodeURIComponent(classId)}/students/${studentId}/lessons/${lessonId}`); }
+    catch (err) { toast(escapeHtml(err.message), { kind: "error" }); return; }
+    const byId = Object.fromEntries(work.progress.map(p => [p.sectionId, p]));
+    let n = 0;
+    const body = work.lesson.sections.map(s => {
+      const p = byId[s.id];
+      const status = !p ? '<span class="badge">○ Not tried</span>' : p.passed ? '<span class="badge badge--success">✓ Passed</span>' : '<span class="badge badge--danger">✗ Not yet</span>';
+      const tries = p ? `<span class="muted t-footnote">${p.attempts} attempt${p.attempts === 1 ? "" : "s"} · ${timeAgo(p.updatedAt)}</span>` : "";
+      if (s.type === "question") {
+        return `<div class="item" style="display:block"><div class="hstack"><b>❓ ${escapeHtml(s.question)}</b><span class="spacer"></span>${status}</div>
+          ${p ? `<div class="mt-1 t-callout">Answered: <b>${escapeHtml(s.options[p.choice] ?? "?")}</b> ${tries}</div>` : ""}</div>`;
+      }
+      n++;
+      return `<div class="item" style="display:block"><div class="hstack"><b>🧩 Task ${n}: ${escapeHtml(s.title || "")}</b><span class="spacer"></span>${tries}${status}</div>
+        ${p?.code ? `<pre class="code mt-1">${highlightPython(p.code)}</pre>` : ""}</div>`;
+    }).join("");
+    openModal({
+      title: `${escapeHtml(work.student.name)} · ${escapeHtml(work.lesson.title)}`,
+      body: `<div class="item-stack">${body || '<p class="muted">This lesson has no tasks.</p>'}</div>`,
+      actions: [{ label: "Close", primary: true, value: true }],
+      onOpen: f => f.classList.add("wide"),
+    });
+  }
+
+  load();
+</script>
+</body>
+</html>
