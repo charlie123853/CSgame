@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const app = require("./app");
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 1000;
 const server = http.createServer(app);
 
 if (require.main === module) {
