@@ -1,25 +1,30 @@
-// End-to-end tests of the HTTP API against a server on a random port with a temp database.
+// End-to-end tests of the HTTP API against a server on a random port with a throwaway database.
 "use strict";
 
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
+const { skip, useTestDatabase } = require("./helpers/database");
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "csgame-test-"));
-process.env.DATA_DIR = dataDir;
+if (skip) {
+  test("API tests", { skip }, () => {});
+  return;
+}
+
 process.env.TEACHER_SIGNUP_CODE = "letmein";
 const { server } = require("../server.js");
+const db = require("../lib/db");
 
-let base;
+let base, dropDatabase;
 before(async () => {
+  dropDatabase = await useTestDatabase();
+  await db.connect();
   await new Promise(resolve => server.listen(0, resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
-after(() => {
+after(async () => {
   server.close();
-  fs.rmSync(dataDir, { recursive: true, force: true });
+  await db.close();
+  await dropDatabase();
 });
 
 // A tiny cookie-keeping client, one per simulated browser.
@@ -317,10 +322,12 @@ test("cross-site writes and non-JSON bodies are rejected", async () => {
   assert.equal(res.status, 415);
 });
 
-test("data is persisted to disk", async () => {
-  await new Promise(r => setTimeout(r, 100));
-  const saved = JSON.parse(fs.readFileSync(path.join(dataDir, "db.json"), "utf8"));
-  assert.equal(saved.teachers.length, 2);
-  assert.ok(saved.teachers.every(t => t.passwordHash.startsWith("scrypt$")));
-  assert.ok(!JSON.stringify(saved).includes("password123"));
+test("data is stored in the database, with passwords hashed", async () => {
+  const teachers = await db.query("SELECT * FROM teachers");
+  assert.equal(teachers.length, 2);
+  const students = await db.query("SELECT * FROM students");
+  assert.ok(students.length > 0);
+  assert.ok([...teachers, ...students].every(r => r.password_hash.startsWith("scrypt$")));
+  const dump = JSON.stringify([teachers, students, await db.query("SELECT * FROM sessions")]);
+  assert.ok(!dump.includes("password123"));
 });

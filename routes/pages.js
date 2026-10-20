@@ -1,5 +1,5 @@
-// Page routes, rendered with EJS. Data that lives on the server (classes, lessons,
-// progress, leaderboards) is rendered here; each player's XP and scores live in their browser.
+// Page routes, rendered with EJS. Data that lives in the database (classes, lessons, progress,
+// leaderboards) is rendered here; the browser keeps a copy of each player's XP and scores.
 "use strict";
 
 const express = require("express");
@@ -16,6 +16,8 @@ const router = express.Router();
 const isTeacher = req => req.user?.role === "teacher";
 const isStudent = req => req.user?.role === "student";
 const taskCount = lesson => lesson.sections.filter(s => s.type === "exercise" || s.type === "question").length;
+// Lets a page handler be async: anything it throws goes to the error page.
+const page = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
 // Only allow redirects back to a page on this site.
 const safeNext = value => (typeof value === "string" && /^\/(?!\/)[\w\-./?=&%]*$/.test(value) ? value : "/");
 
@@ -35,13 +37,13 @@ for (const game of GAMES) {
 }
 
 // --- Python ------------------------------------------------------------------
-router.get("/learn", (req, res) => {
-  const classLessons = isStudent(req) ? m.studentLessons(req.user.student) : null;
+router.get("/learn", page(async (req, res) => {
+  const classLessons = isStudent(req) ? await m.studentLessons(req.user.student) : null;
   res.render("learn/index", {
     title: "Python Lessons – CSGame", active: "learn", templates: LESSON_TEMPLATES, classLessons, taskCount,
     classes: isStudent(req) ? req.user.classes : [],
   });
-});
+}));
 
 router.get("/learn/:slug", (req, res, next) => {
   const index = LESSON_TEMPLATES.findIndex(t => t.slug === req.params.slug);
@@ -56,21 +58,19 @@ router.get("/learn/:slug", (req, res, next) => {
   });
 });
 
-router.get("/lessons/:id", (req, res, next) => {
+router.get("/lessons/:id", page(async (req, res) => {
   if (!isStudent(req)) return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
-  try {
-    const student = req.user.student;
-    const lesson = m.assignedLesson(student, req.params.id);
-    const view = m.lessonForStudent(lesson);
-    res.render("learn/lesson", {
-      title: `${lesson.title} – CSGame`, active: "learn", lesson: view,
-      eyebrow: `Set by ${view.teacher || "your teacher"}${lesson.spec ? " · Spec " + lesson.spec : ""}`,
-      crumbs: [{ href: "/learn", label: "Python lessons" }],
-      next: null,
-      pageData: { mode: "class", lesson: view, progress: m.studentProgress(student, lesson) },
-    });
-  } catch (err) { next(err); }
-});
+  const student = req.user.student;
+  const lesson = await m.assignedLesson(student, req.params.id);
+  const view = m.lessonForStudent(lesson);
+  res.render("learn/lesson", {
+    title: `${lesson.title} – CSGame`, active: "learn", lesson: view,
+    eyebrow: `Set by ${view.teacher || "your teacher"}${lesson.spec ? " · Spec " + lesson.spec : ""}`,
+    crumbs: [{ href: "/learn", label: "Python lessons" }],
+    next: null,
+    pageData: { mode: "class", lesson: view, progress: await m.studentProgress(student, lesson) },
+  });
+}));
 
 router.get("/playground", (req, res) => res.render("playground", { title: "Python Playground – CSGame", active: "playground" }));
 
@@ -92,22 +92,14 @@ router.get("/signup", (req, res) => {
   res.render("account/signup", { title: "Create an account – CSGame", active: "login", next: safeNext(req.query.next), classCode: String(req.query.class || "").slice(0, 12) });
 });
 
-router.get("/leaderboard", (req, res, next) => {
-  try {
-    let board = null, classes = null;
-    if (isStudent(req)) {
-      classes = req.user.classes;
-      const chosen = classes.find(c => c.id === req.query.class) || classes[0];
-      if (chosen) board = m.leaderboard(chosen.id);
-    }
-    else if (isTeacher(req)) {
-      classes = m.teacherClasses(req.user.teacher);
-      const chosen = classes.find(c => c.id === req.query.class) || classes[0];
-      if (chosen) board = m.leaderboard(chosen.id);
-    }
-    res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, meId: isStudent(req) ? req.user.student.id : null });
-  } catch (err) { next(err); }
-});
+router.get("/leaderboard", page(async (req, res) => {
+  let board = null, classes = null;
+  if (isStudent(req)) classes = req.user.classes;
+  else if (isTeacher(req)) classes = await m.teacherClasses(req.user.teacher);
+  const chosen = classes && (classes.find(c => c.id === req.query.class) || classes[0]);
+  if (chosen) board = await m.leaderboard(chosen.id);
+  res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, meId: isStudent(req) ? req.user.student.id : null });
+}));
 
 router.get("/spec", (req, res) => res.render("spec", {
   title: "Spec Map – CSGame", active: "spec", spec: SPEC, topics: TOPICS,
@@ -118,7 +110,7 @@ router.get("/spec", (req, res) => res.render("spec", {
 }));
 
 // --- Teachers ----------------------------------------------------------------
-router.get("/teacher", (req, res) => {
+router.get("/teacher", page(async (req, res) => {
   if (!isTeacher(req)) {
     return res.render("teacher/auth", {
       title: "Teacher Login – CSGame", active: "teacher",
@@ -126,56 +118,50 @@ router.get("/teacher", (req, res) => {
     });
   }
   const teacher = req.user.teacher;
-  const classes = m.teacherClasses(teacher);
+  const classes = await m.teacherClasses(teacher);
   res.render("teacher/dashboard", {
     title: "Teacher Dashboard – CSGame", active: "teacher", teacher, classes,
-    lessons: m.teacherLessons(teacher), templates: LESSON_TEMPLATES, teacherCode: teacherCode(),
+    lessons: await m.teacherLessons(teacher), templates: LESSON_TEMPLATES, teacherCode: teacherCode(),
     className: id => classes.find(c => c.id === id)?.name,
   });
-});
+}));
 
 const teacherOnly = (req, res, next) => (isTeacher(req) ? next() : res.redirect("/teacher"));
 
-router.get("/teacher/classes/:id", teacherOnly, (req, res, next) => {
-  try {
-    const teacher = req.user.teacher;
-    const detail = m.classDetail(teacher, m.ownClass(teacher, req.params.id));
-    const total = detail.lessons.reduce((n, l) => n + l.taskCount, 0);
-    const pct = s => total ? Math.round(detail.lessons.reduce((n, l) => n + (s.progress[l.id] || 0), 0) / total * 100) : 0;
-    res.render("teacher/class", {
-      title: `${detail.class.name} – CSGame`, active: "teacher", ...detail, pct,
-      average: detail.students.length ? Math.round(detail.students.reduce((n, s) => n + pct(s), 0) / detail.students.length) : 0,
-      signupUrl: `${req.protocol}://${req.get("host")}/signup?class=${detail.class.code}`,
-      byName: detail.students.slice().sort((a, b) => a.name.localeCompare(b.name)),
-      byXp: detail.students.slice().sort((a, b) => b.xp - a.xp),
-      pageData: { classId: detail.class.id, code: detail.class.code, name: detail.class.name, origin: `${req.protocol}://${req.get("host")}` },
-    });
-  } catch (err) { next(err); }
-});
+router.get("/teacher/classes/:id", teacherOnly, page(async (req, res) => {
+  const teacher = req.user.teacher;
+  const detail = await m.classDetail(teacher, await m.ownClass(teacher, req.params.id));
+  const total = detail.lessons.reduce((n, l) => n + l.taskCount, 0);
+  const pct = s => total ? Math.round(detail.lessons.reduce((n, l) => n + (s.progress[l.id] || 0), 0) / total * 100) : 0;
+  res.render("teacher/class", {
+    title: `${detail.class.name} – CSGame`, active: "teacher", ...detail, pct,
+    average: detail.students.length ? Math.round(detail.students.reduce((n, s) => n + pct(s), 0) / detail.students.length) : 0,
+    signupUrl: `${req.protocol}://${req.get("host")}/signup?class=${detail.class.code}`,
+    byName: detail.students.slice().sort((a, b) => a.name.localeCompare(b.name)),
+    byXp: detail.students.slice().sort((a, b) => b.xp - a.xp),
+    pageData: { classId: detail.class.id, code: detail.class.code, name: detail.class.name, origin: `${req.protocol}://${req.get("host")}` },
+  });
+}));
 
-router.get("/teacher/lessons/:id", teacherOnly, (req, res, next) => {
-  try {
-    const teacher = req.user.teacher;
-    const lesson = m.ownLesson(teacher, req.params.id);
-    res.render("teacher/lesson", {
-      title: `Edit: ${lesson.title} – CSGame`, active: "teacher", lesson,
-      pageData: { lesson, classes: m.teacherClasses(teacher), topics: TOPICS },
-    });
-  } catch (err) { next(err); }
-});
+router.get("/teacher/lessons/:id", teacherOnly, page(async (req, res) => {
+  const teacher = req.user.teacher;
+  const lesson = await m.ownLesson(teacher, req.params.id);
+  res.render("teacher/lesson", {
+    title: `Edit: ${lesson.title} – CSGame`, active: "teacher", lesson,
+    pageData: { lesson, classes: await m.teacherClasses(teacher), topics: TOPICS },
+  });
+}));
 
-router.get("/teacher/lessons/:id/preview", teacherOnly, (req, res, next) => {
-  try {
-    const lesson = m.ownLesson(req.user.teacher, req.params.id);
-    res.render("learn/lesson", {
-      title: `Preview: ${lesson.title} – CSGame`, active: "teacher", lesson,
-      eyebrow: "Teacher preview",
-      crumbs: [{ href: "/teacher", label: "Teacher dashboard" }, { href: `/teacher/lessons/${lesson.id}`, label: "Edit lesson" }],
-      next: null, preview: true,
-      pageData: { mode: "preview", lesson },
-    });
-  } catch (err) { next(err); }
-});
+router.get("/teacher/lessons/:id/preview", teacherOnly, page(async (req, res) => {
+  const lesson = await m.ownLesson(req.user.teacher, req.params.id);
+  res.render("learn/lesson", {
+    title: `Preview: ${lesson.title} – CSGame`, active: "teacher", lesson,
+    eyebrow: "Teacher preview",
+    crumbs: [{ href: "/teacher", label: "Teacher dashboard" }, { href: `/teacher/lessons/${lesson.id}`, label: "Edit lesson" }],
+    next: null, preview: true,
+    pageData: { mode: "preview", lesson },
+  });
+}));
 
 // --- Old .html addresses ------------------------------------------------------
 const OLD_PAGES = new Set(["learn", "playground", "leaderboard", "profile", "teacher", "spec", ...GAMES.map(g => g.id)]);

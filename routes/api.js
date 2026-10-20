@@ -3,9 +3,10 @@
 
 const crypto = require("node:crypto");
 const express = require("express");
-const { db, save } = require("../lib/store");
+const db = require("../lib/db");
 const { HttpError, hashSecret, verifySecret, rateLimit, str, text } = require("../lib/security");
-const { startSession, endSession, requireTeacher, requireStudent } = require("../lib/sessions");
+const { startSession, endSession, endStudentSessions, requireTeacher, requireStudent } = require("../lib/sessions");
+const { TEACHER_COLUMNS, STUDENT_COLUMNS, teacherRow, studentRow, classRow, progressRow } = require("../lib/rows");
 const m = require("../lib/model");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
 const { mergeProfiles, mergeLessons } = require("../public/js/progress-merge.js");
@@ -45,6 +46,9 @@ router.get("/me", handle(req => {
   return { role: "student", user: m.studentView(u.student), classes: u.classes.map(c => ({ id: c.id, name: c.name })) };
 }));
 
+// Two people taking the same email or username at the same moment is a 409, not a crash.
+const duplicateIs409 = message => err => { throw err.code === "ER_DUP_ENTRY" ? new HttpError(409, message) : err; };
+
 router.post("/teacher/register", handle(async (req, res) => {
   rateLimit("register:" + clientIp(req), 10, 60 * 60 * 1000);
   const b = req.body;
@@ -54,28 +58,34 @@ router.post("/teacher/register", handle(async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "Enter a valid email address.");
   if (typeof b.password !== "string" || b.password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.");
   if (b.password.length > 200) throw new HttpError(400, "Password is too long.");
-  if (db.teachers.some(t => t.email === email)) throw new HttpError(409, "An account with that email already exists. Try logging in.");
+  const taken = "An account with that email already exists. Try logging in.";
+  if (await db.one("SELECT 1 FROM teachers WHERE email = ?", [email])) throw new HttpError(409, taken);
   const teacher = { id: m.newId(), name, email, passwordHash: await hashSecret(b.password), createdAt: Date.now() };
-  db.teachers.push(teacher);
-  startSession(req, res, "teacher", teacher.id);
-  await save();
+  await db.query("INSERT INTO teachers (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+    [teacher.id, teacher.name, teacher.email, teacher.passwordHash, teacher.createdAt]).catch(duplicateIs409(taken));
+  await startSession(req, res, "teacher", teacher.id);
   return { role: "teacher", user: m.teacherView(teacher) };
 }));
+
+const findTeacher = async email => {
+  const row = await db.one(`SELECT ${TEACHER_COLUMNS} FROM teachers WHERE email = ?`, [email]);
+  return row && teacherRow(row);
+};
 
 router.post("/teacher/login", handle(async (req, res) => {
   const email = str(req.body.email, { max: 120, field: "Email" }).toLowerCase();
   rateLimit("login-ip:" + clientIp(req), 30, 15 * 60 * 1000);
   rateLimit("login:" + email, 10, 15 * 60 * 1000);
-  const teacher = db.teachers.find(t => t.email === email);
+  const teacher = await findTeacher(email);
   const ok = teacher && typeof req.body.password === "string" && await verifySecret(req.body.password, teacher.passwordHash);
   if (!ok) throw new HttpError(401, "Incorrect email or password.");
-  startSession(req, res, "teacher", teacher.id);
-  await save();
+  await startSession(req, res, "teacher", teacher.id);
   return { role: "teacher", user: m.teacherView(teacher) };
 }));
 
 // --- Accounts (students and other players) ------------------------------------
 const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,19}$/;
+const CLASS_SIZE = 200;
 
 function checkPassword(password) {
   if (typeof password !== "string" || password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.");
@@ -83,18 +93,24 @@ function checkPassword(password) {
   return password;
 }
 
-function findClassByCode(code) {
+async function findClassByCode(code) {
   const clean = str(code, { min: 1, max: 12, field: "Class code" }).toUpperCase().replace(/\s/g, "");
-  const cls = db.classes.find(c => c.code === clean);
-  if (!cls) throw new HttpError(404, "No class has that code. Check it with your teacher.");
-  return cls;
+  const row = await db.one("SELECT * FROM classes WHERE code = ?", [clean]);
+  if (!row) throw new HttpError(404, "No class has that code. Check it with your teacher.");
+  return classRow(row);
 }
 
-function joinClass(student, cls) {
+async function checkRoom(cls) {
+  const { n } = await db.one("SELECT COUNT(*) AS n FROM class_members WHERE class_id = ?", [cls.id]);
+  if (n >= CLASS_SIZE) throw new HttpError(400, "This class is full.");
+}
+
+// Returns false if they were already in the class.
+async function joinClass(student, cls) {
   if (m.inClass(student, cls.id)) return false;
-  if (db.students.filter(s => m.inClass(s, cls.id)).length >= 200) throw new HttpError(400, "This class is full.");
-  student.classIds = [...(student.classIds || []), cls.id];
-  return true;
+  await checkRoom(cls);
+  const result = await db.query("INSERT IGNORE INTO class_members (class_id, student_id, joined_at) VALUES (?, ?, ?)", [cls.id, student.id, Date.now()]);
+  return result.affectedRows > 0;
 }
 
 router.post("/account/register", handle(async (req, res) => {
@@ -104,13 +120,18 @@ router.post("/account/register", handle(async (req, res) => {
   const username = str(b.username, { min: 3, max: 20, field: "Username" }).toLowerCase();
   if (!USERNAME_RE.test(username)) throw new HttpError(400, "Usernames are 3–20 letters or numbers (you can also use . _ and -), starting with a letter or number.");
   checkPassword(b.password);
-  if (db.students.some(s => s.username === username)) throw new HttpError(409, "That username is taken – try adding a number.");
-  const cls = b.classCode ? findClassByCode(b.classCode) : null;
-  const student = { id: m.newId(), username, name, passwordHash: await hashSecret(b.password), classIds: [], xp: 0, level: 1, avatar: "🙂", createdAt: Date.now(), lastSeen: Date.now() };
-  if (cls) joinClass(student, cls);
-  db.students.push(student);
-  startSession(req, res, "student", student.id);
-  await save();
+  const taken = "That username is taken – try adding a number.";
+  if (await db.one("SELECT 1 FROM students WHERE username = ?", [username])) throw new HttpError(409, taken);
+  const cls = b.classCode ? await findClassByCode(b.classCode) : null;
+  if (cls) await checkRoom(cls);
+  const now = Date.now();
+  const student = { id: m.newId(), username, name, passwordHash: await hashSecret(b.password), xp: 0, level: 1, avatar: "🙂", createdAt: now, lastSeen: now };
+  await db.transaction(async tx => {
+    await tx.query("INSERT INTO students (id, username, name, password_hash, xp, level, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [student.id, username, name, student.passwordHash, 0, 1, student.avatar, now, now]);
+    if (cls) await tx.query("INSERT INTO class_members (class_id, student_id, joined_at) VALUES (?, ?, ?)", [cls.id, student.id, now]);
+  }).catch(duplicateIs409(taken));
+  await startSession(req, res, "student", student.id);
   return { role: "student", user: m.studentView(student), classes: cls ? [{ id: cls.id, name: cls.name }] : [] };
 }));
 
@@ -121,17 +142,16 @@ router.post("/account/login", handle(async (req, res) => {
   rateLimit("login:" + login, 10, 15 * 60 * 1000);
   const password = typeof req.body.password === "string" ? req.body.password : "";
   if (login.includes("@")) {
-    const teacher = db.teachers.find(t => t.email === login);
+    const teacher = await findTeacher(login);
     if (!teacher || !await verifySecret(password, teacher.passwordHash)) throw new HttpError(401, "Incorrect email or password.");
-    startSession(req, res, "teacher", teacher.id);
-    await save();
+    await startSession(req, res, "teacher", teacher.id);
     return { role: "teacher", user: m.teacherView(teacher) };
   }
-  const student = db.students.find(s => s.username === login);
+  const row = await db.one(`SELECT ${STUDENT_COLUMNS} FROM students WHERE username = ?`, [login]);
+  const student = row && studentRow(row);
   if (!student || !await verifySecret(password, student.passwordHash)) throw new HttpError(401, "Incorrect username or password. If you've forgotten your password, your teacher can reset it.");
-  startSession(req, res, "student", student.id);
-  student.lastSeen = Date.now();
-  await save();
+  await startSession(req, res, "student", student.id);
+  await db.query("UPDATE students SET last_seen = ? WHERE id = ?", [Date.now(), student.id]);
   return { role: "student", user: m.studentView(student) };
 }));
 
@@ -140,8 +160,8 @@ router.post("/account/password", handle(async req => {
   const account = isTeacher ? requireTeacher(req) : requireStudent(req);
   rateLimit("password:" + account.id, 10, 15 * 60 * 1000);
   if (!await verifySecret(String(req.body.current ?? ""), account.passwordHash)) throw new HttpError(401, "Your current password isn't right.");
-  account.passwordHash = await hashSecret(checkPassword(req.body.password));
-  await save();
+  const hash = await hashSecret(checkPassword(req.body.password));
+  await db.query(`UPDATE ${isTeacher ? "teachers" : "students"} SET password_hash = ? WHERE id = ?`, [hash, account.id]);
   return { ok: true };
 }));
 
@@ -160,24 +180,29 @@ router.put("/account/progress", handle(async req => {
     if (value !== undefined && value !== null && (typeof value !== "object" || Array.isArray(value))) throw new HttpError(400, `${label} must be an object.`);
     if (value && JSON.stringify(value).length > MAX_BLOB) throw new HttpError(413, `${label} is too big.`);
   }
-  if (profile) {
-    const { owner, ...clean } = profile;
-    student.profile = reset ? clean : mergeProfiles(student.profile, clean);
-    student.xp = Math.max(0, Math.min(10_000_000, Math.round(Number(student.profile.xp) || 0)));
-    student.level = m.levelOf(student.xp);
-    if (typeof student.profile.avatar === "string" && student.profile.avatar.length <= 8) student.avatar = student.profile.avatar;
-    if (typeof student.profile.name === "string" && student.profile.name.trim() && !student.profile.name.startsWith("Player ")) {
-      student.name = student.profile.name.trim().replace(/\s+/g, " ").slice(0, 30);
+  // Locking the row means two devices saving at once are merged one after the other.
+  return db.transaction(async tx => {
+    const row = await tx.one("SELECT name, xp, level, avatar, profile, lessons FROM students WHERE id = ? FOR UPDATE", [student.id]);
+    const s = { name: row.name, xp: row.xp, level: row.level, avatar: row.avatar, profile: db.json(row.profile), lessons: db.json(row.lessons) };
+    if (profile) {
+      const { owner, ...clean } = profile;
+      s.profile = reset ? clean : mergeProfiles(s.profile, clean);
+      s.xp = Math.max(0, Math.min(10_000_000, Math.round(Number(s.profile.xp) || 0)));
+      s.level = m.levelOf(s.xp);
+      if (typeof s.profile.avatar === "string" && s.profile.avatar.length <= 8) s.avatar = s.profile.avatar;
+      if (typeof s.profile.name === "string" && s.profile.name.trim() && !s.profile.name.startsWith("Player ")) {
+        s.name = s.profile.name.trim().replace(/\s+/g, " ").slice(0, 30);
+      }
     }
-  }
-  if (lessons) student.lessons = reset ? lessons : mergeLessons(student.lessons, lessons);
-  await save();
-  return { profile: student.profile || null, lessons: student.lessons || null };
+    if (lessons) s.lessons = reset ? lessons : mergeLessons(s.lessons, lessons);
+    await tx.query("UPDATE students SET name = ?, xp = ?, level = ?, avatar = ?, profile = ?, lessons = ? WHERE id = ?",
+      [s.name, s.xp, s.level, s.avatar, s.profile ? JSON.stringify(s.profile) : null, s.lessons ? JSON.stringify(s.lessons) : null, student.id]);
+    return { profile: s.profile || null, lessons: s.lessons || null };
+  });
 }));
 
 router.post("/logout", handle(async (req, res) => {
-  endSession(req, res);
-  await save();
+  await endSession(req, res);
   return { ok: true };
 }));
 
@@ -186,112 +211,112 @@ router.get("/classes", handle(req => m.teacherClasses(requireTeacher(req))));
 
 router.post("/classes", handle(async req => {
   const teacher = requireTeacher(req);
-  if (db.classes.filter(c => c.teacherId === teacher.id).length >= 50) throw new HttpError(400, "You can have at most 50 classes.");
-  const codes = new Set(db.classes.map(c => c.code));
+  const name = str(req.body.name, { min: 1, max: 60, field: "Class name" });
+  const { n } = await db.one("SELECT COUNT(*) AS n FROM classes WHERE teacher_id = ?", [teacher.id]);
+  if (n >= 50) throw new HttpError(400, "You can have at most 50 classes.");
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code;
-  do code = Array.from({ length: 6 }, () => alphabet[crypto.randomInt(alphabet.length)]).join("");
-  while (codes.has(code));
-  const cls = { id: m.newId(), teacherId: teacher.id, name: str(req.body.name, { min: 1, max: 60, field: "Class name" }), code, createdAt: Date.now() };
-  db.classes.push(cls);
-  await save();
+  const cls = { id: m.newId(), teacherId: teacher.id, name, code: "", createdAt: Date.now() };
+  // Codes are unique; on the rare clash, pick another.
+  for (let attempt = 1; ; attempt++) {
+    cls.code = Array.from({ length: 6 }, () => alphabet[crypto.randomInt(alphabet.length)]).join("");
+    try {
+      await db.query("INSERT INTO classes (id, teacher_id, name, code, created_at) VALUES (?, ?, ?, ?, ?)", [cls.id, cls.teacherId, cls.name, cls.code, cls.createdAt]);
+      break;
+    } catch (err) {
+      if (err.code !== "ER_DUP_ENTRY" || attempt >= 5) throw err;
+    }
+  }
   return { ...m.classView(cls), studentCount: 0, lessonCount: 0 };
 }));
 
-router.get("/classes/:id", handle(req => {
+router.get("/classes/:id", handle(async req => {
   const teacher = requireTeacher(req);
-  return m.classDetail(teacher, m.ownClass(teacher, req.params.id));
+  return m.classDetail(teacher, await m.ownClass(teacher, req.params.id));
 }));
 
 router.patch("/classes/:id", handle(async req => {
-  const cls = m.ownClass(requireTeacher(req), req.params.id);
+  const cls = await m.ownClass(requireTeacher(req), req.params.id);
   cls.name = str(req.body.name, { min: 1, max: 60, field: "Class name" });
-  await save();
+  await db.query("UPDATE classes SET name = ? WHERE id = ?", [cls.name, cls.id]);
   return m.classView(cls);
 }));
 
+// Students keep their accounts and progress and lessons are kept; the database removes the
+// memberships and lesson assignments along with the class.
 router.delete("/classes/:id", handle(async req => {
-  const cls = m.ownClass(requireTeacher(req), req.params.id);
-  db.classes = db.classes.filter(c => c !== cls);
-  // Students keep their accounts and progress; they just leave the class.
-  for (const s of db.students) s.classIds = (s.classIds || []).filter(c => c !== cls.id);
-  for (const l of db.lessons) l.classIds = l.classIds.filter(c => c !== cls.id);
-  await save();
+  const cls = await m.ownClass(requireTeacher(req), req.params.id);
+  await db.query("DELETE FROM classes WHERE id = ?", [cls.id]);
   return { ok: true };
 }));
 
-function classStudent(req) {
-  const cls = m.ownClass(requireTeacher(req), req.params.id);
-  const student = db.students.find(s => s.id === req.params.sid && m.inClass(s, cls.id));
-  if (!student) throw new HttpError(404, "Student not found.");
-  return student;
+async function classStudent(req) {
+  const cls = await m.ownClass(requireTeacher(req), req.params.id);
+  const row = await db.one(`SELECT ${STUDENT_COLUMNS} FROM students JOIN class_members m ON m.student_id = students.id WHERE students.id = ? AND m.class_id = ?`,
+    [req.params.sid, cls.id]);
+  if (!row) throw new HttpError(404, "Student not found.");
+  return studentRow(row);
 }
 
 // A teacher can set a new password for a student in their class who has forgotten theirs.
 router.post("/classes/:id/students/:sid/password", handle(async req => {
-  const student = classStudent(req);
-  student.passwordHash = await hashSecret(checkPassword(req.body.password));
-  db.sessions = db.sessions.filter(s => !(s.role === "student" && s.userId === student.id));
-  await save();
+  const student = await classStudent(req);
+  const hash = await hashSecret(checkPassword(req.body.password));
+  await db.query("UPDATE students SET password_hash = ? WHERE id = ?", [hash, student.id]);
+  await endStudentSessions(student.id);
   return { ok: true };
 }));
 
 // Removes a student from the class. Their account and progress stay.
 router.delete("/classes/:id/students/:sid", handle(async req => {
-  const student = classStudent(req);
-  student.classIds = student.classIds.filter(c => c !== req.params.id);
-  await save();
+  const student = await classStudent(req);
+  await db.query("DELETE FROM class_members WHERE class_id = ? AND student_id = ?", [req.params.id, student.id]);
   return { ok: true };
 }));
 
-router.get("/classes/:id/students/:sid/lessons/:lid", handle(req => {
-  const student = classStudent(req);
-  const lesson = m.ownLesson(req.user.teacher, req.params.lid);
+router.get("/classes/:id/students/:sid/lessons/:lid", handle(async req => {
+  const student = await classStudent(req);
+  const lesson = await m.ownLesson(req.user.teacher, req.params.lid);
+  const rows = await db.query("SELECT * FROM progress WHERE student_id = ? AND lesson_id = ?", [student.id, lesson.id]);
   return {
     student: m.studentView(student),
     lesson: { id: lesson.id, title: lesson.title, sections: m.exercisesOf(lesson) },
-    progress: db.progress.filter(p => p.studentId === student.id && p.lessonId === lesson.id),
+    progress: rows.map(progressRow),
   };
 }));
 
 // --- Lessons (teacher) -------------------------------------------------------
 router.get("/lessons", handle(req => m.teacherLessons(requireTeacher(req))));
 
-router.post("/lessons", handle(async req => {
-  const teacher = requireTeacher(req);
-  if (db.lessons.filter(l => l.teacherId === teacher.id).length >= 300) throw new HttpError(400, "You can have at most 300 lessons.");
-  const lesson = { id: m.newId(), teacherId: teacher.id, ...m.sanitizeLesson(req.body, teacher), createdAt: Date.now(), updatedAt: Date.now() };
-  db.lessons.push(lesson);
-  await save();
-  return lesson;
-}));
+async function createLesson(teacher, input) {
+  const { n } = await db.one("SELECT COUNT(*) AS n FROM lessons WHERE teacher_id = ?", [teacher.id]);
+  if (n >= 300) throw new HttpError(400, "You can have at most 300 lessons.");
+  const lesson = { id: m.newId(), teacherId: teacher.id, ...await m.sanitizeLesson(input, teacher), createdAt: Date.now(), updatedAt: Date.now() };
+  return m.writeLesson(lesson, { isNew: true });
+}
+
+router.post("/lessons", handle(async req => createLesson(requireTeacher(req), req.body)));
 
 // Copies one of the starter lessons into the teacher's account.
 router.post("/lessons/from-template", handle(async req => {
   const teacher = requireTeacher(req);
   const template = LESSON_TEMPLATES.find(t => t.slug === req.body.slug);
   if (!template) throw new HttpError(404, "Template not found.");
-  const lesson = { id: m.newId(), teacherId: teacher.id, ...m.sanitizeLesson({ ...structuredClone(template), published: false, classIds: [] }, teacher), createdAt: Date.now(), updatedAt: Date.now() };
-  db.lessons.push(lesson);
-  await save();
-  return lesson;
+  return createLesson(teacher, { ...structuredClone(template), published: false, classIds: [] });
 }));
 
 router.get("/lessons/:id", handle(req => m.ownLesson(requireTeacher(req), req.params.id)));
 
 router.put("/lessons/:id", handle(async req => {
   const teacher = requireTeacher(req);
-  const lesson = m.ownLesson(teacher, req.params.id);
-  Object.assign(lesson, m.sanitizeLesson(req.body, teacher), { updatedAt: Date.now() });
-  await save();
-  return lesson;
+  const lesson = await m.ownLesson(teacher, req.params.id);
+  Object.assign(lesson, await m.sanitizeLesson(req.body, teacher), { updatedAt: Date.now() });
+  return m.writeLesson(lesson, { isNew: false });
 }));
 
+// The database removes the lesson's progress and class assignments with it.
 router.delete("/lessons/:id", handle(async req => {
-  const lesson = m.ownLesson(requireTeacher(req), req.params.id);
-  db.lessons = db.lessons.filter(l => l !== lesson);
-  db.progress = db.progress.filter(p => p.lessonId !== lesson.id);
-  await save();
+  const lesson = await m.ownLesson(requireTeacher(req), req.params.id);
+  await db.query("DELETE FROM lessons WHERE id = ?", [lesson.id]);
   return { ok: true };
 }));
 
@@ -299,37 +324,36 @@ router.delete("/lessons/:id", handle(async req => {
 router.post("/student/join", handle(async req => {
   const student = requireStudent(req);
   rateLimit("join:" + student.id, 20, 15 * 60 * 1000);
-  const cls = findClassByCode(req.body.code);
-  const joined = joinClass(student, cls);
-  await save();
+  const cls = await findClassByCode(req.body.code);
+  const joined = await joinClass(student, cls);
   return { joined, class: { id: cls.id, name: cls.name } };
 }));
 
 router.post("/student/leave", handle(async req => {
   const student = requireStudent(req);
-  student.classIds = (student.classIds || []).filter(c => c !== req.body.classId);
-  await save();
+  await db.query("DELETE FROM class_members WHERE class_id = ? AND student_id = ?", [String(req.body.classId ?? ""), student.id]);
   return { ok: true };
 }));
 
 router.get("/student/lessons", handle(req => m.studentLessons(requireStudent(req))));
 
-router.get("/student/lessons/:id", handle(req => {
+router.get("/student/lessons/:id", handle(async req => {
   const student = requireStudent(req);
-  const lesson = m.assignedLesson(student, req.params.id);
-  return { lesson: m.lessonForStudent(lesson), progress: m.studentProgress(student, lesson) };
+  const lesson = await m.assignedLesson(student, req.params.id);
+  return { lesson: m.lessonForStudent(lesson), progress: await m.studentProgress(student, lesson) };
 }));
 
 router.post("/student/progress", handle(async req => {
   const student = requireStudent(req);
-  const lesson = m.assignedLesson(student, String(req.body.lessonId || ""));
+  const lesson = await m.assignedLesson(student, String(req.body.lessonId || ""));
   const section = lesson.sections.find(s => s.id === req.body.sectionId);
   if (!section || (section.type !== "exercise" && section.type !== "question")) throw new HttpError(404, "Task not found.");
 
   let passed;
   const entry = { code: undefined, choice: undefined };
   if (section.type === "question") {
-    entry.choice = Number(req.body.choice);
+    const choice = Number(req.body.choice);
+    entry.choice = Number.isInteger(choice) && choice >= 0 && choice < 100 ? choice : null;
     passed = entry.choice === section.answer;
   } else {
     // Tests run in the student's browser; the server records the result.
@@ -337,23 +361,26 @@ router.post("/student/progress", handle(async req => {
     passed = Boolean(req.body.passed);
   }
 
-  let record = db.progress.find(p => p.studentId === student.id && p.lessonId === lesson.id && p.sectionId === section.id);
-  if (!record) {
-    record = { studentId: student.id, lessonId: lesson.id, sectionId: section.id, passed: false, attempts: 0 };
-    db.progress.push(record);
-  }
-  record.attempts++;
-  record.updatedAt = Date.now();
-  // Once a task is passed, a later failing attempt doesn't replace the passing work.
-  if (passed || !record.passed) {
-    record.passed = passed;
-    if (entry.code !== undefined) record.code = entry.code;
-    if (entry.choice !== undefined) record.choice = entry.choice;
-  }
-  const firstPass = passed && !record.passedAt;
-  if (firstPass) record.passedAt = Date.now();
-  await save();
-  const result = { passed: record.passed, firstPass };
+  const key = [student.id, lesson.id, section.id];
+  const now = Date.now();
+  await db.query("INSERT IGNORE INTO progress (student_id, lesson_id, section_id, updated_at) VALUES (?, ?, ?, ?)", [...key, now]);
+  const record = await db.transaction(async tx => {
+    const r = progressRow(await tx.one("SELECT * FROM progress WHERE student_id = ? AND lesson_id = ? AND section_id = ? FOR UPDATE", key));
+    r.attempts++;
+    r.updatedAt = now;
+    // Once a task is passed, a later failing attempt doesn't replace the passing work.
+    if (passed || !r.passed) {
+      r.passed = passed;
+      if (entry.code !== undefined) r.code = entry.code;
+      if (entry.choice !== undefined) r.choice = entry.choice;
+    }
+    r.firstPass = passed && !r.passedAt;
+    if (r.firstPass) r.passedAt = now;
+    await tx.query("UPDATE progress SET passed = ?, attempts = ?, code = ?, choice = ?, passed_at = ?, updated_at = ? WHERE student_id = ? AND lesson_id = ? AND section_id = ?",
+      [r.passed ? 1 : 0, r.attempts, r.code ?? null, r.choice ?? null, r.passedAt ?? null, r.updatedAt, ...key]);
+    return r;
+  });
+  const result = { passed: record.passed, firstPass: record.firstPass };
   if (section.type === "question") {
     result.answer = section.answer;
     result.explanation = section.explanation;
@@ -361,14 +388,14 @@ router.post("/student/progress", handle(async req => {
   return result;
 }));
 
-router.get("/leaderboard", handle(req => {
+router.get("/leaderboard", handle(async req => {
   const classId = String(req.query.classId || "");
   if (req.user?.role === "student") {
-    const ids = req.user.student.classIds || [];
+    const ids = req.user.student.classIds;
     if (!ids.length) throw new HttpError(404, "Join a class to see its leaderboard.");
     return m.leaderboard(ids.includes(classId) ? classId : ids[0]);
   }
-  if (req.user?.role === "teacher") return m.leaderboard(m.ownClass(req.user.teacher, classId).id);
+  if (req.user?.role === "teacher") return m.leaderboard((await m.ownClass(req.user.teacher, classId)).id);
   throw new HttpError(401, "Log in and join a class to see its leaderboard.");
 }));
 

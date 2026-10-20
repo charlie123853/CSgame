@@ -62,16 +62,6 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(loadUser);
-// A signed-in student's saved progress goes into every page (see views/partials/bottom.ejs),
-// so the browser can reconcile it before any page script runs.
-app.use((req, res, next) => {
-  const s = req.user?.role === "student" ? req.user.student : null;
-  res.locals.account = s ? { id: s.id, username: s.username, name: s.name, profile: s.profile || null, lessons: s.lessons || null } : null;
-  next();
-});
-app.use("/api", require("./routes/api"));
-
 // Stamped asset URLs (?v=…) never change, so they can be cached for a year.
 const staticOptions = {
   index: false,
@@ -85,6 +75,16 @@ app.use((req, res, next) => {
 app.use("/pyodide", express.static(PYODIDE_DIR, { ...staticOptions, setHeaders: res => res.setHeader("Cache-Control", "public, max-age=604800") }));
 app.use(express.static(PUBLIC_DIR, staticOptions));
 
+// Static files are served above without touching the database; everything below knows who is signed in.
+app.use(loadUser);
+// A signed-in student's saved progress goes into every page (see views/partials/bottom.ejs),
+// so the browser can reconcile it before any page script runs.
+app.use((req, res, next) => {
+  const s = req.user?.role === "student" ? req.user.student : null;
+  res.locals.account = s ? { id: s.id, username: s.username, name: s.name, profile: s.profile || null, lessons: s.lessons || null } : null;
+  next();
+});
+app.use("/api", require("./routes/api"));
 app.use(require("./routes/pages"));
 
 app.use((req, res) => res.status(404).render("error", { title: "Page not found – CSGame", status: 404, message: "We couldn't find that page." }));
@@ -92,11 +92,9 @@ app.use((req, res) => res.status(404).render("error", { title: "Page not found �
 app.use((err, req, res, next) => {
   if (!(err instanceof HttpError)) console.error(err);
   const status = err instanceof HttpError ? err.status : 500;
-  res.status(status).render("error", {
-    title: status === 404 ? "Not found – CSGame" : "Something went wrong – CSGame",
-    status,
-    message: err instanceof HttpError ? err.message : "Something went wrong on the server.",
-  });
+  const message = err instanceof HttpError ? err.message : "Something went wrong on the server.";
+  if (req.path.startsWith("/api/")) return res.status(status).set("Cache-Control", "no-store").json({ error: message });
+  res.status(status).render("error", { title: status === 404 ? "Not found – CSGame" : "Something went wrong – CSGame", status, message });
 });
 
 module.exports = app;

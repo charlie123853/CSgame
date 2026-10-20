@@ -3,36 +3,30 @@
 
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
+const { skip, useTestDatabase } = require("./helpers/database");
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "csgame-pages-"));
-process.env.DATA_DIR = dataDir;
+if (skip) {
+  test("page tests", { skip }, () => {});
+  return;
+}
+
 delete process.env.TEACHER_SIGNUP_CODE;
-
-// A database from before accounts existed: one student who joined with a name and PIN.
-const crypto = require("node:crypto");
-const salt = crypto.randomBytes(16);
-const pinHash = `scrypt$${salt.toString("hex")}$${crypto.scryptSync("2468", salt, 64).toString("hex")}`;
-fs.writeFileSync(path.join(dataDir, "db.json"), JSON.stringify({
-  teachers: [], sessions: [], lessons: [], progress: [],
-  classes: [{ id: "old-class", teacherId: "nobody", name: "Old class", code: "OLDOLD", createdAt: 1 }],
-  students: [{ id: "old-student", classId: "old-class", name: "Jo Bloggs", pinHash, xp: 40, level: 1, avatar: "🙂", createdAt: 1 }],
-}));
-
 const { server } = require("../server.js");
+const db = require("../lib/db");
 const { GAMES } = require("../public/js/catalog.js");
 const { teacherCode } = require("../lib/teacher-code.js");
 
-let base;
+let base, dropDatabase;
 before(async () => {
+  dropDatabase = await useTestDatabase();
+  await db.connect();
   await new Promise(resolve => server.listen(0, resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
-after(() => {
+after(async () => {
   server.close();
-  fs.rmSync(dataDir, { recursive: true, force: true });
+  await db.close();
+  await dropDatabase();
 });
 
 function client() {
@@ -162,8 +156,7 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
 test("a teacher code is generated, saved, and always required", async () => {
   const code = teacherCode();
   assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-  const saved = JSON.parse(fs.readFileSync(path.join(dataDir, "db.json"), "utf8"));
-  assert.equal(saved.settings.teacherCode, code);
+  assert.equal((await db.one("SELECT value FROM settings WHERE name = 'teacherCode'")).value, code);
   const c = client();
   let r = await c("POST", "/api/teacher/register", { name: "No Code", email: "nocode@school.test", password: "password123" });
   assert.equal(r.status, 403);
@@ -190,13 +183,4 @@ test("a signed-in student's saved progress is embedded for the browser; nobody e
   assert.equal(r.status, 302);
   assert.equal(r.headers.get("location"), "/learn");
   assert.equal((await kim("GET", "/login?next=//evil.example")).headers.get("location"), "/", "no redirects off the site");
-});
-
-test("students from before accounts existed can still log in", async () => {
-  const jo = client();
-  const r = await jo("POST", "/api/account/login", { login: "jobloggs", password: "2468" });
-  assert.equal(r.status, 200, "username from their name, password = old PIN");
-  const me = await jo("GET", "/api/me");
-  assert.deepEqual(me.body.classes, [{ id: "old-class", name: "Old class" }]);
-  assert.equal(me.body.user.xp, 40);
 });

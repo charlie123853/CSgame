@@ -44,7 +44,7 @@ and code, reset a student's password and remove students from a class. Creating 
 
 ### The teacher code
 
-The first time the server starts it makes up a code like `K7QX-M2PD`, saves it in `db.json` and prints it:
+The first time the server starts it makes up a code like `K7QX-M2PD`, saves it in the database and prints it:
 
 ```
 Teacher sign-up code: K7QX-M2PD  (teachers need this to create an account; ...)
@@ -55,31 +55,90 @@ dashboard. To choose your own code, set `TEACHER_SIGNUP_CODE` instead. The code 
 
 ## Running it
 
-Needs [Node.js](https://nodejs.org) 18 or newer. CSGame is an [Express](https://expressjs.com) app with
-[EJS](https://ejs.co) views.
+Needs [Node.js](https://nodejs.org) 18 or newer and a **MySQL** (5.7+) or **MariaDB** (10.3+) database. CSGame is
+an [Express](https://expressjs.com) app with [EJS](https://ejs.co) views; accounts, classes, lessons and progress
+are stored in MySQL.
+
+### 1. Make a database and user
+
+In the MySQL shell (`sudo mysql`, or `mysql -u root -p`), pick a password and run:
+
+```sql
+CREATE DATABASE csgame CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'csgame'@'localhost' IDENTIFIED BY 'choose-a-password';
+GRANT ALL PRIVILEGES ON csgame.* TO 'csgame'@'localhost';
+```
+
+CSGame creates its tables itself the first time it connects.
+
+### 2. Fill in `.env`
 
 ```sh
-npm install     # Express, EJS – and Pyodide, so Python is served locally
-npm start       # http://localhost:1001
-npm test        # API and page tests, plus every starter lesson's model solution run in real Python
+npm install     # Express, EJS, the MySQL driver – and Pyodide, so Python is served locally
+npm start       # the first time, this creates .env from .env.example and stops
 ```
+
+Open `.env` and put in your database details:
+
+```sh
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=csgame
+DB_PASSWORD=choose-a-password
+DB_NAME=csgame
+```
+
+`.env` is in `.gitignore`, so the password never ends up in git. If something's wrong, CSGame says what (wrong
+password, MySQL not running, no access to the database…) and how to fix it.
+
+### 3. Start it
+
+```sh
+npm start       # http://localhost:1001
+```
+
+With PM2: `pm2 restart CsGame` (or `pm2 start server.js --name CsGame`), then `pm2 logs CsGame` to see that it
+connected and to find the teacher code. CSGame always reads the `.env` in its own folder, wherever it is started from.
 
 Pyodide is an optional dependency. If it isn't installed, browsers download Python from the jsDelivr CDN instead.
 Serving it locally is faster and works on school networks that block CDNs.
 
-### Configuration (environment variables)
+### Settings (`.env` or environment variables)
 
 | Variable | Default | |
 | --- | --- | --- |
+| `DB_HOST`, `DB_PORT` | `localhost`, `3306` | Where MySQL is |
+| `DB_USER`, `DB_PASSWORD` | | The MySQL user CSGame logs in as |
+| `DB_NAME` | `csgame` | The database to use. It's created if it doesn't exist and the user is allowed to. |
+| `DATABASE_URL` | | Instead of the `DB_` settings: `mysql://user:password@host:3306/csgame` |
+| `DB_SSL` | `false` | `true` to connect over TLS (most cloud databases need this) |
 | `PORT` | `1001` | Port to listen on |
-| `DATA_DIR` | `./data` | Where `db.json` (accounts, classes, lessons, progress) is stored |
-| `TEACHER_SIGNUP_CODE` | *(generated)* | The code teachers need to create an account. If unset, one is generated and saved in `db.json`. |
+| `TEACHER_SIGNUP_CODE` | *(generated)* | The code teachers need to create an account. If unset, one is generated and saved in the database. |
+
+Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
+
+### Upgrading from `db.json`
+
+Before MySQL, CSGame kept everything in `data/db.json`. If that file is there the first time CSGame connects to
+an empty database, it's imported: teachers, students, classes, lessons, progress, the teacher code and even
+logged-in sessions. The file is left in place as a backup and is never imported twice.
+
+### Tests
+
+```sh
+TEST_DATABASE_URL=mysql://root:password@localhost npm test
+```
+
+Each test file creates its own throwaway database on that server (so the user needs permission to create
+databases) and drops it afterwards. Your real database is never touched. Without `TEST_DATABASE_URL`, only the
+tests that don't need a database run – including every starter lesson's model solution, run in real Python.
 
 ### Deploying
 
-Run `npm install && npm start` on any host that runs Node (a school server, Render, Railway, Fly.io, a VPS…),
-behind HTTPS. Keep `DATA_DIR` on persistent storage and back up `db.json`. Cookies are marked `Secure`
-automatically when the request arrives over HTTPS (including via an `X-Forwarded-Proto: https` proxy).
+Run CSGame on any host that runs Node (a school server, Render, Railway, Fly.io, a VPS…), behind HTTPS, with
+the database settings in `.env` or the environment. Back up the database (for example
+`mysqldump csgame > csgame.sql`). Cookies are marked `Secure` automatically when the request arrives over HTTPS
+(including via an `X-Forwarded-Proto: https` proxy). Several copies of the server can share one database.
 
 Stylesheets and scripts are linked with a stamp taken from their bytes (`app.locals.styleVersion` and
 `assetVersion`), so browsers can cache them for a year and still pick up changes. The stamp is worked out when
@@ -97,8 +156,9 @@ the server starts, so restart it after editing anything in `public/`.
   not for formal assessment. Teachers can always open the code a student submitted.
 - There is no password-reset email yet. A teacher can reset a student's password from the class page; a
   teacher who forgets their own needs someone with access to the server to help.
-- Databases from before accounts existed are upgraded on start: each student who joined with a name and PIN gets
-  a username made from their name (e.g. "Jo Bloggs" → `jobloggs`) and their PIN becomes their password.
+- Students from before accounts existed (who joined with a name and PIN) are upgraded when `db.json` is imported:
+  each gets a username made from their name (e.g. "Jo Bloggs" → `jobloggs`) and their PIN becomes their password.
+- All database queries use placeholders, never text pasted into SQL.
 
 ## How Python runs
 
@@ -117,7 +177,10 @@ server.js                 starts the HTTP server
 app.js                    the Express app: EJS, headers, asset stamps, static files, Pyodide, errors
 routes/pages.js           page routes (rendered with EJS); old *.html addresses redirect here
 routes/api.js             JSON API under /api
-lib/                      storage (store.js), sessions, security helpers, data model, spec map, teacher code
+lib/db.js                 MySQL connection pool, tables and connection advice
+lib/legacy-import.js      the one-off import of data/db.json
+lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, teacher code
+.env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
   index.ejs, account/ (log in, sign up), learn/, games/, teacher/, playground, leaderboard, profile, spec, error

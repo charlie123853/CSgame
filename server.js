@@ -1,15 +1,22 @@
 // Starts CSGame: `npm start` (or `node server.js`), then open http://localhost:1001.
+// Settings, including the database, come from .env (see .env.example) or the environment.
 "use strict";
 
-const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+
+const ENV_FILE = path.join(__dirname, ".env");
+const EXAMPLE_FILE = path.join(__dirname, ".env.example");
+if (require.main === module) require("dotenv").config({ path: ENV_FILE, quiet: true });
+
+const http = require("node:http");
 const app = require("./app");
+const db = require("./lib/db");
 
 const PORT = Number(process.env.PORT) || 1001;
 const server = http.createServer(app);
 
-if (require.main === module) {
+function start() {
   server.on("error", err => {
     if (err.code === "EADDRINUSE") {
       console.error(`Port ${PORT} is already in use, so CSGame can't start. Another program – often an older copy of CSGame, ` +
@@ -21,16 +28,34 @@ if (require.main === module) {
     }
     process.exit(1);
   });
-  server.listen(PORT, () => {
-    console.log(`CSGame running at http://localhost:${PORT}`);
-    console.log(fs.existsSync(path.join(__dirname, "node_modules", "pyodide", "pyodide.js"))
-      ? "Python: serving Pyodide locally from node_modules."
-      : "Python: Pyodide not installed locally (run `npm install`); browsers will load it from the jsDelivr CDN.");
-    const { teacherCode } = require("./lib/teacher-code");
-    console.log(process.env.TEACHER_SIGNUP_CODE
-      ? "Teacher sign-up code: set by TEACHER_SIGNUP_CODE."
-      : `Teacher sign-up code: ${teacherCode()}  (teachers need this to create an account; set TEACHER_SIGNUP_CODE to choose your own)`);
+
+  db.connect().then(c => {
+    console.log(`Database: connected to ${c.database} on ${c.host}:${c.port}.`);
+    server.listen(PORT, () => {
+      console.log(`CSGame running at http://localhost:${PORT}`);
+      console.log(fs.existsSync(path.join(__dirname, "node_modules", "pyodide", "pyodide.js"))
+        ? "Python: serving Pyodide locally from node_modules."
+        : "Python: Pyodide not installed locally (run `npm install`); browsers will load it from the jsDelivr CDN.");
+      const { teacherCode } = require("./lib/teacher-code");
+      console.log(process.env.TEACHER_SIGNUP_CODE
+        ? "Teacher sign-up code: set by TEACHER_SIGNUP_CODE."
+        : `Teacher sign-up code: ${teacherCode()}  (teachers need this to create an account; set TEACHER_SIGNUP_CODE to choose your own)`);
+    });
+  }).catch(err => {
+    if (!(err instanceof db.DatabaseConfigError)) {
+      console.error(err);
+      process.exit(1);
+    }
+    console.error(err.message);
+    // First run: give them a .env to fill in.
+    if (!fs.existsSync(ENV_FILE) && !process.env.DATABASE_URL && fs.existsSync(EXAMPLE_FILE)) {
+      fs.copyFileSync(EXAMPLE_FILE, ENV_FILE);
+      console.error(`Created ${ENV_FILE} – open it, fill in your MySQL details, then start CSGame again.`);
+    }
+    process.exit(1);
   });
 }
+
+if (require.main === module) start();
 
 module.exports = { app, server };
