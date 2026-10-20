@@ -98,10 +98,10 @@ function drawCircuit(e, showLabels, inputValues) {
   svg.setAttribute("width", width);
   svg.setAttribute("height", height);
   svg.innerHTML = `<style>
-      .wire{fill:none;stroke:#94a3b8;stroke-width:2}
-      .gate{fill:#1e293b;stroke:#38bdf8;stroke-width:2.5}
-      .lbl{fill:#e2e8f0;font:bold 16px system-ui}
-      .glbl{fill:#94a3b8;font:11px system-ui}
+      .wire{fill:none;stroke:var(--label-3);stroke-width:2}
+      .gate{fill:var(--bg-elevated-2);stroke:var(--accent);stroke-width:2.5}
+      .lbl{fill:var(--label);font:600 16px var(--font)}
+      .glbl{fill:var(--label-3);font:500 11px var(--font)}
     </style>
     ${wires.map(d => `<path class="wire" d="${d}"/>`).join("")}
     ${gates.join("")}${labels.join("")}`;
@@ -118,9 +118,10 @@ let mode = "table", expr, vars, solved, score = 0, streak = 0, extra;
 $("best").textContent = getBest("logic");
 
 $("modes").onclick = ev => {
-  if (!ev.target.dataset.mode) return;
-  mode = ev.target.dataset.mode;
-  [...$("modes").children].forEach(b => b.classList.toggle("active", b === ev.target));
+  const btn = ev.target.closest("button");
+  if (!btn) return;
+  mode = btn.dataset.mode;
+  [...$("modes").children].forEach(b => b.setAttribute("aria-selected", String(b === btn)));
   newRound();
 };
 $("level").onchange = newRound;
@@ -164,7 +165,7 @@ function newRound() {
       if (options.length < 4 && !seen.has(t)) { seen.add(t); options.push(d); }
     }
     $("work").innerHTML = shuffle(options).map(o =>
-      `<button class="option" data-correct="${o === expr}" style="font-family:var(--mono)">Q = ${format(o)}</button>`).join("");
+      `<button class="option" data-correct="${o === expr}" style="font-family:var(--font-mono)">Q = ${format(o)}</button>`).join("");
     $("check").classList.add("hidden");
     $("work").querySelectorAll(".option").forEach(b => b.onclick = () => answerExpr(b));
   } else {
@@ -172,9 +173,9 @@ function newRound() {
     extra = { env };
     $("prompt").textContent = "With these inputs, what is the output Q?";
     drawCircuit(expr, $("labels").checked, env);
-    $("work").innerHTML = `<div class="row">
-      <button class="option" style="width:auto;padding:.6rem 2rem" data-v="0">Q = 0</button>
-      <button class="option" style="width:auto;padding:.6rem 2rem" data-v="1">Q = 1</button></div>`;
+    $("work").innerHTML = `<div class="hstack mt-2">
+      <button class="option option--inline" data-v="0">Q = 0</button>
+      <button class="option option--inline" data-v="1">Q = 1</button></div>`;
     $("check").classList.add("hidden");
     $("work").querySelectorAll(".option").forEach(b => b.onclick = () => answerOutput(b));
   }
@@ -185,9 +186,12 @@ function award(ok, points) {
   if (ok) {
     streak++;
     score += points + (streak - 1) * 5;
-    saveBest("logic", score);
+    Arcade.hit(4 + 2 * Number($("level").value));
+    Arcade.progress("logic", score);
+    if (streak === 10) Arcade.unlock("logic-lord");
   } else {
     streak = 0;
+    Arcade.miss();
   }
   $("score").textContent = score;
   $("streak").textContent = streak;

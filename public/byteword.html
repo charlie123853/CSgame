@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byteword – CSGame</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .bw { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .bw-board { display: grid; gap: 6px; }
+    .bw-row { display: grid; grid-template-columns: repeat(5, 58px); gap: 6px; }
+    .bw-tile {
+      width: 58px; height: 58px; display: flex; align-items: center; justify-content: center;
+      font: 800 26px var(--font); text-transform: uppercase; border-radius: var(--r-md);
+      border: 2px solid var(--separator-firm); background: var(--bg-elevated); color: var(--label);
+    }
+    .bw-tile.typed { border-color: var(--label-3); animation: combo-pop 160ms var(--ease); }
+    /* Never colour alone: correct tiles are solid, present tiles are dashed, absent tiles fade. */
+    .bw-tile.correct { background: var(--success-solid); border-color: var(--success-solid); color: #fff; }
+    .bw-tile.present { background: var(--warning-wash); border: 2px dashed var(--warning); color: var(--label); }
+    .bw-tile.absent { background: var(--fill); border-color: transparent; color: var(--label-3); }
+    .bw-tile.reveal { animation: flip 500ms var(--ease) both; }
+    @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+    .bw-keyboard { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 520px; }
+    .bw-krow { display: flex; justify-content: center; gap: 5px; }
+    .bw-key { flex: 1 1 0; max-width: 46px; height: 52px; border-radius: var(--r-md); background: var(--fill-strong); color: var(--label); font-weight: 700; font-size: 15px; }
+    .bw-key.wide { max-width: 72px; flex-grow: 1.6; font-size: 12px; }
+    .bw-key:active { transform: scale(0.94); }
+    .bw-key.correct { background: var(--success-solid); color: #fff; }
+    .bw-key.present { background: var(--warning-wash); box-shadow: inset 0 0 0 2px var(--warning); }
+    .bw-key.absent { background: var(--fill); color: var(--label-4); }
+    .bw-clue { min-height: 22px; text-align: center; color: var(--label-2); font-size: 14px; }
+    @media (max-width: 420px) { .bw-row { grid-template-columns: repeat(5, 50px); } .bw-tile { width: 50px; height: 50px; font-size: 22px; } .bw-key { height: 46px; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="wrap wrap--narrow">
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true">🔤</div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow">All topics · Key vocabulary</div>
+          <h1 class="t-large-title">Byteword</h1>
+          <p class="page-head__sub">Guess the 5-letter computer science word in 6 tries. Same daily word for everyone.</p>
+        </div>
+      </div>
+      <div class="page-head__actions"><span class="badge badge--warning">🏆 Best <span id="best">0</span></span></div>
+    </header>
+
+    <div class="card">
+      <div class="bw">
+        <div class="hstack" style="justify-content:center">
+          <div class="segmented" role="tablist" aria-label="Mode" id="mode">
+            <button role="tab" aria-selected="true" data-mode="daily">📅 Daily word</button>
+            <button role="tab" aria-selected="false" data-mode="practice">🔁 Practice</button>
+          </div>
+        </div>
+        <div class="hstack" style="justify-content:center">
+          <span class="spec-tag" id="topic"></span>
+          <button class="btn btn--ghost btn--sm" id="clue-btn">💡 Reveal clue (−100)</button>
+        </div>
+        <div class="bw-clue" id="clue" aria-live="polite"></div>
+        <div class="bw-board" id="board" aria-label="Guesses"></div>
+        <div class="feedback" id="feedback" style="width:100%;text-align:center"></div>
+        <div class="hstack" style="justify-content:center">
+          <button class="btn btn--secondary hidden" id="share">📋 Share result</button>
+          <button class="btn btn--primary hidden" id="again">New word →</button>
+        </div>
+        <div class="bw-keyboard" id="keyboard"></div>
+      </div>
+    </div>
+
+    <details class="disclosure mt-3">
+      <summary>How to play</summary>
+      <div class="disclosure__body prose">
+        <ul>
+          <li>Type a 5-letter word and press Enter.</li>
+          <li>A <b>solid green</b> tile means the letter is in the right place.</li>
+          <li>A <b>dashed amber</b> tile means the letter is in the word but in the wrong place.</li>
+          <li>A <b>faded</b> tile means the letter isn't in the word.</li>
+          <li>Every answer is a word from the GCSE Computer Science specification.</li>
+        </ul>
+      </div>
+    </details>
+  </div></main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/byteword.js"></script>
+</body>
+</html>

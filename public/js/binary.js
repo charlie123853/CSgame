@@ -184,22 +184,22 @@ function placeValueExplain(n) {
 
 let mode = "den2bin", current, score, streak, timeLeft, timerId, timed, correctCount;
 
-$("modes").innerHTML = Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}">${m.title}</button>`).join("");
+$("modes").innerHTML = Object.entries(MODES).map(([k, m]) => `<button role="tab" aria-selected="false" data-mode="${k}">${m.title}</button>`).join("");
 $("modes").onclick = e => {
-  if (!e.target.dataset.mode) return;
+  const b = e.target.closest("button");
+  if (!b) return;
   if (!$("play").classList.contains("hidden")) stopRound(false);
-  selectMode(e.target.dataset.mode);
+  selectMode(b.dataset.mode);
 };
 
 function selectMode(m) {
   mode = m;
-  [...$("modes").children].forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  [...$("modes").children].forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === m)));
   $("mode-title").textContent = MODES[m].title;
   $("mode-help").textContent = MODES[m].help;
   $("intro").classList.remove("hidden");
   $("results").classList.add("hidden");
-  const best = getBest("binary");
-  $("best").textContent = best ? "🏆 Best 90s score (any mode): " + best : "";
+  $("best").textContent = fmtNum(getBest("binary"));
 }
 selectMode(mode);
 
@@ -210,6 +210,7 @@ $("again").onclick = () => selectMode(mode);
 $("skip").onclick = () => {
   if ($("feedback").classList.contains("show")) return;
   streak = 0;
+  Arcade.miss();
   reveal(false, "Skipped.");
 };
 
@@ -238,8 +239,9 @@ function stopRound(showResults) {
   if (!showResults) return;
   if (!timed) { selectMode(mode); return; }
   $("results").classList.remove("hidden");
-  const record = saveBest("binary", score);
-  $("summary").innerHTML = `You scored <b>${score}</b> with ${correctCount} correct answers.` + (record ? " 🏆 New best!" : "");
+  const { record } = Arcade.finish("binary", score, { xp: 15 });
+  if (score >= 300) Arcade.unlock("binary-boss");
+  $("summary").innerHTML = `You scored <b>${score}</b> with ${correctCount} correct answer${correctCount === 1 ? "" : "s"}.` + (record ? " 🏆 New personal best!" : "");
 }
 
 function nextQuestion() {
@@ -248,7 +250,7 @@ function nextQuestion() {
   $("qtag").textContent = current.tag;
   $("prompt").innerHTML = current.prompt;
   $("score").textContent = score;
-  $("streak").textContent = streak;
+  $("correct").textContent = correctCount;
   hideFeedback($("feedback"));
   $("answer").value = "";
   $("overflow").checked = false;
@@ -262,7 +264,7 @@ function nextQuestion() {
 function renderBits() {
   $("bits").innerHTML = [128, 64, 32, 16, 8, 4, 2, 1].map(pv =>
     `<div class="bit" data-pv="${pv}"><div class="pv">${pv}</div><div class="v">0</div></div>`).join("") +
-    `<div style="align-self:center;margin-left:.5rem;color:var(--muted)">= <b id="bitval">0</b></div>`;
+    `<div style="align-self:center;margin-left:.5rem;color:var(--label-3)">= <b id="bitval">0</b></div>`;
   $("bits").querySelectorAll(".bit").forEach(el => el.onclick = () => {
     el.classList.toggle("on");
     el.querySelector(".v").textContent = el.classList.contains("on") ? "1" : "0";
@@ -284,15 +286,17 @@ $("answer-form").onsubmit = e => {
     streak++;
     correctCount++;
     score += 10 + Math.min(streak - 1, 10) * 2;
+    Arcade.hit(4);
   } else {
     streak = 0;
+    Arcade.miss();
   }
   reveal(ok, ok ? "✅ Correct!" : "❌ Not quite.");
 };
 
 function reveal(ok, heading) {
   $("score").textContent = score;
-  $("streak").textContent = streak;
+  $("correct").textContent = correctCount;
   showFeedback($("feedback"), ok, `${heading} Answer: <b>${escapeHtml(current.answer)}</b><br>${escapeHtml(current.explain)}`);
   const delay = ok ? 900 : 2600;
   const q = current;

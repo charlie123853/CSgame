@@ -4,52 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Algorithm Arena – CSGame</title>
-  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
 </head>
 <body>
-  <main>
-    <h1>📊 Algorithm Arena</h1>
-    <p class="lead">Spec 2.1 – be the computer! Step through the standard searching and sorting algorithms one decision at a time.</p>
+<div class="app">
+  <main class="main"><div class="wrap wrap--narrow">
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true">📊</div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow">Spec 2.1 · Algorithms</div>
+          <h1 class="t-large-title">Algorithm Arena</h1>
+          <p class="page-head__sub">Be the computer! Step through searching and sorting one decision at a time.</p>
+        </div>
+      </div>
+    </header>
 
-    <div class="tabs" id="modes">
-      <button data-mode="bubble" class="active">Bubble sort</button>
-      <button data-mode="insertion">Insertion sort</button>
-      <button data-mode="merge">Merge sort</button>
-      <button data-mode="binary">Binary search</button>
-      <button data-mode="linear">Linear search</button>
+    <div class="segmented mb-2" role="tablist" aria-label="Algorithm" id="modes" style="flex-wrap:wrap">
+      <button role="tab" aria-selected="true" data-mode="bubble">Bubble sort</button>
+      <button role="tab" aria-selected="false" data-mode="insertion">Insertion sort</button>
+      <button role="tab" aria-selected="false" data-mode="merge">Merge sort</button>
+      <button role="tab" aria-selected="false" data-mode="binary">Binary search</button>
+      <button role="tab" aria-selected="false" data-mode="linear">Linear search</button>
     </div>
 
     <div class="hud">
-      <div class="stat">Score <b id="score">0</b></div>
-      <div class="stat">Mistakes <b id="mistakes">0</b></div>
-      <div class="stat">Best <b id="best">0</b></div>
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat hud__stat--danger">Mistakes <b id="mistakes">0</b></div>
+      <div class="hud__stat">Best <b id="best">0</b></div>
     </div>
 
     <div class="card">
       <span class="spec-tag" id="tag"></span>
       <div class="question" id="prompt"></div>
-      <p id="help" style="color:var(--muted);margin-top:0"></p>
-      <div id="extra"></div>
+      <p id="help" class="muted"></p>
+      <div id="extra" class="mt-1"></div>
       <div class="array" id="array"></div>
-      <div class="row" id="controls"></div>
+      <div class="hstack" id="controls"></div>
       <div class="feedback" id="feedback"></div>
-      <div id="log" style="margin-top:1rem"></div>
-      <div class="row" style="margin-top:1rem"><button class="secondary" id="restart">New list</button></div>
+      <div id="log" class="mt-2 t-mono muted" style="font-size:13px;line-height:1.7"></div>
+      <div class="hstack mt-2"><button class="btn btn--ghost btn--sm" id="restart">↻ New list</button></div>
     </div>
 
-    <details class="card" style="margin-top:1.5rem">
-      <summary><b>How the algorithms work</b></summary>
-      <ul>
-        <li><b>Linear search</b> – check each item in turn from the start until the target is found or the list ends. Works on unsorted data.</li>
-        <li><b>Binary search</b> – the list must be <b>sorted</b>. Check the middle item (mid = (low + high) DIV 2). If it is the target, stop. If the target is bigger, discard the left half; if smaller, discard the right half. Repeat.</li>
-        <li><b>Bubble sort</b> – compare each adjacent pair and swap if they're in the wrong order. After each pass the largest unsorted item has "bubbled" to the end. Stop when a pass makes no swaps.</li>
-        <li><b>Insertion sort</b> – take each item in turn and insert it into the correct position in the sorted part on the left.</li>
-        <li><b>Merge sort</b> – split the list in half repeatedly until every list has one item, then merge pairs of lists back together in order by repeatedly taking the smaller front item.</li>
-      </ul>
+    <details class="disclosure mt-3">
+      <summary>How the algorithms work</summary>
+      <div class="disclosure__body prose">
+        <ul>
+          <li><b>Linear search</b> – check each item in turn from the start until the target is found or the list ends. Works on unsorted data.</li>
+          <li><b>Binary search</b> – the list must be <b>sorted</b>. Check the middle item (mid = (low + high) DIV 2). If it is the target, stop. If the target is bigger, discard the left half; if smaller, discard the right half. Repeat.</li>
+          <li><b>Bubble sort</b> – compare each adjacent pair and swap if they're in the wrong order. After each pass the largest unsorted item has "bubbled" to the end. Stop when a pass makes no swaps.</li>
+          <li><b>Insertion sort</b> – take each item in turn and insert it into the correct position in the sorted part on the left.</li>
+          <li><b>Merge sort</b> – split the list in half repeatedly until every list has one item, then merge pairs of lists back together in order by repeatedly taking the smaller front item.</li>
+        </ul>
+      </div>
     </details>
-  </main>
+  </div></main>
+</div>
 
-  <script src="js/common.js"></script>
-  <script src="js/algorithms.js"></script>
+<script src="js/common.js"></script>
+<script src="js/algorithms.js"></script>
 </body>
 </html>

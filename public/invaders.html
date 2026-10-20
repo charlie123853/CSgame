@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binary Invaders – CSGame</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .cannon-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .cannon-panel .bits { margin: 0; }
+    .readout { min-width: 92px; text-align: center; font: 700 22px var(--font-mono); color: var(--accent); }
+    .fire { min-width: 120px; }
+    .controls-help { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12.5px; color: var(--label-3); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="wrap">
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true">👾</div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow">Spec 1.2 · Binary and hexadecimal</div>
+          <h1 class="t-large-title">Binary Invaders</h1>
+          <p class="page-head__sub">Set your cannon's 8 bits to an invader's number, then fire. Don't let them land!</p>
+        </div>
+      </div>
+      <div class="page-head__actions"><span class="badge badge--warning">🏆 Best <span id="best">0</span></span></div>
+    </header>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Wave <b id="wave">1</b></div>
+      <div class="hud__stat">Lives <b id="lives" class="hearts">❤️❤️❤️</b></div>
+      <span class="spacer"></span>
+      <button class="btn btn--ghost btn--sm" id="pause" disabled>Pause</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas" width="960" height="540" aria-label="Binary Invaders game area"></canvas>
+      <div class="stage__overlay" id="overlay">
+        <div class="stage__title" id="ov-title">Binary Invaders</div>
+        <p class="c-2" id="ov-text" style="max-width:520px">Each invader carries a number. Set the bits on your cannon to the same value in binary, then <b>fire</b>. From wave 3, hex invaders (marked <b>₁₆</b>) join the attack.</p>
+        <div class="segmented" role="tablist" aria-label="Difficulty" id="difficulty">
+          <button role="tab" aria-selected="true" data-diff="rookie">Rookie · shows value</button>
+          <button role="tab" aria-selected="false" data-diff="pro">Pro · no help, ×2 points</button>
+        </div>
+        <button class="btn btn--primary btn--lg" id="start">Start game</button>
+      </div>
+    </div>
+
+    <div class="cannon-panel">
+      <div class="bits" id="bits"></div>
+      <div class="readout" id="readout" aria-live="polite">0</div>
+      <button class="btn btn--secondary" id="clear">Clear</button>
+      <button class="btn btn--primary btn--lg fire" id="fire">🔥 Fire</button>
+    </div>
+    <div class="controls-help">
+      <span><span class="kbd">1</span>–<span class="kbd">8</span> toggle bits (128 … 1)</span>
+      <span><span class="kbd">Space</span> fire</span>
+      <span><span class="kbd">Backspace</span> clear</span>
+      <span><span class="kbd">P</span> pause</span>
+    </div>
+  </div></main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/invaders.js"></script>
+</body>
+</html>

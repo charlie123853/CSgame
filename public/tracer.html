@@ -4,22 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Code Tracer – CSGame</title>
-  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .code-line { display: block; border-radius: var(--r-sm); padding: 0 6px; margin: 0 -6px; white-space: pre; }
+    .code-line .ln { color: var(--label-4); user-select: none; }
+    .pickable .code-line { cursor: pointer; }
+    .pickable .code-line:hover { background: var(--fill); }
+    .code-line.sel { background: var(--warning-wash); box-shadow: inset 2px 0 0 var(--warning); }
+    #answer { font-family: var(--font-mono); max-width: 460px; }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>🧾 Code Tracer</h1>
-    <p class="lead">Spec 2.2 and 2.3 – read programs written in <b>OCR Exam Reference Language</b>. Dry-run them in your head (or on paper with a trace table) and predict the output, or hunt down the bug.</p>
+<div class="app">
+  <main class="main"><div class="wrap wrap--narrow">
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true">🧾</div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow">Spec 2.2 and 2.3 · Programming</div>
+          <h1 class="t-large-title">Code Tracer</h1>
+          <p class="page-head__sub">Dry-run OCR Exam Reference Language in your head and predict the output – or hunt the bug.</p>
+        </div>
+      </div>
+    </header>
 
-    <div class="tabs" id="modes">
-      <button data-mode="output" class="active">Predict the output</button>
-      <button data-mode="bug">Find the bug</button>
+    <div class="hstack mb-2">
+      <div class="segmented" role="tablist" aria-label="Mode" id="modes">
+        <button role="tab" aria-selected="true" data-mode="output">Predict the output</button>
+        <button role="tab" aria-selected="false" data-mode="bug">Find the bug</button>
+      </div>
     </div>
 
     <div class="hud">
-      <div class="stat">Score <b id="score">0</b></div>
-      <div class="stat">Streak <b id="streak">0</b></div>
-      <div class="stat">Best <b id="best">0</b></div>
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Streak <b id="streak">0</b></div>
+      <div class="hud__stat">Best <b id="best">0</b></div>
     </div>
 
     <div class="card">
@@ -27,39 +51,40 @@
       <div class="question" id="prompt"></div>
       <pre class="code" id="code"></pre>
 
-      <form id="answer-form" autocomplete="off">
-        <textarea id="answer" rows="3" placeholder="Type the output here" spellcheck="false"
-          style="font:1.1rem var(--mono);width:100%;max-width:420px;background:var(--panel-2);color:var(--text);border:1px solid #475569;border-radius:8px;padding:.5rem"></textarea>
-        <div class="row" style="margin-top:.5rem">
-          <button type="submit">Check</button>
-          <button type="button" class="secondary" id="reveal">Show answer</button>
-          <span style="color:var(--muted);font-size:.85rem">Ctrl + Enter to check</span>
+      <form id="answer-form" autocomplete="off" class="mt-2">
+        <textarea id="answer" class="textarea" rows="3" placeholder="Type the output here – one printed line per line" spellcheck="false" aria-label="Program output"></textarea>
+        <div class="hstack mt-1">
+          <button type="submit" class="btn btn--primary">Check</button>
+          <button type="button" class="btn btn--ghost" id="reveal">Show answer</button>
+          <span class="muted t-footnote"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to check</span>
         </div>
       </form>
 
-      <div id="bug-ui" class="row hidden">
-        <select id="bug-line"></select>
-        <select id="bug-type">
+      <div id="bug-ui" class="hstack mt-2 hidden">
+        <span class="muted t-subhead">Click the line with the bug, or pick it:</span>
+        <select id="bug-line" class="select" style="width:auto" aria-label="Line number"></select>
+        <select id="bug-type" class="select" style="width:auto" aria-label="Error type">
           <option value="syntax">Syntax error</option>
           <option value="logic">Logic error</option>
         </select>
-        <button id="bug-check">Check</button>
+        <button id="bug-check" class="btn btn--primary">Check</button>
       </div>
 
       <div class="feedback" id="feedback"></div>
-      <div style="margin-top:1rem"><button id="next" class="hidden">Next program →</button></div>
+      <div class="mt-2"><button id="next" class="btn btn--primary hidden">Next program →</button></div>
     </div>
 
-    <details class="card" style="margin-top:1.5rem">
-      <summary><b>Exam Reference Language quick guide</b></summary>
-      <pre class="code">x = 5                     // assignment
+    <details class="disclosure mt-3">
+      <summary>Exam Reference Language quick guide</summary>
+      <div class="disclosure__body">
+        <pre class="code">x = 5                     // assignment
 const VAT = 0.2           // constant
 name = input("Name?")     // input (always a string)
 print("Hi " + name)       // output and concatenation
 if x > 3 then … elseif … else … endif
 switch x: case 1: … default: … endswitch
 for i = 1 to 10 step 2 … next i
-while x < 10 … endwhile
+while x &lt; 10 … endwhile
 do … until x == 10
 array nums = [3, 7, 1]    // arrays start at index 0
 grid[1,2]                 // 2D array
@@ -68,14 +93,16 @@ word.substring(start, length)  word.left(n)  word.right(n)
 ASC("A") → 65    CHR(65) → "A"
 str(5)  int("5")  float("2.5")  bool("True")   // casting
 + - * /   ^ (power)   MOD (remainder)   DIV (whole-number division)
-==  !=  <  <=  >  >=     AND  OR  NOT
+==  !=  &lt;  &lt;=  &gt;  &gt;=     AND  OR  NOT
 function f(x) … return … endfunction
 procedure p(x) … endprocedure
 random(1, 6)              // random integer 1 to 6</pre>
+      </div>
     </details>
-  </main>
+  </div></main>
+</div>
 
-  <script src="js/common.js"></script>
-  <script src="js/tracer.js"></script>
+<script src="js/common.js"></script>
+<script src="js/tracer.js"></script>
 </body>
 </html>

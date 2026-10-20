@@ -254,9 +254,10 @@ let mode = "output", current, score = 0, streak = 0, answered;
 $("best").textContent = getBest("tracer");
 
 $("modes").onclick = e => {
-  if (!e.target.dataset.mode) return;
-  mode = e.target.dataset.mode;
-  [...$("modes").children].forEach(b => b.classList.toggle("active", b === e.target));
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  mode = btn.dataset.mode;
+  [...$("modes").children].forEach(b => b.setAttribute("aria-selected", String(b === btn)));
   next();
 };
 $("next").onclick = next;
@@ -276,8 +277,15 @@ $("answer").onkeydown = e => {
 
 function award(ok, points) {
   answered = true;
-  if (ok) { streak++; score += points + Math.min(streak - 1, 5) * 3; saveBest("tracer", score); }
-  else streak = 0;
+  if (ok) {
+    streak++;
+    score += points + Math.min(streak - 1, 5) * 3;
+    Arcade.hit(10);
+    Arcade.progress("tracer", score);
+  } else {
+    streak = 0;
+    Arcade.miss();
+  }
   $("score").textContent = score;
   $("streak").textContent = streak;
   $("best").textContent = getBest("tracer");
@@ -286,11 +294,24 @@ function award(ok, points) {
 }
 
 function numbered(code) {
-  return code.split("\n").map((l, i) => `<span style="color:#475569">${String(i + 1).padStart(2)}</span>  ${escapeHtml(l)}`).join("\n");
+  return code.split("\n").map((l, i) => `<span class="code-line" data-line="${i + 1}"><span class="ln">${String(i + 1).padStart(2)}</span>  ${escapeHtml(l)}</span>`).join("");
 }
+
+$("code").onclick = e => {
+  const line = e.target.closest(".code-line");
+  if (mode !== "bug" || answered || !line) return;
+  $("bug-line").value = line.dataset.line;
+  highlightLine();
+};
+
+function highlightLine() {
+  document.querySelectorAll(".code-line").forEach(l => l.classList.toggle("sel", mode === "bug" && l.dataset.line === $("bug-line").value));
+}
+$("bug-line").onchange = highlightLine;
 
 function next() {
   answered = false;
+  $("code").classList.toggle("pickable", mode === "bug");
   hideFeedback($("feedback"));
   $("next").classList.add("hidden");
   if (mode === "output") {
@@ -311,6 +332,7 @@ function next() {
     $("bug-ui").classList.remove("hidden");
     const lines = current.code.split("\n").length;
     $("bug-line").innerHTML = Array.from({ length: lines }, (_, i) => `<option value="${i + 1}">Line ${i + 1}</option>`).join("");
+    highlightLine();
   }
 }
 
@@ -327,10 +349,11 @@ $("bug-check").onclick = () => {
   const type = $("bug-type").value;
   const ok = line === current.line && type === current.type;
   award(ok, 20);
+  if (ok && Arcade.stat("bugs-found") >= 10) Arcade.unlock("bug-hunter");
   if (!ok && line === current.line) {
     score += 5;
     $("score").textContent = score;
-    saveBest("tracer", score);
+    Arcade.progress("tracer", score);
   }
   showFeedback($("feedback"), ok, `${ok ? "✅ Correct!" : line === current.line ? "🟡 Right line, wrong error type." : "❌ Not quite."} ` +
     `The error is on <b>line ${current.line}</b> and it is a <b>${current.type} error</b>.<br>${escapeHtml(current.explain)}`);

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Decoder – CSGame</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/shift-one.css">
+  <link rel="stylesheet" href="css/games.css">
+  <style>
+    .px-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .px-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: 100%; max-width: 340px; aspect-ratio: 1; touch-action: none; user-select: none; }
+    .px { border-radius: 4px; border: 1px solid var(--separator-firm); background: var(--bg-inset); cursor: pointer; }
+    .px:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .px.wrong { outline: 3px solid var(--danger); outline-offset: -3px; }
+    .px-grid.locked .px { cursor: default; }
+    .px-grid.locked .px:hover { outline: none; }
+    .rows { font: 600 15px/1.9 var(--font-mono); letter-spacing: 0.06em; }
+    .rows div { display: flex; gap: 10px; align-items: center; padding: 0 8px; border-radius: var(--r-sm); }
+    .rows div.hl { background: var(--warning-wash); box-shadow: inset 3px 0 0 var(--warning); }
+    .rows .rn { color: var(--label-4); font-size: 12px; width: 18px; }
+    .palette { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .swatch-btn { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: var(--r-md); border: 1px solid var(--separator-firm); background: var(--bg-elevated-2); font: 600 13px var(--font-mono); color: var(--label); }
+    .swatch-btn span.chip { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--separator-firm); }
+    .swatch-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+    @media (max-width: 760px) { .px-layout { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <main class="main"><div class="wrap">
+    <header class="page-head">
+      <div class="page-head__lead">
+        <div class="page-tile page-tile--emoji" aria-hidden="true">🎨</div>
+        <div class="page-head__text">
+          <div class="page-head__eyebrow">Spec 1.2 · Representing images</div>
+          <h1 class="t-large-title">Pixel Decoder</h1>
+          <p class="page-head__sub">Turn binary into pictures, pictures into binary, then work out the file size. 8 images per game.</p>
+        </div>
+      </div>
+      <div class="page-head__actions"><span class="badge badge--warning">🏆 Best <span id="best">0</span></span></div>
+    </header>
+
+    <div class="hud">
+      <div class="hud__stat">Image <b id="round">1/8</b></div>
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Colour depth <b id="depth">1 bit</b></div>
+    </div>
+
+    <div class="card" id="game">
+      <span class="spec-tag" id="tag"></span>
+      <div class="question" id="prompt"></div>
+      <div class="px-layout">
+        <div>
+          <div class="palette" id="palette"></div>
+          <div class="px-grid" id="grid"></div>
+        </div>
+        <div>
+          <div class="rows" id="rows"></div>
+          <form id="encode" class="hidden mt-2" autocomplete="off">
+            <label class="field"><span class="field__label" id="encode-label"></span>
+              <input class="input answer" id="encode-input" placeholder="e.g. 01100110" spellcheck="false"></label>
+          </form>
+          <div id="filesize" class="hidden mt-2"></div>
+        </div>
+      </div>
+      <div class="hstack mt-2" id="actions">
+        <button class="btn btn--primary" id="check">Check</button>
+        <button class="btn btn--ghost" id="clear">Clear grid</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="card hidden" id="results">
+      <div class="card__title t-title-2">Gallery complete! 🖼️</div>
+      <p class="card__sub" id="summary"></p>
+      <div class="hstack mt-3"><button class="btn btn--primary" id="again">Play again</button><a class="btn btn--secondary" href="index.html">More games</a></div>
+    </div>
+
+    <details class="disclosure mt-3">
+      <summary>How bitmap images work</summary>
+      <div class="disclosure__body prose">
+        <ul>
+          <li>A bitmap image is a grid of <b>pixels</b>. Each pixel's colour is stored as a binary number.</li>
+          <li><b>Colour depth</b> is the number of bits per pixel. 1 bit gives 2 colours, 2 bits give 4 colours, n bits give 2ⁿ colours.</li>
+          <li><b>Resolution</b> is the number of pixels (width × height). More pixels or a bigger colour depth means better quality but a bigger file.</li>
+          <li>File size in bits = width × height × colour depth. Divide by 8 for bytes.</li>
+          <li><b>Metadata</b> (width, height, colour depth…) is stored with the image so it can be displayed correctly.</li>
+        </ul>
+      </div>
+    </details>
+  </div></main>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/pixels.js"></script>
+</body>
+</html>
