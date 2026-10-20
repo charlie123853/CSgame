@@ -1,9 +1,9 @@
 // Class page: the class is rendered by the server; this handles the actions.
-const { classId, code, name, joinUrl } = pageData();
+const { classId, code, name, origin } = pageData();
 const base = `/api/classes/${encodeURIComponent(classId)}`;
 
 document.getElementById("copy").onclick = async () => {
-  const text = `Join our CSGame class!\n1. Go to ${joinUrl}\n2. Enter the class code: ${code}\n3. Type your name and choose a 4-digit PIN (remember it!)`;
+  const text = `Join our CSGame class!\n1. Go to ${origin}/signup?class=${code} and create an account (or log in at ${origin}/login if you already have one)\n2. Our class code is ${code} – it's filled in for you on the sign-up page, or enter it under Python lessons\n3. Remember your username and password!`;
   try { await navigator.clipboard.writeText(text); toast("Instructions copied – paste them into Teams, Classroom or the board", { emoji: "📋" }); }
   catch { toast("Couldn't copy – the code is " + code, { kind: "error" }); }
 };
@@ -18,23 +18,29 @@ document.getElementById("rename").onclick = async () => {
 };
 
 document.getElementById("delete").onclick = async () => {
-  if (!await confirmDialog(`Delete ${escapeHtml(name)}?`, "All students in this class, and their progress, will be removed. Your lessons are kept. This can't be undone.", "Delete class")) return;
+  if (!await confirmDialog(`Delete ${escapeHtml(name)}?`, "Students keep their accounts and progress but leave the class. Your lessons are kept. This can't be undone.", "Delete class")) return;
   await Api.call("DELETE", base);
   location.href = "/teacher";
 };
 
-document.querySelectorAll("[data-pin]").forEach(b => b.onclick = async () => {
+// Readable temporary passwords, e.g. "tiger-river-42".
+function tempPassword() {
+  const words = ["tiger", "river", "pixel", "rocket", "maple", "comet", "lemon", "otter", "cloud", "piano", "cactus", "falcon", "mango", "nova", "pebble", "quartz"];
+  return `${pick(words)}-${pick(words)}-${randInt(10, 99)}`;
+}
+
+document.querySelectorAll("[data-password]").forEach(b => b.onclick = async () => {
   const res = await openModal({
-    title: `Reset ${escapeHtml(b.dataset.name)}'s PIN`,
-    sub: "Tell them the new PIN. They'll be signed out and can sign back in with it.",
-    body: `<label class="field"><span class="field__label">New 4-digit PIN</span><input class="input t-mono" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required value="${String(randInt(0, 9999)).padStart(4, "0")}"></label>`,
-    actions: [{ label: "Cancel", value: null }, { label: "Reset PIN", primary: true, onClick: async f => { await Api.call("POST", `${base}/students/${b.dataset.pin}/pin`, { pin: f.pin.value }); return f.pin.value; } }],
+    title: `Reset ${escapeHtml(b.dataset.name)}'s password`,
+    sub: `Their username is <b>@${escapeHtml(b.dataset.username)}</b>. Tell them the new password; they'll be signed out and can change it on their profile page.`,
+    body: `<label class="field"><span class="field__label">New password</span><input class="input t-mono" name="password" required minlength="8" value="${tempPassword()}"></label>`,
+    actions: [{ label: "Cancel", value: null }, { label: "Reset password", primary: true, onClick: async f => { await Api.call("POST", `${base}/students/${b.dataset.password}/password`, { password: f.password.value }); return f.password.value; } }],
   });
-  if (res) toast(`${escapeHtml(b.dataset.name)}'s new PIN is <b>${res}</b>`, { emoji: "🔑", ms: 8000 });
+  if (res) toast(`${escapeHtml(b.dataset.name)}'s new password is <b>${escapeHtml(res)}</b>`, { emoji: "🔑", ms: 10000 });
 });
 
 document.querySelectorAll("[data-remove]").forEach(b => b.onclick = async () => {
-  if (!await confirmDialog(`Remove ${escapeHtml(b.dataset.name)}?`, "Their progress in this class will be deleted.", "Remove")) return;
+  if (!await confirmDialog(`Remove ${escapeHtml(b.dataset.name)} from ${escapeHtml(name)}?`, "They keep their account and progress, but won't see this class's lessons. They can rejoin with the class code.", "Remove")) return;
   await Api.call("DELETE", `${base}/students/${b.dataset.remove}`);
   location.reload();
 });

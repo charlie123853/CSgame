@@ -6,13 +6,22 @@
         <div class="greeting__title"><span data-greeting>Hello</span>, <%= teacher.name %></div>
         <div class="greeting__sub">Build Python lessons, set them for your classes and watch the progress roll in.</div>
       </div>
-      <button class="btn btn--ghost" id="logout"><%- icon('logout', 16) %> Log out</button>
+      <button class="btn btn--ghost" data-sign-out><%- icon('logout', 16) %> Log out</button>
     </div>
 
     <div class="grid grid--4 mb-3">
 <% for (const [label, value, meta, ic] of [['Classes', classes.length, 'with join codes', 'users'], ['Students', students, 'across all classes', 'user'], ['Lessons', lessons.length, "you've created", 'book'], ['Published', published, 'visible to students', 'eye']]) { -%>
       <div class="stat"><div class="stat__label"><%- icon(ic) %> <%= label %></div><div class="stat__meta"><%= meta %></div><div class="stat__value"><%= value %></div></div>
 <% } -%>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card__head" style="margin-bottom:0">
+        <div><div class="card__title"><%- icon('key', 16) %> Invite a colleague</div>
+          <div class="card__sub">Teacher accounts need this code, so students can't make one. Share it only with staff.</div></div>
+        <div class="hstack"><code class="inline t-mono" id="teacher-code" style="font-size:15px;letter-spacing:0.08em"><%= teacherCode %></code>
+          <button class="btn btn--secondary btn--sm" id="copy-code"><%- icon('copy', 14) %> Copy</button></div>
+      </div>
     </div>
 
     <div class="tabs" role="tablist">

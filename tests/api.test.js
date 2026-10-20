@@ -64,12 +64,14 @@ test("static files and security headers are served", async () => {
   assert.notEqual(traversal.status, 200);
 });
 
-test("teacher registration requires the sign-up code and a valid password", async () => {
+test("teacher registration always requires the teacher code and a valid password", async () => {
   let r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "ada@school.test", password: "password123" });
+  assert.equal(r.status, 403);
+  r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "ada@school.test", password: "password123", signupCode: "wrong" });
   assert.equal(r.status, 403);
   r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "ada@school.test", password: "short", signupCode: "letmein" });
   assert.equal(r.status, 400);
-  r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "Ada@School.test", password: "password123", signupCode: "letmein" });
+  r = await teacher("POST", "/api/teacher/register", { name: "Ms Ada", email: "Ada@School.test", password: "password123", signupCode: " LETMEIN " });
   assert.equal(r.status, 200);
   assert.equal(r.data.user.email, "ada@school.test");
   r = await teacher("GET", "/api/me");
@@ -117,21 +119,53 @@ test("teachers create classes and lessons, isolated from other teachers", async 
   assert.equal(r.status, 401);
 });
 
-test("students join with a class code and PIN", async () => {
-  let r = await student("POST", "/api/student/join", { code: "NOPE00", name: "Sam", pin: "1234" });
-  assert.equal(r.status, 404);
-  r = await student("POST", "/api/student/join", { code: classInfo.code.toLowerCase(), name: "Sam", pin: "12" });
-  assert.equal(r.status, 400);
-  r = await student("POST", "/api/student/join", { code: classInfo.code.toLowerCase(), name: " Sam ", pin: "1234" });
+test("anyone can create a student account and use it", async () => {
+  let r = await student("POST", "/api/account/register", { name: "Sam", username: "x", password: "password123" });
+  assert.equal(r.status, 400, "username too short");
+  r = await student("POST", "/api/account/register", { name: "Sam", username: "sam_k", password: "short" });
+  assert.equal(r.status, 400, "password too short");
+  r = await student("POST", "/api/account/register", { name: "Sam", username: "sam_k", password: "password123", classCode: "NOPE00" });
+  assert.equal(r.status, 404, "unknown class code");
+  r = await student("POST", "/api/account/register", { name: " Sam ", username: "Sam_K", password: "password123", classCode: classInfo.code.toLowerCase() });
   assert.equal(r.status, 200);
+  assert.equal(r.data.user.username, "sam_k");
   assert.equal(r.data.user.name, "Sam");
-  assert.equal(r.data.class.name, "11X/Cs1");
+  assert.deepEqual(r.data.classes.map(c => c.name), ["11X/Cs1"]);
 
-  const impostor = client();
-  r = await impostor("POST", "/api/student/join", { code: classInfo.code, name: "sam", pin: "9999" });
+  r = await client()("POST", "/api/account/register", { name: "Other Sam", username: "SAM_K", password: "password123" });
+  assert.equal(r.status, 409, "usernames are unique, ignoring case");
+
+  // Log in from another device.
+  const laptop = client();
+  r = await laptop("POST", "/api/account/login", { login: "sam_k", password: "wrong-password" });
   assert.equal(r.status, 401);
-  r = await impostor("POST", "/api/student/join", { code: classInfo.code, name: "SAM", pin: "1234" });
-  assert.equal(r.status, 200, "same name and PIN logs back in");
+  r = await laptop("POST", "/api/account/login", { login: "Sam_K", password: "password123" });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.role, "student");
+  r = await laptop("GET", "/api/me");
+  assert.equal(r.data.user.username, "sam_k");
+  assert.deepEqual(r.data.classes.map(c => c.name), ["11X/Cs1"]);
+
+  // Teachers log in through the same form with their email.
+  r = await client()("POST", "/api/account/login", { login: "ADA@school.test", password: "password123" });
+  assert.equal(r.data.role, "teacher");
+});
+
+test("signed-in students join and leave classes by code", async () => {
+  const kai = client();
+  let r = await kai("POST", "/api/student/join", { code: classInfo.code });
+  assert.equal(r.status, 401, "must be signed in");
+  await kai("POST", "/api/account/register", { name: "Kai", username: "kai", password: "password123" });
+  r = await kai("POST", "/api/student/join", { code: "ZZZZZZ" });
+  assert.equal(r.status, 404);
+  r = await kai("POST", "/api/student/join", { code: classInfo.code });
+  assert.deepEqual(r.data, { joined: true, class: { id: classInfo.id, name: "11X/Cs1" } });
+  r = await kai("POST", "/api/student/join", { code: classInfo.code });
+  assert.equal(r.data.joined, false, "already a member");
+  r = await kai("POST", "/api/student/leave", { classId: classInfo.id });
+  assert.equal(r.status, 200);
+  r = await kai("GET", "/api/me");
+  assert.deepEqual(r.data.classes, []);
 });
 
 test("students see published lessons without solutions and record progress", async () => {
@@ -183,32 +217,95 @@ test("teachers see class progress and student code", async () => {
   assert.equal(ex.attempts, 3);
 });
 
-test("XP syncs to the class leaderboard", async () => {
-  let r = await student("POST", "/api/student/profile", { xp: 1234.4, level: 4, avatar: "🦊" });
-  assert.equal(r.data.xp, 1234);
+test("progress is saved to the account and merged, never lost", async () => {
+  let r = await student("GET", "/api/account/progress");
+  assert.deepEqual(r.data, { profile: null, lessons: null });
+
+  // Device A saves some progress.
+  r = await student("PUT", "/api/account/progress", {
+    profile: { v: 1, name: "Sam K", avatar: "🦊", xp: 500, badges: { "first-steps": 100 }, games: { quiz: { best: 900, plays: 2 } }, streak: { count: 2, last: "2026-10-19" }, daily: { date: "2026-10-19", done: true }, stats: {}, owner: "ignored" },
+    lessons: { loops: { e1: { passed: true, code: "for i in range(3): print(i)" } } },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.profile.owner, undefined, "the browser-only owner field isn't stored");
+
+  // Device B, with older progress of its own, syncs: nothing from A is lost.
+  r = await student("PUT", "/api/account/progress", {
+    profile: { v: 1, name: "Sam K", avatar: "🐼", xp: 120, badges: { "combo-10": 200 }, games: { quiz: { best: 300, plays: 5 }, logic: { best: 50, plays: 1 } }, streak: { count: 1, last: "2026-10-20" }, daily: { date: "2026-10-20", done: false }, stats: {} },
+    lessons: { loops: { e1: { passed: false, code: "oops" }, e2: { passed: true, code: "x" } } },
+  });
+  const p = r.data.profile;
+  assert.equal(p.xp, 500);
+  assert.deepEqual(Object.keys(p.badges).sort(), ["combo-10", "first-steps"]);
+  assert.deepEqual(p.games.quiz, { best: 900, plays: 5 });
+  assert.deepEqual(p.games.logic, { best: 50, plays: 1 });
+  assert.equal(p.streak.last, "2026-10-20");
+  assert.equal(p.avatar, "🐼", "the latest avatar wins");
+  assert.equal(r.data.lessons.loops.e1.passed, true, "a pass is never undone");
+  assert.equal(r.data.lessons.loops.e2.passed, true);
+
+  // XP, avatar and name feed the class leaderboard.
   r = await student("GET", "/api/leaderboard");
-  assert.equal(r.data.players[0].name, "Sam");
-  assert.equal(r.data.players[0].avatar, "🦊");
+  assert.equal(r.data.players[0].name, "Sam K");
+  assert.equal(r.data.players[0].xp, 500);
+  assert.equal(r.data.players[0].level, 3, "500 XP is level 3 (level 4 starts at 600)");
+  assert.equal(r.data.players[0].avatar, "🐼");
   r = await teacher("GET", `/api/leaderboard?classId=${classInfo.id}`);
   assert.equal(r.data.players.length, 1);
   r = await otherTeacher("GET", `/api/leaderboard?classId=${classInfo.id}`);
   assert.equal(r.status, 404);
+
+  // "Reset all progress" replaces instead of merging.
+  r = await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam K", avatar: "🐼", xp: 0, badges: {}, games: {} }, lessons: {}, reset: true });
+  assert.equal(r.data.profile.xp, 0);
+  r = await student("GET", "/api/leaderboard");
+  assert.equal(r.data.players[0].xp, 0);
+
+  r = await student("PUT", "/api/account/progress", { profile: "nope" });
+  assert.equal(r.status, 400);
+  r = await client()("GET", "/api/account/progress");
+  assert.equal(r.status, 401);
 });
 
-test("resetting a PIN signs the student out; deleting a class removes its students", async () => {
-  let r = await teacher("GET", `/api/classes/${classInfo.id}`);
-  const samId = r.data.students[0].id;
-  r = await teacher("POST", `/api/classes/${classInfo.id}/students/${samId}/pin`, { pin: "4321" });
+test("students change their password; teachers can reset it", async () => {
+  let r = await student("POST", "/api/account/password", { current: "wrong-password", password: "newpassword1" });
+  assert.equal(r.status, 401);
+  r = await student("POST", "/api/account/password", { current: "password123", password: "newpassword1" });
   assert.equal(r.status, 200);
-  r = await student("GET", "/api/me");
-  assert.equal(r.data.role, null);
-  r = await student("POST", "/api/student/join", { code: classInfo.code, name: "Sam", pin: "4321" });
+  r = await client()("POST", "/api/account/login", { login: "sam_k", password: "newpassword1" });
   assert.equal(r.status, 200);
 
+  r = await teacher("GET", `/api/classes/${classInfo.id}`);
+  const sam = r.data.students.find(s => s.username === "sam_k");
+  r = await otherTeacher("POST", `/api/classes/${classInfo.id}/students/${sam.id}/password`, { password: "teacherset1" });
+  assert.equal(r.status, 404, "only their own class");
+  r = await teacher("POST", `/api/classes/${classInfo.id}/students/${sam.id}/password`, { password: "short" });
+  assert.equal(r.status, 400);
+  r = await teacher("POST", `/api/classes/${classInfo.id}/students/${sam.id}/password`, { password: "teacherset1" });
+  assert.equal(r.status, 200);
+  r = await student("GET", "/api/me");
+  assert.equal(r.data.role, null, "resetting signs them out everywhere");
+  r = await student("POST", "/api/account/login", { login: "sam_k", password: "teacherset1" });
+  assert.equal(r.status, 200);
+});
+
+test("removing a student or deleting a class keeps their account", async () => {
+  let r = await teacher("GET", `/api/classes/${classInfo.id}`);
+  const sam = r.data.students.find(s => s.username === "sam_k");
+  r = await teacher("DELETE", `/api/classes/${classInfo.id}/students/${sam.id}`);
+  assert.equal(r.status, 200);
+  r = await student("GET", "/api/me");
+  assert.equal(r.data.role, "student");
+  assert.deepEqual(r.data.classes, []);
+  r = await student("GET", `/api/student/lessons/${lesson.id}`);
+  assert.equal(r.status, 404, "no longer sees the class's lessons");
+
+  await student("POST", "/api/student/join", { code: classInfo.code });
   r = await teacher("DELETE", `/api/classes/${classInfo.id}`);
   assert.equal(r.status, 200);
   r = await student("GET", "/api/me");
-  assert.equal(r.data.role, null);
+  assert.equal(r.data.role, "student", "still signed in");
+  assert.deepEqual(r.data.classes, []);
   r = await teacher("GET", `/api/lessons/${lesson.id}`);
   assert.deepEqual(r.data.classIds, []);
 });

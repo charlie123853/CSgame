@@ -6,7 +6,7 @@
     <div class="card daily mb-3">
       <div class="code-hero">
         <div><div class="t-subhead c-2">Join code</div><div class="code-hero__code" id="code"><%= cls.code %></div></div>
-        <div style="flex:1;min-width:240px" class="t-callout c-2">Students go to <b><%= joinUrl %></b>, type this code, their name and a 4-digit PIN they choose. If someone forgets their PIN, reset it below.</div>
+        <div style="flex:1;min-width:240px" class="t-callout c-2">Students create a free account at <b><%= signupUrl %></b> (or log in) and enter this code. If someone forgets their password, reset it below.</div>
         <button class="btn btn--primary" id="copy"><%- icon('copy', 15) %> Copy instructions</button>
       </div>
     </div>
@@ -41,8 +41,8 @@
 <% for (const s of byName) { -%>
           <div class="row">
             <span class="avatar-emoji" aria-hidden="true"><%= s.avatar %></span>
-            <div class="row__main"><div class="row__title"><%= s.name %></div><div class="row__meta"><span>Lv <%= s.level %></span><span class="sep">·</span><span><%= pct(s) %>% done</span><span class="sep">·</span><span>seen <%= timeAgo(s.lastSeen) %></span></div></div>
-            <div class="row__aside"><button class="btn btn--ghost btn--sm" data-pin="<%= s.id %>" data-name="<%= s.name %>"><%- icon('key', 14) %> Reset PIN</button><button class="icon-btn icon-btn--danger" data-remove="<%= s.id %>" data-name="<%= s.name %>" aria-label="Remove <%= s.name %>"><%- icon('trash') %></button></div>
+            <div class="row__main"><div class="row__title"><%= s.name %> <span class="muted t-footnote" style="font-weight:500">@<%= s.username %></span></div><div class="row__meta"><span>Lv <%= s.level %></span><span class="sep">·</span><span><%= pct(s) %>% done</span><span class="sep">·</span><span>seen <%= timeAgo(s.lastSeen) %></span></div></div>
+            <div class="row__aside"><button class="btn btn--ghost btn--sm" data-password="<%= s.id %>" data-name="<%= s.name %>" data-username="<%= s.username %>"><%- icon('key', 14) %> Reset password</button><button class="icon-btn icon-btn--danger" data-remove="<%= s.id %>" data-name="<%= s.name %>" aria-label="Remove <%= s.name %> from the class" title="Remove from class"><%- icon('trash') %></button></div>
           </div>
 <% } -%>
         </div>

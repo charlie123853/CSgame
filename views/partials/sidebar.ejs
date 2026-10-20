@@ -3,9 +3,16 @@
   <aside class="sidebar" aria-label="Main menu">
     <a class="identity" href="/profile" title="Your profile">
       <span class="identity__avatar"><span class="avatar-emoji" data-identity-avatar>🙂</span><span class="identity__level" data-identity-level>1</span></span>
-      <span class="identity__text"><span class="identity__name" data-identity-name><%= locals.user && user.role === 'student' ? user.student.name : 'Player' %></span><span class="identity__meta" data-identity-rank>Level 1</span></span>
+      <span class="identity__text"><span class="identity__name" data-identity-name><%= locals.user && user.role === 'student' ? user.student.name : 'Player' %></span><span class="identity__meta" data-identity-rank>Level 1</span><% if (locals.user && user.role === 'student') { %><span class="identity__meta">@<%= user.student.username %></span><% } %></span>
     </a>
     <div class="xpwrap"><div class="xpbar"><div data-xpbar style="width:0%"></div></div><div class="xpbar__text" data-xptext>&nbsp;</div></div>
+<% if (!locals.user) { -%>
+    <div class="account-cta">
+      <a class="btn btn--primary btn--sm" href="/signup">Sign up</a>
+      <a class="btn btn--secondary btn--sm" href="/login">Log in</a>
+      <span class="account-cta__note">Save your progress on any computer</span>
+    </div>
+<% } -%>
 <% for (const group of nav) { -%>
     <nav class="nav" aria-label="<%= group.label %>"><div class="nav__label"><%= group.label %></div>
 <% for (const link of group.links) { -%>
@@ -24,6 +31,9 @@
         <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><span class="theme-toggle__sun"><%- icon('sun') %></span><span class="theme-toggle__moon"><%- icon('moon') %></span></button>
         <button class="icon-btn" type="button" id="sound-toggle" aria-label="Sound effects"><%- icon('volume') %></button>
         <span class="badge badge--warning hidden" data-streak title="Days in a row"></span>
+<% if (locals.user) { -%>
+        <button class="icon-btn" type="button" data-sign-out title="Sign out<%= user.role === 'student' ? ' ' + user.student.username : '' %>" aria-label="Sign out"><%- icon('logout') %></button>
+<% } -%>
       </div>
     </div>
   </aside>

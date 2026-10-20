@@ -14,6 +14,41 @@
   <div class="emoji-picker" id="avatars" role="group" aria-label="Avatars"></div>
 </div>
 
+<% if (account) { -%>
+<div class="card mb-3">
+  <div class="card__head"><div><div class="card__title">Your account</div><div class="card__sub">Logged in as <b>@<%= account.username %></b>. Your progress is saved to your account, so it follows you to any computer.</div></div>
+    <button class="btn btn--secondary" data-sign-out><%- icon('logout', 15) %> Sign out</button></div>
+  <div class="grid grid--2" style="align-items:start">
+    <div>
+      <div class="field__label mb-2">Classes</div>
+<% if (classes.length) { -%>
+      <div class="hstack mb-2"><% for (const c of classes) { %><span class="badge badge--accent" style="font-size:12.5px;padding:5px 10px">🏫 <%= c.name %></span><% } %></div>
+<% } else { -%>
+      <p class="muted t-callout mb-2">You're not in a class yet.</p>
+<% } -%>
+      <form id="join" class="hstack" autocomplete="off" style="align-items:flex-end">
+        <label class="field" style="flex:1;min-width:160px"><span class="field__label">Class code</span><input class="input t-mono" name="code" required maxlength="12" placeholder="e.g. K7M2QX" style="text-transform:uppercase"></label>
+        <button class="btn btn--secondary" type="submit">Join</button>
+      </form>
+      <div class="field__error mt-1" id="join-error" role="alert"></div>
+    </div>
+    <form id="password" class="vstack" autocomplete="on">
+      <div class="field__label">Change password</div>
+      <input type="text" name="username" value="<%= account.username %>" autocomplete="username" hidden>
+      <label class="field"><span class="field__hint">Current password</span><input class="input" name="current" type="password" required autocomplete="current-password"></label>
+      <label class="field"><span class="field__hint">New password (at least 8 characters)</span><input class="input" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+      <div class="field__error" id="password-error" role="alert"></div>
+      <div><button class="btn btn--secondary" type="submit">Change password</button></div>
+    </form>
+  </div>
+</div>
+<% } else { -%>
+<div class="card daily mb-3">
+  <div class="card__head" style="margin-bottom:0"><div><div class="card__title">Save your progress</div><div class="card__sub">Right now your XP and badges only live in this browser. Create a free account to keep them safe, play on any computer and join your class – everything you've earned so far comes with you.</div></div>
+    <div class="hstack"><a class="btn btn--primary" href="/signup?next=/profile">Sign up</a><a class="btn btn--secondary" href="/login?next=/profile">Log in</a></div></div>
+</div>
+<% } -%>
+
 <div class="grid grid--4 mb-3" id="stats"></div>
 
 <div class="pane-head"><div class="pane-head__title">Badges</div><div class="pane-head__actions"><span class="badge badge--accent" id="badge-count"></span></div></div>
@@ -24,7 +59,7 @@
 
 <div class="pane-head"><div class="pane-head__title">Your data</div></div>
 <div class="card">
-  <p class="card__sub" id="class-note">Your XP, badges and scores are saved in this browser.</p>
+  <p class="card__sub"><%= account ? 'Your XP, badges, scores and starter-lesson progress are saved to your account. Resetting wipes them everywhere.' : 'Your XP, badges and scores are saved in this browser only.' %></p>
   <div class="hstack mt-2"><button class="btn btn--danger" id="reset">Reset all progress</button></div>
 </div>
 <%- include('partials/bottom', {"scripts": ["pages/profile"]}) %>

@@ -1,6 +1,7 @@
 <%#
-  Closes every page: the footer, any data the server hands to the page's script, and the
-  scripts (catalog and common first). Params: scripts? (names under /js), pageData?
+  Closes every page: the footer, any data the server hands to the page's script (and a signed-in
+  student's saved progress), then the scripts – catalog, progress-merge and common first.
+  Params: scripts? (names under /js), pageData?
 %>
   </div>
   <footer class="legal-footer">
@@ -12,7 +13,11 @@
 <% if (locals.pageData !== undefined) { -%>
 <script type="application/json" id="page-data"><%- json(pageData) %></script>
 <% } -%>
+<% if (locals.account) { -%>
+<script type="application/json" id="account-data"><%- json(account) %></script>
+<% } -%>
 <script src="/js/catalog.js?v=<%= assetVersion %>"></script>
+<script src="/js/progress-merge.js?v=<%= assetVersion %>"></script>
 <script src="/js/common.js?v=<%= assetVersion %>"></script>
 <% for (const script of (locals.scripts || [])) { -%>
 <script src="/js/<%= script %>.js?v=<%= assetVersion %>"></script>

@@ -1,5 +1,4 @@
 /* Teacher: what this page adds to Shift One and games.css. */
-.auth { max-width: 460px; margin: 0 auto; }
 .join-code { font: 700 15px var(--font-mono); letter-spacing: 0.12em; }
 /* The log in / sign up switch is two links styled as Shift One's segmented control. */
 .segmented .seg-link {

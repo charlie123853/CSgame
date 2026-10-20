@@ -26,7 +26,10 @@ if (require.main === module) {
     console.log(fs.existsSync(path.join(__dirname, "node_modules", "pyodide", "pyodide.js"))
       ? "Python: serving Pyodide locally from node_modules."
       : "Python: Pyodide not installed locally (run `npm install`); browsers will load it from the jsDelivr CDN.");
-    if (!process.env.TEACHER_SIGNUP_CODE) console.log("Teacher sign-up is open to anyone. Set TEACHER_SIGNUP_CODE to require a code.");
+    const { teacherCode } = require("./lib/teacher-code");
+    console.log(process.env.TEACHER_SIGNUP_CODE
+      ? "Teacher sign-up code: set by TEACHER_SIGNUP_CODE."
+      : `Teacher sign-up code: ${teacherCode()}  (teachers need this to create an account; set TEACHER_SIGNUP_CODE to choose your own)`);
   });
 }
 

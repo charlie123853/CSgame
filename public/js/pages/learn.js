@@ -1,6 +1,5 @@
-// Python lessons: progress badges for starter lessons (kept in this browser), joining and leaving a class.
-let local = {};
-try { local = JSON.parse(localStorage.getItem("csgame-lessons")) || {}; } catch {}
+// Python lessons: starter-lesson progress badges, and joining or leaving a class.
+const local = Account.readLessons();
 
 document.querySelectorAll("#templates [data-slug]").forEach(item => {
   const lesson = LESSON_TEMPLATES.find(l => l.slug === item.dataset.slug);
@@ -15,20 +14,18 @@ const join = document.getElementById("join");
 if (join) {
   join.onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(join);
     const error = document.getElementById("join-error");
     error.textContent = "";
     try {
-      const res = await Api.call("POST", "/api/student/join", { code: f.get("code"), name: f.get("name"), pin: f.get("pin") });
-      const p = Profile.get();
-      if (p.name.startsWith("Player ")) { p.name = res.user.name; Profile.save(); }
-      scheduleSync();
+      const res = await Api.call("POST", "/api/student/join", { code: new FormData(join).get("code") });
+      if (!res.joined) { error.textContent = `You're already in ${res.class.name}.`; return; }
       location.reload();
     } catch (err) { error.textContent = err.message; }
   };
 }
 
-document.getElementById("leave")?.addEventListener("click", async () => {
-  await Api.call("POST", "/api/logout").catch(() => {});
+document.querySelectorAll("[data-leave]").forEach(b => b.onclick = async () => {
+  if (!await confirmDialog(`Leave ${escapeHtml(b.dataset.name)}?`, "You'll stop seeing its lessons and leaderboard. You can rejoin with the class code.", "Leave class")) return;
+  await Api.call("POST", "/api/student/leave", { classId: b.dataset.leave });
   location.reload();
 });

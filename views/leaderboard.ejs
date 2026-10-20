@@ -36,9 +36,15 @@
 <% } else if (locals.user && user.role === 'teacher') { -%>
       <div class="empty"><div class="empty__title">No classes yet</div><div class="empty__body">Create a class and its leaderboard will appear here.</div><a class="btn btn--primary" href="/teacher">Teacher dashboard</a></div>
 <% } else { -%>
+<% if (locals.user && user.role === 'student') { -%>
       <div class="card daily"><div class="card__head"><div><div class="card__title">Join your class to compete</div>
         <div class="card__sub">Ask your teacher for your class code. Your XP will appear on the class leaderboard.</div></div>
         <a class="btn btn--primary" href="/learn">Join a class</a></div></div>
+<% } else { -%>
+      <div class="card daily"><div class="card__head"><div><div class="card__title">Compete with your class</div>
+        <div class="card__sub">Create a free account and join your class with its code – your XP will appear on the class leaderboard.</div></div>
+        <div class="hstack"><a class="btn btn--primary" href="/signup?next=/leaderboard">Sign up</a><a class="btn btn--secondary" href="/login?next=/leaderboard">Log in</a></div></div></div>
+<% } -%>
 <% } -%>
     </div>
 

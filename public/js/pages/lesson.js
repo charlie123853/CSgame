@@ -1,11 +1,8 @@
 // A lesson page. The server renders the lesson into the page; this decides where progress is saved.
-const LOCAL_KEY = "csgame-lessons";
 const { mode, lesson, progress } = pageData();
 const root = document.getElementById("lesson");
 
-function localProgress() {
-  try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}; } catch { return {}; }
-}
+const localProgress = () => Account.readLessons();
 
 if (mode === "template") {
   // Starter lessons are marked and saved in the browser, so they work for anyone.
@@ -16,7 +13,9 @@ if (mode === "template") {
       const mine = (store[lesson.slug] ??= {});
       const before = mine[sectionId]?.passed;
       mine[sectionId] = { passed: Boolean(before || payload.passed), code: payload.code ?? mine[sectionId]?.code, choice: payload.choice };
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(store)); } catch {}
+      // Saved in this browser, and to the player's account if they're signed in.
+      Account.writeLessons(store);
+      Account.schedule();
       return { passed: mine[sectionId].passed, firstPass: Boolean(payload.passed && !before) };
     },
   });

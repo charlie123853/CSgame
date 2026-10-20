@@ -1,0 +1,49 @@
+// Merges two copies of a player's progress (say, this browser's and their account's) without
+// losing anything: the higher XP, every badge, the best scores. Shared by the browser and server.
+// For settings that can't be merged (name, avatar, sound) the second copy wins.
+function mergeProfiles(a, b) {
+  if (!a || typeof a !== "object") return b || null;
+  if (!b || typeof b !== "object") return a;
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const out = { ...a, ...b, v: 1 };
+  out.xp = Math.max(num(a.xp), num(b.xp));
+  out.bestCombo = Math.max(num(a.bestCombo), num(b.bestCombo));
+  out.created = Math.min(num(a.created) || Infinity, num(b.created) || Infinity);
+  if (!Number.isFinite(out.created)) out.created = Date.now();
+
+  out.badges = { ...(a.badges || {}) };
+  for (const [id, at] of Object.entries(b.badges || {})) out.badges[id] = out.badges[id] ? Math.min(out.badges[id], at) : at;
+
+  out.games = {};
+  for (const id of new Set([...Object.keys(a.games || {}), ...Object.keys(b.games || {})])) {
+    const x = (a.games || {})[id] || {}, y = (b.games || {})[id] || {};
+    out.games[id] = { best: Math.max(num(x.best), num(y.best)), plays: Math.max(num(x.plays), num(y.plays)) };
+  }
+
+  out.stats = { ...(a.stats || {}) };
+  for (const [k, v] of Object.entries(b.stats || {})) out.stats[k] = Math.max(num(out.stats[k]), num(v));
+
+  const sa = a.streak || { count: 0, last: "" }, sb = b.streak || { count: 0, last: "" };
+  out.streak = sa.last === sb.last ? { last: sa.last, count: Math.max(num(sa.count), num(sb.count)) } : (sa.last > sb.last ? sa : sb);
+
+  const da = a.daily || { date: "", done: false }, db = b.daily || { date: "", done: false };
+  out.daily = da.date === db.date ? { date: da.date, done: Boolean(da.done || db.done) } : (da.date > db.date ? da : db);
+  return out;
+}
+
+// Starter-lesson progress: { slug: { sectionId: { passed, code, choice } } }. A pass is never undone.
+function mergeLessons(a, b) {
+  if (!a || typeof a !== "object") return b || null;
+  if (!b || typeof b !== "object") return a;
+  const out = {};
+  for (const slug of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    out[slug] = { ...(a[slug] || {}) };
+    for (const [id, y] of Object.entries(b[slug] || {})) {
+      const x = out[slug][id];
+      out[slug][id] = x && x.passed && !y.passed ? x : { ...x, ...y, passed: Boolean((x && x.passed) || y.passed) };
+    }
+  }
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = { mergeProfiles, mergeLessons };

@@ -63,6 +63,13 @@ app.use((req, res, next) => {
 });
 
 app.use(loadUser);
+// A signed-in student's saved progress goes into every page (see views/partials/bottom.ejs),
+// so the browser can reconcile it before any page script runs.
+app.use((req, res, next) => {
+  const s = req.user?.role === "student" ? req.user.student : null;
+  res.locals.account = s ? { id: s.id, username: s.username, name: s.name, profile: s.profile || null, lessons: s.lessons || null } : null;
+  next();
+});
 app.use("/api", require("./routes/api"));
 
 // Stamped asset URLs (?v=…) never change, so they can be cached for a year.

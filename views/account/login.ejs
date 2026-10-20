@@ -1,0 +1,19 @@
+<%- include('../partials/top', { title }) %>
+    <div class="auth">
+      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <div class="page-head__eyebrow">Welcome back</div>
+        <h1 class="t-large-title">Log in</h1>
+        <p class="page-head__sub">Pick up where you left off – your XP, badges and lessons are saved to your account.</p>
+      </div></div>
+      <div class="card">
+        <form id="login-form" class="vstack" data-next="<%= next %>" autocomplete="on">
+          <label class="field"><span class="field__label">Username</span><input class="input" name="login" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus><span class="field__hint">Teachers: use your email address.</span></label>
+          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
+          <div class="field__error" id="form-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">Log in</button>
+        </form>
+      </div>
+      <p class="auth-links">New here? <a href="/signup<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Create an account</a> · Forgotten your password? Ask your teacher to reset it.</p>
+      <p class="auth-links">Teacher without an account? <a href="/teacher?mode=register">Sign up as a teacher</a></p>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>

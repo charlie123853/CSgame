@@ -34,7 +34,6 @@ $("avatars").onclick = e => {
   Profile.get().avatar = b.textContent;
   Profile.save();
   Sfx.play("click");
-  scheduleSync();
   render();
 };
 $("name").addEventListener("change", e => {
@@ -46,14 +45,35 @@ $("name").addEventListener("change", e => {
   toast("Name saved");
 });
 $("reset").onclick = async () => {
-  if (!await confirmDialog("Reset all progress?", "Your XP, level, badges, streak and high scores in this browser will be wiped. This can't be undone.", "Reset everything")) return;
-  Profile.reset();
-  try { localStorage.removeItem("csgame-lessons"); } catch {}
-  scheduleSync();
+  const where = Account.signedIn ? "on your account" : "in this browser";
+  if (!await confirmDialog("Reset all progress?", `Your XP, level, badges, streak, high scores and starter-lesson progress ${where} will be wiped. This can't be undone.`, "Reset everything")) return;
+  if (Account.signedIn) await Account.resetProgress();
+  else { Profile.reset(); Account.writeLessons({}); }
   toast("Progress reset – fresh start!", { emoji: "🧹" });
   render();
 };
-Api.me().then(me => {
-  if (me.role === "student") $("class-note").innerHTML = `Your XP, badges and scores are saved in this browser. Because you're in <b>${escapeHtml(me.class?.name || "a class")}</b>, your XP and avatar also appear on your class leaderboard.`;
+
+document.getElementById("join")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const error = $("join-error");
+  error.textContent = "";
+  try {
+    const res = await Api.call("POST", "/api/student/join", { code: new FormData(e.target).get("code") });
+    if (!res.joined) { error.textContent = `You're already in ${res.class.name}.`; return; }
+    location.reload();
+  } catch (err) { error.textContent = err.message; }
 });
+
+document.getElementById("password")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const error = $("password-error");
+  error.textContent = "";
+  try {
+    await Api.call("POST", "/api/account/password", { current: f.get("current"), password: f.get("password") });
+    e.target.reset();
+    toast("Password changed", { emoji: "🔑" });
+  } catch (err) { error.textContent = err.message; }
+});
+
 render();

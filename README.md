@@ -1,8 +1,8 @@
 # CSGame
 
 Revision games and Python lessons for **OCR GCSE (9–1) Computer Science (J277)**, built for 14–16 year olds,
-with teacher accounts for creating Python lessons and tracking classes. An Express app with EJS views, styled
-with the **Shift One** design system (dark by default, with a light theme).
+with student accounts that save progress and teacher accounts for creating Python lessons and tracking classes.
+An Express app with EJS views, styled with the **Shift One** design system (dark by default, with a light theme).
 
 ## What's inside
 
@@ -24,17 +24,34 @@ with the **Shift One** design system (dark by default, with a light theme).
 | 🧩 Keyword Match | All | Match key terms to definitions against the clock |
 
 **Engagement:** XP, levels and ranks, 26 badges, combos, a daily challenge, day streaks, sound effects,
-confetti, avatars and class leaderboards. Player progress is saved in the browser and, for students in a
-class, synced to the class leaderboard.
+confetti, avatars and class leaderboards. Anyone can play without signing up; progress is kept in the
+browser until they create an account, then it's saved to the account and follows them to any device.
 
 **Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 10 auto-marked starter
 lessons (variables, casting, selection, loops, strings, lists, functions, validation, files, searching and
 sorting) plus a playground.
 
-**Teachers** can register, create classes with join codes, build lessons from text, runnable examples,
-auto-marked exercises and quick questions (or copy a starter lesson), publish them to classes, see every
-student's progress and code, and reset student PINs. Students join with the class code, their name and a
-4-digit PIN – no email needed.
+**Student accounts:** anyone can create a free account at `/signup` with a name, a username and a password
+(no email needed). Their XP, badges, high scores, streaks and lesson progress are saved to the account, so they
+can log in on any computer and carry on. Progress made before signing up is kept. Logging out clears the
+browser, so a shared school computer is safe for the next person. Students join one or more classes with a
+class code (at sign-up, or later from **Learn** or **Profile**) and can leave a class without losing anything.
+
+**Teachers** create classes with join codes, build lessons from text, runnable examples, auto-marked
+exercises and quick questions (or copy a starter lesson), publish them to classes, see every student's progress
+and code, reset a student's password and remove students from a class. Creating a teacher account needs the
+**teacher code** (see below), so students can't make one.
+
+### The teacher code
+
+The first time the server starts it makes up a code like `K7QX-M2PD`, saves it in `db.json` and prints it:
+
+```
+Teacher sign-up code: K7QX-M2PD  (teachers need this to create an account; ...)
+```
+
+With PM2, find it with `pm2 logs CsGame`. Any teacher can also see it (and copy it for a colleague) on their
+dashboard. To choose your own code, set `TEACHER_SIGNUP_CODE` instead. The code isn't case-sensitive.
 
 ## Running it
 
@@ -56,7 +73,7 @@ Serving it locally is faster and works on school networks that block CDNs.
 | --- | --- | --- |
 | `PORT` | `1001` | Port to listen on |
 | `DATA_DIR` | `./data` | Where `db.json` (accounts, classes, lessons, progress) is stored |
-| `TEACHER_SIGNUP_CODE` | *(unset)* | If set, teachers need this code to create an account. **Set this on any public server.** |
+| `TEACHER_SIGNUP_CODE` | *(generated)* | The code teachers need to create an account. If unset, one is generated and saved in `db.json`. |
 
 ### Deploying
 
@@ -70,13 +87,18 @@ the server starts, so restart it after editing anything in `public/`.
 
 ### Security notes
 
-- Passwords and PINs are hashed with scrypt; sessions are random tokens in `HttpOnly`, `SameSite=Lax` cookies.
+- Passwords are hashed with scrypt; sessions are random tokens in `HttpOnly`, `SameSite=Lax` cookies.
+- Teacher accounts always need the teacher code. It's compared in constant time and never shown to students.
 - Logins, registration and class joins are rate-limited; cross-site writes are rejected.
+- A student's saved progress is merged, never overwritten, so two devices can't wipe each other's XP. The
+  server only embeds a student's own progress in the pages they're served.
 - EJS escapes everything a teacher or student types; page data for scripts is embedded as escaped JSON.
 - Exercise tests run in the student's browser, so a determined student could fake a pass – fine for practice,
   not for formal assessment. Teachers can always open the code a student submitted.
-- There is no password-reset email yet, so a teacher who forgets their password needs someone with access to
-  the server to help.
+- There is no password-reset email yet. A teacher can reset a student's password from the class page; a
+  teacher who forgets their own needs someone with access to the server to help.
+- Databases from before accounts existed are upgraded on start: each student who joined with a name and PIN gets
+  a username made from their name (e.g. "Jo Bloggs" → `jobloggs`) and their PIN becomes their password.
 
 ## How Python runs
 
@@ -95,16 +117,17 @@ server.js                 starts the HTTP server
 app.js                    the Express app: EJS, headers, asset stamps, static files, Pyodide, errors
 routes/pages.js           page routes (rendered with EJS); old *.html addresses redirect here
 routes/api.js             JSON API under /api
-lib/                      storage (store.js), sessions, security helpers, data model, spec map
+lib/                      storage (store.js), sessions, security helpers, data model, spec map, teacher code
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, learn/, games/, teacher/, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up), learn/, games/, teacher/, playground, leaderboard, profile, spec, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
   css/pages/*.css         what single pages add
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser
-  js/common.js            hydrates the sidebar; profile, XP/levels/badges, daily challenge, sounds, toasts, modals
+  js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
+  js/progress-merge.js    merges two copies of a player's progress – shared by the server and browser
   js/pages/*.js           the script for each page that needs one
   js/python.js, py-worker.js   Python runner (Pyodide in a worker)
   js/editor.js            code editor, console and Markdown renderer
@@ -117,12 +140,14 @@ tests/                    node:test suites
 
 Pages are rendered on the server, including everything that depends on who is signed in: the teacher
 dashboard, class pages, the student's class lessons, the leaderboard and lesson content. Each player's XP,
-badges and high scores are kept in their browser and filled in by `common.js`.
+badges and high scores live in their browser (filled in by `common.js`). For a signed-in student the server
+embeds their saved progress in each page; `common.js` merges it with the browser's copy
+(`public/js/progress-merge.js`, shared with the server) and sends changes back to `/api/account/progress`.
 
 ### URLs
 
 `/` home · `/quiz`, `/invaders`, … one per game · `/learn` and `/learn/:slug` starter lessons ·
-`/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` ·
+`/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` ·
 `/teacher` · `/teacher/classes/:id` · `/teacher/lessons/:id` (editor) · `/teacher/lessons/:id/preview`
 
 To add quiz questions, append to `QUESTIONS` in `public/js/questions.js` with the spec section in `t` and the

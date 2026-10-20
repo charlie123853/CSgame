@@ -5,34 +5,39 @@
 <% if (locals.user && user.role === 'teacher') { -%>
       <div class="card daily"><div class="card__head"><div><div class="card__title">You're signed in as a teacher</div><div class="card__sub">Create lessons, set them for your classes and track progress from your dashboard.</div></div><a class="btn btn--primary" href="/teacher">Teacher dashboard →</a></div></div>
 <% } else if (locals.user && user.role === 'student') { -%>
-      <div class="pane-head" style="margin-top:0"><div class="pane-head__title"><%- icon('users') %> <%= user.cls ? user.cls.name : 'My class' %></div>
-        <div class="pane-head__actions"><span class="muted t-footnote">Signed in as <b><%= user.student.name %></b></span><button class="btn btn--ghost btn--sm" id="leave"><%- icon('logout', 15) %> Sign out</button></div></div>
+      <div class="pane-head" style="margin-top:0"><div class="pane-head__title"><%- icon('users') %> My classes</div>
+        <div class="pane-head__actions"><span class="muted t-footnote">Signed in as <b><%= user.student.name %></b> (@<%= user.student.username %>)</span></div></div>
+<% if (classes.length) { -%>
+      <div class="hstack mb-2">
+<% for (const c of classes) { -%>
+        <span class="badge badge--accent" style="font-size:12.5px;padding:5px 10px">🏫 <%= c.name %> <button class="class-leave" type="button" data-leave="<%= c.id %>" data-name="<%= c.name %>" aria-label="Leave <%= c.name %>" title="Leave class">×</button></span>
+<% } -%>
+      </div>
+<% } -%>
 <% if (classLessons.length) { -%>
       <div class="item-stack">
 <% for (const l of classLessons) { const pct = l.taskCount ? Math.round(l.passed / l.taskCount * 100) : 0; -%>
         <a class="item" href="/lessons/<%= l.id %>"><span class="avatar-emoji" aria-hidden="true">📘</span>
           <span class="item__main"><span class="item__title"><%= l.title %><% if (l.spec) { %> <span class="spec-tag"><%= l.spec %></span><% } %></span>
-          <span class="item__meta"><span><%= l.summary %></span></span>
+          <span class="item__meta"><span><%= l.summary %></span><% if (classes.length > 1) { %><span>🏫 <%= l.classIds.map(id => (classes.find(c => c.id === id) || {}).name).filter(Boolean).join(', ') %></span><% } %></span>
           <div class="progress mt-1" style="max-width:240px"><div style="width:<%= pct %>%"></div></div></span>
           <span class="item__aside"><% if (l.taskCount && l.passed === l.taskCount) { %><span class="badge badge--success">✓ Complete</span><% } else { %><span class="badge<%= l.passed ? ' badge--warning' : '' %>"><%= l.passed %>/<%= l.taskCount %> tasks</span><% } %><%- icon('chevron') %></span></a>
 <% } -%>
       </div>
-<% } else { -%>
+<% } else if (classes.length) { -%>
       <div class="empty"><div class="empty__icon"><%- icon('book', 22) %></div><div class="empty__title">No lessons set yet</div><div class="empty__body">When your teacher sets a lesson it will appear here. Try a starter lesson below in the meantime!</div></div>
 <% } -%>
-<% } else { -%>
-<% if (joinNotice) { -%>
-      <div class="feedback show bad mb-2">Join your class first to open lessons your teacher has set.</div>
-<% } -%>
-      <div class="card daily">
-        <div class="card__head"><div><div class="card__title">Join your class</div><div class="card__sub">Your teacher will give you a class code. Pick a 4-digit PIN you'll remember – you'll need it to sign back in.</div></div></div>
-        <form id="join" class="grid grid--4" style="align-items:end" autocomplete="off">
-          <label class="field"><span class="field__label">Class code</span><input class="input t-mono" name="code" required maxlength="12" placeholder="e.g. K7M2QX" style="text-transform:uppercase"></label>
-          <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="30" placeholder="First name and initial"></label>
-          <label class="field"><span class="field__label">4-digit PIN</span><input class="input t-mono" name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" type="password"></label>
+      <form id="join" class="card mt-2" autocomplete="off">
+        <div class="hstack" style="align-items:flex-end">
+          <label class="field" style="flex:1;min-width:200px"><span class="field__label"><%= classes.length ? 'Join another class' : 'Join your class' %></span><input class="input t-mono" name="code" required maxlength="12" placeholder="Class code from your teacher, e.g. K7M2QX" style="text-transform:uppercase"></label>
           <button class="btn btn--primary" type="submit">Join class</button>
-        </form>
+        </div>
         <div class="field__error mt-1" id="join-error" role="alert"></div>
+      </form>
+<% } else { -%>
+      <div class="card daily">
+        <div class="card__head" style="margin-bottom:0"><div><div class="card__title">Got a class code?</div><div class="card__sub">Create a free account (or log in) to join your class, see the lessons your teacher sets, and save your progress on any computer.</div></div>
+          <div class="hstack"><a class="btn btn--primary" href="/signup?next=/learn">Sign up</a><a class="btn btn--secondary" href="/login?next=/learn">Log in</a></div></div>
       </div>
 <% } -%>
     </section>

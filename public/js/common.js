@@ -53,8 +53,14 @@ const Profile = (() => {
   }
   return {
     get: () => data || load(),
-    save() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(Profile.get())); } catch {} },
-    reset() { data = fresh(); Profile.save(); },
+    // Saving also queues a sync to the player's account, if they're signed in.
+    save(sync = true) {
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(Profile.get())); } catch {}
+      if (sync) window.CSAccount?.schedule();
+    },
+    replace(profile, { sync = true } = {}) { data = profile; Profile.save(sync); },
+    reset() { data = fresh(); Profile.save(false); },
+    fresh,
   };
 })();
 
@@ -226,16 +232,96 @@ const Api = {
   },
 };
 
-let syncTimer = null;
-function scheduleSync() {
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    const me = await Api.me();
-    if (me.role !== "student") return;
-    const p = Profile.get();
-    Api.call("POST", "/api/student/profile", { xp: p.xp, level: Levels.levelOf(p.xp), avatar: p.avatar }).catch(() => {});
-  }, 1500);
-}
+// ---------------------------------------------------------------------------
+// Accounts: a signed-in player's progress is saved to their account, so it follows them to any
+// computer. The server puts their saved copy in the page (#account-data) for us to reconcile.
+// ---------------------------------------------------------------------------
+const LESSONS_KEY = "csgame-lessons";
+const Account = (() => {
+  const el = document.getElementById("account-data");
+  const data = el ? JSON.parse(el.textContent) : null;
+  let timer = null;
+  const readLessons = () => { try { return JSON.parse(localStorage.getItem(LESSONS_KEY)) || {}; } catch { return {}; } };
+  const writeLessons = v => { try { localStorage.setItem(LESSONS_KEY, JSON.stringify(v || {})); } catch {} };
+  const withoutOwner = ({ owner, ...rest }) => rest;
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+  // Brings this browser's copy into step with whoever is signed in. Returns true if the account
+  // needs updating. On shared computers, one student's progress is never shown to the next.
+  function reconcile() {
+    const local = Profile.get();
+    if (!data) {
+      if (local.owner) { Profile.reset(); writeLessons({}); }
+      return false;
+    }
+    const localLessons = readLessons();
+    let profile, lessons;
+    if (local.owner === data.id) {
+      profile = mergeProfiles(data.profile, local);
+      lessons = mergeLessons(data.lessons, localLessons) || {};
+    } else if (!local.owner && !data.profile) {
+      // A brand-new account keeps whatever they played before signing up.
+      profile = local;
+      lessons = localLessons;
+    } else {
+      profile = data.profile || Profile.fresh();
+      lessons = data.lessons || {};
+    }
+    profile = { ...profile, owner: data.id };
+    if (!profile.name || String(profile.name).startsWith("Player ")) profile.name = data.name;
+    Profile.replace(profile, { sync: false });
+    writeLessons(lessons);
+    return !same(withoutOwner(profile), data.profile) || !same(lessons, data.lessons || {});
+  }
+
+  async function push({ reset = false, keepalive = false } = {}) {
+    clearTimeout(timer);
+    timer = null;
+    if (!data) return;
+    try {
+      const res = await fetch("/api/account/progress", {
+        method: "PUT", credentials: "same-origin", keepalive,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: withoutOwner(Profile.get()), lessons: readLessons(), reset }),
+      });
+      if (!res.ok || keepalive) return;
+      // Pick up anything saved from another computer in the meantime.
+      const saved = await res.json();
+      if (saved.profile) Profile.replace({ ...mergeProfiles(saved.profile, Profile.get()), owner: data.id }, { sync: false });
+      if (saved.lessons) writeLessons(mergeLessons(saved.lessons, readLessons()));
+    } catch {}
+  }
+
+  return {
+    signedIn: Boolean(data),
+    id: data?.id ?? null,
+    username: data?.username ?? null,
+    reconcile,
+    push,
+    readLessons,
+    writeLessons,
+    schedule() {
+      if (!data) return;
+      clearTimeout(timer);
+      timer = setTimeout(push, 1500);
+    },
+    flush() { if (timer) push({ keepalive: true }); },
+    async resetProgress() {
+      Profile.replace({ ...Profile.fresh(), owner: data?.id, name: Profile.get().name, avatar: Profile.get().avatar }, { sync: false });
+      writeLessons({});
+      await push({ reset: true });
+    },
+    async signOut(to = "/") {
+      if (data) await push();
+      try { await Api.call("POST", "/api/logout"); } catch {}
+      if (data) { Profile.reset(); writeLessons({}); }
+      location.href = to;
+    },
+  };
+})();
+window.CSAccount = Account;
+// Save anything still waiting when the page is closed.
+addEventListener("pagehide", () => Account.flush());
 
 // ---------------------------------------------------------------------------
 // Arcade: what games call to reward the player
@@ -254,7 +340,6 @@ const Arcade = {
     const after = Levels.levelOf(p.xp);
     if (after > before) Arcade._levelUp(after);
     Arcade._refreshIdentity();
-    scheduleSync();
   },
 
   // A correct answer: sound, XP and the combo counter.
@@ -435,17 +520,7 @@ function initChrome() {
     streak.classList.remove("hidden");
   }
   window.CSTheme?.sync();
-  // A student signed in to a class uses their class name.
-  Api.me().then(me => {
-    if (me.role !== "student" || !me.user) return;
-    if (p.name.startsWith("Player ")) {
-      p.name = me.user.name;
-      Profile.save();
-      Arcade._refreshIdentity();
-    }
-    // Keep the class leaderboard up to date with progress made on this device.
-    if (me.user.xp !== p.xp || me.user.avatar !== p.avatar) scheduleSync();
-  });
+  document.querySelectorAll("[data-sign-out]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); Account.signOut(); }));
 }
 
 // Data the server rendered into the page for its script, if any.
@@ -512,4 +587,6 @@ function timeAgo(ms) {
   return new Date(ms).toLocaleDateString("en-GB");
 }
 
+// Reconcile before anything else reads the profile, then fill in the sidebar.
+if (Account.reconcile()) Account.push();
 initChrome();

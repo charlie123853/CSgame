@@ -10,8 +10,20 @@ const path = require("node:path");
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "csgame-pages-"));
 process.env.DATA_DIR = dataDir;
 delete process.env.TEACHER_SIGNUP_CODE;
+
+// A database from before accounts existed: one student who joined with a name and PIN.
+const crypto = require("node:crypto");
+const salt = crypto.randomBytes(16);
+const pinHash = `scrypt$${salt.toString("hex")}$${crypto.scryptSync("2468", salt, 64).toString("hex")}`;
+fs.writeFileSync(path.join(dataDir, "db.json"), JSON.stringify({
+  teachers: [], sessions: [], lessons: [], progress: [],
+  classes: [{ id: "old-class", teacherId: "nobody", name: "Old class", code: "OLDOLD", createdAt: 1 }],
+  students: [{ id: "old-student", classId: "old-class", name: "Jo Bloggs", pinHash, xp: 40, level: 1, avatar: "🙂", createdAt: 1 }],
+}));
+
 const { server } = require("../server.js");
 const { GAMES } = require("../public/js/catalog.js");
+const { teacherCode } = require("../lib/teacher-code.js");
 
 let base;
 before(async () => {
@@ -44,7 +56,7 @@ const student = client();
 const pageData = html => JSON.parse(html.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/)[1]);
 
 test("every public page renders with the Shift One shell", async () => {
-  const pages = ["/", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", ...GAMES.map(g => g.href)];
+  const pages = ["/", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", "/login", "/signup", ...GAMES.map(g => g.href)];
   for (const url of pages) {
     const r = await anon("GET", url);
     assert.equal(r.status, 200, url);
@@ -93,11 +105,12 @@ test("teacher pages need a teacher; class lessons need a student", async () => {
   assert.match((await anon("GET", "/teacher")).body, /id="auth-form"/);
   assert.equal((await anon("GET", "/teacher/classes/x")).headers.get("location"), "/teacher");
   assert.equal((await anon("GET", "/teacher/lessons/x")).headers.get("location"), "/teacher");
-  assert.equal((await anon("GET", "/lessons/x")).headers.get("location"), "/learn?join=1");
+  assert.equal((await anon("GET", "/lessons/x")).headers.get("location"), "/login?next=%2Flessons%2Fx");
 });
 
 test("teacher dashboard, class and editor are rendered from the server, escaped", async () => {
-  await teacher("POST", "/api/teacher/register", { name: "Ms <b>Bold</b>", email: "bold@school.test", password: "password123" });
+  const reg = await teacher("POST", "/api/teacher/register", { name: "Ms <b>Bold</b>", email: "bold@school.test", password: "password123", signupCode: teacherCode().toLowerCase() });
+  assert.equal(reg.status, 200);
   const cls = (await teacher("POST", "/api/classes", { name: "<script>alert(1)</script>" })).body;
   const lesson = (await teacher("POST", "/api/lessons/from-template", { slug: "loops" })).body;
   assert.equal(lesson.title, "Loops: iteration");
@@ -121,8 +134,11 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   r = await teacher("GET", `/teacher/lessons/${lesson.id}/preview`);
   assert.ok(pageData(r.body).lesson.sections.some(s => s.solution), "preview includes solutions");
 
-  // A student joins and sees the lesson server-rendered, without solutions.
-  await student("POST", "/api/student/join", { code: cls.code, name: "Sam", pin: "1234" });
+  // The dashboard shows the teacher code so they can invite colleagues.
+  assert.match((await teacher("GET", "/teacher")).body, new RegExp(teacherCode()));
+
+  // A student signs up with the class code and sees the lesson server-rendered, without solutions.
+  await student("POST", "/api/account/register", { name: "Sam", username: "sam", password: "password123", classCode: cls.code });
   r = await student("GET", "/learn");
   assert.match(r.body, /Loops: iteration/);
   assert.match(r.body, new RegExp(`href="/lessons/${lesson.id}"`));
@@ -139,6 +155,48 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
 
   // Another teacher can't see this class.
   const other = client();
-  await other("POST", "/api/teacher/register", { name: "Other", email: "other@school.test", password: "password123" });
+  await other("POST", "/api/teacher/register", { name: "Other", email: "other@school.test", password: "password123", signupCode: teacherCode() });
   assert.equal((await other("GET", `/teacher/classes/${cls.id}`)).status, 404);
+});
+
+test("a teacher code is generated, saved, and always required", async () => {
+  const code = teacherCode();
+  assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  const saved = JSON.parse(fs.readFileSync(path.join(dataDir, "db.json"), "utf8"));
+  assert.equal(saved.settings.teacherCode, code);
+  const c = client();
+  let r = await c("POST", "/api/teacher/register", { name: "No Code", email: "nocode@school.test", password: "password123" });
+  assert.equal(r.status, 403);
+  r = await c("GET", "/teacher?mode=register");
+  assert.match(r.body, /name="signupCode" required/);
+  assert.doesNotMatch(r.body, new RegExp(code), "the code is never shown to people who aren't teachers");
+  assert.doesNotMatch((await c("GET", "/signup")).body, new RegExp(code));
+});
+
+test("a signed-in student's saved progress is embedded for the browser; nobody else's is", async () => {
+  const kim = client();
+  await kim("POST", "/api/account/register", { name: "Kim", username: "kim", password: "password123" });
+  await kim("PUT", "/api/account/progress", { profile: { v: 1, name: "Kim", xp: 777, badges: {}, games: {} }, lessons: { loops: { e1: { passed: true } } } });
+  const html = (await kim("GET", "/quiz")).body;
+  const account = JSON.parse(html.match(/<script type="application\/json" id="account-data">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(account.username, "kim");
+  assert.equal(account.profile.xp, 777);
+  assert.equal(account.lessons.loops.e1.passed, true);
+  assert.match(html, /data-sign-out/);
+  assert.doesNotMatch((await anon("GET", "/quiz")).body, /id="account-data"/);
+  assert.match((await anon("GET", "/quiz")).body, /href="\/signup"/);
+  // Already signed in: the login page sends you on.
+  const r = await kim("GET", "/login?next=/learn");
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get("location"), "/learn");
+  assert.equal((await kim("GET", "/login?next=//evil.example")).headers.get("location"), "/", "no redirects off the site");
+});
+
+test("students from before accounts existed can still log in", async () => {
+  const jo = client();
+  const r = await jo("POST", "/api/account/login", { login: "jobloggs", password: "2468" });
+  assert.equal(r.status, 200, "username from their name, password = old PIN");
+  const me = await jo("GET", "/api/me");
+  assert.deepEqual(me.body.classes, [{ id: "old-class", name: "Old class" }]);
+  assert.equal(me.body.user.xp, 40);
 });

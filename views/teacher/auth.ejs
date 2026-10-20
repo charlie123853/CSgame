@@ -19,13 +19,13 @@
 <% } -%>
           <label class="field"><span class="field__label">School email</span><input class="input" name="email" type="email" required maxlength="120" autocomplete="email"<%= mode === 'login' ? ' autofocus' : '' %>></label>
           <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>"><% if (mode === 'register') { %><span class="field__hint">At least 8 characters.</span><% } %></label>
-<% if (mode === 'register' && signupCodeRequired) { -%>
-          <label class="field"><span class="field__label">Teacher sign-up code</span><input class="input" name="signupCode" required autocomplete="off"><span class="field__hint">Your school's admin set this code so that only staff can create accounts.</span></label>
+<% if (mode === 'register') { -%>
+          <label class="field"><span class="field__label">Teacher code</span><input class="input t-mono" name="signupCode" required autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase"><span class="field__hint">Only staff can create teacher accounts. Get the code from a colleague who already has one (it's on their dashboard), or from whoever runs this site.</span></label>
 <% } -%>
           <div class="field__error" id="auth-error" role="alert"></div>
           <button class="btn btn--primary btn--lg btn--block" type="submit"><%= mode === 'login' ? 'Log in' : 'Create account' %></button>
         </form>
       </div>
-      <p class="muted t-footnote mt-2" style="text-align:center">Students don't need an account – they join with your class code on the <a href="/learn" style="text-decoration:underline">Python lessons</a> page.</p>
+      <p class="auth-links">Students: <a href="/signup">create a student account</a> or <a href="/login">log in</a> – no teacher code needed.</p>
     </div>
 <%- include('../partials/bottom', { scripts: ['pages/teacher-auth'] }) %>
