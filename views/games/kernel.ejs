@@ -1,4 +1,91 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '🖥️', eyebrow: 'Spec 1.5', heading: 'Kernel Control', sub: 'Requests flood in. Send each one to the right part of the operating system before the queue overflows.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['kernel'] }) %>
+<%- include('../partials/page-head', { emoji: '🖥️', eyebrow: 'Spec 1.5 · Systems software', heading: 'Kernel Control', sub: 'Requests flood in. Send each one to the right part of the operating system before the queue overflows.', best: true }) %>
+
+    <div id="game">
+      <div class="hud kc-hud" id="hud">
+        <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+        <div class="hud__stat">Level <b id="level">1</b></div>
+        <div class="hud__stat">Handled <b id="handled">0</b></div>
+        <div class="hud__stat" id="streak-stat">Streak <b id="streak">0</b><span class="kc-mult" id="mult">×1</span></div>
+        <span class="spacer"></span>
+        <button class="btn btn--ghost btn--sm" id="pause" disabled aria-keyshortcuts="P">Pause</button>
+      </div>
+
+      <div class="stage kc-stage" id="stage">
+        <div class="kc">
+          <section class="kc-queue" aria-labelledby="queue-title">
+            <div class="kc-status">
+              <h2 class="kc-label" id="queue-title">Request queue</h2>
+              <div class="kc-meter" id="queue-meter">
+                <span class="kc-slots" id="slots" aria-hidden="true"></span>
+                <b id="qcount">0/6</b>
+              </div>
+              <div class="kc-meter kc-meter--health">
+                <span class="kc-meter__label">Health</span>
+                <span class="kc-health" aria-hidden="true"><span id="health-bar"></span></span>
+                <b id="health">100%</b>
+              </div>
+            </div>
+            <div class="kc-listwrap" id="listwrap">
+              <ol class="kc-list" id="queue" tabindex="-1" aria-label="Requests waiting, front of the queue first"></ol>
+            </div>
+            <div class="kc-log">
+              <p class="kc-log__hint" id="hint">Route the request at the front of the queue. Press <span class="kbd">1</span>–<span class="kbd">8</span> or choose a component.</p>
+              <div class="feedback" id="feedback"></div>
+            </div>
+          </section>
+
+          <section class="kc-routes" aria-labelledby="routes-title">
+            <h2 class="sr-only" id="routes-title">Components</h2>
+            <h3 class="kc-label">Operating system</h3>
+            <div class="kc-buttons" id="os-buttons"></div>
+            <h3 class="kc-label">Utility software</h3>
+            <div class="kc-buttons" id="util-buttons"></div>
+          </section>
+        </div>
+
+        <div class="stage__overlay kc-overlay" id="overlay">
+          <div class="kc-overlay__box" id="intro">
+            <div class="stage__title">Kernel Control</div>
+            <p class="kc-overlay__lead">You are the operating system. Every request needs one OS function or one utility program.</p>
+            <ul class="kc-rules">
+              <li><span class="kc-rules__icon" data-icon="route"></span><span>Route the request at the front of the queue: press <span class="kbd">1</span>–<span class="kbd">8</span> or choose a component.</span></li>
+              <li><span class="kc-rules__icon" data-icon="heart"></span><span>Wrong routes and timeouts cost system health. Streaks multiply your score.</span></li>
+              <li><span class="kc-rules__icon" data-icon="stack"></span><span>Requests arrive faster each level. If all six queue slots are full when another arrives, the system crashes.</span></li>
+            </ul>
+            <button class="btn btn--primary btn--lg" id="start">Start</button>
+            <p class="kc-overlay__note">Handle 40 requests in one game to earn the Sysadmin badge.</p>
+          </div>
+          <div class="kc-overlay__box hidden" id="paused">
+            <div class="stage__title">Paused</div>
+            <p class="kc-overlay__lead">The queue is frozen. Press <span class="kbd">P</span> or choose Resume to carry on.</p>
+            <button class="btn btn--primary btn--lg" id="resume">Resume</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card kc-results hidden" id="results" aria-labelledby="res-title" tabindex="-1">
+      <div class="kc-results__head">
+        <span class="badge badge--danger" id="res-reason"></span>
+        <h2 class="t-title-2" id="res-title"></h2>
+        <p class="kc-results__sub" id="res-sub"></p>
+      </div>
+      <div class="kc-stats" id="res-stats"></div>
+      <div class="kc-progress" id="res-badge"></div>
+
+      <div class="pane-head"><h3 class="pane-head__title">What to revise</h3></div>
+      <p class="kc-mixup" id="res-mixup"></p>
+      <div class="item-stack" id="res-revise"></div>
+
+      <div class="pane-head"><h3 class="pane-head__title">By component</h3></div>
+      <div class="table-wrap"><table class="table kc-table" id="res-table"></table></div>
+
+      <div class="hstack mt-3">
+        <button class="btn btn--primary" id="again">Play again</button>
+        <a class="btn btn--secondary" href="/">All games</a>
+      </div>
+    </section>
+
+    <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
+<%- include('../partials/bottom', { scripts: ['kernel'] }) %>

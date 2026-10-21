@@ -1,4 +1,94 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '📡', eyebrow: 'Spec 1.3', heading: 'Packet Path', sub: 'Guide a packet across the internet: pick the right protocol, device and route at every hop.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['network'] }) %>
+<%- include('../partials/page-head', { emoji: '📡', eyebrow: 'Spec 1.3 · Networks, connections and protocols', heading: 'Packet Path', sub: 'Get each packet from a device on the LAN to its server. Answer a question at every hop to send it on its way.', best: true }) %>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Delivery <b id="delivery">1/4</b></div>
+      <div class="hud__stat">Hop <b id="hop">–</b></div>
+      <div class="hud__stat pp-lives">Lives <span class="pp-hearts" id="hearts" role="img" aria-label="3 of 3 lives left"></span></div>
+    </div>
+
+    <section class="stage pp-stage has-overlay" id="stage" aria-label="Packet route">
+      <div class="pp-mission">
+        <div class="pp-mission__eyebrow" id="m-eyebrow">Delivery 1 of 4</div>
+        <div class="pp-mission__title" id="m-title">&nbsp;</div>
+      </div>
+      <div class="pp-route-wrap" id="route-wrap">
+        <ol class="pp-route" id="route" aria-label="Hops from device to server"></ol>
+        <div class="pp-packet" id="packet" aria-hidden="true"></div>
+      </div>
+      <dl class="pp-header" aria-label="Packet details">
+        <div class="pp-header__item"><dt>From</dt><dd id="h-from">–</dd></div>
+        <div class="pp-header__item"><dt>To</dt><dd id="h-to">–</dd></div>
+        <div class="pp-header__item"><dt>Protocol</dt><dd id="h-proto">–</dd></div>
+      </dl>
+
+      <div class="stage__overlay" id="overlay">
+        <div class="stage__title" id="ov-title">Packet Path</div>
+        <p class="pp-overlay__text" id="ov-text">Four packets need delivering. Answer a question at every hop to move each one closer to its server.</p>
+        <button class="btn btn--primary btn--lg" id="start">Start delivering</button>
+        <p class="pp-overlay__hint" id="ov-hint">or press <span class="kbd">Enter</span></p>
+      </div>
+    </section>
+
+    <section class="pp-intro" id="intro" aria-labelledby="intro-title">
+      <h2 class="sr-only" id="intro-title">How to play</h2>
+      <div class="pp-rules">
+        <div class="pp-rule">
+          <span class="pp-rule__icon" data-icon="route"></span>
+          <div><div class="pp-rule__title">Four deliveries</div><div class="pp-rule__text">Each packet crosses five or six hops: the device's NIC, the LAN, the router, the internet, DNS and finally the server.</div></div>
+        </div>
+        <div class="pp-rule">
+          <span class="pp-rule__icon" data-icon="heart"></span>
+          <div><div class="pp-rule__title">Three lives</div><div class="pp-rule__text">A wrong answer loses the packet and a life, and it's resent with a new question. A clean delivery wins a life back.</div></div>
+        </div>
+        <div class="pp-rule">
+          <span class="pp-rule__icon" data-icon="star"></span>
+          <div><div class="pp-rule__title">Scoring</div><div class="pp-rule__text">15 points per hop and 40 per delivery, plus 20 for a clean one. Finish all four for 25 per life left.</div></div>
+        </div>
+      </div>
+      <div class="card pp-topics">
+        <div class="card__title">What you'll revise</div>
+        <div class="card__sub">Every answer comes with a short explanation.</div>
+        <ul class="pp-chips" id="topic-chips"></ul>
+      </div>
+    </section>
+
+    <div class="pp-play hidden" id="play">
+      <section class="card pp-q" id="q-card" aria-labelledby="q-text">
+        <div class="pp-q__meta">
+          <span class="spec-tag" id="q-tag"></span>
+          <span class="pp-q__topic" id="q-topic"></span>
+        </div>
+        <h2 class="question" id="q-text" tabindex="-1"></h2>
+        <div class="pp-options" id="options"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="pp-q__foot">
+          <button class="btn btn--primary hidden" id="next" type="button"></button>
+          <span class="pp-keys" aria-hidden="true"><span class="kbd">1</span>–<span class="kbd">4</span> answer <span class="kbd">Enter</span> continue</span>
+        </div>
+      </section>
+      <aside class="card pp-run" aria-labelledby="run-title">
+        <div class="card__title" id="run-title">This run</div>
+        <ol class="pp-run__list" id="run-list"></ol>
+        <p class="pp-run__note">A clean delivery – no mistakes – wins back a life.</p>
+      </aside>
+    </div>
+
+    <section class="card pp-results hidden" id="results" aria-labelledby="res-title">
+      <div class="card__head">
+        <div><h2 class="card__title t-title-3" id="res-title">Results</h2><div class="card__sub" id="res-sub"></div></div>
+      </div>
+      <div class="grid grid--3" id="res-stats"></div>
+      <div class="pane-head"><h3 class="pane-head__title">Topics to revise</h3></div>
+      <div class="item-stack" id="res-topics"></div>
+      <div id="res-review-wrap">
+        <div class="pane-head"><h3 class="pane-head__title">Questions you missed</h3></div>
+        <div class="item-stack" id="res-review"></div>
+      </div>
+      <div class="hstack mt-3">
+        <button class="btn btn--primary" id="again" type="button">Play again</button>
+        <a class="btn btn--secondary" href="/">More games</a>
+      </div>
+    </section>
+<%- include('../partials/bottom', { scripts: ['network'] }) %>
