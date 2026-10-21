@@ -332,6 +332,7 @@ The list must be **sorted**. Look at the middle item (\`mid = (low + high) // 2\
 ];
 
 
+
 // --- More lessons (generated from reviewed JSON; edit the lesson objects here) ---
 LESSON_TEMPLATES.push({
   "slug": "boolean-logic",
@@ -354,7 +355,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t2",
       "type": "text",
-      "body": "## The three operators\n**and** is True only when **both** sides are True. It behaves like an **AND gate** (drawn as a D shape): the output is 1 only when both inputs are 1.\n\n```\nA  B | A AND B\n0  0 |    0\n0  1 |    0\n1  0 |    0\n1  1 |    1\n```\n\n**or** is True when **at least one** side is True. It behaves like an **OR gate** (curved at the back, pointed at the front).\n\n```\nA  B | A OR B\n0  0 |   0\n0  1 |   1\n1  0 |   1\n1  1 |   1\n```\n\n**not** flips a single value: `not True` is `False`. It behaves like a **NOT gate** (a triangle with a small circle on the output), which has only one input.\n\n```\nA | NOT A\n0 |   1\n1 |   0\n```\n\n## Truth tables\nA **truth table** shows the output for **every possible combination** of inputs. With *n* inputs there are 2ⁿ rows: 2 inputs give 4 rows and 3 inputs give 8 rows. List the inputs in binary counting order (000, 001, 010 … 111) and you will never miss one.\n\nFor a logic diagram with more than one gate, add a column for the output of each gate. Here is `Q = (A AND B) OR NOT C`:\n\n```\nA  B  C | A AND B | NOT C | Q\n0  0  0 |    0    |   1   | 1\n0  0  1 |    0    |   0   | 0\n0  1  0 |    0    |   1   | 1\n0  1  1 |    0    |   0   | 0\n1  0  0 |    0    |   1   | 1\n1  0  1 |    0    |   0   | 0\n1  1  0 |    1    |   1   | 1\n1  1  1 |    1    |   0   | 1\n```\n\nIn Python the whole circuit is one line: `q = (a and b) or not c`. Because a computer can try every input for you, a couple of nested `for` loops will print a complete truth table – see the examples below.\n\nExam tip: when you complete a truth table from a logic diagram, fill in the output of each gate in its own column first, then combine them. It's much harder to make a mistake."
+      "body": "## The three operators\n**and** is True only when **both** sides are True. It behaves like an **AND gate** (drawn as a D shape): the output is 1 only when both inputs are 1.\n\n```\nA  B | A AND B\n0  0 |    0\n0  1 |    0\n1  0 |    0\n1  1 |    1\n```\n\n**or** is True when **at least one** side is True. It behaves like an **OR gate** (curved at the back, pointed at the front).\n\n```\nA  B | A OR B\n0  0 |   0\n0  1 |   1\n1  0 |   1\n1  1 |   1\n```\n\n**not** flips a single value: `not True` is `False`. It behaves like a **NOT gate** (a triangle with a small circle on the output), which has only one input.\n\n```\nA | NOT A\n0 |   1\n1 |   0\n```\n\n## Truth tables\nA **truth table** shows the output for **every possible combination** of inputs. With *n* inputs there are 2ⁿ rows: 2 inputs give 4 rows and 3 inputs give 8 rows. List the inputs in binary counting order (000, 001, 010 … 111) and you will never miss one.\n\nFor a logic diagram with more than one gate, add a column for the output of each gate. Here is `Q = (A AND B) OR NOT C`:\n\n```\nA  B  C | A AND B | NOT C | Q\n0  0  0 |    0    |   1   | 1\n0  0  1 |    0    |   0   | 0\n0  1  0 |    0    |   1   | 1\n0  1  1 |    0    |   0   | 0\n1  0  0 |    0    |   1   | 1\n1  0  1 |    0    |   0   | 0\n1  1  0 |    1    |   1   | 1\n1  1  1 |    1    |   0   | 1\n```\n\nIn Python the whole circuit is one line: `q = (a and b) or not c`.\n\nA computer can try every combination of inputs for you. `for a in [False, True]:` runs its indented code twice – once with `a` set to `False` and once with it set to `True`. Put a second loop for `b` *inside* the first (a **nested** loop) and the innermost code runs 2 × 2 = 4 times – once for each row of a 2-input truth table. The examples below do exactly this. (The Loops lesson covers `for` loops in full.)\n\nExam tip: when you complete a truth table from a logic diagram, fill in the output of each gate in its own column first, then combine them. It's much harder to make a mistake."
     },
     {
       "id": "ex2",
@@ -371,7 +372,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t3",
       "type": "text",
-      "body": "## Combining conditions\nReal rules often join several conditions together. A year is a **leap year** if it divides exactly by 4 but not by 100 – unless it also divides exactly by 400:\n\n```\nif (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:\n    print(\"Leap year\")\nelse:\n    print(\"Not a leap year\")\n```\n\nThe same thing in Exam Reference Language:\n\n```\nif (year MOD 4 == 0 AND year MOD 100 != 0) OR year MOD 400 == 0 then\n    print(\"Leap year\")\nelse\n    print(\"Not a leap year\")\nendif\n```\n\n## Precedence: what gets worked out first?\nPython works out a condition in this order:\n\n1. Brackets\n2. Arithmetic (`*`, `%`, `+` …), then comparisons (`==`, `!=`, `<`, `>=` …)\n3. `not`\n4. `and`\n5. `or`\n\nSo `True or False and False` means `True or (False and False)`, which is `True`. And `not a and b` means `(not a) and b` – **not** `not (a and b)`. When in doubt, **add brackets**: they make your meaning clear to Python and to the examiner, and they never hurt.\n\n## Common mistakes\n- `if colour == \"red\" or \"blue\":` is **always** True! Python reads it as `(colour == \"red\") or \"blue\"`, and a non-empty string such as `\"blue\"` counts as True. Each side of `or` must be a complete condition: `colour == \"red\" or colour == \"blue\"`.\n- Using `=` (assignment) instead of `==` (comparison) inside a condition – that's a syntax error in Python.\n- Getting the opposite of a range check wrong. *Inside* the range is `age >= 13 and age <= 19`; *outside* it is `age < 13 or age > 19`. When you flip the comparisons, `and` becomes `or`.\n- Thinking `not (a and b)` is the same as `not a and not b`. Try both with `a = True` and `b = False` – they give different answers."
+      "body": "## Combining conditions\nReal rules often join several conditions together. A theme park gives a **discount** to children under 12 and to people aged 65 or over – but **not** at weekends:\n\n```\nif (age < 12 or age >= 65) and day != \"Saturday\" and day != \"Sunday\":\n    print(\"Discount\")\nelse:\n    print(\"Full price\")\n```\n\nThe brackets matter. Without them `and` is worked out first, so the condition would mean `age < 12 or (age >= 65 and day != \"Saturday\" and day != \"Sunday\")` – and a 7-year-old would get the discount on a Sunday.\n\nThe same thing in Exam Reference Language:\n\n```\nif (age < 12 OR age >= 65) AND day != \"Saturday\" AND day != \"Sunday\" then\n    print(\"Discount\")\nelse\n    print(\"Full price\")\nendif\n```\n\n## Precedence: what gets worked out first?\nPython works out a condition in this order:\n\n1. Brackets\n2. Arithmetic (`*`, `%`, `+` …), then comparisons (`==`, `!=`, `<`, `>=` …)\n3. `not`\n4. `and`\n5. `or`\n\nSo `True or False and False` means `True or (False and False)`, which is `True`. And `not a and b` means `(not a) and b` – **not** `not (a and b)`. When in doubt, **add brackets**: they make your meaning clear to Python and to the examiner, and they never hurt.\n\n## Common mistakes\n- `if colour == \"red\" or \"blue\":` is **always** True! Python reads it as `(colour == \"red\") or \"blue\"`, and a non-empty string such as `\"blue\"` counts as True. Each side of `or` must be a complete condition: `colour == \"red\" or colour == \"blue\"`.\n- Using `=` (assignment) instead of `==` (comparison) inside a condition – that's a syntax error in Python.\n- Getting the opposite of a range check wrong. *Inside* the range is `age >= 13 and age <= 19`; *outside* it is `age < 13 or age > 19`. When you flip the comparisons, `and` becomes `or`.\n- `day != \"Saturday\" or day != \"Sunday\"` is also **always** True, because every day is different from at least one of them. \"Not Saturday and not Sunday\" needs `and`.\n- Thinking `not (a and b)` is the same as `not a and not b`. Try both with `a = True` and `b = False` – they give different answers."
     },
     {
       "id": "e1",
@@ -380,7 +381,7 @@ LESSON_TEMPLATES.push({
       "prompt": "Ask for an age and print whether the person is a teenager (13 to 19 inclusive). Print the **Boolean value of the condition itself** – don't use `if` – so the output is exactly `True` or `False`.\n\nFor example, an age of `15` prints `True` and an age of `20` prints `False`.",
       "starter": "age = int(input(\"Age: \"))\n",
       "solution": "age = int(input(\"Age: \"))\nprint(age >= 13 and age <= 19)",
-      "hint": "print(age >= 13 and age <= 19) prints True or False. Test both boundaries: 13 and 19 are teenagers, 12 and 20 are not.",
+      "hint": "Write the condition with >= and <= joined by and, and put the whole condition inside print(...) instead of using an if. Check both boundaries: 13 and 19 are teenagers, but 12 and 20 are not.",
       "tests": [
         {
           "input": "15",
@@ -438,7 +439,7 @@ LESSON_TEMPLATES.push({
       "prompt": "A burglar alarm sounds (Q = 1) when it is **armed** (A) and either the **door** (B) **or** the **window** (C) is open. As a logic expression: `Q = A AND (B OR C)`.\n\nAsk for A, then B, then C – each is typed as `1` or `0`. Print `1` if the alarm sounds, otherwise print `0`.\n\nFor example, the inputs `1`, `0`, `1` (armed, door shut, window open) print `1`.",
       "starter": "# Typing 1 makes the comparison True, anything else makes it False\na = input(\"Armed (1/0): \") == \"1\"\n# Now read b (door open) and c (window open) the same way\n\n",
       "solution": "a = input(\"Armed (1/0): \") == \"1\"\nb = input(\"Door open (1/0): \") == \"1\"\nc = input(\"Window open (1/0): \") == \"1\"\nq = a and (b or c)\nprint(int(q))",
-      "hint": "Without brackets, a and b or c means (a and b) or c – that would set the alarm off when it isn't armed! Use q = a and (b or c), then print(int(q)).",
+      "hint": "Read b and c exactly the same way as a. Then turn the expression into Python, keeping the brackets – without them, a and b or c means (a and b) or c, which would set the alarm off when it isn't armed! Finally, int(True) is 1 and int(False) is 0.",
       "tests": [
         {
           "input": "1\n0\n1",
@@ -473,7 +474,7 @@ LESSON_TEMPLATES.push({
       "prompt": "You may ride the big rollercoaster if you are **at least 140 cm** tall, **or** if you are **at least 120 cm** tall **and** riding with an adult.\n\nAsk for a height in cm (a whole number), then ask `With an adult?` – the answer is `yes` or `no`. Print `Allowed` or `Not allowed`.\n\nFor example, `130` and `yes` prints `Allowed`, but `130` and `no` prints `Not allowed`.",
       "starter": "height = int(input(\"Height (cm): \"))\n",
       "solution": "height = int(input(\"Height (cm): \"))\nadult = input(\"With an adult? \")\nif height >= 140 or (height >= 120 and adult == \"yes\"):\n    print(\"Allowed\")\nelse:\n    print(\"Not allowed\")",
-      "hint": "There are two ways to be allowed, joined by or. The second way has two parts joined by and – put brackets round them: height >= 140 or (height >= 120 and adult == \"yes\").",
+      "hint": "There are two ways to be allowed, joined by or. The second way has two parts joined by and – put brackets round those two parts. Watch the boundaries: exactly 140 cm, or exactly 120 cm with an adult, is allowed.",
       "tests": [
         {
           "input": "140\nno",
@@ -505,10 +506,10 @@ LESSON_TEMPLATES.push({
       "id": "e5",
       "type": "exercise",
       "title": "Leap year",
-      "prompt": "Ask for a year and print `Leap year` or `Not a leap year`.\n\nThe rule: a year is a leap year if it divides exactly by 4 **and not** by 100 – **or** if it divides exactly by 400. So 2024 and 2000 are leap years, but 2023 and 1900 are not.\n\nTry to write the test as a **single** `if` condition using `and`, `or` and brackets.",
+      "prompt": "Ask for a year and print `Leap year` or `Not a leap year`.\n\nThe rule: a year is a leap year if it divides exactly by 4 **and not** by 100 – **or** if it divides exactly by 400. So 2024 and 2000 are leap years, but 2023 and 1900 are not.\n\nTry to write the test as a **single** `if` condition using `and`, `or` and brackets. Remember that `year % 4 == 0` is True when `year` divides exactly by 4 (in Exam Reference Language that's `year MOD 4 == 0`).",
       "starter": "year = int(input(\"Year: \"))\n",
       "solution": "year = int(input(\"Year: \"))\nif (year % 4 == 0 and year % 100 != 0) or year % 400 == 0:\n    print(\"Leap year\")\nelse:\n    print(\"Not a leap year\")",
-      "hint": "\"Divides exactly by 4\" is year % 4 == 0 and \"not by 100\" is year % 100 != 0. Put brackets round those two joined by and, then add or year % 400 == 0.",
+      "hint": "\"Not by 100\" means the remainder when you divide by 100 is not 0 – use !=. Put brackets round the two parts joined by and, then join the 400 rule on with or. Test all four example years – 1900 is the tricky one.",
       "tests": [
         {
           "input": "2024",
@@ -540,10 +541,10 @@ LESSON_TEMPLATES.push({
       "id": "e6",
       "type": "exercise",
       "title": "Password strength with flags",
-      "prompt": "A password is checked against three rules:\n- it has **at least 8** characters\n- it contains an **upper-case letter**\n- it contains a **digit**\n\nAsk for a password, then print:\n- `Strong` if it meets all three rules\n- `Medium` if it has at least 8 characters and meets **one** of the other two rules\n- `Weak` otherwise\n\nUse two Boolean **flags**, `has_upper` and `has_digit`, which start as `False`. Loop through the characters and set a flag to `True` when you find a match: `ch.isupper()` is `True` if `ch` is an upper-case letter, and `ch.isdigit()` is `True` if it is a digit.\n\nFor example, `Password1` is `Strong`, `password1` is `Medium` and `Pass1` is `Weak`.",
+      "prompt": "A password is checked against three rules:\n- it has **at least 8** characters\n- it contains an **upper-case letter**\n- it contains a **digit**\n\nAsk for a password, then print:\n- `Strong` if it meets all three rules\n- `Medium` if it has at least 8 characters and meets **one** of the other two rules\n- `Weak` otherwise\n\nUse two Boolean **flags**, `has_upper` and `has_digit`, which start as `False`. Loop through the characters with `for ch in password:` – the indented code runs once for each character, with `ch` holding that character – and set a flag to `True` when you find a match: `ch.isupper()` is `True` if `ch` is an upper-case letter, and `ch.isdigit()` is `True` if it is a digit.\n\nFor example, `Password1` is `Strong`, `password1` is `Medium` and `Pass1` is `Weak`.",
       "starter": "password = input(\"Password: \")\nhas_upper = False\nhas_digit = False\n",
       "solution": "password = input(\"Password: \")\nhas_upper = False\nhas_digit = False\nfor ch in password:\n    if ch.isupper():\n        has_upper = True\n    if ch.isdigit():\n        has_digit = True\nlong_enough = len(password) >= 8\nif long_enough and has_upper and has_digit:\n    print(\"Strong\")\nelif long_enough and (has_upper or has_digit):\n    print(\"Medium\")\nelse:\n    print(\"Weak\")",
-      "hint": "After the loop, store len(password) >= 8 in a variable such as long_enough. Strong needs long_enough and has_upper and has_digit. Medium needs long_enough and (has_upper or has_digit).",
+      "hint": "After the loop, store len(password) >= 8 in a variable such as long_enough. Check for Strong first, then Medium. Medium mixes and with or, so it needs brackets: long enough, and at least one of the two flags.",
       "tests": [
         {
           "input": "Password1",
@@ -576,12 +577,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "What does `print(True or False and False)` display?",
       "options": [
-        "True",
         "False",
-        "An error",
-        "None"
+        "True",
+        "1",
+        "An error"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "and is worked out before or, so this is True or (False and False) = True or False = True. Working strictly left to right would wrongly give (True or False) and False = False."
     },
     {
@@ -589,12 +590,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "Why does `if colour == \"red\" or \"blue\":` run its code even when colour is \"green\"?",
       "options": [
-        "Python reads it as (colour == \"red\") or \"blue\", and a non-empty string like \"blue\" counts as True",
         "or only ever checks the first condition",
-        "Python compares colour with both \"red\" and \"blue\", and \"green\" contains the letter e",
-        "It doesn't – the condition is written correctly"
+        "\"blue\" is treated as the name of a variable, and variables are True until you change them",
+        "It doesn't – the condition is written correctly",
+        "Python reads it as (colour == \"red\") or \"blue\", and a non-empty string like \"blue\" counts as True"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Each side of or is a separate condition, and \"blue\" on its own is treated as True, so the whole condition is always True. Write colour == \"red\" or colour == \"blue\"."
     },
     {
@@ -621,7 +622,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t1",
       "type": "text",
-      "body": "## Condition-controlled iteration\nA `while` loop repeats its indented block **as long as its condition is True**. The condition is checked **before every pass** – including the very first one – so if it is False to begin with, the body never runs at all.\n\n```\nbalance = 100\nyears = 0\nwhile balance < 200:\n    balance = balance * 1.1\n    years = years + 1\nprint(years)\n```\n\nUse a **for** loop when you know how many times to repeat (*count-controlled* iteration). Use a **while** loop when you don't know in advance (*condition-controlled* iteration): \"until the user types quit\", \"until the balance doubles\", \"until the input is valid\".\n\nEvery working while loop has three parts:\n\n1. **Initialise** – give the variables in the condition a starting value before the loop\n2. **Condition** – checked before each pass\n3. **Update** – a line inside the loop that changes something in the condition, so that it eventually becomes False\n\nIn OCR Exam Reference Language a while loop is closed with `endwhile`:\n\n```\nx = 1\nwhile x < 20\n    x = x * 3\nendwhile\nprint(x)\n```\n\n## Tracing a while loop\nA **trace table** records the value of each variable every time it changes. For the program above:\n\n```\nx   | x < 20? | output\n1   | True    |\n3   | True    |\n9   | True    |\n27  | False   |\n    |         | 27\n```\n\nThe condition is only checked at the **start** of each pass. x went past 20 *inside* the loop, so the final value is 27, not 20 – a favourite exam trap."
+      "body": "## Condition-controlled iteration\nA `while` loop repeats its indented block **as long as its condition is True**. The condition is checked **before every pass** – including the very first one – so if it is False to begin with, the body never runs at all.\n\n```\nbalance = 100\nyears = 0\nwhile balance < 200:\n    balance = balance * 1.1\n    years = years + 1\nprint(years)\n```\n\nUse a **for** loop when you know how many times to repeat (*count-controlled* iteration). Use a **while** loop when you don't know in advance (*condition-controlled* iteration): \"until the user types quit\", \"until the balance doubles\", \"until the input is valid\".\n\nEvery working while loop has three parts:\n\n1. **Initialise** – give the variables in the condition a starting value before the loop\n2. **Condition** – checked before each pass\n3. **Update** – a line inside the loop that changes something in the condition, so that it eventually becomes False\n\nIn OCR Exam Reference Language a while loop is closed with `endwhile`:\n\n```\nx = 1\nwhile x < 20\n    x = x * 3\nendwhile\nprint(x)\n```\n\n## Tracing a while loop\nA **trace table** records the value of each variable every time it changes. For the program above:\n\n```\nx   | x < 20? | output\n1   | True    |\n3   | True    |\n9   | True    |\n27  | False   |\n    |         | 27\n```\n\nThe condition is only checked at the **start** of each pass. x went past 20 *inside* the loop, so the output is 27 – not 9, the last value below 20. That's a favourite exam trap."
     },
     {
       "id": "ex1",
@@ -648,7 +649,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t4",
       "type": "text",
-      "body": "## break\n`break` jumps straight out of the loop it is in. It is often paired with `while True:`, a loop that would otherwise run forever:\n\n```\nwhile True:\n    word = input(\"Word (or quit): \")\n    if word == \"quit\":\n        break\n    print(word.upper())\nprint(\"Bye\")\n```\n\nThis is the neatest way to get do…until behaviour in Python: the body runs at least once and the check happens after the input. OCR Exam Reference Language has no `break`, so in written exam answers stop your loops with their condition – often using a Boolean flag such as `found = False` with `while not found`.\n\n## Avoiding infinite loops\nAn **infinite loop** never stops, so your program never finishes. Typical causes:\n\n- **No update** – nothing inside the loop changes the condition.\n- **The update goes the wrong way** – `while n > 0:` with `n = n + 1`.\n- **The condition jumps past its target** – starting at 0, `while n != 10:` with `n = n + 3` visits 9 then 12 and never equals 10. Writing `while n < 10:` is safer.\n- **The sentinel can never be typed** – e.g. checking for `\"Quit\"` when the user types `quit`.\n\nExam tip: before you finish any while loop, ask yourself *\"which line makes this condition become False?\"* If you can't point to one, the loop is infinite."
+      "body": "## break\n`break` jumps straight out of the loop it is in. It is often paired with `while True:`, a loop that would otherwise run forever:\n\n```\nwhile True:\n    word = input(\"Word (or quit): \")\n    if word == \"quit\":\n        break\n    print(word.upper())\nprint(\"Bye\")\n```\n\nThis is the neatest way to get do…until behaviour in Python: the body runs at least once and the check happens after the input. OCR Exam Reference Language has no `break`, so in written exam answers stop your loops with their condition – often using a Boolean flag such as `found = False` with `while not found`.\n\n## Avoiding infinite loops\nAn **infinite loop** never stops, so your program never finishes. Typical causes:\n\n- **No update** – nothing inside the loop changes the condition.\n- **The update goes the wrong way** – `while n > 0:` with `n = n + 1`.\n- **The condition jumps past its target** – starting at 0, `while n != 10:` with `n = n + 3` visits 9 then 12 and never equals 10. Writing `while n < 10:` is safer.\n- **The sentinel never matches** – e.g. checking for `\"Quit\"` when the user types `quit`. Comparing strings is case-sensitive.\n\nExam tip: before you finish any while loop, ask yourself *\"which line makes this condition become False?\"* If you can't point to one, the loop is infinite."
     },
     {
       "id": "ex3",
@@ -663,7 +664,7 @@ LESSON_TEMPLATES.push({
       "prompt": "A ball is dropped from a height in cm. After each bounce it reaches **half** its previous height, rounded down (use `//`). It keeps bouncing as long as the new height is **at least 1 cm**.\n\nAsk for the starting height (a whole number). Print the height reached after each bounce, one per line, then `Bounces: N`.\n\nFor example, a starting height of `20` prints:\n```\n10\n5\n2\n1\nBounces: 4\n```\nA starting height of `1` prints just `Bounces: 0`.",
       "starter": "height = int(input(\"Drop height (cm): \"))\nbounces = 0\n",
       "solution": "height = int(input(\"Drop height (cm): \"))\nbounces = 0\nwhile height // 2 >= 1:\n    height = height // 2\n    bounces = bounces + 1\n    print(height)\nprint(\"Bounces: \" + str(bounces))",
-      "hint": "Loop while height // 2 >= 1. Inside the loop, halve the height, add 1 to bounces and print the new height.",
+      "hint": "The loop should only run if halving the height would still give at least 1 cm – so the condition needs height // 2. Inside the loop, update the height first, then count the bounce and print it. A starting height of 1 shouldn't print any heights.",
       "tests": [
         {
           "input": "20",
@@ -722,7 +723,7 @@ LESSON_TEMPLATES.push({
       "id": "e3",
       "type": "exercise",
       "title": "From do…until to Python: PIN check",
-      "prompt": "Here is a design in Exam Reference Language for a loop that asks for a PIN until it is 4 characters long:\n```\nattempts = 0\ndo\n    pin = input(\"Enter PIN\")\n    attempts = attempts + 1\nuntil pin.length == 4\n```\nWrite it in Python with one extra rule: every character must be a digit. `pin.isdigit()` is `True` only if the string isn't empty and every character is a digit.\n\nEach time the PIN is invalid, print `PIN must be 4 digits`. When it is valid, print `PIN accepted (attempt N)`. Keep the PIN as a **string** – `0042` is a valid PIN.\n\nFor example, the inputs `12a4` then `2580` print:\n```\nPIN must be 4 digits\nPIN accepted (attempt 2)\n```",
+      "prompt": "Here is a design in Exam Reference Language for a loop that asks for a PIN until it is 4 characters long:\n```\nattempts = 0\ndo\n    pin = input(\"Enter PIN\")\n    attempts = attempts + 1\nuntil pin.length == 4\n```\nWrite it in Python (`pin.length` is `len(pin)` in Python) with one extra rule: every character must be a digit. `pin.isdigit()` is `True` only if the string isn't empty and every character is a digit.\n\nEach time the PIN is invalid, print `PIN must be 4 digits`. When it is valid, print `PIN accepted (attempt N)`. Keep the PIN as a **string** – `0042` is a valid PIN.\n\nFor example, the inputs `12a4` then `2580` print:\n```\nPIN must be 4 digits\nPIN accepted (attempt 2)\n```",
       "starter": "attempts = 0\n",
       "solution": "attempts = 0\nwhile True:\n    pin = input(\"Enter PIN: \")\n    attempts = attempts + 1\n    if len(pin) == 4 and pin.isdigit():\n        break\n    print(\"PIN must be 4 digits\")\nprint(\"PIN accepted (attempt \" + str(attempts) + \")\")",
       "hint": "do…until always runs at least once, so use while True: and break out when len(pin) == 4 and pin.isdigit(). (Or read the PIN once before a while loop whose condition is the opposite: len(pin) != 4 or not pin.isdigit().)",
@@ -753,7 +754,7 @@ LESSON_TEMPLATES.push({
       "id": "e4",
       "type": "exercise",
       "title": "Guessing game – five tries",
-      "prompt": "A two-player guessing game. Player 1 types the secret number, then player 2 has **at most 5 guesses**.\n\nAfter each wrong guess print `Too low` or `Too high`. If a guess is right, print `Correct! Guesses: N` and stop asking. If all 5 guesses are wrong, print `Out of guesses! The number was N`.\n\nFor example, secret `50` followed by the guesses `25`, `75`, `50` prints:\n```\nToo low\nToo high\nCorrect! Guesses: 3\n```\nDon't ask for a sixth guess – the tests only type five!",
+      "prompt": "A two-player guessing game. Player 1 types the secret number, then player 2 has **at most 5 guesses**.\n\nAfter each wrong guess – including the fifth – print `Too low` or `Too high`. If a guess is right, print `Correct! Guesses: N` and stop asking. If all 5 guesses are wrong, print `Out of guesses! The number was N`.\n\nFor example, secret `50` followed by the guesses `25`, `75`, `50` prints:\n```\nToo low\nToo high\nCorrect! Guesses: 3\n```\nDon't ask for a sixth guess – the tests only type five!",
       "starter": "secret = int(input(\"Player 1, secret number: \"))\nguesses = 0\n",
       "solution": "secret = int(input(\"Player 1, secret number: \"))\nguesses = 0\nfound = False\nwhile guesses < 5 and not found:\n    guess = int(input(\"Guess: \"))\n    guesses = guesses + 1\n    if guess == secret:\n        found = True\n    elif guess < secret:\n        print(\"Too low\")\n    else:\n        print(\"Too high\")\nif found:\n    print(\"Correct! Guesses: \" + str(guesses))\nelse:\n    print(\"Out of guesses! The number was \" + str(secret))",
       "hint": "Use a Boolean flag found = False and loop while guesses < 5 and not found. Set found = True when the guess is right, then decide what to print after the loop.",
@@ -847,12 +848,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "x starts at 10. How many times does the body of `while x < 10:` run?",
       "options": [
-        "0",
         "1",
         "10",
+        "0",
         "It never stops"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A while loop checks its condition before the first pass. 10 < 10 is False, so the body is skipped completely. A do…until loop would have run once, because it checks at the end."
     },
     {
@@ -860,12 +861,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "Which statement about a `do … until` loop in OCR Exam Reference Language is true?",
       "options": [
-        "The body always runs at least once",
         "It keeps repeating while its condition is True",
+        "The body always runs at least once",
         "The condition is checked before the first pass",
         "Python has a do…until loop as well"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The condition is checked at the end of each pass, so the body runs at least once, and the loop stops as soon as the condition becomes True. Python has no do…until – use while True with break, or flip the condition."
     },
     {
@@ -873,12 +874,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "n starts at 0. Why does `while n != 10:` with `n = n + 3` inside it never stop?",
       "options": [
-        "n goes 0, 3, 6, 9, 12 … and is never exactly 10",
         "n never changes",
         "!= can't be used in a while condition",
-        "It does stop – when n reaches 12"
+        "It does stop – when n reaches 12",
+        "n goes 0, 3, 6, 9, 12 … and is never exactly 10"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The loop only stops when n equals 10 exactly, but n jumps from 9 to 12. while n < 10 would stop safely."
     }
   ]
@@ -1177,7 +1178,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t1",
       "type": "text",
-      "body": "## Loops inside loops\nA **nested loop** is a loop inside another loop. The **inner loop runs all the way through for every single pass of the outer loop**.\n\n```\nfor i in range(1, 3):\n    for j in range(1, 4):\n        print(i, j)\n```\n\nTrace table:\n\n```\ni | j | output\n1 | 1 | 1 1\n1 | 2 | 1 2\n1 | 3 | 1 3\n2 | 1 | 2 1\n2 | 2 | 2 2\n2 | 3 | 2 3\n```\n\nThe outer loop runs 2 times and the inner loop runs 3 times on each of those passes, so `print` runs 2 × 3 = 6 times. Notice that j starts again from 1 every time i changes.\n\nIn Exam Reference Language each loop has its own `next`, and the inner loop must be closed first:\n\n```\nfor i = 1 to 2\n    for j = 1 to 3\n        print(i * j)\n    next j\nnext i\n```\n\n## Printing patterns\n`print()` normally moves on to a new line. Add `end=\"\"` to stay on the same line, then use an empty `print()` to finish the row:\n\n```\nfor row in range(3):\n    for col in range(5):\n        print(\"*\", end=\"\")\n    print()\n```\n\nThat prints 3 rows of 5 stars. Think of the **outer loop as the rows** and the **inner loop as the columns**. If the inner loop's range depends on the outer loop variable – for example `range(row + 1)` – each row is a different length, and you can draw triangles."
+      "body": "## Loops inside loops\nA **nested loop** is a loop inside another loop. The **inner loop runs all the way through for every single pass of the outer loop**.\n\n```\nfor i in range(1, 3):\n    for j in range(1, 4):\n        print(i, j)\n```\n\nTrace table:\n\n```\ni | j | output\n1 | 1 | 1 1\n1 | 2 | 1 2\n1 | 3 | 1 3\n2 | 1 | 2 1\n2 | 2 | 2 2\n2 | 3 | 2 3\n```\n\nThe outer loop runs 2 times and the inner loop runs 3 times on each of those passes, so `print` runs 2 × 3 = 6 times. Notice that j starts again from 1 every time i changes.\n\nHere is the same program in Exam Reference Language. Each loop has its own `next`, and the inner loop must be closed first:\n\n```\nfor i = 1 to 2\n    for j = 1 to 3\n        print(str(i) + \" \" + str(j))\n    next j\nnext i\n```\n\nNotice that `for i = 1 to 2` *includes* 2, whereas Python's `range(1, 3)` stops before 3.\n\n## Printing patterns\n`print()` normally moves on to a new line. Add `end=\"\"` to stay on the same line, then use an empty `print()` to finish the row:\n\n```\nfor row in range(3):\n    for col in range(5):\n        print(\"*\", end=\"\")\n    print()\n```\n\nThat prints 3 rows of 5 stars. Think of the **outer loop as the rows** and the **inner loop as the columns**. If the inner loop's range depends on the outer loop variable – for example `range(row + 1)` – each row is a different length, and you can draw triangles."
     },
     {
       "id": "ex1",
@@ -1214,7 +1215,7 @@ LESSON_TEMPLATES.push({
       "prompt": "Ask for a number of rows and print a right-angled triangle of stars: row 1 has 1 star, row 2 has 2 stars, and so on.\n\nFor example, `4` prints:\n```\n*\n**\n***\n****\n```\nUse a nested loop – the outer loop counts the rows and the inner loop prints one row's stars with `print(\"*\", end=\"\")`. If the number is `0`, print nothing.",
       "starter": "rows = int(input(\"Rows: \"))\n",
       "solution": "rows = int(input(\"Rows: \"))\nfor r in range(1, rows + 1):\n    for s in range(r):\n        print(\"*\", end=\"\")\n    print()",
-      "hint": "for r in range(1, rows + 1) counts the rows from 1. The inner loop should run r times: for s in range(r). Remember the empty print() after the inner loop to start a new line.",
+      "hint": "The outer loop counts the rows from 1 up to and including rows – so what goes in its range()? On row r the inner loop must print r stars. Don't forget the empty print() after the inner loop to start a new line.",
       "tests": [
         {
           "input": "4",
@@ -1237,27 +1238,31 @@ LESSON_TEMPLATES.push({
     {
       "id": "e2",
       "type": "exercise",
-      "title": "Multiplication grid",
-      "prompt": "Ask for a number n and print an n × n multiplication grid: the number in row i, column j is i × j (counting rows and columns from 1). Separate the numbers in each row with single spaces.\n\nFor example, `4` prints:\n```\n1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16\n```\nA space at the end of each line doesn't matter.",
+      "title": "Chequerboard",
+      "prompt": "Ask for a size n and print an n × n chequerboard pattern made of `#` and `.` characters, with no spaces. The **top-left** square is `#`, and the squares alternate along every row and down every column.\n\nFor example, `4` prints:\n```\n#.#.\n.#.#\n#.#.\n.#.#\n```\nand `3` prints:\n```\n#.#\n.#.\n#.#\n```",
       "starter": "n = int(input(\"Size: \"))\n",
-      "solution": "n = int(input(\"Size: \"))\nfor i in range(1, n + 1):\n    for j in range(1, n + 1):\n        print(i * j, end=\" \")\n    print()",
-      "hint": "Use two loops, both from 1 to n. Inside the inner loop, `print(i * j, end=\" \")`. After the inner loop, `print()` ends the row.",
+      "solution": "n = int(input(\"Size: \"))\nfor row in range(n):\n    for col in range(n):\n        if (row + col) % 2 == 0:\n            print(\"#\", end=\"\")\n        else:\n            print(\".\", end=\"\")\n    print()",
+      "hint": "Number the rows and columns from 0. Look at the squares that are # – what do you notice about row + col for each of them? An if/else inside the inner loop can choose which character to print with end=\"\".",
       "tests": [
         {
           "input": "4",
-          "expected": "1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16"
-        },
-        {
-          "input": "1",
-          "expected": "1"
+          "expected": "#.#.\n.#.#\n#.#.\n.#.#"
         },
         {
           "input": "3",
-          "expected": "1 2 3\n2 4 6\n3 6 9"
+          "expected": "#.#\n.#.\n#.#"
+        },
+        {
+          "input": "1",
+          "expected": "#"
+        },
+        {
+          "input": "2",
+          "expected": "#.\n.#"
         },
         {
           "input": "5",
-          "expected": "1 2 3 4 5\n2 4 6 8 10\n3 6 9 12 15\n4 8 12 16 20\n5 10 15 20 25"
+          "expected": "#.#.#\n.#.#.\n#.#.#\n.#.#.\n#.#.#"
         }
       ]
     },
@@ -1402,12 +1407,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "How many times is Hi printed? `for i in range(3):` contains `for j in range(4):`, which contains `print(\"Hi\")`.",
       "options": [
-        "12",
         "7",
         "4",
+        "12",
         "3"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "The inner loop runs 4 times for each of the 3 passes of the outer loop: 3 × 4 = 12. Adding them (7) is a common mistake."
     },
     {
@@ -1415,12 +1420,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "`grid = [[5, 8, 2], [7, 1, 9]]`. What is `grid[1][0]`?",
       "options": [
-        "7",
         "8",
+        "7",
         "5",
         "An IndexError"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "grid[1] is the second row, [7, 1, 9], and [0] picks its first item: 7. 8 is grid[0][1] – the row and column swapped."
     },
     {
@@ -1428,12 +1433,12 @@ LESSON_TEMPLATES.push({
       "type": "question",
       "question": "An OCR Exam Reference Language program declares `array board[3,3]`, with indexes starting at 0. Which line puts \"X\" in the centre square?",
       "options": [
-        "board[1,1] = \"X\"",
         "board[2,2] = \"X\"",
         "board[3,3] = \"X\"",
-        "board(1,1) = \"X\""
+        "board(1,1) = \"X\"",
+        "board[1,1] = \"X\""
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Each dimension of size 3 has indexes 0, 1 and 2, so the centre is [1,1]. board[2,2] is the bottom-right corner, board[3,3] is outside the array, and ERL uses square brackets, not round ones."
     }
   ]
@@ -1703,6 +1708,281 @@ LESSON_TEMPLATES.push({
       ],
       "answer": 3,
       "explanation": "SELECT lists the fields to show (name), FROM names the table (students) and WHERE gives the condition each record must meet (form = \"10B\")."
+    }
+  ]
+}, {
+  "slug": "subprograms-scope",
+  "title": "Sub programs in depth: parameters, return values and scope",
+  "spec": "2.2 / 2.3",
+  "emoji": "🧱",
+  "summary": "Go deeper with procedures and functions: parameters and arguments, return values, local and global scope, decomposing a big problem into sub programs, and writing code that is easy to maintain.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Sub programs: procedures and functions\nA **sub program** is a named block of code that does one job. You write it once, then **call** it by name whenever you need it. When a sub program is called, the program jumps to it, runs its code, then carries on from the line after the call.\n\nThere are two kinds:\n\n- A **procedure** carries out a task but does **not** return a value – for example, printing a menu.\n- A **function** carries out a task and **returns** a value to the code that called it – for example, working out a price.\n\nOCR Exam Reference Language uses different keywords for each:\n\n```\n// Exam Reference Language\nprocedure showMenu()\n    print(\"1. Play\")\n    print(\"2. Quit\")\nendprocedure\n\nfunction triple(number)\n    return number * 3\nendfunction\n\nshowMenu()\ny = triple(7)\n```\n\nPython uses `def` for both. The only difference is whether there is a `return` line:\n\n```\n# Python\ndef show_menu():\n    print(\"1. Play\")\n    print(\"2. Quit\")\n\ndef triple(number):\n    return number * 3\n\nshow_menu()\ny = triple(7)\n```\n\nA sub program must be **defined before it is called**, so put your `def` blocks at the top of the program and the main program underneath.\n\n## Parameters and arguments\nThese two words are easy to mix up – and exam questions love to ask about them.\n\n- A **parameter** is a variable named in the brackets of the sub program's **definition**. It receives a value when the sub program is called.\n- An **argument** is the actual value **passed in** when the sub program is **called**.\n\n```\ndef total_cost(price, quantity):    # price and quantity are parameters\n    return price * quantity\n\nbill = total_cost(2.5, 4)           # 2.5 and 4 are arguments\n```\n\nArguments are matched to parameters **by position**: the first argument goes into the first parameter, the second into the second, and so on. So `total_cost(2.5, 4)` runs with `price = 2.5` and `quantity = 4`. Swap them round and you'd get a different meaning – order matters.\n\nPass the wrong number of arguments and Python stops with an error:\n\n```\nTypeError: total_cost() missing 1 required positional argument: 'quantity'\n```\n\nAn argument can be a value, a variable or a whole expression – `total_cost(item_price, 2 * boxes)` is fine. The variable you pass in does **not** need the same name as the parameter."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Returning a value\n`return` does two jobs: it sends a value back to the line that called the function, **and** it ends the function straight away. The value that comes back can be stored, printed, or used in a calculation or condition – anywhere you could write a value:\n\n```\ndef triple(number):\n    return number * 3\n\na = triple(4)                    # stored: a is 12\nprint(triple(5))                 # printed: 15\ntotal = triple(2) + triple(3)    # used in a calculation: 6 + 9 = 15\nif triple(a) > 30:               # used in a condition: 36 > 30\n    print(\"Big\")\n```\n\nA function that returns `True` or `False` reads really well in an `if` or `while`:\n\n```\ndef is_valid_age(age):\n    return age >= 0 and age <= 120\n\nage = int(input(\"Age: \"))\nwhile not is_valid_age(age):\n    print(\"Invalid age\")\n    age = int(input(\"Age: \"))\n```\n\nCommon mistakes:\n\n- **Printing instead of returning.** A function that only prints shows the answer on screen but gives nothing back. In Python a function without `return` gives back the special value `None`, so `x = add(2, 3)` would store `None`, not 5.\n- **Ignoring the returned value.** A line like `triple(5)` on its own works out 15 and then throws it away. Store it in a variable or use it.\n- **Code after `return`.** Lines after a `return` in the same block never run, because `return` ends the function.\n- **Returning too early in a loop.** `return` stops the whole function, not just the loop. That's exactly right in a search (\"found it – stop looking\"), but wrong if you meant to check every item first."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "print vs return – spot the difference",
+      "code": "def add_and_print(a, b):\n    print(a + b)            # shows the answer, but gives nothing back\n\ndef add_and_return(a, b):\n    return a + b            # hands the answer back to the caller\n\nresult1 = add_and_print(2, 3)\nresult2 = add_and_return(2, 3)\nprint(\"result1 is\", result1)\nprint(\"result2 is\", result2)\nprint(\"result2 doubled is\", result2 * 2)\n\n# Now remove the # from the next line and run again. Why does it crash?\n# print(\"result1 doubled is\", result1 * 2)"
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "A program contains def total_cost(price, quantity): and later the line bill = total_cost(4.99, 3). Which are the arguments?",
+      "options": [
+        "price and quantity",
+        "bill",
+        "4.99 and 3",
+        "total_cost"
+      ],
+      "answer": 2,
+      "explanation": "Arguments are the actual values passed in when a sub program is called: 4.99 and 3. price and quantity are the parameters – the variables in the definition that receive those values. bill is the variable that stores the returned value."
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Fencing two fields",
+      "prompt": "Write a function `perimeter(length, width)` that **returns** the perimeter of a rectangle: 2 × (length + width).\n\nThe program reads the length and width of two rectangular fields – four whole numbers, in the order *length 1, width 1, length 2, width 2*. Call your function **twice** (once for each field), then print three lines like this. For the inputs `3`, `4`, `5`, `2` the output is:\n\n```\nField 1: 14\nField 2: 14\nTotal fencing: 28\n```\n\nUse the values your function returns to work out the total – don't calculate the perimeters again.",
+      "starter": "def perimeter(length, width):\n    # return the perimeter of the rectangle\n    return 0\n\nlength1 = int(input(\"Field 1 length: \"))\nwidth1 = int(input(\"Field 1 width: \"))\nlength2 = int(input(\"Field 2 length: \"))\nwidth2 = int(input(\"Field 2 width: \"))\n\n# Call perimeter twice, then print the three lines\n",
+      "solution": "def perimeter(length, width):\n    return 2 * (length + width)\n\nlength1 = int(input(\"Field 1 length: \"))\nwidth1 = int(input(\"Field 1 width: \"))\nlength2 = int(input(\"Field 2 length: \"))\nwidth2 = int(input(\"Field 2 width: \"))\n\nfence1 = perimeter(length1, width1)\nfence2 = perimeter(length2, width2)\nprint(\"Field 1: \" + str(fence1))\nprint(\"Field 2: \" + str(fence2))\nprint(\"Total fencing: \" + str(fence1 + fence2))",
+      "hint": "Inside the function: `return 2 * (length + width)`. In the main program store each result, e.g. `fence1 = perimeter(length1, width1)`, then print `fence1 + fence2` for the total.",
+      "tests": [
+        {
+          "input": "3\n4\n5\n2",
+          "expected": "Field 1: 14\nField 2: 14\nTotal fencing: 28"
+        },
+        {
+          "input": "10\n10\n1\n1",
+          "expected": "Field 1: 40\nField 2: 4\nTotal fencing: 44"
+        },
+        {
+          "input": "0\n7\n100\n50",
+          "expected": "Field 1: 14\nField 2: 300\nTotal fencing: 314"
+        },
+        {
+          "input": "6\n2\n2\n6",
+          "expected": "Field 1: 16\nField 2: 16\nTotal fencing: 32"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Leap years: a function that returns True or False",
+      "prompt": "A year is a leap year if it divides exactly by 4 – **except** years that divide by 100, which are not leap years – **unless** they also divide by 400. So 2024 and 2000 are leap years, but 2023 and 1900 are not.\n\nWrite a function `is_leap_year(year)` that **returns** `True` or `False`. It must not print anything itself.\n\nThen write a main program that reads a year and uses your function in an `if` statement to print one of these, for example:\n\n```\n2024 is a leap year\n```\n\n```\n1900 is not a leap year\n```",
+      "starter": "def is_leap_year(year):\n    # return True or False - don't print anything here\n    return False\n\nyear = int(input(\"Year: \"))\n",
+      "solution": "def is_leap_year(year):\n    if year % 400 == 0:\n        return True\n    elif year % 100 == 0:\n        return False\n    elif year % 4 == 0:\n        return True\n    else:\n        return False\n\nyear = int(input(\"Year: \"))\nif is_leap_year(year):\n    print(str(year) + \" is a leap year\")\nelse:\n    print(str(year) + \" is not a leap year\")",
+      "hint": "Check the most specific rule first: `if year % 400 == 0` return True, `elif year % 100 == 0` return False, `elif year % 4 == 0` return True, else return False. In the main program write `if is_leap_year(year):`.",
+      "tests": [
+        {
+          "input": "2024",
+          "expected": "2024 is a leap year"
+        },
+        {
+          "input": "2023",
+          "expected": "2023 is not a leap year"
+        },
+        {
+          "input": "1900",
+          "expected": "1900 is not a leap year"
+        },
+        {
+          "input": "2000",
+          "expected": "2000 is a leap year"
+        },
+        {
+          "input": "2100",
+          "expected": "2100 is not a leap year"
+        },
+        {
+          "input": "1996",
+          "expected": "1996 is a leap year"
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "A banner procedure",
+      "prompt": "Write a **procedure** `banner(message, symbol)` that prints the message inside a border made from the symbol. There is one space either side of the message, so every line is `len(message) + 4` characters long. For example, `banner(\"Hello!\", \"*\")` prints:\n\n```\n**********\n* Hello! *\n**********\n```\n\nThe main program reads a message and then a symbol. It calls `banner` with them, then calls `banner` **again** with the message `Game over` and the same symbol. So the inputs `Hi` and `#` print:\n\n```\n######\n# Hi #\n######\n#############\n# Game over #\n#############\n```\n\nNotice that the arguments in the main program (`text` and `char`) don't need the same names as the parameters (`message` and `symbol`).",
+      "starter": "def banner(message, symbol):\n    # print the top border, the message line and the bottom border\n    print(message)\n\ntext = input(\"Message: \")\nchar = input(\"Symbol: \")\n",
+      "solution": "def banner(message, symbol):\n    border = symbol * (len(message) + 4)\n    print(border)\n    print(symbol + \" \" + message + \" \" + symbol)\n    print(border)\n\ntext = input(\"Message: \")\nchar = input(\"Symbol: \")\nbanner(text, char)\nbanner(\"Game over\", char)",
+      "hint": "`symbol * (len(message) + 4)` makes the top and bottom border. The middle line is `symbol + \" \" + message + \" \" + symbol`. A procedure is called on a line of its own: `banner(text, char)`.",
+      "tests": [
+        {
+          "input": "Hi\n#",
+          "expected": "######\n# Hi #\n######\n#############\n# Game over #\n#############"
+        },
+        {
+          "input": "Hello!\n*",
+          "expected": "**********\n* Hello! *\n**********\n*************\n* Game over *\n*************"
+        },
+        {
+          "input": "Python rocks\n=",
+          "expected": "================\n= Python rocks =\n================\n=============\n= Game over =\n============="
+        },
+        {
+          "input": "A\n+",
+          "expected": "+++++\n+ A +\n+++++\n+++++++++++++\n+ Game over +\n+++++++++++++"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Scope: local and global variables\nThe **scope** of a variable is the part of the program where it can be used.\n\n- A **local variable** is created inside a sub program – and its parameters are local too. It only exists while that sub program is running, and it can't be used anywhere else. Two different sub programs can each have a local variable called `total` without interfering with each other.\n- A **global variable** is created in the main program, outside every sub program, and can be used anywhere in the program.\n\nIn Exam Reference Language, variables inside a sub program are local, and a variable is made global with the keyword `global`:\n\n```\nglobal highScore = 0\n```\n\nPython lets a function **read** a global variable. But as soon as a function **assigns** to a variable, Python treats that name as local to the function – even if a global with the same name exists. This program crashes:\n\n```\nscore = 0\n\ndef add_point():\n    score = score + 1\n\nadd_point()\n```\n\n```\nUnboundLocalError: cannot access local variable 'score' where it is not associated with a value\n```\n\nWriting `global score` as the first line of the function would make it work – but there is a better way. **Pass the value in as a parameter and return the new value:**\n\n```\ndef add_point(score):\n    return score + 1\n\nscore = 0\nscore = add_point(score)\n```\n\n## Why are global variables discouraged?\n- **Any** line in the program can change a global, so when it ends up with the wrong value the bug is hard to track down.\n- A sub program that relies on a global can't be tested on its own or reused in another program – it only works if that global exists, with that exact name.\n- It's easy to clash with another variable of the same name, especially in a big program written by a team.\n- Local variables only take up memory while their sub program is running; globals take up memory for the whole run.\n\nValues that never change are the exception. A **constant** such as `VAT_RATE = 0.2` is fine at the top of a program. In Exam Reference Language you'd write `const VAT_RATE = 0.2`. Python has no `const` keyword, so programmers write constant names in CAPITALS to say \"don't change this\"."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Local and global variables in action",
+      "code": "count = 10                      # a global variable\n\ndef show_local():\n    count = 99                  # a NEW local variable that happens to share the name\n    print(\"Inside show_local, count is\", count)\n\ndef show_global():\n    print(\"show_global can read the global:\", count)\n\ndef double(n):                  # n is a local variable (a parameter)\n    result = n * 2              # result is local too\n    return result\n\nshow_local()\nshow_global()\nprint(\"In the main program, count is still\", count)\nprint(\"double(count) returns\", double(count))\n\n# Try adding print(result) at the end. result only existed inside\n# double(), so you'll get a NameError."
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "The main program sets x = 5, then calls a function change() whose only line is x = 10 (there is no global statement). Back in the main program, print(x) runs. What is printed?",
+      "options": [
+        "10",
+        "Nothing – the program crashes",
+        "15",
+        "5"
+      ],
+      "answer": 3,
+      "explanation": "x = 10 inside the function creates a new local variable called x that only exists inside change(). The global x is never touched, so the main program still prints 5."
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "No globals allowed",
+      "prompt": "This program adds up league points from a string of results such as `WWDLW`, where `W` (win) = 3 points, `D` (draw) = 1 point and `L` (loss) = 0 points. It tries to change the global variable `points` inside a function, so it crashes with an `UnboundLocalError`.\n\nFix it **without** using `global`:\n\n1. Change `add_result` so it takes **two** parameters – the current points and one result letter – and **returns** the new number of points.\n2. In the loop, store the value it returns: `points = add_result(points, letter)`.\n\nThen write a second function `count_wins(results)` that **returns** how many `W`s are in the whole string, and use it to print the number of wins. For the input `WWDLW` the output is:\n\n```\nPoints: 10\nWins: 3\n```",
+      "starter": "points = 0\n\ndef add_result(result):\n    if result == \"W\":\n        points = points + 3\n    elif result == \"D\":\n        points = points + 1\n\nresults = input(\"Results (e.g. WWDLW): \")\nfor letter in results:\n    add_result(letter)\nprint(\"Points: \" + str(points))\n",
+      "solution": "def add_result(points, result):\n    if result == \"W\":\n        points = points + 3\n    elif result == \"D\":\n        points = points + 1\n    return points\n\ndef count_wins(results):\n    wins = 0\n    for letter in results:\n        if letter == \"W\":\n            wins = wins + 1\n    return wins\n\npoints = 0\nresults = input(\"Results (e.g. WWDLW): \")\nfor letter in results:\n    points = add_result(points, letter)\nprint(\"Points: \" + str(points))\nprint(\"Wins: \" + str(count_wins(results)))",
+      "hint": "The new definition starts `def add_result(points, result):` and ends with `return points`. In `count_wins`, start a local variable `wins = 0`, loop through the string adding 1 for each \"W\", then return it.",
+      "tests": [
+        {
+          "input": "WWDLW",
+          "expected": "Points: 10\nWins: 3"
+        },
+        {
+          "input": "LLL",
+          "expected": "Points: 0\nWins: 0"
+        },
+        {
+          "input": "DDDD",
+          "expected": "Points: 4\nWins: 0"
+        },
+        {
+          "input": "W",
+          "expected": "Points: 3\nWins: 1"
+        },
+        {
+          "input": "LDWDL",
+          "expected": "Points: 5\nWins: 1"
+        },
+        {
+          "input": "WWWWWWWWWW",
+          "expected": "Points: 30\nWins: 10"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "type": "text",
+      "body": "## Decomposition\n**Decomposition** means breaking a big problem down into smaller sub-problems that are each easier to solve. In a program, each sub-problem usually becomes its own sub program.\n\nSay a cinema wants a program that asks for each customer's age, works out their ticket price and prints the total. Decomposed, it might look like this:\n\n```\nCinema tickets\n|-- get_age()                    asks for an age until it is valid (0 to 120)\n|-- ticket_price(age)            returns the price of one ticket for that age\n|-- print_receipt(count, total)  shows the number of tickets and the total\n```\n\nEach box becomes a sub program, and the main program just calls them in the right order:\n\n```\nCHILD_PRICE = 6       # under 16\nADULT_PRICE = 10\nSENIOR_PRICE = 7      # 65 and over\n\ndef get_age():\n    age = int(input(\"Age: \"))\n    while age < 0 or age > 120:\n        print(\"Invalid age\")\n        age = int(input(\"Age: \"))\n    return age\n\ndef ticket_price(age):\n    if age < 16:\n        return CHILD_PRICE\n    elif age >= 65:\n        return SENIOR_PRICE\n    else:\n        return ADULT_PRICE\n\ndef print_receipt(count, total):\n    print(\"Tickets:\", count)\n    print(\"Total: £\" + str(total))\n\n# Main program\npeople = int(input(\"How many people? \"))\ntotal = 0\nfor i in range(people):\n    age = get_age()\n    total = total + ticket_price(age)\nprint_receipt(people, total)\n```\n\nThe main program now reads almost like the plan. Benefits of decomposition and sub programs (a favourite exam question):\n\n- Each part is small, so it's easier to understand, write and **test on its own**.\n- Sub programs can be **reused** – called many times, or copied into other programs – so there's no repeated code.\n- Different programmers can work on different sub programs **at the same time**.\n- A bug only needs fixing in **one** place, and a change (like a new ticket price) only needs making in one place.\n\n## Writing maintainable code\n**Maintainability** is how easy it is for someone else – or you, in six months' time – to understand and change a program. Techniques you should be able to name and use:\n\n- **Meaningful identifiers** – `ticket_price(age)` explains itself; `tp(a)` doesn't.\n- **Comments** – explain what a sub program is for, or *why* a tricky line does what it does. They start with `#` in Python and `//` in Exam Reference Language.\n- **Indentation** – shows clearly which lines are inside a loop, an `if` or a sub program. Python insists on it; in Exam Reference Language it's still expected.\n- **Sub programs** – keep each one short and doing **one** job.\n- **Constants** – `CHILD_PRICE = 6` instead of a mystery `6` buried in the code, so a price change means editing one line.\n- **White space** – blank lines between sub programs make the structure easy to see.\n\nExam tip: if asked how to improve the maintainability of some code, name the technique **and** say where you'd use it – for example, \"rename the variable `x` to `totalCost` so its purpose is clear\"."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "The cinema program – try changing a price",
+      "code": "CHILD_PRICE = 6       # under 16\nADULT_PRICE = 10\nSENIOR_PRICE = 7      # 65 and over\n\ndef ticket_price(age):\n    # Returns the price of one ticket for a customer of this age\n    if age < 16:\n        return CHILD_PRICE\n    elif age >= 65:\n        return SENIOR_PRICE\n    else:\n        return ADULT_PRICE\n\ndef print_receipt(count, total):\n    # Shows the number of tickets and the total cost\n    print(\"Tickets:\", count)\n    print(\"Total: £\" + str(total))\n\n# Main program. In the full version the ages come from get_age();\n# here they're in a list so the program runs without any typing.\nages = [15, 42, 70, 39]\ntotal = 0\nfor age in ages:\n    price = ticket_price(age)\n    print(\"Age\", age, \"pays £\" + str(price))\n    total = total + price\nprint_receipt(len(ages), total)"
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Why are programmers usually advised to avoid global variables?",
+      "options": [
+        "Global variables can only store whole numbers",
+        "Any part of the program can change them, which makes bugs harder to find and sub programs harder to test and reuse",
+        "Python does not allow global variables",
+        "Global variables are deleted as soon as a sub program finishes"
+      ],
+      "answer": 1,
+      "explanation": "Globals can be changed from anywhere, so tracking down where a wrong value came from is hard, and a sub program that depends on one can't be tested or reused on its own. Passing values in as parameters and returning results avoids this. (It's local variables that disappear when a sub program finishes.)"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Decompose it: test results",
+      "prompt": "Write a program for a teacher, decomposed into three sub programs plus a main program.\n\n- `get_mark()` – a **function** with no parameters. It asks for a mark, and keeps asking until the mark is from 0 to 100, printing `Mark must be 0-100` each time it is out of range. It **returns** the valid mark as an integer.\n- `grade(mark)` – a **function** that returns `Distinction` for 80 or more, `Merit` for 60–79, `Pass` for 40–59 and `Fail` for anything below 40.\n- `show_result(name, mark)` – a **procedure** that prints the name, mark and grade like `Ava: 72 (Merit)`. It should call `grade`.\n\nThe main program asks how many students there are. For each student it reads a name, gets their mark with `get_mark()` and calls `show_result`. At the end it prints how many students passed (any grade except `Fail`), like `Passed: 2 of 3`.\n\nFor example, these inputs (one per line): `3`, `Ava`, `72`, `Ben`, `105`, `38`, `Cal`, `40` print:\n\n```\nAva: 72 (Merit)\nMark must be 0-100\nBen: 38 (Fail)\nCal: 40 (Pass)\nPassed: 2 of 3\n```\n\n`pass` in the starter code means \"do nothing\" – replace each one with your code.",
+      "starter": "def get_mark():\n    # ask for a mark until it is 0-100, then return it\n    pass\n\ndef grade(mark):\n    # return \"Distinction\", \"Merit\", \"Pass\" or \"Fail\"\n    pass\n\ndef show_result(name, mark):\n    # print e.g. Ava: 72 (Merit)\n    pass\n\n# Main program\nstudents = int(input(\"How many students? \"))\n",
+      "solution": "def get_mark():\n    mark = int(input(\"Mark: \"))\n    while mark < 0 or mark > 100:\n        print(\"Mark must be 0-100\")\n        mark = int(input(\"Mark: \"))\n    return mark\n\ndef grade(mark):\n    if mark >= 80:\n        return \"Distinction\"\n    elif mark >= 60:\n        return \"Merit\"\n    elif mark >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\ndef show_result(name, mark):\n    print(name + \": \" + str(mark) + \" (\" + grade(mark) + \")\")\n\n# Main program\nstudents = int(input(\"How many students? \"))\npassed = 0\nfor i in range(students):\n    name = input(\"Name: \")\n    mark = get_mark()\n    show_result(name, mark)\n    if grade(mark) != \"Fail\":\n        passed = passed + 1\nprint(\"Passed: \" + str(passed) + \" of \" + str(students))",
+      "hint": "Write and test one sub program at a time. `get_mark` is a validation loop that ends with `return mark`. In the main program, `mark = get_mark()` stores the returned mark, and `if grade(mark) != \"Fail\":` decides whether to add 1 to a pass counter.",
+      "tests": [
+        {
+          "input": "3\nAva\n72\nBen\n105\n38\nCal\n40",
+          "expected": "Ava: 72 (Merit)\nMark must be 0-100\nBen: 38 (Fail)\nCal: 40 (Pass)\nPassed: 2 of 3"
+        },
+        {
+          "input": "4\nDev\n80\nEli\n79\nFay\n60\nGus\n59",
+          "expected": "Dev: 80 (Distinction)\nEli: 79 (Merit)\nFay: 60 (Merit)\nGus: 59 (Pass)\nPassed: 4 of 4"
+        },
+        {
+          "input": "2\nHal\n39\nIzzy\n0",
+          "expected": "Hal: 39 (Fail)\nIzzy: 0 (Fail)\nPassed: 0 of 2"
+        },
+        {
+          "input": "1\nJo\n-1\n101\n100",
+          "expected": "Mark must be 0-100\nMark must be 0-100\nJo: 100 (Distinction)\nPassed: 1 of 1"
+        },
+        {
+          "input": "0",
+          "expected": "Passed: 0 of 0"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Functions that call functions: prime numbers",
+      "prompt": "A **prime number** is a whole number greater than 1 whose only factors are 1 and itself. 2, 3, 5 and 7 are prime; 1, 4 and 9 are not.\n\nWrite two functions:\n\n- `is_prime(n)` returns `True` if `n` is prime and `False` if not. Numbers less than 2 are not prime. For anything else, try every possible factor from 2 up to `n - 1`: if any of them divides `n` exactly (`n % factor == 0`), `n` is not prime.\n- `count_primes(low, high)` returns how many primes there are from `low` to `high` **inclusive**. It must call `is_prime` to do the checking.\n\nThe main program reads `low` and then `high`. It prints every prime from `low` to `high` on its own line (use `is_prime` again), then prints the count returned by `count_primes`. For the inputs `10` and `20`:\n\n```\n11\n13\n17\n19\nCount: 4\n```\n\nIf there are no primes in the range, it just prints `Count: 0`.",
+      "starter": "def is_prime(n):\n    # return True if n is prime, otherwise False\n    return False\n\ndef count_primes(low, high):\n    # use is_prime to count the primes from low to high inclusive\n    return 0\n\nlow = int(input(\"From: \"))\nhigh = int(input(\"To: \"))\n",
+      "solution": "def is_prime(n):\n    if n < 2:\n        return False\n    for factor in range(2, n):\n        if n % factor == 0:\n            return False\n    return True\n\ndef count_primes(low, high):\n    count = 0\n    for n in range(low, high + 1):\n        if is_prime(n):\n            count = count + 1\n    return count\n\nlow = int(input(\"From: \"))\nhigh = int(input(\"To: \"))\nfor n in range(low, high + 1):\n    if is_prime(n):\n        print(n)\nprint(\"Count: \" + str(count_primes(low, high)))",
+      "hint": "In `is_prime`, `return False` as soon as you find a factor – that ends the function early. Only `return True` after the loop has finished, once every possible factor has been checked. For the range, remember `range(low, high + 1)` so that `high` is included.",
+      "tests": [
+        {
+          "input": "10\n20",
+          "expected": "11\n13\n17\n19\nCount: 4"
+        },
+        {
+          "input": "1\n10",
+          "expected": "2\n3\n5\n7\nCount: 4"
+        },
+        {
+          "input": "0\n1",
+          "expected": "Count: 0"
+        },
+        {
+          "input": "17\n17",
+          "expected": "17\nCount: 1"
+        },
+        {
+          "input": "24\n28",
+          "expected": "Count: 0"
+        },
+        {
+          "input": "2\n3",
+          "expected": "2\n3\nCount: 2"
+        }
+      ]
     }
   ]
 }, {
@@ -1976,6 +2256,280 @@ LESSON_TEMPLATES.push({
     }
   ]
 }, {
+  "slug": "debugging-testing",
+  "title": "Debugging and testing",
+  "spec": "2.3",
+  "emoji": "🐞",
+  "summary": "Find and fix syntax, logic and runtime errors, read Python's error messages, trace code with trace tables, and plan tests with normal, boundary, invalid and erroneous data.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Three types of error\nEvery programmer writes code with mistakes in it – the skill is finding and fixing them quickly. Errors come in three types.\n\n**Syntax errors** break the rules (the *grammar*) of the programming language. The translator can't understand the code, so the program won't run at all. For example:\n\n- a missing colon: `if score > 10`\n- a missing bracket or quote: `print(\"Hello)`\n- a misspelt keyword: `whlie x < 5:`\n- `=` (assignment) where you meant `==` (comparison): `if x = 5:`\n- missing or wrong indentation\n\n**Logic errors** let the program run, but it does the wrong thing: the output is wrong or it behaves unexpectedly. Python can't spot these for you – as far as it's concerned, the code is perfectly valid. For example:\n\n- `<` instead of `<=`, so a loop stops one pass too early\n- adding before dividing: `average = a + b / 2` instead of `(a + b) / 2`\n- setting a running total to 0 *inside* the loop, so it resets every time\n- using the wrong variable, or `and` where you needed `or`\n\n**Runtime errors** happen while the program is running. The code is valid, but it tries to do something impossible, so it crashes part way through. For example:\n\n- dividing by zero\n- using a list index that doesn't exist\n- converting text that isn't a number: `int(\"ten\")`\n\nOCR exam questions ask you to identify **syntax** and **logic** errors, so make sure you can tell those two apart. Runtime errors are worth knowing too, because you'll meet plenty of them in Python. One thing to watch: in the exam, a misspelt command such as `pirnt(\"Hi\")` counts as a syntax error. Python itself only notices a misspelt *name* when it reaches that line, and reports it as a `NameError`.\n\n## Reading an error message\nWhen Python stops, it prints a **traceback**. Read it from the **bottom up**:\n\n```\nTraceback (most recent call last):\n  File \"main.py\", line 4, in <module>\n    average = total / count\n              ~~~~~~^~~~~~~\nZeroDivisionError: division by zero\n```\n\n1. The **last line** names the type of error and describes it: here, a division by zero.\n2. The lines above show the code that failed, with markers pointing at the problem.\n3. `line 4` says where Python noticed it. The real mistake is often on that line – but it can be **earlier**. A bracket left open on line 3 may only be reported on line 4, and `count` might be 0 because of a bug further up.\n\nThe messages you'll meet most often:\n\n- `SyntaxError: expected ':'` – missing colon at the end of an `if`, `elif`, `else`, `for`, `while` or `def` line\n- `SyntaxError: '(' was never closed` – a bracket opened but not closed\n- `SyntaxError: unterminated string literal` – a missing quote mark\n- `IndentationError: expected an indented block` – the body of an `if`, loop or `def` isn't indented\n- `NameError: name 'totl' is not defined` – a misspelt name, or a variable used before it has a value\n- `TypeError: can only concatenate str (not \"int\") to str` – joining text and a number with `+`; use `str()`\n- `ValueError: invalid literal for int() with base 10: 'ten'` – `int()` was given text that isn't a whole number\n- `ZeroDivisionError: division by zero` – dividing by a variable that is 0\n- `IndexError: list index out of range` – an index past the end of a list (the last index is `len(list) - 1`)\n\nPython stops at the **first** error it finds. Fix it, run again, and repeat until the program runs."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Break it on purpose – then read the error",
+      "code": "# This program works. Run it first.\n# Then make ONE of these changes, run it, and read the last line of the error.\n# Undo the change before trying the next one.\n#\n#  1. Delete the colon at the end of the \"for\" line        -> SyntaxError\n#  2. Change \"total + scores[i]\" to \"totl + scores[i]\"     -> NameError\n#  3. Change \"range(len(scores))\" to \"range(len(scores) + 1)\" -> IndexError\n#  4. Change \"str(total)\" to just \"total\"                  -> TypeError\n#  5. Change the list to scores = []  (an empty list)      -> ZeroDivisionError\n\nscores = [12, 7, 9]\ntotal = 0\nfor i in range(len(scores)):\n    total = total + scores[i]\nprint(\"Total: \" + str(total))\nprint(\"Average: \" + str(round(total / len(scores), 1)))"
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "A program to work out the area of a rectangle runs without crashing, but prints 7 when the width is 3 and the height is 4. What type of error does it contain?",
+      "options": [
+        "A syntax error",
+        "A runtime error",
+        "A logic error",
+        "No error – the computer made a mistake"
+      ],
+      "answer": 2,
+      "explanation": "The program runs and produces output, but the output is wrong (it has probably added instead of multiplied) – that's a logic error. A syntax error would stop it running at all, and a runtime error would make it crash part way through."
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Fix the syntax errors",
+      "prompt": "This program should print `Hot` when the temperature is 25 or more, `Mild` when it is from 15 to 24, and `Cold` when it is below 15. For example, the input `18` prints:\n\n```\nMild\n```\n\nIt has **four syntax errors**, so it won't run at all. Press Run, read the last line of the error message and look at the line number. Fix that error, then run it again – Python only reports one syntax error at a time.",
+      "starter": "temp = int(input(\"Temperature: \")\nif temp >= 25\n    print(\"Hot\")\nelif temp => 15:\n    print(\"Mild\")\nelse:\nprint(\"Cold\")\n",
+      "solution": "temp = int(input(\"Temperature: \"))\nif temp >= 25:\n    print(\"Hot\")\nelif temp >= 15:\n    print(\"Mild\")\nelse:\n    print(\"Cold\")",
+      "hint": "The four errors: a missing closing bracket on line 1, a missing colon on line 2, `=>` on line 4 (the operator is `>=`), and the last `print` needs indenting under `else:`.",
+      "tests": [
+        {
+          "input": "30",
+          "expected": "Hot"
+        },
+        {
+          "input": "25",
+          "expected": "Hot"
+        },
+        {
+          "input": "24",
+          "expected": "Mild"
+        },
+        {
+          "input": "15",
+          "expected": "Mild"
+        },
+        {
+          "input": "14",
+          "expected": "Cold"
+        },
+        {
+          "input": "-3",
+          "expected": "Cold"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Fix the logic errors: times table",
+      "prompt": "This program should print the times table for a number from **1 ×** up to **12 ×**, then the total of all twelve answers. For the input `2` it should print:\n\n```\n1 x 2 = 2\n2 x 2 = 4\n3 x 2 = 6\n4 x 2 = 8\n5 x 2 = 10\n6 x 2 = 12\n7 x 2 = 14\n8 x 2 = 16\n9 x 2 = 18\n10 x 2 = 20\n11 x 2 = 22\n12 x 2 = 24\nTotal: 156\n```\n\nIt runs without any error message – but the output is wrong. There are **two logic errors**. Run it with the input `2`, compare its output with the one above, and fix both errors.",
+      "starter": "n = int(input(\"Which times table? \"))\nfor i in range(1, 12):\n    total = 0\n    answer = i * n\n    print(str(i) + \" x \" + str(n) + \" = \" + str(answer))\n    total = total + answer\nprint(\"Total: \" + str(total))\n",
+      "solution": "n = int(input(\"Which times table? \"))\ntotal = 0\nfor i in range(1, 13):\n    answer = i * n\n    print(str(i) + \" x \" + str(n) + \" = \" + str(answer))\n    total = total + answer\nprint(\"Total: \" + str(total))",
+      "hint": "Two things are wrong: `range(1, 12)` stops before 12, and `total = 0` is inside the loop, so the total is reset on every pass. A running total must be set to 0 once, before the loop starts.",
+      "tests": [
+        {
+          "input": "2",
+          "expected": "1 x 2 = 2\n2 x 2 = 4\n3 x 2 = 6\n4 x 2 = 8\n5 x 2 = 10\n6 x 2 = 12\n7 x 2 = 14\n8 x 2 = 16\n9 x 2 = 18\n10 x 2 = 20\n11 x 2 = 22\n12 x 2 = 24\nTotal: 156"
+        },
+        {
+          "input": "3",
+          "expected": "1 x 3 = 3\n2 x 3 = 6\n3 x 3 = 9\n4 x 3 = 12\n5 x 3 = 15\n6 x 3 = 18\n7 x 3 = 21\n8 x 3 = 24\n9 x 3 = 27\n10 x 3 = 30\n11 x 3 = 33\n12 x 3 = 36\nTotal: 234"
+        },
+        {
+          "input": "7",
+          "expected": "1 x 7 = 7\n2 x 7 = 14\n3 x 7 = 21\n4 x 7 = 28\n5 x 7 = 35\n6 x 7 = 42\n7 x 7 = 49\n8 x 7 = 56\n9 x 7 = 63\n10 x 7 = 70\n11 x 7 = 77\n12 x 7 = 84\nTotal: 546"
+        },
+        {
+          "input": "1",
+          "expected": "1 x 1 = 1\n2 x 1 = 2\n3 x 1 = 3\n4 x 1 = 4\n5 x 1 = 5\n6 x 1 = 6\n7 x 1 = 7\n8 x 1 = 8\n9 x 1 = 9\n10 x 1 = 10\n11 x 1 = 11\n12 x 1 = 12\nTotal: 78"
+        },
+        {
+          "input": "0",
+          "expected": "1 x 0 = 0\n2 x 0 = 0\n3 x 0 = 0\n4 x 0 = 0\n5 x 0 = 0\n6 x 0 = 0\n7 x 0 = 0\n8 x 0 = 0\n9 x 0 = 0\n10 x 0 = 0\n11 x 0 = 0\n12 x 0 = 0\nTotal: 0"
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Fix the runtime errors: reaction times",
+      "prompt": "This program reads reaction times in milliseconds until the user enters `0`, then prints the average rounded to the nearest whole number. For the inputs `250`, `300`, `200`, `0` it should print:\n\n```\nAverage: 250 ms\n```\n\nIf the very first input is `0`, there's nothing to average, so it should print:\n\n```\nNo times entered\n```\n\nThe program has no syntax errors, but it crashes with **three different runtime errors**. Run it with the inputs above and read the last line of each error message. Fix the error, run it again, and keep going until it works – including when the first input is `0`.",
+      "starter": "times = []\ntime = int(input(\"Reaction time in ms (0 to stop): \"))\nwhile time != 0:\n    times.append(time)\n    time = int(input(\"Reaction time in ms (0 to stop): \"))\n\ntotal = 0\nfor i in range(len(times) + 1):\n    total = total + times[i]\naverage = total / len(times)\nprint(\"Average: \" + round(average) + \" ms\")\n",
+      "solution": "times = []\ntime = int(input(\"Reaction time in ms (0 to stop): \"))\nwhile time != 0:\n    times.append(time)\n    time = int(input(\"Reaction time in ms (0 to stop): \"))\n\nif len(times) == 0:\n    print(\"No times entered\")\nelse:\n    total = 0\n    for i in range(len(times)):\n        total = total + times[i]\n    average = total / len(times)\n    print(\"Average: \" + str(round(average)) + \" ms\")",
+      "hint": "1. `IndexError` – the last index of a list is `len(times) - 1`, so loop over `range(len(times))`. 2. `TypeError` – `round()` gives a number, so wrap it in `str()` before joining it to text. 3. `ZeroDivisionError` – with no times, `len(times)` is 0. Use `if len(times) == 0:` to print the message instead.",
+      "tests": [
+        {
+          "input": "250\n300\n200\n0",
+          "expected": "Average: 250 ms"
+        },
+        {
+          "input": "0",
+          "expected": "No times entered"
+        },
+        {
+          "input": "199\n0",
+          "expected": "Average: 199 ms"
+        },
+        {
+          "input": "250\n251\n251\n0",
+          "expected": "Average: 251 ms"
+        },
+        {
+          "input": "180\n420\n0",
+          "expected": "Average: 300 ms"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Finding logic errors\nA logic error gives no error message, so you have to hunt for it. Three techniques work well:\n\n1. **Test with data where you already know the answer.** If adding up 1 to 5 doesn't give 15, something is wrong.\n2. **Trace the code** with a trace table, to see exactly where the values start to go wrong.\n3. **Add debugging print statements** that show the values of variables as the program runs – then remove them once the bug is fixed.\n\n## Trace tables\nA **trace table** records the value of each variable every time it changes, plus anything that is output. Working through code by hand like this, without running it, is called a **dry run**.\n\nThis program is meant to add up the numbers 1 to 5:\n\n```\ntotal = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)\n```\n\n```\ni  | total | output\n   | 0     |\n1  | 1     |\n2  | 3     |\n3  | 6     |\n4  | 10    |\n   |       | 10\n```\n\nThe trace shows that `i` never reaches 5, so the output is 10 rather than 15. `range(1, 5)` stops **before** 5. This is an **off-by-one error** – one of the most common logic errors of all. The fix is `range(1, 6)`.\n\nIn the exam, trace tables are usually for programs written in OCR Exam Reference Language. The method is exactly the same:\n\n```\nx = 3\ny = 1\nwhile x > 0\n    y = y * x\n    x = x - 1\nendwhile\nprint(y)\n```\n\n```\nx  | y  | output\n3  | 1  |\n2  | 3  |\n1  | 6  |\n0  | 6  |\n   |    | 6\n```\n\nTips for trace tables:\n\n- Start with the values variables have **before** the loop.\n- Only write in a column when that variable is given a value – you don't need to copy unchanged values onto every row.\n- A `while` condition is checked **before** each pass: when `x` becomes 0, `x > 0` is False, so the loop ends and `print(y)` runs.\n- Fill in the output column in the order things are printed, exactly as they'd appear."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Debugging with print statements",
+      "code": "# This should work out 5! (5 x 4 x 3 x 2 x 1 = 120), but it prints 0.\n# The extra print inside the loop is a \"debug print\". It shows the values\n# on every pass, just like a trace table. Run it - can you spot the bug?\nn = 5\nresult = 0\nfor i in range(1, n + 1):\n    result = result * i\n    print(\"DEBUG: i =\", i, \"result =\", result)\nprint(n, \"factorial is\", result)\n\n# The debug output shows result is 0 from the start: anything times 0 is 0.\n# Fix: start with result = 1. Then delete the debug print."
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Trace it, then fix it: highest and lowest",
+      "prompt": "This program reads 5 temperature readings and should print the highest and the lowest. Here is a trace of the program for the readings `12`, `8`, `15`, `9`, `11`:\n\n```\ni | reading | highest | lowest | output\n  |         | 0       | 0      |\n0 | 12      | 12      |        |\n1 | 8       |         |        |\n2 | 15      | 15      |        |\n3 | 9       |         |        |\n4 | 11      |         |        |\n  |         |         |        | Highest: 15\n  |         |         |        | Lowest: 0\n```\n\n`Lowest: 0` is wrong – 0 wasn't even one of the readings. Use the trace to work out why `lowest` never changes. Then think: which readings would make `highest` wrong as well?\n\nFix the program so it works for **any** five whole numbers, including negative ones. It must still print exactly two lines, like this for the readings above:\n\n```\nHighest: 15\nLowest: 8\n```",
+      "starter": "highest = 0\nlowest = 0\nfor i in range(5):\n    reading = int(input(\"Reading: \"))\n    if reading > highest:\n        highest = reading\n    if reading < lowest:\n        lowest = reading\nprint(\"Highest: \" + str(highest))\nprint(\"Lowest: \" + str(lowest))\n",
+      "solution": "reading = int(input(\"Reading: \"))\nhighest = reading\nlowest = reading\nfor i in range(4):\n    reading = int(input(\"Reading: \"))\n    if reading > highest:\n        highest = reading\n    if reading < lowest:\n        lowest = reading\nprint(\"Highest: \" + str(highest))\nprint(\"Lowest: \" + str(lowest))",
+      "hint": "Starting both at 0 only works if the readings go above and below 0. The safe fix: read the **first** reading before the loop and set both `highest` and `lowest` to it. Then the loop only needs to read the other 4. (Starting at a \"very small\" or \"very large\" number is risky – what if a reading is even smaller or larger?)",
+      "tests": [
+        {
+          "input": "12\n8\n15\n9\n11",
+          "expected": "Highest: 15\nLowest: 8"
+        },
+        {
+          "input": "-5\n-2\n-9\n-1\n-7",
+          "expected": "Highest: -1\nLowest: -9"
+        },
+        {
+          "input": "3\n3\n3\n3\n3",
+          "expected": "Highest: 3\nLowest: 3"
+        },
+        {
+          "input": "0\n-4\n6\n-4\n6",
+          "expected": "Highest: 6\nLowest: -4"
+        },
+        {
+          "input": "100\n1\n50\n2\n99",
+          "expected": "Highest: 100\nLowest: 1"
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "One of each: syntax, logic and runtime",
+      "prompt": "This program looks up a player's score. The lists are in the same order, so `scores[i]` belongs to `names[i]`. When the name is found it should print, for example:\n\n```\nchen scored 42\n```\n\nWhen the name isn't in the list it should print, for example:\n\n```\nzoe not found\n```\n\nThe program contains **one syntax error, one logic error and one runtime error**. Find and fix all three. Test it with every name in the list (not just one!) and with a name that isn't there.",
+      "starter": "names = [\"amir\", \"bella\", \"chen\", \"dara\"]\nscores = [35, 50, 42, 18]\n\nsearch = input(\"Player: \")\nfound = False\nposition = 0\nfor i in range(len(names)):\n    if names[i] == search:\n        found = True\n        position = i\n    else:\n        found = False\n\nif found == True\n    print(search + \" scored \" + scores[position])\nelse:\n    print(search + \" not found\")\n",
+      "solution": "names = [\"amir\", \"bella\", \"chen\", \"dara\"]\nscores = [35, 50, 42, 18]\n\nsearch = input(\"Player: \")\nfound = False\nposition = 0\nfor i in range(len(names)):\n    if names[i] == search:\n        found = True\n        position = i\n\nif found:\n    print(search + \" scored \" + str(scores[position]))\nelse:\n    print(search + \" not found\")",
+      "hint": "Syntax: the `if found == True` line is missing its colon. Runtime: `scores[position]` is a number, so it needs `str()` before it can be joined to text. Logic: the `else: found = False` inside the loop sets `found` back to False for every later name – so only the **last** name in the list is ever found. Delete those two lines.",
+      "tests": [
+        {
+          "input": "chen",
+          "expected": "chen scored 42"
+        },
+        {
+          "input": "amir",
+          "expected": "amir scored 35"
+        },
+        {
+          "input": "bella",
+          "expected": "bella scored 50"
+        },
+        {
+          "input": "dara",
+          "expected": "dara scored 18"
+        },
+        {
+          "input": "zoe",
+          "expected": "zoe not found"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Why test?\nTesting checks that a program **works**, that it **meets its requirements**, and that it is **robust** – it doesn't crash or give nonsense results when users enter something unexpected. Finding and fixing problems before a program is released is far cheaper, and far less embarrassing, than fixing them afterwards.\n\n## Iterative and final testing\n- **Iterative testing** happens **during development**. Each part of the program (a sub program or a section of code) is tested as it is written. Any errors are fixed and the code is tested again – code, test, fix, retest – until that part works.\n- **Final testing**, also called **terminal testing**, happens **at the end of development**. The complete program is tested as a whole, to check that all the parts work together and that it meets every one of the original requirements.\n\nYou need both. Iterative testing catches problems early, while each part is small and easy to fix; final testing checks the finished product.\n\n## Choosing test data\nImagine a program that accepts a whole number of tickets from 1 to 6.\n\n- **Normal** data – typical, valid data that should be accepted: `3`\n- **Boundary** data – valid data at the very edges of the range: `1` and `6`. It's good practice to test just outside the edges too (`0` and `7`), which should be rejected. Boundaries are where off-by-one errors hide, such as `<` typed instead of `<=`.\n- **Invalid** data – the right data type, but outside the allowed range, so it should be rejected: `0`, `10`, `-2`\n- **Erroneous** data – the wrong data type altogether, which should be rejected without crashing: `three`, `2.5`, or nothing at all\n\n## Test plans\nA **test plan** lists the tests **before** you run them: the test data, the type of data and the **expected** result (some plans also add a column saying what each test checks). When you carry out the tests you add the **actual** result and whether the test passed. In an exam answer you'd draw a table; here it is in plain text:\n\n```\nNo | Data  | Type      | Expected result               | Actual result    | Pass?\n1  | 3     | Normal    | Accepted                      | Accepted         | Yes\n2  | 1     | Boundary  | Accepted                      | Accepted         | Yes\n3  | 6     | Boundary  | Accepted                      | \"Must be 1 to 6\" | No\n4  | 0     | Invalid   | \"Must be 1 to 6\", asks again  | As expected      | Yes\n5  | 7     | Invalid   | \"Must be 1 to 6\", asks again  | As expected      | Yes\n6  | three | Erroneous | \"Please enter a whole number\" | Program crashed  | No\n```\n\nTests 3 and 6 failed, so there are bugs to fix. Once they're fixed, run **every** test again – a fix can easily break something that used to work.\n\nIn Python, erroneous data is what makes `int(input())` crash with a `ValueError`. Checking the text **before** converting it avoids the crash: `entry.isdigit()` is `True` only if `entry` isn't empty and every character in it is a digit from 0 to 9."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "A test plan that runs itself",
+      "code": "# Ages from 11 to 18 (inclusive) should be accepted.\ndef is_valid_age(age):\n    return age >= 11 and age < 18\n\n# Each test: [test data, type of test, expected result]\ntests = [\n    [14, \"Normal\", True],\n    [11, \"Boundary\", True],\n    [18, \"Boundary\", True],\n    [10, \"Invalid\", False],\n    [19, \"Invalid\", False],\n]\n\nfor test in tests:\n    actual = is_valid_age(test[0])\n    if actual == test[2]:\n        outcome = \"PASS\"\n    else:\n        outcome = \"FAIL\"\n    print(test[1], test[0], \"- expected\", test[2], \"got\", actual, \"-\", outcome)\n\n# One boundary test fails. Fix the bug in is_valid_age and run it again."
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "What is the main difference between iterative testing and final testing?",
+      "options": [
+        "Iterative testing tests loops; final testing tests everything else",
+        "Iterative testing is done by users; final testing is done by the programmer",
+        "Iterative testing only finds syntax errors; final testing only finds logic errors",
+        "Iterative testing happens during development, testing each part as it is written; final testing tests the whole program at the end"
+      ],
+      "answer": 3,
+      "explanation": "Iterative testing is repeated throughout development: each module is tested, fixed and retested as it is built. Final (terminal) testing happens once the program is complete, checking that all the parts work together and the program meets its requirements."
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Pass the test plan: ticket booking",
+      "prompt": "Here is the ticket program from the test plan above. It fails test 3 (it rejects 6, which is valid) and test 6 (it crashes when the user types a word).\n\nFix it so that it passes **every** test in the plan:\n\n- If the input isn't a whole number (use `.isdigit()`), print `Please enter a whole number` and ask again.\n- If it is a whole number but not from 1 to 6, print `Must be 1 to 6` and ask again.\n- When the input is valid, print `Tickets booked: ` followed by the number.\n\nFor example, the inputs `three`, `9`, `4` print:\n\n```\nPlease enter a whole number\nMust be 1 to 6\nTickets booked: 4\n```\n\nNote that `\"-1\".isdigit()` is False (the minus sign isn't a digit), so `-1` gets the whole-number message. That's fine here.",
+      "starter": "tickets = int(input(\"How many tickets (1-6)? \"))\nwhile tickets < 1 or tickets >= 6:\n    print(\"Must be 1 to 6\")\n    tickets = int(input(\"How many tickets (1-6)? \"))\nprint(\"Tickets booked: \" + str(tickets))\n",
+      "solution": "while True:\n    entry = input(\"How many tickets (1-6)? \")\n    if not entry.isdigit():\n        print(\"Please enter a whole number\")\n    elif int(entry) < 1 or int(entry) > 6:\n        print(\"Must be 1 to 6\")\n    else:\n        break\ntickets = int(entry)\nprint(\"Tickets booked: \" + str(tickets))",
+      "hint": "Keep the input as text until you know it's safe to convert. A neat structure is `while True:` – read the entry; `if not entry.isdigit():` print the first message; `elif int(entry) < 1 or int(entry) > 6:` print the second; `else: break`. And check that boundary: 6 should be accepted.",
+      "tests": [
+        {
+          "input": "3",
+          "expected": "Tickets booked: 3"
+        },
+        {
+          "input": "1",
+          "expected": "Tickets booked: 1"
+        },
+        {
+          "input": "6",
+          "expected": "Tickets booked: 6"
+        },
+        {
+          "input": "0\n7\n4",
+          "expected": "Must be 1 to 6\nMust be 1 to 6\nTickets booked: 4"
+        },
+        {
+          "input": "three\n2.5\n\n5",
+          "expected": "Please enter a whole number\nPlease enter a whole number\nPlease enter a whole number\nTickets booked: 5"
+        },
+        {
+          "input": "-1\n2",
+          "expected": "Please enter a whole number\nTickets booked: 2"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "A program accepts a whole number of tickets from 1 to 6. Which of these is erroneous test data?",
+      "options": [
+        "6",
+        "six",
+        "3",
+        "10"
+      ],
+      "answer": 1,
+      "explanation": "Erroneous data is the wrong data type – here, text instead of a whole number. 6 is boundary data (the edge of the valid range), 3 is normal data and 10 is invalid data (a whole number, but outside the range)."
+    }
+  ]
+}, {
   "slug": "more-sorting",
   "title": "Insertion sort and merge sort",
   "spec": "2.1",
@@ -2243,6 +2797,568 @@ LESSON_TEMPLATES.push({
       ],
       "answer": 3,
       "explanation": "On a nearly sorted list most items are compared once and barely move, so insertion sort finishes quickly. Merge sort needs extra memory for the lists it builds (bubble sort sorts in place), it is far quicker than bubble sort on large lists, and like every sorting algorithm it has no pre-requisite about the order of the data."
+    }
+  ]
+}, {
+  "slug": "erl-to-python",
+  "title": "From Exam Reference Language to Python",
+  "spec": "2.1 / 2.2",
+  "emoji": "🌉",
+  "summary": "Translate OCR Exam Reference Language into working Python line by line: for/next, while, do/until, if/elseif, switch/case, arrays, substring and length, MOD, DIV and ^, and functions and procedures.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Two languages, one algorithm\nIn Paper 2 (Computational thinking, algorithms and programming), programs are written in **OCR Exam Reference Language** (ERL). It looks a lot like Python, which is exactly why the differences catch people out. When you're asked to write or improve code, you can answer in ERL or in a high-level language you've studied, such as Python – so being able to switch between the two quickly is a real advantage.\n\nThe trick is to translate **line by line**, watching for the handful of places where the languages differ. In every exercise in this lesson you'll be given an ERL program and write the Python that does exactly the same thing.\n\n## The basics\n- Comments: `// a comment` becomes `# a comment`\n- Input and output look the same: `name = input(\"Name\")` and `print(\"Hi \" + name)`\n- Casting: `str(5)`, `int(\"5\")` and `float(\"2.5\")` are the same in both. ERL also has `real(\"2.5\")`, which is `float(\"2.5\")` in Python.\n- Constants: `const VAT = 0.2` becomes `VAT = 0.2`. Python has no `const`, so write the name in CAPITALS.\n- Comparisons are the same: `==`, `!=`, `<`, `<=`, `>`, `>=`\n- Boolean operators: `AND`, `OR`, `NOT` become `and`, `or`, `not`\n- `+` joins strings in both, and in both you must use `str()` to turn a number into text before joining it.\n\nThree arithmetic operators are written differently:\n\n- Whole-number division: `17 DIV 5` gives 3 – in Python, `17 // 5`\n- Remainder: `17 MOD 5` gives 2 – in Python, `17 % 5`\n- Exponent (power): `2 ^ 3` gives 8 – in Python, `2 ** 3`\n\n**Careful with `^`!** It's valid Python, but it means something completely different (a bitwise operation), so `2 ^ 3` in Python gives 1 – no error message, just a wrong answer.\n\n## Selection: if … then … elseif … else … endif\nERL ends each condition with `then` and closes the whole statement with `endif`. Python uses a colon and indentation instead, and `elseif` is spelt `elif`.\n\n```\n// ERL\nif mark >= 70 then\n    print(\"Distinction\")\nelseif mark >= 50 then\n    print(\"Pass\")\nelse\n    print(\"Fail\")\nendif\n```\n\n```\n# Python\nif mark >= 70:\n    print(\"Distinction\")\nelif mark >= 50:\n    print(\"Pass\")\nelse:\n    print(\"Fail\")\n```\n\nA checklist for every `if`, `elseif`, `else`, `for`, `while`, `function` and `procedure` line: **remove `then` if there is one, add a colon at the end, indent the body, and delete the matching `endif`, `next`, `endwhile`, `endfunction` or `endprocedure` line.**"
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "Which Python line does the same as the ERL line: result = (a MOD b) + c ^ 2",
+      "options": [
+        "result = (a // b) + c ** 2",
+        "result = (a % b) + c ^ 2",
+        "result = (a % b) + c ** 2",
+        "result = (a / b) + c * 2"
+      ],
+      "answer": 2,
+      "explanation": "MOD (remainder) is % in Python and ^ (exponent) is **. DIV would be //. Leaving ^ in the Python is a nasty trap: it runs without an error but does a bitwise operation, so the answer is wrong."
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "DIV, MOD and elseif: seconds to hours",
+      "prompt": "Translate this ERL program into Python:\n\n```\ntotal = int(input(\"Enter a number of seconds\"))\nhours = total DIV 3600\nminutes = (total MOD 3600) DIV 60\nseconds = total MOD 60\nif hours > 0 then\n    print(str(hours) + \"h \" + str(minutes) + \"m \" + str(seconds) + \"s\")\nelseif minutes > 0 then\n    print(str(minutes) + \"m \" + str(seconds) + \"s\")\nelse\n    print(str(seconds) + \"s\")\nendif\n```\n\nYour Python must print exactly what the ERL program prints. For example, the input `3725` prints:\n\n```\n1h 2m 5s\n```\n\nand the input `125` prints `2m 5s`.",
+      "starter": "total = int(input(\"Enter a number of seconds: \"))\n",
+      "solution": "total = int(input(\"Enter a number of seconds: \"))\nhours = total // 3600\nminutes = (total % 3600) // 60\nseconds = total % 60\nif hours > 0:\n    print(str(hours) + \"h \" + str(minutes) + \"m \" + str(seconds) + \"s\")\nelif minutes > 0:\n    print(str(minutes) + \"m \" + str(seconds) + \"s\")\nelse:\n    print(str(seconds) + \"s\")",
+      "hint": "`DIV` becomes `//` and `MOD` becomes `%`. Then follow the checklist for the if statement: remove `then`, add colons, change `elseif` to `elif`, and delete `endif`.",
+      "tests": [
+        {
+          "input": "3725",
+          "expected": "1h 2m 5s"
+        },
+        {
+          "input": "125",
+          "expected": "2m 5s"
+        },
+        {
+          "input": "59",
+          "expected": "59s"
+        },
+        {
+          "input": "0",
+          "expected": "0s"
+        },
+        {
+          "input": "3600",
+          "expected": "1h 0m 0s"
+        },
+        {
+          "input": "86399",
+          "expected": "23h 59m 59s"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Count-controlled loops: for … next\nThis is the biggest trap of all: **an ERL `for` loop includes its end value, but Python's `range()` stops just before its stop value.**\n\n```\n// ERL\nfor i = 0 to 4\n    print(i)\nnext i\n```\n\n```\n# Python\nfor i in range(0, 5):\n    print(i)\n```\n\nBoth print 0, 1, 2, 3 and 4. The rules:\n\n- `for i = 0 to 4` → `range(0, 5)` – add 1 to the end value\n- `for i = 1 to n` → `range(1, n + 1)`\n- `for i = 0 to names.length - 1` → `range(0, len(names))` – the `- 1` and the `+ 1` cancel out\n- `for i = 2 to 10 step 2` → `range(2, 11, 2)` – gives 2, 4, 6, 8, 10\n- `for i = 10 to 1 step -1` → `range(10, 0, -1)` – counting **down**, so the stop value is one **less** than the end value\n\n`next i` just marks the end of the loop. In Python you simply stop indenting.\n\n## Condition-controlled loops: while … endwhile\nThese translate directly: add a colon and delete `endwhile`.\n\n```\n// ERL\nwhile total < 100\n    total = total + int(input(\"Number\"))\nendwhile\n```\n\n```\n# Python\nwhile total < 100:\n    total = total + int(input(\"Number: \"))\n```\n\n## do … until\nPython has no `do … until`. Remember how it behaves: the body always runs **at least once**, and the loop **stops** when the condition becomes True. The most reliable translation is `while True:` with an `if … break` as the **last** thing in the body, using the **same** condition as the `until` line:\n\n```\n// ERL\ndo\n    guess = int(input(\"Guess\"))\nuntil guess == 7\n```\n\n```\n# Python\nwhile True:\n    guess = int(input(\"Guess: \"))\n    if guess == 7:\n        break\n```\n\nThe other way is to run the body once before a while loop and **flip** the condition: `until guess == 7` becomes `while guess != 7:`. For a joined condition, `until a AND b` becomes `while not (a and b):`. Flipping is easy to get wrong, which is why `while True` … `break` is the safer choice."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "A for loop with a step, side by side",
+      "code": "# The ERL version:\n#\n#   total = 0\n#   for i = 1 to 10 step 3\n#       if i MOD 2 == 0 then\n#           print(str(i) + \" is even\")\n#       else\n#           print(str(i) + \" is odd\")\n#       endif\n#       total = total + i\n#   next i\n#   print(\"Total: \" + str(total))\n\ntotal = 0\nfor i in range(1, 11, 3):        # \"to 10\" includes 10, so the stop value is 11\n    if i % 2 == 0:               # MOD becomes %\n        print(str(i) + \" is even\")\n    else:\n        print(str(i) + \" is odd\")\n    total = total + i\nprint(\"Total: \" + str(total))\n\n# Try changing the step to 2, or counting down: range(10, 0, -3)"
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "do … until becomes while True … break",
+      "code": "# The ERL version:\n#\n#   x = 3\n#   do\n#       x = x * 2\n#       print(x)\n#   until x > 100\n\nx = 3\nwhile True:\n    x = x * 2\n    print(x)\n    if x > 100:      # the SAME condition as the until line\n        break\nprint(\"Finished with x =\", x)\n\n# Try starting with x = 500. The body still runs once, as a do ... until should."
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "Which Python loop runs for exactly the same values of i as the ERL loop: for i = 2 to 10 step 2",
+      "options": [
+        "for i in range(2, 10, 2):",
+        "for i in range(2, 10):",
+        "for i in range(0, 10, 2):",
+        "for i in range(2, 11, 2):"
+      ],
+      "answer": 3,
+      "explanation": "The ERL loop includes its end value, so it runs for 2, 4, 6, 8 and 10. Python's range stops before its stop value, so the stop must be 11. range(2, 10, 2) would miss out the 10."
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Counting down with step -1 and ^",
+      "prompt": "This ERL program prints the place values of a binary number, from the biggest down to 1, and then the largest number that many bits can hold. Translate it into Python:\n\n```\nbits = int(input(\"How many bits?\"))\ntotal = 0\nfor position = bits - 1 to 0 step -1\n    value = 2 ^ position\n    print(value)\n    total = total + value\nnext position\nprint(\"Largest number: \" + str(total))\n```\n\nFor the input `4` it prints:\n\n```\n8\n4\n2\n1\nLargest number: 15\n```",
+      "starter": "bits = int(input(\"How many bits? \"))\ntotal = 0\n",
+      "solution": "bits = int(input(\"How many bits? \"))\ntotal = 0\nfor position in range(bits - 1, -1, -1):\n    value = 2 ** position\n    print(value)\n    total = total + value\nprint(\"Largest number: \" + str(total))",
+      "hint": "The loop counts down and must include 0, so the stop value is one less than 0: `range(bits - 1, -1, -1)`. And `2 ^ position` must become `2 ** position`.",
+      "tests": [
+        {
+          "input": "4",
+          "expected": "8\n4\n2\n1\nLargest number: 15"
+        },
+        {
+          "input": "8",
+          "expected": "128\n64\n32\n16\n8\n4\n2\n1\nLargest number: 255"
+        },
+        {
+          "input": "1",
+          "expected": "1\nLargest number: 1"
+        },
+        {
+          "input": "3",
+          "expected": "4\n2\n1\nLargest number: 7"
+        },
+        {
+          "input": "10",
+          "expected": "512\n256\n128\n64\n32\n16\n8\n4\n2\n1\nLargest number: 1023"
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "do … until and while … endwhile: savings goal",
+      "prompt": "Translate this ERL program into Python. The `do … until` loop validates the goal; the `while` loop keeps adding up weekly savings until the goal is reached.\n\n```\ndo\n    goal = int(input(\"Savings goal in pounds (1-1000)\"))\n    if goal < 1 OR goal > 1000 then\n        print(\"Out of range\")\n    endif\nuntil goal >= 1 AND goal <= 1000\nsaved = 0\nweeks = 0\nwhile saved < goal\n    saved = saved + int(input(\"Amount saved this week\"))\n    weeks = weeks + 1\nendwhile\nprint(\"Weeks: \" + str(weeks))\nprint(\"Saved: £\" + str(saved))\n```\n\nFor example, the inputs `0`, `50`, `20`, `20`, `20` print:\n\n```\nOut of range\nWeeks: 3\nSaved: £60\n```",
+      "starter": "# Translate the ERL program here\n",
+      "solution": "while True:\n    goal = int(input(\"Savings goal in pounds (1-1000): \"))\n    if goal < 1 or goal > 1000:\n        print(\"Out of range\")\n    if goal >= 1 and goal <= 1000:\n        break\nsaved = 0\nweeks = 0\nwhile saved < goal:\n    saved = saved + int(input(\"Amount saved this week: \"))\n    weeks = weeks + 1\nprint(\"Weeks: \" + str(weeks))\nprint(\"Saved: £\" + str(saved))",
+      "hint": "Turn the `do` into `while True:`, keep the body (with `OR` → `or`), and finish the body with `if goal >= 1 and goal <= 1000:` then `break` – the same condition as the `until` line. The while loop just needs a colon instead of `endwhile`.",
+      "tests": [
+        {
+          "input": "0\n50\n20\n20\n20",
+          "expected": "Out of range\nWeeks: 3\nSaved: £60"
+        },
+        {
+          "input": "1001\n-5\n10\n4\n6",
+          "expected": "Out of range\nOut of range\nWeeks: 2\nSaved: £10"
+        },
+        {
+          "input": "1\n5",
+          "expected": "Weeks: 1\nSaved: £5"
+        },
+        {
+          "input": "1000\n400\n600",
+          "expected": "Weeks: 2\nSaved: £1000"
+        },
+        {
+          "input": "100\n0\n0\n100",
+          "expected": "Weeks: 3\nSaved: £100"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## switch … case\nA `switch` statement compares **one** variable with several possible values. The `default` part runs if none of the cases match.\n\n```\n// ERL\nswitch day:\n    case \"Sat\":\n        print(\"Weekend\")\n    case \"Sun\":\n        print(\"Weekend\")\n    case \"Mon\":\n        print(\"Back to school\")\n    default:\n        print(\"School day\")\nendswitch\n```\n\nThe standard translation is an `if … elif … else` chain where every condition compares the **same variable** using `==`:\n\n```\n# Python\nif day == \"Sat\":\n    print(\"Weekend\")\nelif day == \"Sun\":\n    print(\"Weekend\")\nelif day == \"Mon\":\n    print(\"Back to school\")\nelse:\n    print(\"School day\")\n```\n\n- The first `case` becomes `if`, every other `case` becomes `elif`, and `default` becomes `else`.\n- Two cases that do the same thing can be joined: `if day == \"Sat\" or day == \"Sun\":`. Write the variable name both times – `if day == \"Sat\" or \"Sun\":` is a classic bug that is always True.\n- Python 3.10 and later also has a `match … case` statement, but `if … elif … else` works in every version of Python and is all you need."
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "switch … case: a calculator",
+      "prompt": "Translate this ERL program into Python, turning the `switch` into `if … elif … else`:\n\n```\na = int(input(\"First number\"))\nb = int(input(\"Second number\"))\nop = input(\"Operation: + - * / or ^\")\nswitch op:\n    case \"+\":\n        print(a + b)\n    case \"-\":\n        print(a - b)\n    case \"*\":\n        print(a * b)\n    case \"/\":\n        if b == 0 then\n            print(\"Cannot divide by zero\")\n        else\n            print(a / b)\n        endif\n    case \"^\":\n        print(a ^ b)\n    default:\n        print(\"Unknown operation\")\nendswitch\n```\n\nFor example, the inputs `7`, `2`, `/` print `3.5`, and the inputs `2`, `10`, `^` print `1024`. In Python `/` always gives a float, so `6 / 3` prints `2.0` – that's fine.",
+      "starter": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nop = input(\"Operation: + - * / or ^ \")\n",
+      "solution": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nop = input(\"Operation: + - * / or ^ \")\nif op == \"+\":\n    print(a + b)\nelif op == \"-\":\n    print(a - b)\nelif op == \"*\":\n    print(a * b)\nelif op == \"/\":\n    if b == 0:\n        print(\"Cannot divide by zero\")\n    else:\n        print(a / b)\nelif op == \"^\":\n    print(a ** b)\nelse:\n    print(\"Unknown operation\")",
+      "hint": "`case \"+\":` becomes `if op == \"+\":`, the other cases become `elif op == ...:` and `default:` becomes `else:`. Keep the nested if inside the `/` case, indented one more level. And remember that the power operator is `**` in Python.",
+      "tests": [
+        {
+          "input": "7\n2\n+",
+          "expected": "9"
+        },
+        {
+          "input": "4\n5\n*",
+          "expected": "20"
+        },
+        {
+          "input": "7\n2\n/",
+          "expected": "3.5"
+        },
+        {
+          "input": "5\n0\n/",
+          "expected": "Cannot divide by zero"
+        },
+        {
+          "input": "2\n10\n^",
+          "expected": "1024"
+        },
+        {
+          "input": "4\n5\n%",
+          "expected": "Unknown operation"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "type": "text",
+      "body": "## Arrays\nERL arrays have a **fixed size**, set when they're declared with the keyword `array`. Python lists can grow, so to translate a declaration, make a list of the right size:\n\n```\n// ERL\narray scores[5]\nscores[0] = 12\narray board[3,3]\nboard[1,2] = \"X\"\n```\n\n```\n# Python\nscores = [0] * 5        # five items, all 0 (use [\"\"] * 5 for strings)\nscores[0] = 12\nboard = [[\"\", \"\", \"\"], [\"\", \"\", \"\"], [\"\", \"\", \"\"]]\nboard[1][2] = \"X\"       # [1,2] in ERL becomes [1][2] in Python\n```\n\n- `scores.length` becomes `len(scores)`\n- Both languages number items from index **0**, so the last item of a 5-item array is `scores[4]`.\n\n## Strings\n- `word.length` → `len(word)`\n- `word.upper` → `word.upper()` and `word.lower` → `word.lower()` – Python needs the brackets\n- `word.left(3)` → `word[:3]` and `word.right(3)` → `word[-3:]`\n- `ASC(\"A\")` → `ord(\"A\")`, which gives 65, and `CHR(97)` → `chr(97)`, which gives `\"a\"`\n- `word.substring(start, length)` → `word[start:start + length]`\n\nThat last one needs care, because the **second number means something different**. In ERL it is **how many characters** to take. In a Python slice it is the index to **stop before**.\n\n```\nword = \"COMPUTER\"         # C=0 O=1 M=2 P=3 U=4 T=5 E=6 R=7\n# ERL:    word.substring(2, 3)  gives \"MPU\"  (start at 2, take 3 characters)\n# Python: word[2:5]             gives \"MPU\"  (start at 2, stop before 5)\n```\n\nA very common exam pattern looks at one character at a time: `word.substring(i, 1)` is simply `word[i]` in Python.\n\n## Sub programs\n- `function name(x)` … `return value` … `endfunction` → `def name(x):` … `return value`\n- `procedure name(x)` … `endprocedure` → `def name(x):` with no `return`\n- Calls look the same in both: `y = triple(7)` and `showMenu()`\n- `global total = 0` → `total = 0` in the main program, plus the line `global total` inside any function that changes it\n\n## Other things you might meet\n- `random(1, 6)` → `random.randint(1, 6)`, with `import random` at the top of the program\n- `myFile = open(\"data.txt\")` → `my_file = open(\"data.txt\", \"r\")`\n- `while NOT myFile.endOfFile()` with `line = myFile.readLine()` inside → `for line in my_file:` (use `line.strip()` to remove the newline)\n- `newFile(\"data.txt\")`, then `myFile = open(\"data.txt\")` and `myFile.writeLine(\"Hi\")` → `my_file = open(\"data.txt\", \"w\")` and `my_file.write(\"Hi\\n\")`\n- `myFile.close()` → `my_file.close()`"
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Arrays and string methods, translated",
+      "code": "# ERL: array names[3]\nnames = [\"\"] * 3\nnames[0] = \"Grace\"\nnames[1] = \"Alan\"\nnames[2] = \"Hedy\"\n\n# ERL: for i = 0 to names.length - 1\nfor i in range(0, len(names)):\n    name = names[i]\n    print(\"name =\", name)\n    print(\"  name.length          ->\", len(name))\n    print(\"  name.upper           ->\", name.upper())\n    print(\"  name.left(2)         ->\", name[:2])\n    print(\"  name.right(2)        ->\", name[-2:])\n    print(\"  name.substring(1, 3) ->\", name[1:4])\n    print(\"  ASC(name.left(1))    ->\", ord(name[0]))"
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "In ERL, word = \"COMPUTER\". What does word.substring(3, 4) return?",
+      "options": [
+        "\"PUT\"",
+        "\"PUTE\"",
+        "\"MPUT\"",
+        "\"MPU\""
+      ],
+      "answer": 1,
+      "explanation": "Indexes start at 0, so index 3 is P. substring(3, 4) starts there and takes 4 characters: P, U, T, E. In Python that is word[3:7] – start at 3 and stop before 3 + 4 = 7. \"PUT\" is what word[3:6] gives if you mistake the 4 for a stop index."
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Strings: length, substring and upper",
+      "prompt": "Translate this ERL program into Python. (`backwards` is a better name than `reversed` in Python, because `reversed` is already the name of a built-in function.)\n\n```\nword = input(\"Enter a word\")\nword = word.upper\nbackwards = \"\"\nvowels = 0\nfor i = word.length - 1 to 0 step -1\n    letter = word.substring(i, 1)\n    backwards = backwards + letter\n    if letter == \"A\" OR letter == \"E\" OR letter == \"I\" OR letter == \"O\" OR letter == \"U\" then\n        vowels = vowels + 1\n    endif\nnext i\nprint(backwards)\nprint(\"Vowels: \" + str(vowels))\nif backwards == word then\n    print(\"Palindrome\")\nendif\n```\n\nFor the input `level` it prints:\n\n```\nLEVEL\nVowels: 2\nPalindrome\n```\n\nFor the input `Python` it prints `NOHTYP` and `Vowels: 1` (and no third line).",
+      "starter": "word = input(\"Enter a word: \")\n",
+      "solution": "word = input(\"Enter a word: \")\nword = word.upper()\nbackwards = \"\"\nvowels = 0\nfor i in range(len(word) - 1, -1, -1):\n    letter = word[i]\n    backwards = backwards + letter\n    if letter == \"A\" or letter == \"E\" or letter == \"I\" or letter == \"O\" or letter == \"U\":\n        vowels = vowels + 1\nprint(backwards)\nprint(\"Vowels: \" + str(vowels))\nif backwards == word:\n    print(\"Palindrome\")",
+      "hint": "`word.upper` needs brackets: `word.upper()`. The loop counts down to 0 inclusive, so it's `range(len(word) - 1, -1, -1)`. And `word.substring(i, 1)` – one character starting at i – is just `word[i]`.",
+      "tests": [
+        {
+          "input": "level",
+          "expected": "LEVEL\nVowels: 2\nPalindrome"
+        },
+        {
+          "input": "Python",
+          "expected": "NOHTYP\nVowels: 1"
+        },
+        {
+          "input": "a",
+          "expected": "A\nVowels: 1\nPalindrome"
+        },
+        {
+          "input": "Racecar",
+          "expected": "RACECAR\nVowels: 3\nPalindrome"
+        },
+        {
+          "input": "rhythm",
+          "expected": "MHTYHR\nVowels: 0"
+        },
+        {
+          "input": "Banana",
+          "expected": "ANANAB\nVowels: 3"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Arrays, a function and a procedure",
+      "prompt": "Translate this ERL program into Python. It reads five marks into an array, uses a **function** to work out the average and a **procedure** to show the marks above it.\n\n```\nfunction average(marks)\n    total = 0\n    for i = 0 to marks.length - 1\n        total = total + marks[i]\n    next i\n    return total / marks.length\nendfunction\n\nprocedure showAbove(marks, limit)\n    for i = 0 to marks.length - 1\n        if marks[i] > limit then\n            print(\"Student \" + str(i + 1) + \": \" + str(marks[i]))\n        endif\n    next i\nendprocedure\n\narray marks[5]\nfor i = 0 to 4\n    marks[i] = int(input(\"Enter mark\"))\nnext i\nmean = average(marks)\nprint(\"Average: \" + str(mean))\nprint(\"Above average:\")\nshowAbove(marks, mean)\n```\n\nFor the inputs `10`, `20`, `30`, `40`, `50` it prints:\n\n```\nAverage: 30.0\nAbove average:\nStudent 4: 40\nStudent 5: 50\n```\n\nYou can use Python-style names such as `show_above` – the tests only check the output. In Python `/` always gives a float, which is why the average is `30.0`.",
+      "starter": "# Translate the ERL program here\n",
+      "solution": "def average(marks):\n    total = 0\n    for i in range(0, len(marks)):\n        total = total + marks[i]\n    return total / len(marks)\n\ndef show_above(marks, limit):\n    for i in range(0, len(marks)):\n        if marks[i] > limit:\n            print(\"Student \" + str(i + 1) + \": \" + str(marks[i]))\n\nmarks = [0] * 5\nfor i in range(0, 5):\n    marks[i] = int(input(\"Enter mark: \"))\nmean = average(marks)\nprint(\"Average: \" + str(mean))\nprint(\"Above average:\")\nshow_above(marks, mean)",
+      "hint": "Both sub programs become `def` blocks: the function keeps its `return` line, the procedure has none. `marks.length` is `len(marks)`, so `for i = 0 to marks.length - 1` becomes `for i in range(0, len(marks)):`. `array marks[5]` becomes `marks = [0] * 5`.",
+      "tests": [
+        {
+          "input": "10\n20\n30\n40\n50",
+          "expected": "Average: 30.0\nAbove average:\nStudent 4: 40\nStudent 5: 50"
+        },
+        {
+          "input": "7\n8\n8\n9\n10",
+          "expected": "Average: 8.4\nAbove average:\nStudent 4: 9\nStudent 5: 10"
+        },
+        {
+          "input": "5\n5\n5\n5\n5",
+          "expected": "Average: 5.0\nAbove average:"
+        },
+        {
+          "input": "0\n0\n0\n0\n100",
+          "expected": "Average: 20.0\nAbove average:\nStudent 5: 100"
+        },
+        {
+          "input": "60\n45\n71\n52\n58",
+          "expected": "Average: 57.2\nAbove average:\nStudent 1: 60\nStudent 3: 71\nStudent 5: 58"
+        }
+      ]
+    }
+  ]
+}, {
+  "slug": "project-quiz",
+  "title": "Project: build a quiz game",
+  "spec": "2.1–2.3",
+  "emoji": "🏆",
+  "summary": "Bring everything together to plan, build and test a complete multiple-choice quiz game in six stages, using parallel lists, a loop, a function to ask each question, input validation, scoring and a final percentage and grade.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Your capstone project: a quiz game\nThis lesson is different. Instead of lots of small programs, you'll build **one complete program** – a multiple-choice quiz game – using almost everything from the earlier lessons: variables, `input()`, selection, loops, lists, string methods, functions and validation.\n\nIt's just the kind of program you could be asked to design, write, test or improve in Paper 2. You'll build it in **six stages**. Each exercise adds one feature, and the last exercise is the whole game. Get each stage working before you move on. Programmers call this **iterative development**: build a small part, test it, improve it, repeat.\n\n## What the finished game does\nHere is one game being played, exactly as the player sees it (the player typed a blank name, then Sam, ten, 3, b, E, C and D):\n\n```\nName:\nName cannot be blank\nName: Sam\nHow many questions? (1-5): ten\nPlease enter a whole number\nHow many questions? (1-5): 3\nGood luck, Sam!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nYour answer (A-D): b\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nYour answer (A-D): E\nPlease type A, B, C or D\nYour answer (A-D): C\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nYour answer (A-D): D\nWrong! The answer was A\nYou scored 2 out of 3\nPercentage: 67%\nGrade: Merit\nThanks for playing, Sam!\n```\n\nWhen your code is checked, only what you `print()` counts. The prompts inside `input()`, like `Your answer (A-D): `, are ignored, so you can word them however you like.\n\n## Decomposition: break the problem down\n**Decomposition** means breaking a big problem into smaller problems that are easier to solve, and to test, one at a time. A structure diagram shows how the quiz splits up:\n\n```\nQuiz game\n├── Set up the game\n│   ├── Get the name of the player     (presence check)\n│   └── Ask how many questions         (type check, range check)\n├── Play the questions                 (loop)\n│   └── Ask one question               (function)\n│       ├── Get a valid answer A-D     (validation)\n│       └── Mark it, update the score  (selection)\n└── Show the results\n    ├── Work out the percentage\n    └── Work out the grade             (function)\n```\n\nEach part at the bottom is small enough to code and test on its own, and that's what the six stages do. There's **abstraction** here too: a TV quiz has lights, music and a presenter, but our program keeps only what matters – each question, its options and the letter of the right answer.\n\n## Storing the questions: parallel lists\nThe quiz data goes in three lists that line up: item `i` of each list belongs to the same question. These are called **parallel lists** (or parallel arrays):\n\n```\nquestions = [\"Which of these is an input device?\", \"How many bits are in a byte?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\", \"A) 4  B) 16  C) 8  D) 1024\"]\nanswers = [\"B\", \"C\"]\n```\n\n`questions[1]`, `choices[1]` and `answers[1]` all describe the second question, so a loop can use one index `i` to reach all three lists. Looping with `range(len(questions))` rather than a fixed number means you can add more questions later without changing the loop. In OCR Exam Reference Language the lists are arrays:\n\n```\narray questions = [\"Which of these is an input device?\", \"How many bits are in a byte?\"]\narray answers = [\"B\", \"C\"]\nfor i = 0 to questions.length - 1\n    print(questions[i])\nnext i\n```\n\n## Tidying what the player types\nPlayers type `b` when you want `B`, or add a stray space. Two string methods fix that before you compare:\n\n- `.strip()` removes spaces from the **start and end** of a string: `\"  c \".strip()` gives `\"c\"`\n- `.upper()` converts to capitals: `\"c\".upper()` gives `\"C\"` (in ERL this is `.upper`, with no brackets)\n\nYou can chain them: `input(\"Your answer (A-D): \").strip().upper()`."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Parallel lists and tidy answers",
+      "code": "questions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\"]\nanswers = [\"B\", \"C\", \"A\"]\n\n# One index, i, picks out matching items from the parallel lists\nfor i in range(len(questions)):\n    print(\"Q\" + str(i + 1) + \". \" + questions[i] + \"  (answer: \" + answers[i] + \")\")\nprint(\"There are\", len(questions), \"questions\")\n\n# Tidying what the player types - the brackets show where the spaces are\ntyped = \"  c \"\nprint(\"[\" + typed + \"]\")\nprint(\"[\" + typed.strip() + \"]\")\nprint(\"[\" + typed.strip().upper() + \"]\")\nprint(typed.strip().upper() == answers[1])"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Stage 1 – Ask one question",
+      "prompt": "Every quiz is built from one simple job: ask a question and check the answer. Start there.\n\nThe starter stores one question, its options and the letter of the correct answer. Write code that:\n\n1. prints the question, then the options on the next line\n2. reads the answer with `input()` and tidies it with `.strip().upper()`, so `c` and ` c ` both count as `C`\n3. prints `Correct!` if it matches `answer`, otherwise `Wrong! The answer was C` (join on the `answer` variable rather than typing the letter)\n\nIf the player types `c`:\n\n```\nHow many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\n```\n\nIf the player types `8` (the value, not the letter):\n\n```\nHow many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\n```",
+      "starter": "question = \"How many bits are in a byte?\"\nchoices = \"A) 4  B) 16  C) 8  D) 1024\"\nanswer = \"C\"\n\n# Stage 1: print the question and the choices, read the player's answer, then check it\n",
+      "solution": "question = \"How many bits are in a byte?\"\nchoices = \"A) 4  B) 16  C) 8  D) 1024\"\nanswer = \"C\"\n\nprint(question)\nprint(choices)\nchoice = input(\"Your answer (A-D): \").strip().upper()\nif choice == answer:\n    print(\"Correct!\")\nelse:\n    print(\"Wrong! The answer was \" + answer)",
+      "hint": "Read and tidy in one line: `choice = input(\"Your answer (A-D): \").strip().upper()`. Then use `if choice == answer:` with an `else`. Join the message with `+`: `\"Wrong! The answer was \" + answer`.",
+      "tests": [
+        {
+          "input": "C",
+          "expected": "How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!"
+        },
+        {
+          "input": "c",
+          "expected": "How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!"
+        },
+        {
+          "input": "  c ",
+          "expected": "How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!"
+        },
+        {
+          "input": "8",
+          "expected": "How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C"
+        },
+        {
+          "input": "A",
+          "expected": "How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Stage 2 – Loop through the questions and keep score",
+      "prompt": "One question isn't much of a quiz. The starter now stores **three** questions in parallel lists: `questions[i]`, `choices[i]` and `answers[i]` all belong to the same question.\n\nUse a `for` loop over the indexes to ask every question in turn, the same way as in stage 1, but:\n\n- start each question with its number, counting from 1: `Q1. `, `Q2. ` and so on\n- add 1 to `score` for every correct answer\n- after the loop, print the score, like `You scored 2 out of 3` (use `len(questions)` for the total, so it still works when more questions are added)\n\nIf the player types `b`, `C` then `D`:\n\n```\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nYou scored 2 out of 3\n```",
+      "starter": "questions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\"]\nanswers = [\"B\", \"C\", \"A\"]\n\nscore = 0\n# Stage 2: loop through the questions, ask each one and keep score\n",
+      "solution": "questions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\"]\nanswers = [\"B\", \"C\", \"A\"]\n\nscore = 0\nfor i in range(len(questions)):\n    print(\"Q\" + str(i + 1) + \". \" + questions[i])\n    print(choices[i])\n    choice = input(\"Your answer (A-D): \").strip().upper()\n    if choice == answers[i]:\n        print(\"Correct!\")\n        score = score + 1\n    else:\n        print(\"Wrong! The answer was \" + answers[i])\nprint(\"You scored \" + str(score) + \" out of \" + str(len(questions)))",
+      "hint": "Loop with `for i in range(len(questions)):` and use `i` as the index into all three lists. The question number is `i + 1`, cast with `str()` before you join it: `\"Q\" + str(i + 1) + \". \" + questions[i]`. Keep `score = 0` **before** the loop, and put the final `print` **after** it (not indented), so it only runs once.",
+      "tests": [
+        {
+          "input": "B\nC\nA",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nYou scored 3 out of 3"
+        },
+        {
+          "input": "b\nC\nD",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nYou scored 2 out of 3"
+        },
+        {
+          "input": "A\n c \nB",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nYou scored 1 out of 3"
+        },
+        {
+          "input": "D\nD\nD",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nYou scored 0 out of 3"
+        },
+        {
+          "input": "a\nc\na",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nYou scored 2 out of 3"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "In stage 2, a student moves the line score = 0 so that it is the first line inside the for loop. The player gets all three questions right. What is printed at the end?",
+      "options": [
+        "You scored 3 out of 3",
+        "You scored 1 out of 3",
+        "You scored 0 out of 3",
+        "An error, because score is not defined after the loop"
+      ],
+      "answer": 1,
+      "explanation": "score is reset to 0 at the start of every pass, so each correct answer only ever takes it from 0 to 1. After the last question it is 1. Set a running total to 0 once, before the loop."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Why use functions?\nAfter stage 2 all the code for asking a question sits inside the loop. Moving it into a **function** gives you:\n\n- **Decomposition** – each sub program does one job, so the main program reads like the plan.\n- **Reuse** – write the code once and call it as many times as you need.\n- **Easier testing** – you can test one function on its own before testing the whole game.\n- **Easier teamwork** – different programmers can write different functions at the same time.\n\n## Returning True or False\n`ask_question` has two jobs: talk to the player, **and** tell the main program whether they were right. It does the second job by **returning** a Boolean:\n\n```\ndef ask_question(number, question, options, answer):\n    # print the question and options, then read the choice\n    ...\n    if choice == answer:\n        print(\"Correct!\")\n        return True\n    else:\n        print(\"Wrong! The answer was \" + answer)\n        return False\n```\n\nThe main program puts the call straight inside an `if`:\n\n```\nscore = 0\nfor i in range(len(questions)):\n    if ask_question(i + 1, questions[i], choices[i], answers[i]):\n        score = score + 1\n```\n\nThe `if` calls the function and then checks whatever it returns, so there's no need to write `== True`. The arguments are matched to the parameters **in order**: `i + 1` becomes `number`, `questions[i]` becomes `question`, and so on. The question number is `i + 1` because players count from 1 but list indexes start at 0.\n\nWhy not add 1 to `score` inside the function? Because `score` belongs to the main program. A variable that is assigned inside a function is **local** to it, so `score = score + 1` inside `ask_question` would crash with an `UnboundLocalError`. Returning a value is the clean way to pass information back.\n\nIn OCR Exam Reference Language the function looks like this (ERL has no `.strip()`):\n\n```\nfunction askQuestion(number, question, options, answer)\n    print(\"Q\" + str(number) + \". \" + question)\n    print(options)\n    choice = input(\"Your answer (A-D)\").upper\n    if choice == answer then\n        print(\"Correct!\")\n        return true\n    else\n        print(\"Wrong! The answer was \" + answer)\n        return false\n    endif\nendfunction\n```\n\n## Common mistakes\n- Writing `print(True)` instead of `return True`: the function then returns `None`, so the score never goes up.\n- Putting `return True` **before** `print(\"Correct!\")`: a function stops as soon as it returns, so the message never appears.\n- Calling the function twice, for example once to print its result and again in the `if`: the player gets asked the same question twice."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "A function that returns True or False",
+      "code": "def is_correct(choice, answer):\n    # Tidy what was typed, then compare it with the right letter.\n    # The == comparison is True or False, and that is what gets returned.\n    return choice.strip().upper() == answer\n\n\nprint(is_correct(\"B\", \"B\"))\nprint(is_correct(\"  b \", \"B\"))\nprint(is_correct(\"C\", \"B\"))\n\n# The returned value can go straight into an if\nscore = 0\nfor attempt in [\"A\", \"d\", \"b\"]:\n    if is_correct(attempt, \"B\"):\n        print(attempt, \"is right\")\n        score = score + 1\n    else:\n        print(attempt, \"is wrong\")\nprint(\"Score:\", score)"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Stage 3 – A function to ask one question",
+      "prompt": "The quiz has grown to **five** questions, and the code that asks one question is moving into a function so the main program stays short.\n\nThe main program is already written, so **don't change it**. Complete the function `ask_question(number, question, options, answer)` so that it:\n\n1. prints `Q`, the number, `. ` and the question, e.g. `Q4. Which search only works on a sorted list?`\n2. prints the options on the next line\n3. reads the answer and tidies it with `.strip().upper()`\n4. prints `Correct!` and **returns `True`** if it matches `answer`; otherwise prints `Wrong! The answer was B` (with the right letter) and **returns `False`**\n\nThe main program adds 1 to the score each time your function returns `True`, then prints the total. If the player types `D`, `C`, `B`, `B` and `D`, the end of the output is:\n\n```\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nCorrect!\nYou scored 3 out of 5\n```",
+      "starter": "def ask_question(number, question, options, answer):\n    # Stage 3: print the question and its options, read and tidy the answer,\n    # print Correct! or Wrong! The answer was ..., then return True or False\n    return False\n\n\nquestions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\",\n             \"Which search only works on a sorted list?\",\n             \"What is the binary number 1011 in denary?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\",\n           \"A) Linear search  B) Binary search  C) Both of them  D) Neither of them\",\n           \"A) 9  B) 13  C) 1011  D) 11\"]\nanswers = [\"B\", \"C\", \"A\", \"B\", \"D\"]\n\n# Main program - don't change this part\nscore = 0\nfor i in range(len(questions)):\n    if ask_question(i + 1, questions[i], choices[i], answers[i]):\n        score = score + 1\nprint(\"You scored \" + str(score) + \" out of \" + str(len(questions)))\n",
+      "solution": "def ask_question(number, question, options, answer):\n    print(\"Q\" + str(number) + \". \" + question)\n    print(options)\n    choice = input(\"Your answer (A-D): \").strip().upper()\n    if choice == answer:\n        print(\"Correct!\")\n        return True\n    else:\n        print(\"Wrong! The answer was \" + answer)\n        return False\n\n\nquestions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\",\n             \"Which search only works on a sorted list?\",\n             \"What is the binary number 1011 in denary?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\",\n           \"A) Linear search  B) Binary search  C) Both of them  D) Neither of them\",\n           \"A) 9  B) 13  C) 1011  D) 11\"]\nanswers = [\"B\", \"C\", \"A\", \"B\", \"D\"]\n\n# Main program - don't change this part\nscore = 0\nfor i in range(len(questions)):\n    if ask_question(i + 1, questions[i], choices[i], answers[i]):\n        score = score + 1\nprint(\"You scored \" + str(score) + \" out of \" + str(len(questions)))",
+      "hint": "It's your stage 2 code for one question, moved into the function. Use the parameters instead of the lists: `number` instead of `i + 1`, `question` instead of `questions[i]`, `options` instead of `choices[i]` and `answer` instead of `answers[i]`. Put `return True` **after** `print(\"Correct!\")`, because nothing after a `return` runs.",
+      "tests": [
+        {
+          "input": "B\nC\nA\nB\nD",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nCorrect!\nYou scored 5 out of 5"
+        },
+        {
+          "input": "b\n c\na\nb \na",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 4 out of 5"
+        },
+        {
+          "input": "A\nA\nA\nA\nA",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nWrong! The answer was B\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 1 out of 5"
+        },
+        {
+          "input": "C\nB\nD\nA\nC",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nWrong! The answer was B\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 0 out of 5"
+        },
+        {
+          "input": "D\nC\nB\nB\nD",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nCorrect!\nYou scored 3 out of 5"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Validating the answer\nWhat should happen if the player types `E`, `Keyboard` or just presses Enter? So far it's simply marked wrong. A **robust** program validates input: it checks that the input is sensible and keeps asking until it is.\n\nWhen only a few answers are allowed, check the input against a **list of allowed values**. Here's the pattern for a yes/no question. Read once before the loop, then again at the **end** of the loop body:\n\n```\nagain = input(\"Play again? (Y/N): \").strip().upper()\nwhile again not in [\"Y\", \"N\"]:\n    print(\"Please type Y or N\")\n    again = input(\"Play again? (Y/N): \").strip().upper()\n```\n\n**Watch out:** don't write `while again not in \"YN\":`. With a string, `in` checks for a **substring**, and the empty string is inside every string, as is `\"YN\"`. Pressing Enter would get straight through. A list only accepts exact matches.\n\nExam Reference Language has no `in`, so compare with each allowed value, joined with **AND**:\n\n```\nagain = input(\"Play again? (Y/N)\").upper\nwhile again != \"Y\" AND again != \"N\"\n    print(\"Please type Y or N\")\n    again = input(\"Play again? (Y/N)\").upper\nendwhile\n```\n\nWith **OR** the condition is always true (every answer is either \"not Y\" or \"not N\"), so the loop never ends. That's a classic exam mistake.\n\n## Validating the set-up\nThe finished game asks two things before it starts, and each needs a different check:\n\n- **Name** – a *presence check*: it mustn't be blank. Use `.strip()` first, so a name that is only spaces counts as blank.\n- **How many questions** – a *type check* (is it a whole number?) then a *range check* (is it from 1 to 5?).\n\nThe type check must come **first**, because `int(\"ten\")` crashes with a `ValueError`. `.isdigit()` is `True` only if the string isn't empty and every character is a digit, so after it passes it's safe to call `int()`. A `valid` flag lets you give a different message for each problem:\n\n```\nvalid = False\nwhile not valid:\n    text = input(\"Pick a level (1-3): \")\n    if not text.isdigit():\n        print(\"Please enter a whole number\")\n    elif int(text) < 1 or int(text) > 3:\n        print(\"Please enter a number from 1 to 3\")\n    else:\n        valid = True\nlevel = int(text)\n```\n\n## Choosing test data\nPlan your test data before you run the program. For \"how many questions\" (1 to 5 allowed):\n\n- **Normal** – sensible data that should be accepted, e.g. `3`\n- **Boundary** – data at the edges: `1` and `5` should be accepted, and `0` and `6`, just outside, rejected\n- **Invalid** – the right type but not allowed, e.g. `9`, rejected with the range message\n- **Erroneous** – the wrong type, e.g. `ten`, `2.5` or a blank answer, rejected with the whole-number message"
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Stage 4 – Validate the answer",
+      "prompt": "At the moment a typo like `E` or `Keyboard` is just marked wrong. Make the game robust: it should **keep asking** until the player types a valid letter.\n\n`ask_question` now gets the player's answer by calling `get_choice()`. Complete `get_choice()` so that it:\n\n1. reads an answer with `input()` and tidies it with `.strip().upper()`\n2. while the answer is not `A`, `B`, `C` or `D`, prints `Please type A, B, C or D` and reads (and tidies) a new answer\n3. returns the valid letter\n\nOnly change `get_choice()`. A blank answer and answers such as `AB` must be rejected too. If the player types `E` and then `b` for the first question, the output begins:\n\n```\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nPlease type A, B, C or D\nCorrect!\n```",
+      "starter": "def get_choice():\n    # Stage 4: keep asking until the answer is A, B, C or D, then return it\n    choice = input(\"Your answer (A-D): \").strip().upper()\n    return choice\n\n\ndef ask_question(number, question, options, answer):\n    print(\"Q\" + str(number) + \". \" + question)\n    print(options)\n    choice = get_choice()\n    if choice == answer:\n        print(\"Correct!\")\n        return True\n    else:\n        print(\"Wrong! The answer was \" + answer)\n        return False\n\n\nquestions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\",\n             \"Which search only works on a sorted list?\",\n             \"What is the binary number 1011 in denary?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\",\n           \"A) Linear search  B) Binary search  C) Both of them  D) Neither of them\",\n           \"A) 9  B) 13  C) 1011  D) 11\"]\nanswers = [\"B\", \"C\", \"A\", \"B\", \"D\"]\n\n# Main program\nscore = 0\nfor i in range(len(questions)):\n    if ask_question(i + 1, questions[i], choices[i], answers[i]):\n        score = score + 1\nprint(\"You scored \" + str(score) + \" out of \" + str(len(questions)))\n",
+      "solution": "def get_choice():\n    choice = input(\"Your answer (A-D): \").strip().upper()\n    while choice not in [\"A\", \"B\", \"C\", \"D\"]:\n        print(\"Please type A, B, C or D\")\n        choice = input(\"Your answer (A-D): \").strip().upper()\n    return choice\n\n\ndef ask_question(number, question, options, answer):\n    print(\"Q\" + str(number) + \". \" + question)\n    print(options)\n    choice = get_choice()\n    if choice == answer:\n        print(\"Correct!\")\n        return True\n    else:\n        print(\"Wrong! The answer was \" + answer)\n        return False\n\n\nquestions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\",\n             \"Which search only works on a sorted list?\",\n             \"What is the binary number 1011 in denary?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\",\n           \"A) Linear search  B) Binary search  C) Both of them  D) Neither of them\",\n           \"A) 9  B) 13  C) 1011  D) 11\"]\nanswers = [\"B\", \"C\", \"A\", \"B\", \"D\"]\n\n# Main program\nscore = 0\nfor i in range(len(questions)):\n    if ask_question(i + 1, questions[i], choices[i], answers[i]):\n        score = score + 1\nprint(\"You scored \" + str(score) + \" out of \" + str(len(questions)))",
+      "hint": "Use the same shape as the Y/N example: read once before the loop, then again as the last line inside the loop. Check against a list: `while choice not in [\"A\", \"B\", \"C\", \"D\"]:`. Checking `in \"ABCD\"` would let a blank answer or `AB` through. Finish with `return choice` after the loop (not inside it).",
+      "tests": [
+        {
+          "input": "E\nb\nc\na\nb\nd",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nPlease type A, B, C or D\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nCorrect!\nYou scored 5 out of 5"
+        },
+        {
+          "input": "\nAB\n c \nC\n1\nA\nB\nB",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nPlease type A, B, C or D\nPlease type A, B, C or D\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nPlease type A, B, C or D\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 3 out of 5"
+        },
+        {
+          "input": "Keyboard\nB\n8\nbits\nC\nCPU\na\nbinary\nlinear\nB\n11\nA",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nPlease type A, B, C or D\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nPlease type A, B, C or D\nPlease type A, B, C or D\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nPlease type A, B, C or D\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nPlease type A, B, C or D\nPlease type A, B, C or D\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nPlease type A, B, C or D\nWrong! The answer was D\nYou scored 4 out of 5"
+        },
+        {
+          "input": "A\nA\nA\nA\nA",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nWrong! The answer was B\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 1 out of 5"
+        },
+        {
+          "input": "x\ny\nz\nD\nD\nD\nD\nD",
+          "expected": "Q1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nPlease type A, B, C or D\nPlease type A, B, C or D\nPlease type A, B, C or D\nWrong! The answer was B\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nWrong! The answer was B\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nCorrect!\nYou scored 1 out of 5"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "Which line of Exam Reference Language correctly starts a loop that keeps asking while the answer is not Y and not N?",
+      "options": [
+        "while again != \"Y\" OR again != \"N\"",
+        "while again != \"Y\" AND again != \"N\"",
+        "while again == \"Y\" AND again == \"N\"",
+        "while again == \"Y\" OR again == \"N\""
+      ],
+      "answer": 1,
+      "explanation": "The loop should repeat only when the answer is neither Y nor N, so both tests must be true: AND. With OR the condition is always true (Y is not N, and N is not Y), so the loop never ends. The == versions repeat on valid answers instead of invalid ones."
+    },
+    {
+      "id": "t4",
+      "type": "text",
+      "body": "## Working out the percentage\nThe percentage is the score divided by the number of questions, multiplied by 100:\n\n```\npercentage = round(score / total * 100)\n```\n\n`/` always gives a float, so 2 out of 3 is `66.66666666666666`. `round()` with one value gives the **nearest whole number** as an `int`, which is `67`. Don't use `int()` here: it chops off the decimal part and gives `66`, which is wrong.\n\nValidation protects this line too. The number of questions is at least 1, so `total` can never be 0 and the program can't crash with a `ZeroDivisionError`.\n\n## Choosing the grade\nA grade function takes the percentage and **returns** a word. The order of the checks matters: check the **highest** boundary first, and use `>=` so that exactly 80 gets the top grade. Here's what goes wrong when the order is reversed:\n\n```\nif percentage >= 40:\n    return \"Pass\"\nelif percentage >= 80:      # never reached: 95 is already >= 40\n    return \"Distinction\"\n```\n\nOnly the first true branch runs, so 95% would come out as a Pass.\n\n## Putting it all together\nWith the functions doing the hard work, the main program is short. As steps:\n\n1. Get a valid name (presence check) and a valid number of questions (type and range check).\n2. Print `Good luck, NAME!` and set the score to 0.\n3. For each of the first *n* questions, call `ask_question` and add 1 to the score if it returns `True`.\n4. Work out the percentage and grade, and print the results.\n\nPut all the `def` blocks **at the top**, then the main program underneath. Python must have run a `def` before you can call that function.\n\n## Testing the whole game\nTesting each stage as you build it is **iterative testing**. When the program is complete, **final testing** (sometimes called terminal testing) checks that everything works together. A good final test plan for the quiz includes:\n\n- all answers right (100%), all wrong (0%) and a mixture\n- scores that land exactly on a grade boundary, like 4 out of 5 (80%) and 2 out of 5 (40%)\n- invalid answers such as `E`, `AB` and a blank answer\n- every kind of bad set-up input: a blank name, `0`, `6` and `ten`\n\n## Take it further\nOnce stage 6 passes, copy your game into the Python playground and try some extensions:\n\n- shuffle the order of the questions (shuffle a list of indexes with `random.shuffle`, so the three lists stay lined up)\n- save each name and score to a file, then show a high-score table\n- give two attempts per question: 2 points for a right first answer, 1 point for a right second answer"
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Percentages: round() versus int()",
+      "code": "# Percentages for every possible score out of 3\ntotal = 3\nfor score in range(total + 1):\n    exact = score / total * 100\n    print(score, \"out of\", total, \"is\", exact)\n    print(\"   round() gives\", round(exact), \"and int() gives\", int(exact))\n\n# round() gives back an int, so it joins neatly onto a string with str()\nprint(\"Percentage: \" + str(round(2 / 3 * 100)) + \"%\")"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Stage 5 – Percentage and grade",
+      "prompt": "Time for the results. So that you can test this part on its own, the starter reads the final score and the number of questions as inputs, as if a quiz has just finished.\n\nFirst complete the function `get_grade(percentage)` so that it **returns** (not prints) the grade:\n\n- 80 or more: `Distinction`\n- 60 or more: `Merit`\n- 40 or more: `Pass`\n- below 40: `Fail`\n\nThen, in the main program, work out the percentage **rounded to the nearest whole number** with `round()`, and print three lines. For a score of 2 out of 3 (66.66…%):\n\n```\nYou scored 2 out of 3\nPercentage: 67%\nGrade: Merit\n```",
+      "starter": "def get_grade(percentage):\n    # Stage 5: return \"Distinction\", \"Merit\", \"Pass\" or \"Fail\"\n    return \"\"\n\n\nscore = int(input(\"Score: \"))\ntotal = int(input(\"Number of questions: \"))\n\n# Work out the percentage, then print the three result lines\n",
+      "solution": "def get_grade(percentage):\n    if percentage >= 80:\n        return \"Distinction\"\n    elif percentage >= 60:\n        return \"Merit\"\n    elif percentage >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\n\nscore = int(input(\"Score: \"))\ntotal = int(input(\"Number of questions: \"))\n\npercentage = round(score / total * 100)\nprint(\"You scored \" + str(score) + \" out of \" + str(total))\nprint(\"Percentage: \" + str(percentage) + \"%\")\nprint(\"Grade: \" + get_grade(percentage))",
+      "hint": "`percentage = round(score / total * 100)` gives a whole number, so `str(percentage)` shows `67` rather than `66.66666666666666`. In `get_grade`, check the highest grade first with `>=` and `return` a string in every branch. Watch the boundaries: exactly 80 is a Distinction and exactly 40 is a Pass.",
+      "tests": [
+        {
+          "input": "4\n5",
+          "expected": "You scored 4 out of 5\nPercentage: 80%\nGrade: Distinction"
+        },
+        {
+          "input": "3\n5",
+          "expected": "You scored 3 out of 5\nPercentage: 60%\nGrade: Merit"
+        },
+        {
+          "input": "2\n5",
+          "expected": "You scored 2 out of 5\nPercentage: 40%\nGrade: Pass"
+        },
+        {
+          "input": "2\n3",
+          "expected": "You scored 2 out of 3\nPercentage: 67%\nGrade: Merit"
+        },
+        {
+          "input": "1\n3",
+          "expected": "You scored 1 out of 3\nPercentage: 33%\nGrade: Fail"
+        },
+        {
+          "input": "0\n4",
+          "expected": "You scored 0 out of 4\nPercentage: 0%\nGrade: Fail"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Stage 6 – The complete game",
+      "prompt": "Put it all together! Copy in your three functions from earlier stages (`get_choice`, `ask_question` and `get_grade`), then write the main program underneath the quiz data. It should:\n\n1. Ask for the player's name and tidy it with `.strip()`. While it is blank, print `Name cannot be blank` and ask again.\n2. Ask how many questions they want. If the answer isn't a whole number, print `Please enter a whole number`. If it is a whole number but not from 1 to 5, print `Please enter a number from 1 to 5`. Keep asking until it's valid. Make the 5 from `len(questions)`.\n3. Print `Good luck, NAME!`\n4. Ask that many questions, starting from the first, using `ask_question`, and keep score.\n5. Print the three result lines from stage 5 (with the number of questions asked as the total), then `Thanks for playing, NAME!`\n\nThis is the game from the start of the lesson. The player types a blank name, `Sam`, `ten`, `3`, then `b`, `E`, `C` and `D`:\n\n```\nName cannot be blank\nPlease enter a whole number\nGood luck, Sam!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nPlease type A, B, C or D\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nYou scored 2 out of 3\nPercentage: 67%\nGrade: Merit\nThanks for playing, Sam!\n```",
+      "starter": "# Stage 6: the complete quiz game\n\n# --- Functions: copy in get_choice, ask_question and get_grade ---\n\n\n# --- Quiz data ---\nquestions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\",\n             \"Which search only works on a sorted list?\",\n             \"What is the binary number 1011 in denary?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\",\n           \"A) Linear search  B) Binary search  C) Both of them  D) Neither of them\",\n           \"A) 9  B) 13  C) 1011  D) 11\"]\nanswers = [\"B\", \"C\", \"A\", \"B\", \"D\"]\n\n# --- Main program ---\n",
+      "solution": "# Stage 6: the complete quiz game\n\n# --- Functions ---\ndef get_choice():\n    choice = input(\"Your answer (A-D): \").strip().upper()\n    while choice not in [\"A\", \"B\", \"C\", \"D\"]:\n        print(\"Please type A, B, C or D\")\n        choice = input(\"Your answer (A-D): \").strip().upper()\n    return choice\n\n\ndef ask_question(number, question, options, answer):\n    print(\"Q\" + str(number) + \". \" + question)\n    print(options)\n    choice = get_choice()\n    if choice == answer:\n        print(\"Correct!\")\n        return True\n    else:\n        print(\"Wrong! The answer was \" + answer)\n        return False\n\n\ndef get_grade(percentage):\n    if percentage >= 80:\n        return \"Distinction\"\n    elif percentage >= 60:\n        return \"Merit\"\n    elif percentage >= 40:\n        return \"Pass\"\n    else:\n        return \"Fail\"\n\n\n# --- Quiz data ---\nquestions = [\"Which of these is an input device?\",\n             \"How many bits are in a byte?\",\n             \"What does CPU stand for?\",\n             \"Which search only works on a sorted list?\",\n             \"What is the binary number 1011 in denary?\"]\nchoices = [\"A) Monitor  B) Keyboard  C) Printer  D) Speaker\",\n           \"A) 4  B) 16  C) 8  D) 1024\",\n           \"A) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\",\n           \"A) Linear search  B) Binary search  C) Both of them  D) Neither of them\",\n           \"A) 9  B) 13  C) 1011  D) 11\"]\nanswers = [\"B\", \"C\", \"A\", \"B\", \"D\"]\n\n# --- Main program ---\nname = input(\"Name: \").strip()\nwhile name == \"\":\n    print(\"Name cannot be blank\")\n    name = input(\"Name: \").strip()\n\nvalid = False\nwhile not valid:\n    text = input(\"How many questions? (1-\" + str(len(questions)) + \"): \").strip()\n    if not text.isdigit():\n        print(\"Please enter a whole number\")\n    elif int(text) < 1 or int(text) > len(questions):\n        print(\"Please enter a number from 1 to \" + str(len(questions)))\n    else:\n        valid = True\ntotal = int(text)\n\nprint(\"Good luck, \" + name + \"!\")\nscore = 0\nfor i in range(total):\n    if ask_question(i + 1, questions[i], choices[i], answers[i]):\n        score = score + 1\n\npercentage = round(score / total * 100)\nprint(\"You scored \" + str(score) + \" out of \" + str(total))\nprint(\"Percentage: \" + str(percentage) + \"%\")\nprint(\"Grade: \" + get_grade(percentage))\nprint(\"Thanks for playing, \" + name + \"!\")",
+      "hint": "Build it up and run it after each step: the name first, then the number of questions, then the question loop, then the results. For the number, use a `valid` flag and check `text.isdigit()` **before** you call `int(text)`, because `int(\"ten\")` crashes. The loop is `for i in range(total):`, and the percentage uses `total` (the number of questions asked), not `len(questions)`.",
+      "tests": [
+        {
+          "input": "\nSam\nten\n3\nb\nE\nC\nD",
+          "expected": "Name cannot be blank\nPlease enter a whole number\nGood luck, Sam!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nPlease type A, B, C or D\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nWrong! The answer was A\nYou scored 2 out of 3\nPercentage: 67%\nGrade: Merit\nThanks for playing, Sam!"
+        },
+        {
+          "input": "   \nPriya\n0\n6\n2.5\n5\nB\nC\nA\nB\nD",
+          "expected": "Name cannot be blank\nPlease enter a number from 1 to 5\nPlease enter a number from 1 to 5\nPlease enter a whole number\nGood luck, Priya!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nCorrect!\nYou scored 5 out of 5\nPercentage: 100%\nGrade: Distinction\nThanks for playing, Priya!"
+        },
+        {
+          "input": "Lee\n1\nA",
+          "expected": "Good luck, Lee!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nWrong! The answer was B\nYou scored 0 out of 1\nPercentage: 0%\nGrade: Fail\nThanks for playing, Lee!"
+        },
+        {
+          "input": "Jo\n4\nx\nb\nc\nAB\na\nC",
+          "expected": "Good luck, Jo!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nPlease type A, B, C or D\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nPlease type A, B, C or D\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nWrong! The answer was B\nYou scored 3 out of 4\nPercentage: 75%\nGrade: Merit\nThanks for playing, Jo!"
+        },
+        {
+          "input": "Ava\n5\nB\nA\nA\nA\nA",
+          "expected": "Good luck, Ava!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nWrong! The answer was C\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nWrong! The answer was B\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 2 out of 5\nPercentage: 40%\nGrade: Pass\nThanks for playing, Ava!"
+        },
+        {
+          "input": "\n\nKai\n\n7\n5\nb\nc\na\nb\na",
+          "expected": "Name cannot be blank\nName cannot be blank\nPlease enter a whole number\nPlease enter a number from 1 to 5\nGood luck, Kai!\nQ1. Which of these is an input device?\nA) Monitor  B) Keyboard  C) Printer  D) Speaker\nCorrect!\nQ2. How many bits are in a byte?\nA) 4  B) 16  C) 8  D) 1024\nCorrect!\nQ3. What does CPU stand for?\nA) Central Processing Unit  B) Computer Power Unit  C) Central Program Utility  D) Control Panel Unit\nCorrect!\nQ4. Which search only works on a sorted list?\nA) Linear search  B) Binary search  C) Both of them  D) Neither of them\nCorrect!\nQ5. What is the binary number 1011 in denary?\nA) 9  B) 13  C) 1011  D) 11\nWrong! The answer was D\nYou scored 4 out of 5\nPercentage: 80%\nGrade: Distinction\nThanks for playing, Kai!"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "The game accepts from 1 to 5 questions. Which set of test data checks the boundaries, including the values just outside them?",
+      "options": [
+        "0, 1, 5 and 6",
+        "1, 2, 3, 4 and 5",
+        "3 and ten",
+        "-100 and 100"
+      ],
+      "answer": 0,
+      "explanation": "Boundary testing checks the edges of the valid range: 1 and 5 should be accepted, while 0 and 6 (just outside) should be rejected. 1 to 5 are all normal data except the ends, ten is erroneous, and -100 and 100 are far from the boundaries."
     }
   ]
 });
