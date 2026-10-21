@@ -1,4 +1,115 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '🎧', eyebrow: 'Spec 1.2', heading: 'Sound Studio', sub: 'Sample a sound wave, work out file sizes and decode messages written in ASCII.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['sound'], wrap: 'wrap--narrow' }) %>
+<%- include('../partials/page-head', { emoji: '🎧', eyebrow: 'Spec 1.2 · Sound and characters', heading: 'Sound Studio', sub: 'Sample a sound wave, work out file sizes and decode messages written in ASCII.', best: true }) %>
+
+    <section class="card ss-setup" id="setup" aria-labelledby="setup-title">
+      <div class="ss-setup__head">
+        <h2 class="t-title-3" id="setup-title">Choose a session</h2>
+        <p class="ss-setup__sub">Work through all three studio desks in a row, or practise one on its own.</p>
+      </div>
+
+      <fieldset class="ss-modes">
+        <legend class="sr-only">Session</legend>
+        <label class="ss-mode ss-mode--wide">
+          <input type="radio" name="mode" value="full" checked>
+          <span class="ss-mode__icon" data-icon="studio"></span>
+          <span class="ss-mode__body"><span class="ss-mode__name">Full session</span><span class="ss-mode__desc">Sampling, file sizes and characters, one desk after another</span></span>
+          <span class="ss-mode__count">15 tasks</span>
+          <span class="ss-mode__radio" aria-hidden="true"></span>
+        </label>
+        <label class="ss-mode">
+          <input type="radio" name="mode" value="sampling">
+          <span class="ss-mode__icon" data-icon="wave"></span>
+          <span class="ss-mode__body"><span class="ss-mode__name">Sampling desk</span><span class="ss-mode__desc">Sample rate, bit depth and quality</span></span>
+          <span class="ss-mode__count">10 tasks</span>
+          <span class="ss-mode__radio" aria-hidden="true"></span>
+        </label>
+        <label class="ss-mode">
+          <input type="radio" name="mode" value="files">
+          <span class="ss-mode__icon" data-icon="file"></span>
+          <span class="ss-mode__body"><span class="ss-mode__name">File-size desk</span><span class="ss-mode__desc">Bits, bytes, KB and MB</span></span>
+          <span class="ss-mode__count">10 tasks</span>
+          <span class="ss-mode__radio" aria-hidden="true"></span>
+        </label>
+        <label class="ss-mode">
+          <input type="radio" name="mode" value="chars">
+          <span class="ss-mode__icon" data-icon="text"></span>
+          <span class="ss-mode__body"><span class="ss-mode__name">Character desk</span><span class="ss-mode__desc">ASCII, Unicode and binary codes</span></span>
+          <span class="ss-mode__count">10 tasks</span>
+          <span class="ss-mode__radio" aria-hidden="true"></span>
+        </label>
+      </fieldset>
+
+      <ul class="ss-rules">
+        <li><span class="ss-rules__icon" data-icon="check"></span><span><b>30 points</b> for every correct answer, with a short explanation after each one.</span></li>
+        <li><span class="ss-rules__icon" data-icon="flame"></span><span><b>Streak bonus:</b> up to 40 extra points per answer when you get several right in a row.</span></li>
+        <li><span class="ss-rules__icon" data-icon="star"></span><span id="goal-text">Score <b>500</b> in one session to earn the <b>Sound engineer</b> badge.</span></li>
+      </ul>
+
+      <div class="ss-setup__foot">
+        <button class="btn btn--primary btn--lg" id="start">Start session</button>
+        <span class="ss-setup__hint">or press <span class="kbd">Enter</span></span>
+      </div>
+    </section>
+
+    <section class="hidden" id="play" aria-label="Sound Studio session">
+      <div class="hud ss-hud">
+        <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+        <div class="hud__stat">Task <b id="tasknum">1/15</b></div>
+        <div class="hud__stat">Streak <b id="streak">0</b><span class="ss-bonus hidden" id="bonus"></span></div>
+      </div>
+      <ol class="ss-steps" id="steps" aria-label="Desks"></ol>
+      <div class="progress ss-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div id="bar" style="width:0"></div></div>
+
+      <article class="card ss-task" id="task" aria-labelledby="task-prompt">
+        <div class="ss-task__meta">
+          <span class="spec-tag" id="task-tag">1.2</span>
+          <span class="ss-task__topic" id="task-topic"></span>
+        </div>
+        <h2 class="question ss-task__prompt" id="task-prompt" tabindex="-1"></h2>
+        <div id="task-visual"></div>
+        <div id="task-answer"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="ss-next hidden" id="next-row">
+          <button class="btn btn--primary" id="next" aria-keyshortcuts="Enter">Next task</button>
+          <span class="ss-next__hint">or press <span class="kbd">Enter</span></span>
+        </div>
+      </article>
+
+      <article class="card ss-break hidden" id="break" aria-labelledby="break-title" tabindex="-1">
+        <div class="ss-break__done"><span class="ss-break__tick" data-icon="check"></span><h2 class="t-title-3" id="break-title"></h2></div>
+        <p class="ss-break__sub" id="break-sub"></p>
+        <div class="ss-break__next">
+          <span class="ss-break__icon" id="break-icon"></span>
+          <div>
+            <div class="ss-break__eyebrow" id="break-eyebrow"></div>
+            <div class="ss-break__name" id="break-name"></div>
+            <p class="ss-break__blurb" id="break-blurb"></p>
+          </div>
+        </div>
+        <button class="btn btn--primary" id="break-go"></button>
+      </article>
+
+      <div class="ss-quit"><button class="btn btn--ghost btn--sm" id="quit">End session early</button></div>
+    </section>
+
+    <section class="card ss-results hidden" id="results" aria-labelledby="res-title">
+      <div class="ss-results__head">
+        <h2 class="t-title-2" id="res-title" tabindex="-1"></h2>
+        <p class="ss-results__sub" id="res-sub"></p>
+      </div>
+      <div class="grid grid--3 ss-results__stats" id="res-stats"></div>
+      <div class="ss-goal" id="res-goal"></div>
+
+      <div class="pane-head"><h3 class="pane-head__title">By desk</h3></div>
+      <div class="table-wrap"><table class="table ss-table" id="res-table"></table></div>
+
+      <div class="pane-head"><h3 class="pane-head__title" id="review-title">To review</h3></div>
+      <div class="item-stack" id="res-review"></div>
+
+      <div class="ss-results__actions">
+        <button class="btn btn--primary" id="again">Play again</button>
+        <button class="btn btn--secondary" id="change">Choose another session</button>
+        <a class="btn btn--ghost" href="/">All games</a>
+      </div>
+    </section>
+<%- include('../partials/bottom', { scripts: ['sound'] }) %>

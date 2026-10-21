@@ -135,11 +135,14 @@
 /* --- Feedback log ------------------------------------------------------------- */
 .kc-log__hint { padding: 12px 14px; border: 1px dashed var(--separator-firm); border-radius: var(--r-lg); font-size: 13.5px; line-height: 1.55; color: var(--label-3); }
 .kc-log__hint .kbd { margin: 0 1px; }
-.kc-feedback { margin-top: 0; }
-.kc-feedback.show { display: flex; align-items: flex-start; gap: 10px; }
-.kc-feedback svg { flex: none; margin-top: 3px; }
-.kc-feedback.good svg { color: var(--success); }
-.kc-feedback.bad svg { color: var(--danger); }
+/* showFeedback() resets the class list, so these rules hang off the log, not a class of their own. */
+.kc-log .feedback { margin-top: 0; }
+.kc-log .feedback.show { display: flex; align-items: flex-start; gap: 10px; }
+.kc-log .feedback svg { flex: none; margin-top: 3px; }
+.kc-log .feedback.good svg { color: var(--success); }
+.kc-log .feedback.bad svg { color: var(--danger); }
+.kc-log .feedback > span:first-of-type { flex: 1 1 auto; min-width: 0; }
+.kc-pts { flex: none; padding: 1px 7px; border-radius: var(--r-sm); background: var(--success-wash); color: var(--success); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kc-touch { display: none; }
 
 /* --- Component buttons ------------------------------------------------------- */
@@ -232,13 +235,13 @@
 
 /* Phone-sized stages: everything tightens so the queue, controls and feedback fit one screen. */
 @container kc (max-width: 560px) {
-  .kc-queue { gap: 10px; padding: 12px 12px 12px; }
-  .kc-routes { padding: 12px; }
-  .kc-log { padding: 12px; }
+  .kc-queue { gap: 8px; padding: 10px 12px; }
+  .kc-routes { padding: 10px 12px 12px; }
+  .kc-log { padding: 10px 12px 12px; }
   .kc-status { gap: 6px 14px; min-height: 22px; }
   .kc-slots { display: none; }
   .kc-health { width: 56px; }
-  .kc-listwrap { --front: 106px; --slot: 30px; --gap: 5px; padding: 5px; }
+  .kc-listwrap { --front: 102px; --slot: 28px; --gap: 5px; padding: 5px; }
   .kc-req { gap: 0 8px; padding: 0 10px; }
   .kc-req:not(.is-front) .kc-req__id { display: none; }
   .kc-req__from { font-size: 10.5px; }
@@ -246,16 +249,16 @@
   .kc-req.is-front { row-gap: 5px; padding: 10px 12px 14px; }
   .kc-req.is-front .kc-req__text { -webkit-line-clamp: 3; font-size: 15px; line-height: 1.3; }
   .kc-banner { top: 8px; padding: 8px 14px; }
-  .kc-routes .kc-label { margin-bottom: 6px; }
-  .kc-routes .kc-buttons + .kc-label { margin-top: 12px; }
+  .kc-routes .kc-label { margin-bottom: 5px; font-size: 10.5px; }
+  .kc-routes .kc-buttons + .kc-label { margin-top: 10px; }
   .kc-buttons { gap: 6px; }
-  .kc-btn { min-height: 46px; padding: 6px 10px; gap: 8px; }
+  .kc-btn { min-height: 44px; padding: 5px 8px; gap: 8px; }
   .kc-btn__icon, .kc-btn .kbd { display: none; }
-  .kc-btn__name { font-size: 13px; line-height: 1.2; }
-  .kc-btn__sub { display: block; font-size: 12px; font-weight: 500; color: var(--label-3); }
-  .kc-buttons--util .kc-btn { justify-content: center; padding: 6px; text-align: center; }
-  .kc-log__hint, .kc-feedback { padding: 10px 12px; font-size: 13px; line-height: 1.45; }
-  .kc-feedback svg { margin-top: 1px; }
+  .kc-btn__name { font-size: 12.5px; line-height: 1.2; }
+  .kc-btn__sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--label-3); }
+  .kc-buttons--util .kc-btn { justify-content: center; padding: 5px 6px; text-align: center; }
+  .kc-log__hint, .kc-log .feedback { padding: 9px 12px; font-size: 13px; line-height: 1.45; }
+  .kc-log .feedback svg { margin-top: 1px; }
 }
 
 /* Touch screens: no keyboard shortcuts to mention. */
@@ -275,10 +278,10 @@
 
 @media (max-width: 640px) {
   /* Four compact stats and an icon-only pause button on one row. */
-  .kc-hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 6px; margin-bottom: 10px; }
+  .kc-hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 6px; margin-bottom: 8px; }
   .kc-hud .spacer { display: none; }
-  .kc-hud .hud__stat { flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 6px 10px; font-size: 11px; }
-  .kc-hud .hud__stat b { font-size: 15px; }
+  .kc-hud .hud__stat { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: 5px 10px; font-size: 11px; line-height: 1.35; }
+  .kc-hud .hud__stat b { font-size: 15px; line-height: 1.3; }
   .kc-mult { font-size: 10.5px; padding: 0 5px; }
   .kc-pause { align-self: stretch; width: 44px; min-height: 44px; padding: 0; }
   .kc-pause__text { display: none; }

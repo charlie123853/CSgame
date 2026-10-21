@@ -326,7 +326,7 @@ function route(id) {
     }
     flash(btn, "is-right");
     Arcade.hit(3, btn);
-    showLog(true, `${kIcon("check", 16)}<span><b>${right.name} +${points}.</b> ${escapeHtml(q.req.why)}${extra}</span>`);
+    showLog(true, `${kIcon("check", 16)}<span><b>${right.name}.</b> ${escapeHtml(q.req.why)}${extra}</span><span class="kc-pts">+${points}</span>`);
     spoken = `Correct, ${right.name}. ${q.req.why}`;
     if (s.handled === BADGE_TARGET) Arcade.unlock("sysadmin");
   } else {
@@ -335,7 +335,7 @@ function route(id) {
     flash(btn, "is-wrong");
     flash(buttonFor(right.id), "is-answer", 1400);
     Arcade.miss(btn);
-    showLog(false, `${kIcon("x", 16)}<span><b>Needed ${right.name}</b>, not ${chosen.name}. ${escapeHtml(q.req.why)}</span>`);
+    showLog(false, `${kIcon("x", 16)}<span><b>Needed ${right.name}.</b> ${escapeHtml(q.req.why)}</span>`);
     spoken = `Wrong. This needed ${right.name}, not ${chosen.name}. ${q.req.why}`;
   }
   afterRequest(spoken);
