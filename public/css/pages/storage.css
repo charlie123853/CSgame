@@ -1,0 +1,271 @@
+/* Storage Shop: what this page adds to Shift One and games.css.
+   Every colour is a Shift One token, so both themes work without rules of their own. */
+
+/* --- HUD ---------------------------------------------------------------------- */
+.ss-hud .hud__stat { white-space: nowrap; }
+.ss-hud .ss-rep-stat { align-items: center; }
+.ss-rep { display: inline-flex; gap: 2px; }
+.ss-star { display: inline-flex; color: var(--label-4); transition: color 300ms var(--ease), transform 300ms var(--ease); }
+.ss-star.is-on { color: var(--warning); }
+.ss-star.is-on svg { fill: currentColor; }
+
+/* --- Stage ------------------------------------------------------------------- */
+.ss-stage { scroll-margin-top: 16px; }
+.ss-scene { display: flex; flex-direction: column; gap: 18px; min-height: 520px; padding: 20px; }
+
+/* Today's queue: one dot per customer, filled in as they are served. */
+.ss-queue { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ss-dot {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--r-pill);
+  border: 1px dashed var(--separator-firm); color: var(--label-3);
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+  transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+}
+.ss-dot--current { border: 1.5px solid var(--accent); background: var(--accent-wash); color: var(--accent); }
+.ss-dot--good { border: 1px solid color-mix(in srgb, var(--success) 45%, transparent); background: var(--success-wash); color: var(--success); }
+.ss-dot--ok { border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent); background: var(--warning-wash); color: var(--warning); }
+.ss-dot--bad, .ss-dot--timeout { border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); background: var(--danger-wash); color: var(--danger); }
+
+/* The counter: the customer on the left, the shelf on the right. */
+.ss-counter { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+
+/* --- The customer -------------------------------------------------------------- */
+.ss-customer {
+  display: flex; flex-direction: column; gap: 14px; padding: 20px;
+  background: var(--surface-wash), var(--bg-elevated);
+  border: 1px solid var(--separator); border-radius: var(--r-xl);
+  box-shadow: var(--surface-edge), var(--shadow-card);
+}
+.ss-customer.is-entering { animation: ss-enter 420ms var(--ease) both; }
+.ss-customer.shake { animation: shake 360ms var(--ease); }
+@keyframes ss-enter { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+.ss-customer__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ss-avatar {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--r-pill);
+  font-size: 15px; font-weight: 700; letter-spacing: 0.01em;
+  background: var(--accent-wash); color: var(--accent); border: 1px solid var(--accent-line);
+}
+.ss-avatar[data-tone="1"] { background: var(--success-wash); color: var(--success); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+.ss-avatar[data-tone="2"] { background: var(--warning-wash); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
+.ss-avatar[data-tone="3"] { background: var(--fill-strong); color: var(--label-2); border-color: var(--separator-firm); }
+.ss-customer__id { min-width: 0; }
+.ss-customer__name { font-size: 17px; font-weight: 600; letter-spacing: -0.016em; line-height: 1.25; }
+.ss-customer__role { font-size: 13px; color: var(--label-3); }
+.ss-tag { align-self: flex-start; }
+
+/* What they need, in a speech bubble pointing up at them. */
+.ss-need {
+  position: relative; margin: 0; padding: 14px 16px;
+  background: var(--bg-elevated-2); border: 1px solid var(--separator-firm); border-radius: var(--r-lg);
+  font-size: 16.5px; font-weight: 500; line-height: 1.5; color: var(--label);
+}
+.ss-need::before {
+  content: ""; position: absolute; top: -6px; left: 20px; width: 10px; height: 10px;
+  background: var(--bg-elevated-2); border-left: 1px solid var(--separator-firm); border-top: 1px solid var(--separator-firm);
+  transform: rotate(45deg);
+}
+.ss-need:focus { outline: none; }
+
+/* Patience: drains while they wait. */
+.ss-patience { display: flex; align-items: center; gap: 10px; }
+.ss-patience__label { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 12px; font-weight: 600; color: var(--label-3); }
+.ss-patience__track { flex: 1 1 auto; height: 8px; border-radius: var(--r-pill); background: var(--fill-strong); overflow: hidden; }
+.ss-patience__fill { width: 100%; height: 100%; border-radius: inherit; background: var(--success); transform-origin: left center; transition: background 300ms var(--ease); }
+.ss-patience__fill[data-level="mid"] { background: var(--warning); }
+.ss-patience__fill[data-level="low"] { background: var(--danger); }
+
+/* --- The shelf: what you can recommend ----------------------------------------- */
+.ss-shelf { min-width: 0; }
+.ss-shelf__prompt { margin-bottom: 12px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--label-3); }
+.ss-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ss-options--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.ss-option {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 14px 40px 14px 14px;
+  text-align: left; color: var(--label);
+  background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator-firm); border-radius: var(--r-lg);
+  box-shadow: var(--surface-edge), var(--shadow-1);
+  transition: border-color 200ms var(--ease), background 200ms var(--ease), transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+.ss-option:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.ss-option:active:not(:disabled) { transform: scale(0.98); }
+.ss-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-lg); }
+.ss-option:disabled { cursor: default; }
+.ss-option__key { position: absolute; top: 8px; right: 8px; }
+.ss-option__glyph {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--r-md);
+  background: var(--fill); color: var(--label-2);
+  transition: background 200ms var(--ease), color 200ms var(--ease);
+}
+.ss-option:hover:not(:disabled) .ss-option__glyph { background: var(--accent-wash); color: var(--accent); }
+.ss-option__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ss-option__name { font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -0.012em; }
+.ss-option__sub { font-size: 12.5px; color: var(--label-3); }
+.ss-option__mark { position: absolute; right: 10px; bottom: 10px; display: flex; }
+
+/* A sum's answers: the number is the thing to read. */
+.ss-option--num { min-height: 68px; padding-left: 18px; }
+.ss-option--num .ss-option__text { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
+.ss-option--num .ss-option__name { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ss-option--num .ss-option__sub { font-size: 14px; }
+
+/* After the answer: the best choice lights up, yours is marked, the rest step back. */
+.ss-options.is-done .ss-option:not(.is-best):not(.is-picked) { opacity: 0.5; }
+.ss-option.is-best { border-color: var(--success); background: var(--success-wash); }
+.ss-option.is-best .ss-option__glyph { background: var(--success-wash); color: var(--success); }
+.ss-option.is-best .ss-option__mark { color: var(--success); }
+.ss-option.is-ok { border-color: var(--warning); background: var(--warning-wash); }
+.ss-option.is-ok .ss-option__glyph, .ss-option.is-ok .ss-option__mark { color: var(--warning); }
+.ss-option.is-wrong { border-color: var(--danger); background: var(--danger-wash); }
+.ss-option.is-wrong .ss-option__glyph, .ss-option.is-wrong .ss-option__mark { color: var(--danger); }
+.ss-options.is-done .ss-option__key { visibility: hidden; }
+
+/* --- Feedback -------------------------------------------------------------------- */
+.ss-feedback { margin-top: 14px; }
+/* The verdict row carries its own icon, so the shared feedback icon steps aside. */
+.feedback.ss-feedback { padding-left: 16px; }
+.feedback.ss-feedback::before { content: none; display: none; }
+.feedback.ss-ok { background: var(--warning-wash); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent); }
+.ss-verdict { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.ss-verdict__icon {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: var(--r-pill); color: #fff;
+}
+.feedback.good .ss-verdict__icon { background: var(--success-solid); }
+.feedback.bad .ss-verdict__icon { background: var(--danger-solid); }
+.feedback.ss-ok .ss-verdict__icon { background: var(--warning); color: var(--bg-base); }
+.ss-verdict__amount { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.feedback.good .ss-verdict__amount { color: var(--success); }
+.feedback.ss-ok .ss-verdict__amount { color: var(--warning); }
+.feedback.bad .ss-verdict__amount { color: var(--danger); }
+.ss-why { margin-top: 8px; color: var(--label); }
+.ss-earn { margin-top: 8px; font-size: 12.5px; font-weight: 500; color: var(--label-3); font-variant-numeric: tabular-nums; }
+
+.ss-next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+.ss-keyhint { display: inline-flex; align-items: center; gap: 6px; }
+
+/* --- Start and pause screens --------------------------------------------------- */
+.ss-overlay { overflow-y: auto; justify-content: safe center; }
+/* Before the first day the start screen sets the stage's height, with the shop blurred behind it. */
+.ss-stage.is-intro .ss-scene { position: absolute; inset: 0; }
+.ss-stage.is-intro .ss-overlay { position: relative; inset: auto; min-height: 520px; padding: 32px 24px; }
+.ss-intro, .ss-paused { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 560px; }
+.ss-intro__lead { max-width: 500px; color: var(--label-2); }
+.ss-rules { display: flex; flex-direction: column; gap: 10px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
+.ss-rules li {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator); border-radius: var(--r-lg);
+  font-size: 13.5px; line-height: 1.5; color: var(--label-2);
+}
+.ss-rules li b { color: var(--label); }
+.ss-rules__icon {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--r-md); background: var(--accent-wash); color: var(--accent);
+}
+.ss-intro__goal b { color: var(--label); }
+.ss-keys { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+
+/* --- Day summary ---------------------------------------------------------------- */
+.ss-summary { scroll-margin-top: 16px; }
+.ss-summary .card__head { margin-bottom: 20px; }
+#sum-title:focus { outline: none; }
+.ss-stat { min-height: 0; }
+.ss-stat--success .stat__value { color: var(--success); }
+.ss-stat--warning .stat__value { color: var(--warning); }
+.ss-stat--danger .stat__value { color: var(--danger); }
+.ss-breakdown {
+  margin-top: 14px; padding: 10px 14px; border-radius: var(--r-md); background: var(--quiet-fill); border: 1px solid var(--separator);
+  font-size: 13px; color: var(--label-3); font-variant-numeric: tabular-nums;
+}
+.ss-breakdown b { color: var(--label); font-weight: 600; }
+
+.ss-call {
+  display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;
+  background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--separator); border-radius: var(--r-lg);
+}
+.ss-call--success { border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+.ss-call--warning { border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+.ss-call--danger { border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.ss-call__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--label-3); }
+.ss-call__who { font-size: 15px; font-weight: 600; }
+.ss-call__who span { font-weight: 400; color: var(--label-3); }
+.ss-call__need { font-size: 14px; color: var(--label-2); }
+.ss-call__pick { font-size: 13.5px; color: var(--label-2); }
+.ss-call__pick b { color: var(--label); }
+.ss-call__empty { font-size: 14px; color: var(--label-3); }
+
+.ss-review { align-items: flex-start; }
+.ss-review .item__title { font-size: 13px; }
+.ss-review .badge svg { display: inline-block; }
+.ss-review__need { margin-top: 8px; font-size: 14.5px; font-weight: 500; color: var(--label); }
+.ss-review .item__meta { font-size: 12.5px; }
+.ss-review .item__meta b { color: var(--label); font-weight: 600; }
+.ss-review__why { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--label-2); }
+.ss-badge-note { display: flex; align-items: flex-start; gap: 8px; }
+.ss-badge-note svg { flex: 0 0 auto; margin-top: 2px; color: var(--warning); }
+.ss-badge-note b { color: var(--label); }
+
+/* --- Storage guide ----------------------------------------------------------------- */
+.ss-guide__title { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 15px; font-weight: 600; }
+.ss-guide .disclosure__body > .ss-guide__title:first-child { margin-top: 6px; }
+.ss-guide__intro { font-size: 14px; color: var(--label-2); margin-bottom: 12px; }
+.ss-tech { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ss-tech__card {
+  padding: 14px 16px; border-radius: var(--r-lg);
+  background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator);
+}
+.ss-tech__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ss-tech__glyph {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--r-md); background: var(--accent-wash); color: var(--accent);
+}
+.ss-tech__name { font-size: 15px; font-weight: 600; }
+.ss-tech__eg { font-size: 12.5px; color: var(--label-3); }
+.ss-traits { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 13px; }
+.ss-traits dt { font-weight: 600; color: var(--label-3); }
+.ss-traits dd { margin: 0; color: var(--label-2); }
+.ss-memory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.ss-memory > div { padding: 12px 14px; border-radius: var(--r-lg); background: var(--quiet-fill); border: 1px solid var(--separator); }
+.ss-memory dt { font-size: 14px; font-weight: 600; }
+.ss-memory dd { margin: 4px 0 0; font-size: 13px; color: var(--label-2); }
+.ss-units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ss-units li {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--quiet-fill); border: 1px solid var(--separator); font-size: 13px;
+}
+.ss-units b { font-weight: 600; }
+.ss-units span { color: var(--label-3); font-variant-numeric: tabular-nums; }
+
+/* --- Smaller screens -------------------------------------------------------------- */
+@media (max-width: 800px) {
+  .ss-counter { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ss-tech { grid-template-columns: minmax(0, 1fr); }
+  .ss-units { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ss-scene { padding: 14px; gap: 14px; min-height: 0; }
+  .ss-customer { padding: 16px; gap: 12px; }
+  .ss-need { font-size: 15.5px; padding: 12px 14px; }
+  .ss-options, .ss-options--three { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ss-options:has(.ss-option--num) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-option { min-height: 60px; padding: 10px 38px 10px 10px; gap: 10px; }
+  .ss-option__glyph { width: 38px; height: 38px; }
+  .ss-option--num { padding-left: 14px; }
+  .ss-option--num .ss-option__name { font-size: 19px; }
+  .ss-keyhint, .ss-keys, .ss-option__key { display: none; }
+  .ss-overlay, .ss-stage.is-intro .ss-overlay { padding: 22px 14px; min-height: 0; }
+  .ss-rules li { padding: 10px 12px; }
+  .ss-memory { grid-template-columns: minmax(0, 1fr); }
+  .ss-dot { width: 26px; height: 26px; font-size: 11px; }
+  .ss-queue { gap: 6px; }
+  .ss-summary .stat__value { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-customer.is-entering, .ss-customer.shake { animation: none; }
+  .ss-option:hover:not(:disabled), .ss-option:active:not(:disabled) { transform: none; }
+}

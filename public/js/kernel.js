@@ -63,7 +63,7 @@ const REQUESTS = [
   ["ui", "Technician", "Type commands at a prompt instead of clicking icons", "A command-line interface (CLI) takes typed commands. It's harder to learn, but fast and powerful for experts."],
   ["ui", "Tablet", "Let users tap and swipe icons on a touch screen", "The user interface turns taps and swipes into actions: a touch-screen GUI built for phones and tablets."],
   ["ui", "Ticket machine", "Show a short menu of numbered options", "A menu-driven interface offers a short list of choices, which suits simple devices like ticket machines."],
-  ["ui", "Pupil", "Make text bigger and turn on high contrast for a pupil with poor eyesight", "Accessibility settings such as larger text, magnifiers and high contrast are part of the user interface."],
+  ["ui", "Pupil", "Make text bigger and turn on high contrast to help with poor eyesight", "Accessibility settings such as larger text, magnifiers and high contrast are part of the user interface."],
   ["ui", "Smart speaker", "Respond to the spoken command 'Set a timer for 10 minutes'", "A voice (natural language) interface lets people control a device by speaking instead of typing or clicking."],
   ["ui", "Server", "Let an admin control a server with no desktop, using text only", "A command-line interface needs no graphics, so it uses few resources: ideal for servers run by experts."],
   ["ui", "New user", "Someone new to computers must use one without learning any commands", "A GUI is easy to learn: users point and click on icons and menus instead of memorising commands."],
@@ -86,6 +86,8 @@ const REQUESTS = [
   ["peripheral", "Headphones", "Headphones plugged in: send sound to them, not the speakers", "Peripheral management controls output devices, sending sound to whichever device is connected."],
   ["peripheral", "Operating system", "Turn a general 'print' instruction into commands for this printer model", "That's exactly what a device driver does: it translates general OS instructions into commands for one specific device."],
   ["peripheral", "Microphone", "A USB microphone is connected for a video call", "Peripheral management: the OS uses the microphone's driver to receive its input and pass it to the app."],
+  ["peripheral", "Keyboard", "Pass each key press to the program that's being used", "Peripheral management handles input devices: key presses arrive through the keyboard's driver and go to the active program."],
+  ["peripheral", "Teacher", "Show the slides on a second monitor plugged in for a lesson", "Peripheral management controls output devices: the OS uses the display driver to send the picture to the second monitor."],
   // User management
   ["users", "Pupil", "Log in with a username and password", "User management checks usernames and passwords so only authorised users can get in."],
   ["users", "Login screen", "Lock an account after 3 wrong passwords", "User management can lock an account after repeated failed logins, which stops brute-force password guessing."],
@@ -107,6 +109,7 @@ const REQUESTS = [
   ["files", "Laptop", "Open a .docx file in the right program using its file extension", "File management uses file extensions (file types) to decide which program opens each file."],
   ["files", "Pupil", "Delete old files and empty the recycle bin", "File management handles deleting files, keeping them in the recycle bin until it's emptied."],
   ["files", "Teacher", "Sort a folder's files by the date they were last changed", "File management stores details about each file, such as its name, type, size and date modified."],
+  ["files", "Pupil", "Two files in one folder can't both be called notes.txt", "File management makes sure each file in a folder has a unique name, so every file can be found."],
   // Encryption software
   ["encryption", "Hospital", "A laptop holding patient records might be stolen", "Encryption software scrambles the data, so a thief can't understand it without the decryption key."],
   ["encryption", "Exams officer", "A USB stick of exam papers must be unreadable if it's lost", "Encrypting the USB stick means anyone who finds it sees only scrambled data unless they have the key."],
@@ -128,7 +131,8 @@ const REQUESTS = [
   ["compression", "Website", "Images make a web page load slowly: make the files smaller", "Compressed images are smaller files, so the page downloads faster."],
   ["compression", "Phone", "Fit more songs on a phone with little storage", "Compressing audio (for example as MP3) means each song takes up less storage space."],
   ["compression", "Pupil", "Upload a huge coursework file faster on slow Wi-Fi", "A compressed file has fewer bits to send, so the upload takes less time."],
-  ["compression", "Programmer", "Shrink a program's source code without losing a single character", "Lossless compression makes files smaller and restores them exactly, which is essential for text and code."],
+  ["compression", "Programmer", "Make a folder of source code files smaller without losing a single character", "Lossless compression makes files smaller and restores them exactly, which is essential for text and code."],
+  ["compression", "Laptop", "The SSD is nearly full: make big files take up less space", "Compression makes files smaller to free up space. Defragmentation wouldn't help: it frees no space, and SSDs don't need it."],
   ["compression", "Camera", "Make a photo smaller by removing detail people won't notice", "Lossy compression permanently removes some data to make files much smaller. Fine for photos, not for text."],
 ].map(([c, from, text, why]) => ({ c, from, text, why }));
 
@@ -181,8 +185,14 @@ $("again").onclick = startGame;
 $("pause").onclick = togglePause;
 $("resume").onclick = togglePause;
 document.addEventListener("keydown", e => {
-  if (!s?.running || e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input, textarea, select")) return;
-  if (e.key === "p" || e.key === "P" || e.key === "Escape") { e.preventDefault(); togglePause(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input, textarea, select")) return;
+  if (!s?.running) {
+    // On the start screen, Enter begins a game unless focus is on another link or button.
+    if (e.key === "Enter" && !$("intro").classList.contains("hidden") && !e.target.closest("a, button")) { e.preventDefault(); startGame(); }
+    return;
+  }
+  if (e.key === "p" || e.key === "P") { e.preventDefault(); togglePause(); return; }
+  if (e.key === "Escape") { if (!s.paused) { e.preventDefault(); togglePause(); } return; }
   if (s.paused || e.repeat) return;
   const n = /^[1-8]$/.test(e.key) ? Number(e.key) : 0;
   if (n) { e.preventDefault(); route(COMPONENTS[n - 1].id); }

@@ -3,7 +3,7 @@
 // packet, a wrong one drops it and costs a life.
 const $ = id => document.getElementById(id);
 
-const RULES = { deliveries: 4, lives: 3, hop: 15, delivery: 40, clean: 20, life: 25 };
+const RULES = { deliveries: 4, lives: 3, hop: 20, delivery: 50, clean: 25, life: 25 };
 const GAME_ID = "network";
 const RECENT_KEY = "csgame-network-recent";
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -187,8 +187,8 @@ const BANK = [
     o: ["Local area network and wide area network", "Linked access node and wireless access network", "Large area network and wired area network", "Local access number and web area network"],
     e: "A local area network covers a small area such as one building. A wide area network connects LANs over a large geographical area." },
   { hop: "router", topic: "internet", q: "Data is split into packets before it is sent. What does every packet carry so routers can forward it?",
-    o: ["The destination IP address", "A copy of the whole file", "The user's password", "The router's MAC address"],
-    e: "Each packet has a header with the source and destination IP addresses and a sequence number. Routers read the destination address to forward it." },
+    o: ["The destination IP address", "A copy of the whole file", "The user's password", "A list of every router it must pass through"],
+    e: "Each packet has a header with the source and destination IP addresses and a sequence number. Routers read the destination address and choose the next step of the route as they go." },
 
   // --- DNS ----------------------------------------------------------------
   { hop: "dns", topic: "dns", q: "What does a DNS server do?",
@@ -261,7 +261,7 @@ const BANK = [
     e: "Data crossing the internet passes through networks owned by many others. Encryption turns it into ciphertext that is useless without the key." },
   { hop: "internet", topic: "layers", q: "Which layer of the TCP/IP model does IP belong to?",
     o: ["The internet layer", "The application layer", "The transport layer", "The link layer"],
-    e: "Application: HTTP, FTP, SMTP and friends. Transport: TCP. Internet: IP. Link: Ethernet and Wi-Fi." },
+    e: "Application: HTTP, HTTPS, FTP, SMTP, POP and IMAP. Transport: TCP. Internet: IP. Link: Ethernet and Wi-Fi." },
   { hop: "internet", topic: "layers", q: "Why are network protocols organised into layers?",
     o: ["Each layer has one job, so a protocol in one layer can be changed without affecting the others", "So data travels faster down the cable", "So each device needs only one protocol", "To stop hackers reading the data"],
     e: "Layers split a complex job into manageable parts. Each layer only talks to the layers directly above and below it." },
@@ -285,7 +285,7 @@ const BANK = [
   { hop: "server", topic: "protocols", tags: ["send-mail"], q: "Which protocol sends the email from your device to the mail server?",
     o: ["SMTP", "IMAP", "POP", "HTTP"],
     e: "SMTP (Simple Mail Transfer Protocol) sends email. POP and IMAP are for collecting it." },
-  { hop: "server", topic: "protocols", tags: ["send-mail"], q: "Your email now travels from your mail server to your teacher's mail server. Which protocol moves it between the servers?",
+  { hop: "server", topic: "protocols", tags: ["send-mail"], q: "If the person you are emailing uses a different mail server, which protocol passes the email from one server to the other?",
     o: ["SMTP", "IMAP", "POP", "FTP"],
     e: "SMTP is used whenever email is sent: from your device to your mail server, and from one mail server to another." },
   { hop: "server", topic: "protocols", tags: ["read-mail"], q: "You read email on your phone and your laptop and want both to show the same messages and folders. Which protocol should you use?",
@@ -419,7 +419,8 @@ function newRun() {
 
 const mission = () => s.missions[s.delivery];
 const node = () => s.route[s.hopIdx];
-const fill = text => text.replaceAll("{device}", DEVICES[mission().device].noun);
+// Fills in this delivery's device, and keeps "Wi-Fi" from breaking across two lines.
+const fill = text => text.replaceAll("{device}", DEVICES[mission().device].noun).replaceAll("Wi-Fi", "Wi\u2011Fi");
 const prefer = (list, test) => { const better = list.filter(test); return better.length ? better : list; };
 
 // Draws a fresh question for this hop: not yet asked this run, suited to this delivery, and
@@ -569,7 +570,6 @@ function start() {
   $("results").classList.add("hidden");
   $("play").classList.remove("hidden");
   loadDelivery(0);
-  revealStage();
 }
 
 function loadDelivery(i) {
@@ -585,10 +585,11 @@ function loadDelivery(i) {
   placePacket("jump");
   renderRunList();
   askQuestion();
-  if (i > 0) revealStage();
+  frameQuestion();
 }
 
 function askQuestion() {
+  cancelScroll();
   const n = node();
   const q = drawQuestion(n.hop);
   s.q = q;
@@ -615,12 +616,15 @@ function answer(btn) {
   const right = buttons.find(b => b.dataset.correct === "true");
   buttons.forEach(b => { b.disabled = true; });
   right.classList.add("correct");
-  s.log.push({ ok, topic: q.topic, text: fill(q.q), answer: fill(q.o[0]), e: q.e, hop: n.tag });
+  s.log.push({ ok, topic: q.topic, text: fill(q.q), answer: fill(q.o[0]), e: fill(q.e), hop: n.tag });
   if (ok) onRight(btn, n, q); else onWrong(btn, n, q);
   updateHud();
   renderRunList();
   $("next").focus({ preventScroll: true });
-  keepInView($("next"));
+  // Let the player see the packet move on (or drop) before scrolling down to the explanation.
+  const watching = !reducedMotion() && inView($("route-wrap"));
+  cancelScroll();
+  scrollTimer = setTimeout(() => keepInView($("next")), watching ? 650 : 0);
 }
 
 function onRight(btn, n, q) {
@@ -634,7 +638,7 @@ function onRight(btn, n, q) {
     s.hopIdx++;
     renderRoute();
     placePacket("move");
-    feedback(true, title, escapeHtml(q.e), [pts]);
+    feedback(true, title, escapeHtml(fill(q.e)), [pts]);
     setNext("Next hop");
     return;
   }
@@ -660,7 +664,7 @@ function onRight(btn, n, q) {
     s.score += bonus;
     extras.push(chip(`+${bonus} for ${s.lives} ${s.lives === 1 ? "life" : "lives"} left`, "badge--success"));
   }
-  feedback(true, `Correct. Packet delivered to ${n.to} using ${m.proto}.`, escapeHtml(q.e), extras);
+  feedback(true, `Correct. Packet delivered to ${n.to} using ${m.proto}.`, escapeHtml(fill(q.e)), extras);
   if (last) { endRun(true); setNext("See results"); }
   else setNext("Next delivery");
 }
@@ -671,7 +675,7 @@ function onWrong(btn, n, q) {
   s.mistakes++;
   Arcade.miss($("route").children[s.hopIdx]?.querySelector(".pp-node__tile"));
   dropPacket();
-  const body = `The answer is <b>${escapeHtml(fill(q.o[0]))}</b>. ${escapeHtml(q.e)}`;
+  const body = `The answer is <b>${escapeHtml(fill(q.o[0]))}</b>. ${escapeHtml(fill(q.e))}`;
   if (s.lives <= 0) {
     s.status[s.delivery] = "lost";
     endRun(false);
@@ -703,10 +707,11 @@ function next() {
   if (s.over) return showResults();
   if (s.packetMode === "deliver") return loadDelivery(s.delivery + 1);
   askQuestion();
-  showQuestionArea();
+  frameQuestion();
 }
 
 function showResults() {
+  cancelScroll();
   s.playing = false;
   $("play").classList.add("hidden");
   $("results").classList.remove("hidden");
@@ -747,22 +752,32 @@ function showResults() {
 // ---------------------------------------------------------------------------
 // Scrolling: keep the route and the question on screen together where we can.
 // ---------------------------------------------------------------------------
+let scrollTimer = 0;
+const cancelScroll = () => clearTimeout(scrollTimer);
+function inView(el) {
+  const r = el.getBoundingClientRect();
+  return r.top >= topOffset() - 8 && r.bottom <= innerHeight;
+}
+// On narrow screens the sidebar becomes a sticky bar across the top, which covers the page.
 function topOffset() {
   const bar = document.querySelector(".sidebar");
-  return bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight + 8 : 16;
+  if (!bar || getComputedStyle(bar).position !== "sticky") return 16;
+  const r = bar.getBoundingClientRect();
+  return r.width >= innerWidth * 0.9 && r.height < innerHeight / 2 ? r.height + 8 : 16;
 }
 function scrollToY(y) {
   window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion() ? "auto" : "smooth" });
 }
-function revealStage() {
-  const r = $("stage").getBoundingClientRect();
-  if (r.top < topOffset() || r.top > innerHeight * 0.4) scrollToY(scrollY + r.top - topOffset());
-}
-// Scrolls the least needed to show the whole question card, so the route above stays in view.
-function showQuestionArea() {
-  const off = topOffset(), qc = $("q-card").getBoundingClientRect();
-  let delta = qc.bottom > innerHeight - 12 ? qc.bottom - (innerHeight - 12) : 0;
-  if (qc.top - delta < off) delta = qc.top - off;
+// Frames a new question: the whole question card always, with as much above it as fits: the
+// whole stage if possible, otherwise the route and the packet. Scrolls as little as it can.
+function frameQuestion() {
+  const off = topOffset(), bottom = innerHeight - 12;
+  const qc = $("q-card").getBoundingClientRect();
+  const tops = [$("stage").getBoundingClientRect().top, $("route-wrap").getBoundingClientRect().top + 8, qc.top];
+  const top = tops.find(t => qc.bottom - t <= bottom - off);
+  if (top === undefined) return scrollToY(scrollY + qc.top - off);
+  let delta = qc.bottom > bottom ? qc.bottom - bottom : 0;
+  if (top - delta < off) delta = top - off;
   if (Math.abs(delta) > 4) scrollToY(scrollY + delta);
 }
 function keepInView(el, alignTop = false) {
@@ -779,6 +794,7 @@ $("packet-body").innerHTML = ppIcon("packet", 16);
 document.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = ppIcon(el.dataset.icon, 18); });
 $("topic-chips").innerHTML = Object.values(TOPIC_INFO).map(t => `<li class="pp-chip">${escapeHtml(t.name)}</li>`).join("");
 $("best").textContent = fmtNum(getBest(GAME_ID));
+$("rule-score").textContent = `${RULES.hop} points per hop and ${RULES.delivery} per delivery, plus ${RULES.clean} for a clean one. Deliver all ${RULES.deliveries === 4 ? "four" : RULES.deliveries} for ${RULES.life} more per life left.`;
 
 $("start").onclick = start;
 $("again").onclick = start;

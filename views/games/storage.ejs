@@ -7,7 +7,7 @@
       <div class="hud__stat ss-rep-stat">Reputation <span class="ss-rep" id="rep" role="img" aria-label="Reputation 5 out of 5"></span></div>
       <div class="hud__stat">Streak <b id="streak">0</b></div>
       <span class="spacer"></span>
-      <button class="btn btn--ghost btn--sm" id="pause" type="button" disabled aria-keyshortcuts="P">Pause</button>
+      <button class="btn btn--secondary btn--sm" id="pause" type="button" disabled aria-keyshortcuts="P Escape">Pause</button>
     </div>
 
     <div class="stage ss-stage" id="stage">
@@ -51,9 +51,9 @@
             <li><span class="ss-rules__icon" data-glyph="star"></span><span><b>Wrong product or a walkout:</b> lose a star of reputation. Lose all five and the shop closes early.</span></li>
             <li><span class="ss-rules__icon" data-glyph="calc"></span><span><b>Units:</b> 1 KB = 1,000 bytes, 1 MB = 1,000 KB, and so on up to PB. OCR also accepts 1,024, but this shop uses 1,000.</span></li>
           </ul>
-          <button class="btn btn--primary btn--lg" id="start" type="button">Open the shop</button>
+          <button class="btn btn--primary btn--lg" id="start" type="button" aria-keyshortcuts="Enter">Open the shop</button>
           <p class="ss-intro__goal muted t-footnote" id="goal"></p>
-          <p class="ss-keys muted t-footnote">Keys: <span class="kbd">1</span>–<span class="kbd">4</span> choose · <span class="kbd">Enter</span> next · <span class="kbd">P</span> pause</p>
+          <p class="ss-keys muted t-footnote">Keys: <span class="kbd">1</span>–<span class="kbd">4</span> choose · <span class="kbd">Enter</span> next customer · <span class="kbd">P</span> pause</p>
         </div>
         <div class="ss-paused hidden" id="paused">
           <div class="stage__title">Shop paused</div>

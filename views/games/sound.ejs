@@ -1,115 +1,141 @@
 <%- include('../partials/top', { title, styles: ['sound'], wrap: 'wrap--narrow' }) %>
-<%- include('../partials/page-head', { emoji: '🎧', eyebrow: 'Spec 1.2 · Sound and characters', heading: 'Sound Studio', sub: 'Sample a sound wave, work out file sizes and decode messages written in ASCII.', best: true }) %>
+<%- include('../partials/page-head', { eyebrow: 'Spec 1.2 · Sound and characters', heading: 'Sound Studio', sub: 'Sample a sound wave, work out file sizes and decode messages written in ASCII.', best: true }) %>
 
-    <section class="card ss-setup" id="setup" aria-labelledby="setup-title">
-      <div class="ss-setup__head">
+    <section class="card snd-setup" id="setup" aria-labelledby="setup-title" data-topic="p1">
+      <div class="snd-setup__head">
         <h2 class="t-title-3" id="setup-title">Choose a session</h2>
-        <p class="ss-setup__sub">Work through all three studio desks in a row, or practise one on its own.</p>
+        <p class="snd-setup__sub">Work through all three studio desks in a row, or practise one on its own.</p>
       </div>
 
-      <fieldset class="ss-modes">
+      <fieldset class="snd-modes">
         <legend class="sr-only">Session</legend>
-        <label class="ss-mode ss-mode--wide">
+        <label class="snd-mode snd-mode--wide">
           <input type="radio" name="mode" value="full" checked>
-          <span class="ss-mode__icon" data-icon="studio"></span>
-          <span class="ss-mode__body"><span class="ss-mode__name">Full session</span><span class="ss-mode__desc">Sampling, file sizes and characters, one desk after another</span></span>
-          <span class="ss-mode__count">15 tasks</span>
-          <span class="ss-mode__radio" aria-hidden="true"></span>
+          <span class="icon-tile icon-tile--sm snd-mode__icon" data-icon="audio"></span>
+          <span class="snd-mode__body"><span class="snd-mode__name">Full session</span><span class="snd-mode__desc">Sampling, file sizes and characters, one desk after another</span></span>
+          <span class="snd-mode__count" data-count="full"></span>
+          <span class="snd-mode__radio" aria-hidden="true"></span>
         </label>
-        <label class="ss-mode">
+        <label class="snd-mode">
           <input type="radio" name="mode" value="sampling">
-          <span class="ss-mode__icon" data-icon="wave"></span>
-          <span class="ss-mode__body"><span class="ss-mode__name">Sampling desk</span><span class="ss-mode__desc">Sample rate, bit depth and quality</span></span>
-          <span class="ss-mode__count">10 tasks</span>
-          <span class="ss-mode__radio" aria-hidden="true"></span>
+          <span class="icon-tile icon-tile--sm snd-mode__icon" data-icon="wave"></span>
+          <span class="snd-mode__body"><span class="snd-mode__name">Sampling desk</span><span class="snd-mode__desc">Sample rate, bit depth and quality</span></span>
+          <span class="snd-mode__count" data-count="sampling"></span>
+          <span class="snd-mode__radio" aria-hidden="true"></span>
         </label>
-        <label class="ss-mode">
+        <label class="snd-mode">
           <input type="radio" name="mode" value="files">
-          <span class="ss-mode__icon" data-icon="file"></span>
-          <span class="ss-mode__body"><span class="ss-mode__name">File-size desk</span><span class="ss-mode__desc">Bits, bytes, KB and MB</span></span>
-          <span class="ss-mode__count">10 tasks</span>
-          <span class="ss-mode__radio" aria-hidden="true"></span>
+          <span class="icon-tile icon-tile--sm snd-mode__icon" data-icon="file"></span>
+          <span class="snd-mode__body"><span class="snd-mode__name">File-size desk</span><span class="snd-mode__desc">Bits, bytes, KB and MB</span></span>
+          <span class="snd-mode__count" data-count="files"></span>
+          <span class="snd-mode__radio" aria-hidden="true"></span>
         </label>
-        <label class="ss-mode">
+        <label class="snd-mode">
           <input type="radio" name="mode" value="chars">
-          <span class="ss-mode__icon" data-icon="text"></span>
-          <span class="ss-mode__body"><span class="ss-mode__name">Character desk</span><span class="ss-mode__desc">ASCII, Unicode and binary codes</span></span>
-          <span class="ss-mode__count">10 tasks</span>
-          <span class="ss-mode__radio" aria-hidden="true"></span>
+          <span class="icon-tile icon-tile--sm snd-mode__icon" data-icon="text"></span>
+          <span class="snd-mode__body"><span class="snd-mode__name">Character desk</span><span class="snd-mode__desc">ASCII, Unicode and binary codes</span></span>
+          <span class="snd-mode__count" data-count="chars"></span>
+          <span class="snd-mode__radio" aria-hidden="true"></span>
         </label>
       </fieldset>
 
-      <ul class="ss-rules">
-        <li><span class="ss-rules__icon" data-icon="check"></span><span><b>30 points</b> for every correct answer, with a short explanation after each one.</span></li>
-        <li><span class="ss-rules__icon" data-icon="flame"></span><span><b>Streak bonus:</b> up to 40 extra points per answer when you get several right in a row.</span></li>
-        <li><span class="ss-rules__icon" data-icon="star"></span><span id="goal-text">Score <b>500</b> in one session to earn the <b>Sound engineer</b> badge.</span></li>
+      <ul class="snd-rules">
+        <li><span class="snd-rules__icon" data-icon="check"></span><span id="rule-points"><b>30 points</b> for every correct answer, with a short explanation after each one.</span></li>
+        <li><span class="snd-rules__icon" data-icon="flame"></span><span id="rule-streak"><b>Streak bonus:</b> up to 40 extra points an answer when you get several right in a row.</span></li>
+        <li><span class="snd-rules__icon" data-icon="award"></span><span id="rule-goal">Score <b>500</b> in one session to earn the <b>Sound engineer</b> badge.</span></li>
       </ul>
 
-      <div class="ss-setup__foot">
-        <button class="btn btn--primary btn--lg" id="start">Start session</button>
-        <span class="ss-setup__hint">or press <span class="kbd">Enter</span></span>
+      <div class="snd-setup__foot">
+        <button class="btn btn--primary btn--lg" id="start" type="button">Start session</button>
+        <span class="snd-hint kbd-hint">or press <span class="kbd">Enter</span></span>
       </div>
     </section>
 
     <section class="hidden" id="play" aria-label="Sound Studio session">
-      <div class="hud ss-hud">
+      <div class="hud snd-hud">
         <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
         <div class="hud__stat">Task <b id="tasknum">1/15</b></div>
-        <div class="hud__stat">Streak <b id="streak">0</b><span class="ss-bonus hidden" id="bonus"></span></div>
+        <div class="hud__stat">Streak <b id="streak">0</b></div>
+        <span class="spacer"></span>
+        <button class="btn btn--ghost btn--sm" id="quit" type="button">End session</button>
       </div>
-      <ol class="ss-steps" id="steps" aria-label="Desks"></ol>
-      <div class="progress ss-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div id="bar" style="width:0"></div></div>
+      <ol class="snd-steps" id="steps" aria-label="Desks in this session"></ol>
+      <div class="progress progress--sm snd-progress" id="progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar" style="width:0"></div></div>
 
-      <article class="card ss-task" id="task" aria-labelledby="task-prompt">
-        <div class="ss-task__meta">
-          <span class="spec-tag" id="task-tag">1.2</span>
-          <span class="ss-task__topic" id="task-topic"></span>
+      <article class="card snd-task" id="task" aria-labelledby="task-prompt" data-topic="p1">
+        <div class="snd-task__meta">
+          <span class="snd-task__desk" id="task-desk"></span>
+          <span class="snd-task__topic" id="task-topic"></span>
+          <span class="spec-tag" title="OCR J277 1.2 Memory and storage">1.2</span>
         </div>
-        <h2 class="question ss-task__prompt" id="task-prompt" tabindex="-1"></h2>
-        <div id="task-visual"></div>
-        <div id="task-answer"></div>
-        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
-        <div class="ss-next hidden" id="next-row">
-          <button class="btn btn--primary" id="next" aria-keyshortcuts="Enter">Next task</button>
-          <span class="ss-next__hint">or press <span class="kbd">Enter</span></span>
+        <h2 class="question snd-task__prompt" id="task-prompt" tabindex="-1"></h2>
+        <div class="snd-task__visual" id="task-visual"></div>
+        <div class="snd-task__answer" id="task-answer"></div>
+        <div class="feedback snd-feedback" id="feedback" role="status" aria-live="polite"></div>
+        <div class="snd-next hidden" id="next-row">
+          <button class="btn btn--primary" id="next" type="button" aria-keyshortcuts="Enter">Next task</button>
+          <span class="snd-hint kbd-hint">or press <span class="kbd">Enter</span></span>
         </div>
       </article>
 
-      <article class="card ss-break hidden" id="break" aria-labelledby="break-title" tabindex="-1">
-        <div class="ss-break__done"><span class="ss-break__tick" data-icon="check"></span><h2 class="t-title-3" id="break-title"></h2></div>
-        <p class="ss-break__sub" id="break-sub"></p>
-        <div class="ss-break__next">
-          <span class="ss-break__icon" id="break-icon"></span>
+      <article class="card snd-break hidden" id="break" aria-labelledby="break-title" data-topic="p1">
+        <div class="snd-break__done"><span class="icon-tile icon-tile--sm icon-tile--success" data-icon="check"></span><h2 class="t-title-3" id="break-title" tabindex="-1"></h2></div>
+        <p class="snd-break__sub" id="break-sub"></p>
+        <div class="snd-break__next">
+          <span class="icon-tile" id="break-icon" aria-hidden="true"></span>
           <div>
-            <div class="ss-break__eyebrow" id="break-eyebrow"></div>
-            <div class="ss-break__name" id="break-name"></div>
-            <p class="ss-break__blurb" id="break-blurb"></p>
+            <div class="snd-break__eyebrow">Up next</div>
+            <div class="snd-break__name" id="break-name"></div>
+            <p class="snd-break__blurb" id="break-blurb"></p>
           </div>
         </div>
-        <button class="btn btn--primary" id="break-go"></button>
+        <button class="btn btn--primary" id="break-go" type="button"></button>
       </article>
-
-      <div class="ss-quit"><button class="btn btn--ghost btn--sm" id="quit">End session early</button></div>
     </section>
 
-    <section class="card ss-results hidden" id="results" aria-labelledby="res-title">
-      <div class="ss-results__head">
+    <section class="card snd-results hidden" id="results" aria-labelledby="res-title" data-topic="p1">
+      <div class="snd-results__head">
         <h2 class="t-title-2" id="res-title" tabindex="-1"></h2>
-        <p class="ss-results__sub" id="res-sub"></p>
+        <p class="snd-results__sub" id="res-sub"></p>
       </div>
-      <div class="grid grid--3 ss-results__stats" id="res-stats"></div>
-      <div class="ss-goal" id="res-goal"></div>
+      <div class="stat-strip stat-strip--3 snd-results__stats" id="res-stats"></div>
+      <ul class="snd-goals" id="res-goals"></ul>
 
       <div class="pane-head"><h3 class="pane-head__title">By desk</h3></div>
-      <div class="table-wrap"><table class="table ss-table" id="res-table"></table></div>
+      <div class="table-wrap"><table class="table snd-table" id="res-table"></table></div>
 
       <div class="pane-head"><h3 class="pane-head__title" id="review-title">To review</h3></div>
       <div class="item-stack" id="res-review"></div>
 
-      <div class="ss-results__actions">
-        <button class="btn btn--primary" id="again">Play again</button>
-        <button class="btn btn--secondary" id="change">Choose another session</button>
+      <div class="snd-results__actions">
+        <button class="btn btn--primary" id="again" type="button">Play again</button>
+        <button class="btn btn--secondary" id="change" type="button">Choose another session</button>
         <a class="btn btn--ghost" href="/">All games</a>
       </div>
     </section>
+
+    <details class="disclosure mt-3 snd-guide">
+      <summary>Quick reference</summary>
+      <div class="disclosure__body">
+        <h3 class="snd-guide__title">Sound</h3>
+        <dl class="snd-guide__terms">
+          <div><dt>Sample</dt><dd>A measurement of the sound wave's amplitude at one point in time.</dd></div>
+          <div><dt>Sample rate</dt><dd>The number of samples taken each second, in hertz (Hz). Higher: closer to the original sound, bigger file.</dd></div>
+          <div><dt>Bit depth</dt><dd>The number of bits used to store each sample. <i>n</i> bits give 2<sup><i>n</i></sup> possible values. Higher: more accurate amplitude, bigger file.</dd></div>
+          <div><dt>Duration</dt><dd>How long the sound lasts, in seconds. Longer: bigger file.</dd></div>
+        </dl>
+        <div class="snd-formula">
+          <div class="snd-formula__main">file size (bits) = sample rate (Hz) × bit depth × duration (s)</div>
+          <div class="snd-formula__steps"><span>bits ÷ 8 = bytes</span><span>bytes ÷ 1,000 = KB</span><span>KB ÷ 1,000 = MB</span></div>
+          <p class="snd-formula__note">This game uses 1,000 for each step, as the J277 specification does. The exam also accepts 1,024.</p>
+        </div>
+        <h3 class="snd-guide__title">Characters</h3>
+        <dl class="snd-guide__terms">
+          <div><dt>Character set</dt><dd>A defined list of characters a computer can represent, each with its own unique binary code.</dd></div>
+          <div><dt>ASCII</dt><dd>7 bits per character: 128 characters. Extended ASCII uses 8 bits: 256 characters.</dd></div>
+          <div><dt>Unicode</dt><dd>16 bits or more per character, so it can represent far more characters, including other alphabets and emoji. Files are bigger.</dd></div>
+          <div><dt>Codes in order</dt><dd>'A' is 65, 'B' is 66 and so on. 'a' is 97 (32 more than 'A'), and the digit '0' is 48.</dd></div>
+        </dl>
+      </div>
+    </details>
 <%- include('../partials/bottom', { scripts: ['sound'] }) %>

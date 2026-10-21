@@ -463,7 +463,7 @@ function renderHud() {
 function renderQueue() {
   const labels = { good: "great fit", ok: "it'll do", bad: "poor fit", timeout: "walked out" };
   const glyphs = { good: "check", ok: "minus", bad: "cross", timeout: "exit" };
-  $("queue").innerHTML = Array.from({ length: PER_DAY }, (_, i) => {
+  $("queue").innerHTML = Array.from({ length: s ? s.customers.length : PER_DAY }, (_, i) => {
     const entry = s?.log[i];
     const isCur = s && i === s.i && phase !== "summary" && !entry;
     const state = entry ? entry.verdict : isCur ? "current" : "waiting";
@@ -491,6 +491,7 @@ function renderCustomer(c, { demo = false } = {}) {
   $("shelf-prompt").textContent = c.prompt;
   $("options").innerHTML = c.options.map(optionHtml).join("");
   $("options").classList.toggle("ss-options--three", c.options.length === 3);
+  $("options").classList.remove("is-done");
   hideFeedback($("feedback"));
   $("next-row").classList.add("hidden");
   setPatience(1);
@@ -528,6 +529,7 @@ function startDay() {
   $("stage").classList.remove("hidden");
   $("overlay").classList.add("hidden");
   $("intro").classList.add("hidden");
+  $("stage").classList.remove("is-intro");
   $("scene").inert = false;
   $("scene").removeAttribute("aria-hidden");
   $("pause").disabled = false;
@@ -606,13 +608,15 @@ function resolve(index) {
   s.streakBonus += entry.bonus;
   s.log.push(entry);
 
+  $("options").classList.add("is-done");
   buttons.forEach((b, i) => {
     const o = c.options[i];
     b.disabled = true;
     const sr = b.querySelector(".ss-option__sr");
-    if (o.verdict === "good") { b.classList.add("is-best"); sr.textContent = " – best choice"; }
-    if (i === index && o.verdict === "ok") { b.classList.add("is-ok"); sr.textContent = " – your choice: it'll do"; }
-    if (i === index && o.verdict === "bad") { b.classList.add("is-wrong"); sr.textContent = " – your choice: poor fit"; }
+    const mark = b.querySelector(".ss-option__mark");
+    if (o.verdict === "good") { b.classList.add("is-best"); sr.textContent = i === index ? " – your choice: best choice" : " – best choice"; mark.innerHTML = glyph("check", 18); }
+    if (i === index && o.verdict === "ok") { b.classList.add("is-ok"); sr.textContent = " – your choice: it'll do"; mark.innerHTML = glyph("minus", 18); }
+    if (i === index && o.verdict === "bad") { b.classList.add("is-wrong"); sr.textContent = " – your choice: poor fit"; mark.innerHTML = glyph("cross", 18); }
     if (i === index) b.classList.add("is-picked");
   });
   showVerdict(entry);
@@ -762,8 +766,8 @@ function renderSummary({ record, closedEarly, good, hadBadge }) {
   $("good-list").innerHTML = goods.map(reviewItem).join("");
 
   const nowBadge = Boolean(Profile.get().badges["storage-tycoon"]);
-  $("badge-note").innerHTML = nowBadge && !hadBadge ? `${icon("star", 14)} Badge unlocked: <b>Storage tycoon</b> for taking ${money(TYCOON)} in a day.`
-    : nowBadge ? "" : `${icon("star", 14)} Take ${money(TYCOON)} in a single day to earn the <b>Storage tycoon</b> badge.`;
+  $("badge-note").innerHTML = nowBadge && !hadBadge ? `${icon("star", 14)}<span>Badge unlocked: <b>Storage tycoon</b>, for taking ${money(TYCOON)} in one day.</span>`
+    : nowBadge ? "" : `${icon("star", 14)}<span>Take ${money(TYCOON)} in one day to earn the <b>Storage tycoon</b> badge.</span>`;
   $("badge-note").classList.toggle("hidden", !$("badge-note").innerHTML);
 
   $("stage").classList.add("hidden");
@@ -777,6 +781,7 @@ function renderSummary({ record, closedEarly, good, hadBadge }) {
 // ---------------------------------------------------------------------------
 function intro() {
   phase = "intro";
+  $("stage").classList.add("is-intro");
   renderHud();
   renderQueue();
   renderDemo();
@@ -803,11 +808,16 @@ $("resume").onclick = togglePause;
 
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input, textarea, select, [contenteditable]")) return;
-  if (e.key === "p" || e.key === "P") {
+  if (e.key === "p" || e.key === "P" || (e.key === "Escape" && (phase === "ask" || paused))) {
     if (phase === "ask") { e.preventDefault(); togglePause(); }
     return;
   }
   if (paused) return;
+  if (phase === "intro" && e.key === "Enter" && !e.target.closest("button, a, summary")) {
+    e.preventDefault();
+    startDay();
+    return;
+  }
   const n = Number(e.key);
   if (phase === "ask" && Number.isInteger(n) && n >= 1 && n <= cur().options.length) {
     e.preventDefault();

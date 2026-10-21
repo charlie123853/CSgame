@@ -8,7 +8,7 @@
         <div class="hud__stat"><span class="kc-hud__label">Handled</span><b id="handled">0</b></div>
         <div class="hud__stat"><span class="kc-hud__label">Streak</span><span class="kc-hud__value"><b id="streak">0</b><span class="kc-mult" id="mult">×1</span></span></div>
         <span class="spacer"></span>
-        <button type="button" class="btn btn--secondary btn--sm kc-pause" id="pause" disabled aria-keyshortcuts="P">Pause</button>
+        <button type="button" class="btn btn--secondary btn--sm kc-pause" id="pause" disabled aria-keyshortcuts="P Escape">Pause</button>
       </div>
 
       <div class="stage kc-stage" id="stage">
@@ -55,7 +55,7 @@
               <li><span class="kc-rules__icon" data-icon="pulse"></span><span>A wrong route or a timeout costs system health. Streaks multiply your score.</span></li>
               <li><span class="kc-rules__icon" data-icon="stack"></span><span>Requests arrive faster every level. If all six slots are full when another arrives, the system crashes.</span></li>
             </ul>
-            <button type="button" class="btn btn--primary btn--lg" id="start">Start game</button>
+            <button type="button" class="btn btn--primary btn--lg" id="start" aria-keyshortcuts="Enter">Start game</button>
             <p class="kc-overlay__note">Handle 40 requests in one game to earn the Sysadmin badge.</p>
           </div>
           <div class="kc-overlay__box hidden" id="paused">
