@@ -1,14 +1,14 @@
 <%- include('../partials/top', { title, styles: ['kernel'] }) %>
 <%- include('../partials/page-head', { emoji: '🖥️', eyebrow: 'Spec 1.5 · Systems software', heading: 'Kernel Control', sub: 'Requests flood in. Send each one to the right part of the operating system before the queue overflows.', best: true }) %>
 
-    <div id="game">
+    <div id="game" class="kc-game">
       <div class="hud kc-hud" id="hud">
-        <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
-        <div class="hud__stat">Level <b id="level">1</b></div>
-        <div class="hud__stat">Handled <b id="handled">0</b></div>
-        <div class="hud__stat" id="streak-stat">Streak <b id="streak">0</b><span class="kc-mult" id="mult">×1</span></div>
+        <div class="hud__stat hud__stat--accent"><span class="kc-hud__label">Score</span><b id="score">0</b></div>
+        <div class="hud__stat"><span class="kc-hud__label">Level</span><b id="level">1</b></div>
+        <div class="hud__stat"><span class="kc-hud__label">Handled</span><b id="handled">0</b></div>
+        <div class="hud__stat"><span class="kc-hud__label">Streak</span><span class="kc-hud__value"><b id="streak">0</b><span class="kc-mult" id="mult">×1</span></span></div>
         <span class="spacer"></span>
-        <button class="btn btn--ghost btn--sm" id="pause" disabled aria-keyshortcuts="P">Pause</button>
+        <button type="button" class="btn btn--secondary btn--sm kc-pause" id="pause" disabled aria-keyshortcuts="P">Pause</button>
       </div>
 
       <div class="stage kc-stage" id="stage">
@@ -28,20 +28,22 @@
             </div>
             <div class="kc-listwrap" id="listwrap">
               <ol class="kc-list" id="queue" tabindex="-1" aria-label="Requests waiting, front of the queue first"></ol>
-            </div>
-            <div class="kc-log">
-              <p class="kc-log__hint" id="hint">Route the request at the front of the queue. Press <span class="kbd">1</span>–<span class="kbd">8</span> or choose a component.</p>
-              <div class="feedback" id="feedback"></div>
+              <div class="kc-banner" id="banner" aria-hidden="true"></div>
             </div>
           </section>
 
           <section class="kc-routes" aria-labelledby="routes-title">
             <h2 class="sr-only" id="routes-title">Components</h2>
             <h3 class="kc-label">Operating system</h3>
-            <div class="kc-buttons" id="os-buttons"></div>
+            <div class="kc-buttons kc-buttons--os" id="os-buttons"></div>
             <h3 class="kc-label">Utility software</h3>
-            <div class="kc-buttons" id="util-buttons"></div>
+            <div class="kc-buttons kc-buttons--util" id="util-buttons"></div>
           </section>
+
+          <div class="kc-log">
+            <p class="kc-log__hint" id="hint">The highlighted request is at the front of the queue. <span class="kc-keys">Press <span class="kbd">1</span>–<span class="kbd">8</span> or choose</span><span class="kc-touch">Choose</span> the component that deals with it.</p>
+            <div class="feedback kc-feedback" id="feedback"></div>
+          </div>
         </div>
 
         <div class="stage__overlay kc-overlay" id="overlay">
@@ -49,17 +51,17 @@
             <div class="stage__title">Kernel Control</div>
             <p class="kc-overlay__lead">You are the operating system. Every request needs one OS function or one utility program.</p>
             <ul class="kc-rules">
-              <li><span class="kc-rules__icon" data-icon="route"></span><span>Route the request at the front of the queue: press <span class="kbd">1</span>–<span class="kbd">8</span> or choose a component.</span></li>
-              <li><span class="kc-rules__icon" data-icon="heart"></span><span>Wrong routes and timeouts cost system health. Streaks multiply your score.</span></li>
-              <li><span class="kc-rules__icon" data-icon="stack"></span><span>Requests arrive faster each level. If all six queue slots are full when another arrives, the system crashes.</span></li>
+              <li><span class="kc-rules__icon" data-icon="route"></span><span>Route the highlighted request at the front of the queue before its timer runs out. <span class="kc-keys">Press <span class="kbd">1</span>–<span class="kbd">8</span> or choose a component.</span></span></li>
+              <li><span class="kc-rules__icon" data-icon="pulse"></span><span>A wrong route or a timeout costs system health. Streaks multiply your score.</span></li>
+              <li><span class="kc-rules__icon" data-icon="stack"></span><span>Requests arrive faster every level. If all six slots are full when another arrives, the system crashes.</span></li>
             </ul>
-            <button class="btn btn--primary btn--lg" id="start">Start</button>
+            <button type="button" class="btn btn--primary btn--lg" id="start">Start game</button>
             <p class="kc-overlay__note">Handle 40 requests in one game to earn the Sysadmin badge.</p>
           </div>
           <div class="kc-overlay__box hidden" id="paused">
             <div class="stage__title">Paused</div>
-            <p class="kc-overlay__lead">The queue is frozen. Press <span class="kbd">P</span> or choose Resume to carry on.</p>
-            <button class="btn btn--primary btn--lg" id="resume">Resume</button>
+            <p class="kc-overlay__lead">The queue is frozen. <span class="kc-keys">Press <span class="kbd">P</span> or choose Resume to carry on.</span><span class="kc-touch">Choose Resume to carry on.</span></p>
+            <button type="button" class="btn btn--primary btn--lg" id="resume">Resume</button>
           </div>
         </div>
       </div>
@@ -82,9 +84,19 @@
       <div class="table-wrap"><table class="table kc-table" id="res-table"></table></div>
 
       <div class="hstack mt-3">
-        <button class="btn btn--primary" id="again">Play again</button>
+        <button type="button" class="btn btn--primary" id="again">Play again</button>
         <a class="btn btn--secondary" href="/">All games</a>
       </div>
+    </section>
+
+    <section class="card kc-guide-card" aria-labelledby="guide-title">
+      <div class="card__head">
+        <div>
+          <h2 class="card__title" id="guide-title">Component guide</h2>
+          <p class="card__sub">The five operating system functions and three utilities in spec 1.5, and the jobs each one does.</p>
+        </div>
+      </div>
+      <dl class="kc-guide" id="guide"></dl>
     </section>
 
     <div class="sr-only" role="status" aria-live="polite" id="announce"></div>

@@ -14,11 +14,12 @@ const KC_ICONS = {
   defrag: '<path d="M22 12H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/><path d="M6 16h.01M10 16h.01"/>',
   compression: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><path d="m14 10 7-7M3 21l7-7"/>',
   route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
-  heart: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   stack: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
 };
 function kIcon(name, size = 18) {
   if (!KC_ICONS[name]) return icon(name, size);
@@ -26,31 +27,32 @@ function kIcon(name, size = 18) {
 }
 
 // The five OS functions and three utilities named in J277 1.5, in shortcut-key order.
+// `label` and `sub` split long names over two lines on the buttons.
 const COMPONENTS = [
-  { id: "ui", group: "os", name: "User interface",
+  { id: "ui", group: "os", name: "User interface", label: "User interface",
     role: "lets people interact with the computer",
-    note: "The user interface lets people interact with the computer. A GUI (windows, icons, menus, pointer) is easy to learn; a command-line interface takes typed commands and suits experts; menu-driven and voice interfaces suit simple devices." },
-  { id: "memory", group: "os", name: "Memory management & multitasking",
+    note: "Lets people interact with the computer. A GUI (windows, icons, menus, pointer) is easy to learn; a command-line interface takes typed commands and suits experts; menu-driven and voice interfaces suit simple devices." },
+  { id: "memory", group: "os", name: "Memory management and multitasking", label: "Memory management", sub: "and multitasking",
     role: "shares RAM and processor time between programs",
-    note: "Memory management loads programs into RAM, gives each its own area so they can't overwrite each other, frees RAM when they close, and uses virtual memory when RAM is full. Multitasking shares processor time so several programs appear to run at once." },
-  { id: "peripheral", group: "os", name: "Peripheral management & drivers",
+    note: "Loads programs into RAM, gives each one its own area so they can't overwrite each other, frees RAM when they close and uses virtual memory when RAM is full. Multitasking shares processor time so several programs appear to run at once." },
+  { id: "peripheral", group: "os", name: "Peripheral management and drivers", label: "Peripheral management", sub: "and drivers",
     role: "controls input and output devices using drivers",
-    note: "Peripheral management controls input and output devices. A device driver translates the operating system's general instructions into commands one particular device understands, so a new device needs the right driver." },
-  { id: "users", group: "os", name: "User management",
+    note: "Controls input and output devices. A device driver translates the operating system's general instructions into commands that one particular device understands, so a new device needs the right driver." },
+  { id: "users", group: "os", name: "User management", label: "User management",
     role: "controls accounts, logins and access rights",
-    note: "User management controls user accounts: checking usernames and passwords, creating and deleting accounts, setting access rights for different users, and locking accounts after repeated failed logins." },
-  { id: "files", group: "os", name: "File management",
+    note: "Controls user accounts: checks usernames and passwords, creates and deletes accounts, sets access rights for different users and locks accounts after repeated failed logins." },
+  { id: "files", group: "os", name: "File management", label: "File management",
     role: "names, saves and organises files and folders",
-    note: "File management lets users name, save, open, copy, move, rename and delete files, organises them into folders (directories), and uses file extensions to decide which program opens each file." },
-  { id: "encryption", group: "util", name: "Encryption software",
+    note: "Lets users name, save, open, copy, move, rename and delete files, organises them into folders (directories) and uses file extensions to decide which program opens each file." },
+  { id: "encryption", group: "util", name: "Encryption software", label: "Encryption", sub: "software",
     role: "scrambles data so only someone with the key can read it",
-    note: "Encryption software scrambles data into ciphertext using a key. It doesn't stop data being stolen or intercepted, but without the key nobody can understand it." },
-  { id: "defrag", group: "util", name: "Defragmentation",
+    note: "Scrambles data into ciphertext using a key. It doesn't stop data being stolen or intercepted, but without the key nobody can understand it." },
+  { id: "defrag", group: "util", name: "Defragmentation", label: "Defrag\u00admentation",
     role: "puts the parts of each file back together on a hard disk",
-    note: "Defragmentation rearranges a magnetic hard disk so each file's parts are stored next to each other and free space is grouped together. The read/write head moves less, so files load faster. SSDs don't need it." },
-  { id: "compression", group: "util", name: "Data compression",
+    note: "Rearranges a magnetic hard disk so each file's parts are stored next to each other and free space is grouped together. The read/write head moves less, so files load faster. SSDs don't need it." },
+  { id: "compression", group: "util", name: "Data compression", label: "Data compression",
     role: "makes files smaller",
-    note: "Compression software makes files smaller, so they take up less storage space and transfer faster. Lossless compression can restore the original exactly; lossy compression removes some detail permanently for much smaller files." },
+    note: "Makes files smaller, so they take up less storage space and transfer faster. Lossless compression restores the original exactly; lossy compression permanently removes some detail for much smaller files." },
 ];
 const COMP = Object.fromEntries(COMPONENTS.map(c => [c.id, c]));
 
@@ -147,7 +149,7 @@ const EMPTY = Array.from({ length: CAPACITY }, () => {
   li.setAttribute("aria-hidden", "true");
   return li;
 });
-let s = null, last = 0, rafId = 0;
+let s = null, last = 0, rafId = 0, bannerTimer = 0;
 const flashTimers = new Map();
 
 // --- Set up the page -------------------------------------------------------------
@@ -157,7 +159,9 @@ $("slots").innerHTML = "<i></i>".repeat(CAPACITY);
 
 function buttonHtml(c, i) {
   return `<button type="button" class="kc-btn kc-btn--${c.group}" data-id="${c.id}" aria-keyshortcuts="${i + 1}">
-    <span class="kc-btn__icon">${kIcon(c.id, 18)}</span><span class="kc-btn__name">${c.name}</span><span class="kbd">${i + 1}</span></button>`;
+    <span class="kc-btn__icon">${kIcon(c.id, 18)}</span>
+    <span class="kc-btn__name">${c.label}${c.sub ? ` <span class="kc-btn__sub">${c.sub}</span>` : ""}</span>
+    <span class="kbd" aria-hidden="true">${i + 1}</span></button>`;
 }
 $("os-buttons").innerHTML = COMPONENTS.map((c, i) => c.group === "os" ? buttonHtml(c, i) : "").join("");
 $("util-buttons").innerHTML = COMPONENTS.map((c, i) => c.group === "util" ? buttonHtml(c, i) : "").join("");
@@ -167,8 +171,9 @@ document.querySelector(".kc-routes").addEventListener("click", e => {
   if (b) route(b.dataset.id);
 });
 
-$("guide").innerHTML = COMPONENTS.map(c => `<div class="kc-guide__row">
-  <dt><span class="kc-guide__icon">${kIcon(c.id, 16)}</span>${c.name}<span class="kc-guide__group">${c.group === "os" ? "OS function" : "Utility"}</span></dt>
+$("guide").innerHTML = COMPONENTS.map((c, i) => `<div class="kc-guide__row">
+  <dt><span class="kc-guide__icon kc-guide__icon--${c.group}">${kIcon(c.id, 16)}</span><span class="kc-guide__name">${c.name}</span>
+    <span class="badge${c.group === "os" ? " badge--accent" : ""}">${c.group === "os" ? "OS function" : "Utility"}</span></dt>
   <dd>${c.note}</dd></div>`).join("");
 
 $("start").onclick = startGame;
@@ -184,6 +189,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && s?.running && !s.paused) togglePause(); });
 setOverlay("intro");
+setPauseLabel();
 renderQueue();
 
 // --- A game ------------------------------------------------------------------------
@@ -196,17 +202,18 @@ function startGame() {
   Arcade.combo = 0;
   Arcade._showCombo();
   hideFeedback($("feedback"));
+  hideBanner();
   $("hint").classList.remove("hidden");
   $("results").classList.add("hidden");
   $("game").classList.remove("hidden");
   $("pause").disabled = false;
-  $("pause").textContent = "Pause";
+  setPauseLabel();
   setOverlay(null);
   spawn();
   spawn();
   updateHud();
-  // On a phone the page heading fills the screen: bring the game into view.
-  if (innerWidth <= 900) $("hud").scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "auto" : "smooth" });
+  // On a phone the page heading fills the screen: bring the whole game into view.
+  if (innerWidth <= 900) $("game").scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "auto" : "smooth" });
   $("queue").focus({ preventScroll: true });
   last = performance.now();
   cancelAnimationFrame(rafId);
@@ -319,16 +326,16 @@ function route(id) {
     }
     flash(btn, "is-right");
     Arcade.hit(3, btn);
-    showLog(true, `${kIcon("check", 16)}<b>+${points}</b> ${escapeHtml(q.req.why)}${extra}`);
+    showLog(true, `${kIcon("check", 16)}<span><b>${right.name} +${points}.</b> ${escapeHtml(q.req.why)}${extra}</span>`);
     spoken = `Correct, ${right.name}. ${q.req.why}`;
     if (s.handled === BADGE_TARGET) Arcade.unlock("sysadmin");
   } else {
     s.streak = 0;
     s.health = Math.max(0, s.health - DAMAGE);
     flash(btn, "is-wrong");
-    flash(buttonFor(right.id), "is-answer", 1200);
+    flash(buttonFor(right.id), "is-answer", 1400);
     Arcade.miss(btn);
-    showLog(false, `${kIcon("x", 16)}This needed <b>${right.name}</b>, not ${chosen.name}. ${escapeHtml(q.req.why)}`);
+    showLog(false, `${kIcon("x", 16)}<span><b>Needed ${right.name}</b>, not ${chosen.name}. ${escapeHtml(q.req.why)}</span>`);
     spoken = `Wrong. This needed ${right.name}, not ${chosen.name}. ${q.req.why}`;
   }
   afterRequest(spoken);
@@ -342,9 +349,9 @@ function timeout(q) {
   s.log.push({ req: q.req, chosen: null, ok: false });
   s.streak = 0;
   s.health = Math.max(0, s.health - DAMAGE);
-  flash(buttonFor(right.id), "is-answer", 1200);
+  flash(buttonFor(right.id), "is-answer", 1400);
   Arcade.miss($("listwrap"));
-  showLog(false, `${kIcon("clock", 16)}Timed out. This needed <b>${right.name}</b>. ${escapeHtml(q.req.why)}`);
+  showLog(false, `${kIcon("clock", 16)}<span><b>Timed out: needed ${right.name}.</b> ${escapeHtml(q.req.why)}</span>`);
   afterRequest(`Timed out. This needed ${right.name}. ${q.req.why}`);
 }
 
@@ -353,7 +360,7 @@ function afterRequest(spoken) {
   if (level > s.level) {
     s.level = level;
     s.spawnTimer = Math.min(s.spawnTimer, interval(level));
-    toast(`<b>Level ${level}</b>: requests arrive faster.`, { ms: 2200 });
+    showBanner(`Level ${level}`, `Requests now arrive every ${interval(level).toFixed(1)} seconds`);
     pop($("level").parentElement);
     spoken += ` Level ${level}.`;
   }
@@ -368,6 +375,7 @@ function crash(reason) {
   s.running = false;
   cancelAnimationFrame(rafId);
   $("pause").disabled = true;
+  hideBanner();
   renderQueue();
   updateHud();
   const { record } = Arcade.finish("kernel", s.score, { xp: 10 + s.level * 5 });
@@ -380,7 +388,7 @@ function crash(reason) {
 function togglePause() {
   if (!s?.running) return;
   s.paused = !s.paused;
-  $("pause").textContent = s.paused ? "Resume" : "Pause";
+  setPauseLabel();
   cancelAnimationFrame(rafId);
   if (s.paused) {
     setOverlay("paused");
@@ -393,6 +401,12 @@ function togglePause() {
   }
 }
 
+function setPauseLabel() {
+  const paused = Boolean(s?.paused);
+  $("pause").innerHTML = `${kIcon(paused ? "play" : "pause", 14)}<span class="kc-pause__text">${paused ? "Resume" : "Pause"}</span>`;
+  $("pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
+}
+
 // --- Drawing ---------------------------------------------------------------------
 function setOverlay(which) {
   $("overlay").classList.toggle("hidden", !which);
@@ -402,6 +416,8 @@ function setOverlay(which) {
   document.querySelector(".kc").inert = Boolean(which);
 }
 
+// The list runs front-first in the DOM (and for screen readers); CSS stacks it from the bottom,
+// so new requests drop in at the top and the front of the queue sits by the controls.
 function renderQueue() {
   const queue = s ? s.queue : [];
   const want = [...queue.map((q, i) => {
@@ -414,9 +430,11 @@ function renderQueue() {
   const n = queue.length;
   [...$("slots").children].forEach((dot, i) => dot.classList.toggle("on", i < n));
   $("qcount").textContent = n >= CAPACITY ? "Full" : `${n}/${CAPACITY}`;
-  $("queue-meter").classList.toggle("is-warn", n >= CAPACITY - 2 && n < CAPACITY);
-  $("queue-meter").classList.toggle("is-full", n >= CAPACITY);
-  $("stage").classList.toggle("is-full", n >= CAPACITY);
+  const warn = n >= CAPACITY - 1 && n < CAPACITY, full = n >= CAPACITY;
+  $("queue-meter").classList.toggle("is-warn", warn);
+  $("queue-meter").classList.toggle("is-full", full);
+  $("listwrap").classList.toggle("is-warn", warn);
+  $("listwrap").classList.toggle("is-full", full);
 }
 
 function updateHud() {
@@ -435,6 +453,20 @@ function updateHud() {
 function showLog(ok, html) {
   $("hint").classList.add("hidden");
   showFeedback($("feedback"), ok, html);
+}
+
+function showBanner(title, sub) {
+  clearTimeout(bannerTimer);
+  $("banner").innerHTML = `<b>${title}</b><span>${sub}</span>`;
+  $("banner").classList.remove("is-show");
+  void $("banner").offsetWidth;
+  $("banner").classList.add("is-show");
+  Sfx.play("combo");
+  bannerTimer = setTimeout(hideBanner, 1900);
+}
+function hideBanner() {
+  clearTimeout(bannerTimer);
+  $("banner").classList.remove("is-show");
 }
 
 // The routed request slides out of the queue while the next one moves up.
@@ -475,45 +507,46 @@ function announce(text) {
 function renderResults(reason, record) {
   const total = s.log.length;
   const accuracy = total ? Math.round(s.handled / total * 100) : 0;
-  $("res-reason").innerHTML = `${kIcon("alert", 12)} ${reason === "overflow" ? "Queue overflow" : "System crash"}`;
+  $("res-reason").innerHTML = `${kIcon("alert", 12)} ${reason === "overflow" ? "Queue overflow" : "System health ran out"}`;
   $("res-title").textContent = `You handled ${s.handled} request${s.handled === 1 ? "" : "s"}`;
   $("res-sub").textContent = `${reason === "overflow"
     ? "A request arrived with all six queue slots full."
-    : "System health ran out after wrong routes and timeouts."} You reached level ${s.level}.`;
+    : "Wrong routes and timeouts used up the system's health."} You reached level ${s.level}.`;
 
   const stat = (iconName, label, value, meta, tone = "") =>
     `<div class="stat${tone}"><div class="stat__label">${kIcon(iconName, 14)} ${label}</div><div class="stat__meta">${meta}</div><div class="stat__value">${value}</div></div>`;
   $("res-stats").innerHTML = [
     stat("trophy", "Score", fmtNum(s.score), record ? "New personal best" : `Best ${fmtNum(getBest("kernel"))}`),
     stat("check", "Handled", s.handled, "routed correctly", " stat--success"),
-    stat("target", "Accuracy", `${accuracy}%`, `${s.handled} of ${total} requests`),
+    stat("target", "Accuracy", `${accuracy}%`, `${s.handled} of ${total} routed`),
     stat("flame", "Best streak", s.bestStreak, "in a row", " stat--warning"),
   ].join("");
 
   const earned = Boolean(Profile.get().badges.sysadmin);
   $("res-badge").innerHTML = earned
-    ? `<div class="kc-progress__row"><span>${kIcon("check", 16)} <b>Sysadmin badge earned</b></span><span class="muted">${s.handled >= BADGE_TARGET ? "This game counts" : "Handle 40 in one game"}</span></div>`
+    ? `<div class="kc-progress__row"><span class="kc-progress__done">${kIcon("check", 16)} <b>Sysadmin badge earned</b></span><span class="muted">${s.handled >= BADGE_TARGET ? "Earned in this game" : "Handle 40 requests in one game"}</span></div>`
     : `<div class="kc-progress__row"><span><b>Sysadmin badge</b>: handle ${BADGE_TARGET} requests in one game</span><span class="kc-progress__count">${s.handled} / ${BADGE_TARGET}</span></div>
-       <div class="progress" role="progressbar" aria-label="Sysadmin badge progress" aria-valuemin="0" aria-valuemax="${BADGE_TARGET}" aria-valuenow="${s.handled}"><div style="width:${Math.min(100, s.handled / BADGE_TARGET * 100)}%"></div></div>`;
+       <div class="progress" role="progressbar" aria-label="Sysadmin badge progress" aria-valuemin="0" aria-valuemax="${BADGE_TARGET}" aria-valuenow="${Math.min(s.handled, BADGE_TARGET)}"><div style="width:${Math.min(100, s.handled / BADGE_TARGET * 100)}%"></div></div>`;
 
   // What to revise: the components behind the most misses, and the most common mix-up.
   const misses = s.log.filter(l => !l.ok);
   const pairs = {};
   misses.filter(l => l.chosen).forEach(l => { const k = `${l.req.c}>${l.chosen}`; pairs[k] = (pairs[k] || 0) + 1; });
   const topPair = Object.entries(pairs).sort((a, b) => b[1] - a[1])[0];
-  if (!total) $("res-mixup").textContent = "No requests were routed this time.";
-  else if (!misses.length) $("res-mixup").textContent = "No mistakes this run. Push for a higher level next time.";
+  if (!total) $("res-mixup").textContent = "No requests were routed this time. Read the component guide below, then try again.";
+  else if (!misses.length) $("res-mixup").textContent = "No wrong routes and no timeouts: the queue simply filled up. Learn the key words so you can decide faster.";
   else if (topPair) {
     const [c, chosen] = topPair[0].split(">");
-    $("res-mixup").innerHTML = `Most common mix-up: sending <b>${COMP[c].name}</b> requests to <b>${COMP[chosen].name}</b>${topPair[1] > 1 ? ` (${topPair[1]} times)` : ""}. ${capitalise(COMP[chosen].name)} ${COMP[chosen].role}.`;
+    $("res-mixup").innerHTML = `Most common mix-up: sending <b>${COMP[c].name}</b> requests to <b>${COMP[chosen].name}</b>${topPair[1] > 1 ? ` (${topPair[1]} times)` : ""}.
+      ${COMP[c].name} ${COMP[c].role}; ${lowerFirst(COMP[chosen].name)} ${COMP[chosen].role}.`;
   } else $("res-mixup").textContent = "Every miss was a timeout. Learn the key words for each component so you can decide faster.";
 
   const byComp = {};
   misses.forEach(l => (byComp[l.req.c] ??= []).push(l));
   const groups = Object.entries(byComp).sort((a, b) => b[1].length - a[1].length).slice(0, 3);
   $("res-revise").innerHTML = groups.map(([c, list]) => `<div class="item kc-revise">
-    <div class="kc-revise__head"><span class="kc-btn__icon">${kIcon(c, 18)}</span><span class="item__title">${COMP[c].name}</span>
-      <span class="badge badge--danger">${list.length} missed</span></div>
+    <div class="kc-revise__head"><span class="kc-guide__icon kc-guide__icon--${COMP[c].group}">${kIcon(c, 16)}</span><span class="item__title">${COMP[c].name}</span>
+      <span class="badge badge--danger">${kIcon("x", 12)} ${list.length} missed</span></div>
     <p class="kc-revise__note">${COMP[c].note}</p>
     <ul class="kc-revise__list">${list.slice(0, 4).map(l => `<li><span class="kc-revise__req">${escapeHtml(l.req.text)}</span>
       <span class="kc-revise__chose">${l.chosen ? `You chose ${COMP[l.chosen].name}` : "Timed out"}</span></li>`).join("")}</ul>
@@ -521,7 +554,7 @@ function renderResults(reason, record) {
 
   const seen = {};
   s.log.forEach(l => { seen[l.req.c] ??= [0, 0]; seen[l.req.c][1]++; if (l.ok) seen[l.req.c][0]++; });
-  $("res-table").innerHTML = `<thead><tr><th>Component</th><th>Correct</th></tr></thead><tbody>` +
+  $("res-table").innerHTML = `<thead><tr><th scope="col">Component</th><th scope="col">Correct</th></tr></thead><tbody>` +
     (COMPONENTS.filter(c => seen[c.id]).map(c => {
       const [r, n] = seen[c.id];
       const tone = r / n >= 0.75 ? ["badge--success", "check"] : r / n >= 0.5 ? ["badge--warning", "alert"] : ["badge--danger", "x"];
@@ -535,4 +568,4 @@ function renderResults(reason, record) {
   $("results").focus({ preventScroll: true });
 }
 
-function capitalise(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
+function lowerFirst(text) { return text.charAt(0).toLowerCase() + text.slice(1); }

@@ -1,4 +1,152 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '💾', eyebrow: 'Spec 1.2', heading: 'Storage Shop', sub: 'Customers need storage. Recommend magnetic, optical or solid state – and get the capacity right.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['storage'] }) %>
+<%- include('../partials/page-head', { emoji: '💾', eyebrow: 'Spec 1.1 and 1.2 · Primary and secondary storage', heading: 'Storage Shop', sub: 'Customers need storage. Recommend magnetic, optical or solid state – and get the capacity right.', best: true }) %>
+
+    <div class="hud ss-hud">
+      <div class="hud__stat">Day <b id="day">1</b></div>
+      <div class="hud__stat hud__stat--accent">Takings <b id="score">£0</b></div>
+      <div class="hud__stat ss-rep-stat">Reputation <span class="ss-rep" id="rep" role="img" aria-label="Reputation 5 out of 5"></span></div>
+      <div class="hud__stat">Streak <b id="streak">0</b></div>
+      <span class="spacer"></span>
+      <button class="btn btn--ghost btn--sm" id="pause" type="button" disabled aria-keyshortcuts="P">Pause</button>
+    </div>
+
+    <div class="stage ss-stage" id="stage">
+      <div class="ss-scene" id="scene">
+        <ol class="ss-queue" id="queue" aria-label="Today's customers"></ol>
+        <div class="ss-counter">
+          <article class="ss-customer" id="customer" aria-labelledby="cust-name">
+            <header class="ss-customer__head">
+              <div class="ss-avatar" id="cust-avatar" aria-hidden="true">SS</div>
+              <div class="ss-customer__id">
+                <h2 class="ss-customer__name" id="cust-name">Storage Shop</h2>
+                <div class="ss-customer__role" id="cust-role">Open 9 till 5</div>
+              </div>
+            </header>
+            <span class="spec-tag ss-tag" id="cust-tag">Spec 1.2</span>
+            <blockquote class="ss-need" id="cust-need" tabindex="-1">Magnetic, optical, solid state – we stock the lot.</blockquote>
+            <div class="ss-patience" id="patience-wrap">
+              <div class="ss-patience__label"><span id="patience-icon"></span>Patience</div>
+              <div class="ss-patience__track" role="progressbar" aria-label="Customer patience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="patience-track"><div class="ss-patience__fill" id="patience"></div></div>
+            </div>
+          </article>
+
+          <section class="ss-shelf" aria-labelledby="shelf-prompt">
+            <h3 class="ss-shelf__prompt" id="shelf-prompt">What do you recommend?</h3>
+            <div class="ss-options" id="options" role="group" aria-labelledby="shelf-prompt"></div>
+            <div class="feedback ss-feedback" id="feedback" aria-live="polite"></div>
+            <div class="ss-next hidden" id="next-row">
+              <button class="btn btn--primary" id="next" type="button">Next customer</button>
+              <span class="ss-keyhint muted t-footnote"><span class="kbd">Enter</span> to continue</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="stage__overlay ss-overlay" id="overlay">
+        <div class="ss-intro" id="intro">
+          <div class="stage__title">Storage Shop</div>
+          <p class="ss-intro__lead">You run a computer storage shop for the day. Eight customers will tell you what they need: recommend the right storage, or work out the capacity.</p>
+          <ul class="ss-rules">
+            <li><span class="ss-rules__icon" data-glyph="check"></span><span><b>Great fit:</b> earn the sale, plus a tip for answering quickly. Good calls in a row add a streak bonus.</span></li>
+            <li><span class="ss-rules__icon" data-glyph="star"></span><span><b>Wrong product or a walkout:</b> lose a star of reputation. Lose all five and the shop closes early.</span></li>
+            <li><span class="ss-rules__icon" data-glyph="calc"></span><span><b>Units:</b> 1 KB = 1,000 bytes, 1 MB = 1,000 KB, and so on up to PB. OCR also accepts 1,024, but this shop uses 1,000.</span></li>
+          </ul>
+          <button class="btn btn--primary btn--lg" id="start" type="button">Open the shop</button>
+          <p class="ss-intro__goal muted t-footnote" id="goal"></p>
+          <p class="ss-keys muted t-footnote">Keys: <span class="kbd">1</span>–<span class="kbd">4</span> choose · <span class="kbd">Enter</span> next · <span class="kbd">P</span> pause</p>
+        </div>
+        <div class="ss-paused hidden" id="paused">
+          <div class="stage__title">Shop paused</div>
+          <p class="muted">The customer is waiting. Their patience is on hold.</p>
+          <button class="btn btn--primary btn--lg" id="resume" type="button">Resume</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card ss-summary hidden" id="summary" aria-labelledby="sum-title">
+      <div class="card__head">
+        <div>
+          <h2 class="t-title-2" id="sum-title" tabindex="-1">Day closed</h2>
+          <p class="card__sub" id="sum-sub"></p>
+        </div>
+      </div>
+      <div class="grid grid--3" id="sum-stats"></div>
+      <p class="ss-breakdown" id="sum-breakdown"></p>
+      <div class="grid grid--2 mt-3" id="sum-calls"></div>
+      <div class="pane-head mt-3" id="review-head"><div class="pane-head__title">Calls to review</div></div>
+      <div class="item-stack" id="review"></div>
+      <details class="disclosure mt-3" id="good-wrap">
+        <summary>Great calls <span class="disclosure__count" id="good-count"></span></summary>
+        <div class="disclosure__body"><div class="item-stack" id="good-list"></div></div>
+      </details>
+      <p class="ss-badge-note muted t-footnote mt-3" id="badge-note"></p>
+      <div class="hstack mt-3">
+        <button class="btn btn--primary" id="again" type="button">Open the shop again</button>
+        <a class="btn btn--secondary" href="/">More games</a>
+      </div>
+    </section>
+
+    <details class="disclosure mt-3 ss-guide">
+      <summary>Storage guide</summary>
+      <div class="disclosure__body">
+        <h3 class="ss-guide__title">Secondary storage <span class="spec-tag">1.2</span></h3>
+        <p class="ss-guide__intro">Non-volatile storage that keeps files and programs when the power is off. Judge each type on capacity, speed, portability, durability, reliability and cost.</p>
+        <div class="ss-tech">
+          <div class="ss-tech__card">
+            <div class="ss-tech__head"><span class="ss-tech__glyph" data-glyph="hdd"></span><div><div class="ss-tech__name">Magnetic</div><div class="ss-tech__eg">Hard disk drive, magnetic tape</div></div></div>
+            <dl class="ss-traits">
+              <dt>Capacity</dt><dd>Very high – hard disks up to about 20 TB</dd>
+              <dt>Speed</dt><dd>Hard disk medium; tape slow, as it is read in order</dd>
+              <dt>Portability</dt><dd>Hard disks are heavier; tapes are easy to store off site</dd>
+              <dt>Durability</dt><dd>Moving parts can be damaged by knocks; magnets can corrupt data</dd>
+              <dt>Reliability</dt><dd>Good, but moving parts wear out over time</dd>
+              <dt>Cost</dt><dd>Cheapest per gigabyte</dd>
+            </dl>
+          </div>
+          <div class="ss-tech__card">
+            <div class="ss-tech__head"><span class="ss-tech__glyph" data-glyph="disc"></span><div><div class="ss-tech__name">Optical</div><div class="ss-tech__eg">CD, DVD, Blu-ray</div></div></div>
+            <dl class="ss-traits">
+              <dt>Capacity</dt><dd>Low – CD 700 MB, DVD 4.7 GB, Blu-ray 25 GB (50 GB dual layer)</dd>
+              <dt>Speed</dt><dd>Slow to read and write</dd>
+              <dt>Portability</dt><dd>Thin, light and cheap to post</dd>
+              <dt>Durability</dt><dd>Scratches easily; damaged by heat and sunlight</dd>
+              <dt>Reliability</dt><dd>Good if looked after; read-only discs can't be wiped</dd>
+              <dt>Cost</dt><dd>Very cheap per disc – good for selling films, music and software</dd>
+            </dl>
+          </div>
+          <div class="ss-tech__card">
+            <div class="ss-tech__head"><span class="ss-tech__glyph" data-glyph="ssd"></span><div><div class="ss-tech__name">Solid state</div><div class="ss-tech__eg">SSD, USB flash drive, SD card</div></div></div>
+            <dl class="ss-traits">
+              <dt>Capacity</dt><dd>Medium to high – SSDs up to several TB</dd>
+              <dt>Speed</dt><dd>Fastest – no moving parts</dd>
+              <dt>Portability</dt><dd>Small, light and low power</dd>
+              <dt>Durability</dt><dd>Very robust – copes with knocks and vibration</dd>
+              <dt>Reliability</dt><dd>Very good, but each cell can only be written a limited number of times</dd>
+              <dt>Cost</dt><dd>Most expensive per gigabyte</dd>
+            </dl>
+          </div>
+        </div>
+
+        <h3 class="ss-guide__title">Primary storage <span class="spec-tag">1.1 and 1.2</span></h3>
+        <dl class="ss-memory">
+          <div><dt>RAM</dt><dd>Volatile main memory. Holds the operating system, programs and data currently in use. Read and write.</dd></div>
+          <div><dt>ROM</dt><dd>Non-volatile and read-only. Holds the boot-up instructions (the BIOS) that start the computer.</dd></div>
+          <div><dt>Virtual memory</dt><dd>Part of secondary storage used as extra RAM when RAM is full. Much slower than RAM, so the computer slows down.</dd></div>
+          <div><dt>Cache</dt><dd>Very fast, small memory in the CPU that holds frequently used data and instructions (spec 1.1).</dd></div>
+        </dl>
+
+        <h3 class="ss-guide__title">Units <span class="spec-tag">1.2</span></h3>
+        <ul class="ss-units">
+          <li><b>Bit</b><span>a single 0 or 1</span></li>
+          <li><b>Nibble</b><span>4 bits</span></li>
+          <li><b>Byte</b><span>8 bits</span></li>
+          <li><b>Kilobyte (KB)</b><span>1,000 bytes</span></li>
+          <li><b>Megabyte (MB)</b><span>1,000 KB</span></li>
+          <li><b>Gigabyte (GB)</b><span>1,000 MB</span></li>
+          <li><b>Terabyte (TB)</b><span>1,000 GB</span></li>
+          <li><b>Petabyte (PB)</b><span>1,000 TB</span></li>
+        </ul>
+        <p class="muted t-footnote mt-1">OCR accepts 1,024 instead of 1,000 for these conversions. Going up a unit, divide by 1,000; going down, multiply by 1,000.</p>
+      </div>
+    </details>
+<%- include('../partials/bottom', { scripts: ['storage'] }) %>
