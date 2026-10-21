@@ -331,6 +331,7 @@ The list must be **sorted**. Look at the middle item (\`mid = (low + high) // 2\
   },
 ];
 
+
 // --- More lessons (generated from reviewed JSON; edit the lesson objects here) ---
 LESSON_TEMPLATES.push({
   "slug": "boolean-logic",
@@ -891,7 +892,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t1",
       "type": "text",
-      "body": "## Characters are stored as numbers\nA computer can only store binary, so every character – letters, digits, punctuation, even the space – is stored as a number called its **character code**. A **character set** is the complete list of characters a computer can use, together with the binary code for each one.\n\n### ASCII\n**ASCII** uses **7 bits** per character, so it can represent 2^7 = **128** different characters (codes 0 to 127): enough for English letters, digits, punctuation and some control codes. *Extended ASCII* uses 8 bits, giving 256 characters.\n\nThe codes are in order, which is very useful in programs:\n\n```\nCharacter    Code       Character    Code\n\"A\"          65         \"a\"          97\n\"B\"          66         \"b\"          98\n...                     ...\n\"Z\"          90         \"z\"          122\n\"0\"          48         \" \" (space)  32\n```\n\n- Capital letters are 65 to 90; lower-case letters are 97 to 122; the digits \"0\" to \"9\" are 48 to 57.\n- Each lower-case letter is exactly **32 more** than its capital: \"a\" is 97 and \"A\" is 65.\n- Strings are compared using these codes, so `\"B\" < \"C\"` is true – and so is `\"Zebra\" < \"apple\"`, because every capital comes before every lower-case letter.\n\n### Unicode\n**Unicode** uses more bits per character (up to 32), so it can represent over a million different characters: every alphabet, Chinese characters, maths symbols and emoji. The first 128 Unicode codes are the same as ASCII, so English text has the same codes in both.\n\nThe trade-off: **more bits per character means each character takes up more storage**, so the same text can make a bigger file.\n\n**Exam tip:** the number of characters a character set can represent is 2 to the power of the number of bits: 7 bits give 128, 8 bits give 256 and 16 bits give 65,536."
+      "body": "## Characters are stored as numbers\nA computer can only store binary, so every character – letters, digits, punctuation, even the space – is stored as a number called its **character code**. A **character set** is the complete list of characters a computer can use, together with the binary code for each one.\n\n### ASCII\n**ASCII** uses **7 bits** per character, so it can represent 2^7 = **128** different characters (codes 0 to 127): enough for English letters, digits, punctuation and some control codes. *Extended ASCII* uses 8 bits, giving 256 characters.\n\nThe codes are in order, which is very useful in programs:\n\n```\nCharacter    Code       Character    Code\n\"A\"          65         \"a\"          97\n\"B\"          66         \"b\"          98\n...                     ...\n\"Z\"          90         \"z\"          122\n\"0\"          48         \" \" (space)  32\n```\n\n- Capital letters are 65 to 90; lower-case letters are 97 to 122; the digits \"0\" to \"9\" are 48 to 57.\n- Each lower-case letter is exactly **32 more** than its capital: \"a\" is 97 and \"A\" is 65.\n- Strings are compared using these codes, so `\"B\" < \"C\"` is true – and so is `\"Zebra\" < \"apple\"`, because every capital comes before every lower-case letter.\n\n### Unicode\n**Unicode** uses more bits per character (up to 32), so it can represent over a million different characters: every alphabet, Chinese characters, maths symbols and emoji. The first 128 Unicode codes are the same as ASCII, so English text has the same codes in both.\n\nThe trade-off: **more bits per character means each character takes up more storage**, so the same text can make a bigger file. The size of a text file is **bits per character × number of characters**: a 500-character message takes 500 × 7 = 3,500 bits in ASCII, but 500 × 16 = 8,000 bits (1,000 bytes) with 16 bits per character.\n\n**Exam tip:** the number of characters a character set can represent is 2 to the power of the number of bits: 7 bits give 128, 8 bits give 256 and 16 bits give 65,536."
     },
     {
       "id": "q1",
@@ -1115,7 +1116,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t4",
       "type": "text",
-      "body": "## Cracking a Caesar cipher\nA Caesar cipher only has 25 useful keys, so a computer can simply try them all – a **brute force** attack. Another way is **frequency analysis**:\n\n- E is the most common letter in English text.\n- So in a long enough ciphertext, the most common letter is probably E in disguise.\n- If the most common letter is H, the key is probably 3, because H is 3 places after E.\n\n### Counting letters with a list\nUse a list of 26 counts, one for each letter, and use the letter's position as the index:\n\n```\ncounts = [0] * 26              # a list of 26 zeros\nfor ch in text.upper():\n    if ch >= \"A\" and ch <= \"Z\":\n        index = ord(ch) - 65\n        counts[index] = counts[index] + 1\n\nprint(counts[0])               # how many As\nprint(counts[4])               # how many Es\n```\n\n`chr(index + 65)` turns an index back into its letter when you print the results.\n\n### Why we don't use Caesar for real\nReal encryption, like the kind protecting your online banking, uses keys hundreds of bits long, so there are far too many keys to try. The Caesar cipher is far too easy to crack to protect real data – but it's brilliant practice with loops, strings, ASCII codes and MOD."
+      "body": "## Cracking a Caesar cipher\nA Caesar cipher only has 25 useful keys, so a computer can simply try them all – a **brute force** attack. Another way is **frequency analysis**:\n\n- E is the most common letter in English text.\n- So in a long enough ciphertext, the most common letter is probably E in disguise.\n- If the most common letter is H, the key is probably 3, because H is 3 places after E.\n\n### Counting letters with a list\nUse a list of 26 counts, one for each letter, and use the letter's position as the index:\n\n```\ncounts = [0] * 26              # a list of 26 zeros\nfor ch in text.upper():\n    if ch >= \"A\" and ch <= \"Z\":\n        index = ord(ch) - 65\n        counts[index] = counts[index] + 1\n\nprint(counts[0])               # how many As\nprint(counts[4])               # how many Es\n```\n\n`chr(index + 65)` turns an index back into its letter when you print the results.\n\n### Why we don't use Caesar for real\nReal encryption, like the kind protecting your online banking, uses keys that are 128 bits or longer. That gives 2^128 possible keys, far too many to try one by one. The Caesar cipher is far too easy to crack to protect real data – but it's brilliant practice with loops, strings, ASCII codes and MOD."
     },
     {
       "id": "e6",
@@ -1240,7 +1241,7 @@ LESSON_TEMPLATES.push({
       "prompt": "Ask for a number n and print an n × n multiplication grid: the number in row i, column j is i × j (counting rows and columns from 1). Separate the numbers in each row with single spaces.\n\nFor example, `4` prints:\n```\n1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16\n```\nA space at the end of each line doesn't matter.",
       "starter": "n = int(input(\"Size: \"))\n",
       "solution": "n = int(input(\"Size: \"))\nfor i in range(1, n + 1):\n    for j in range(1, n + 1):\n        print(i * j, end=\" \")\n    print()",
-      "hint": "Use two loops, both from 1 to n. Inside the inner loop, print(i * j, end=\" \"). After the inner loop, print() ends the row.",
+      "hint": "Use two loops, both from 1 to n. Inside the inner loop, `print(i * j, end=\" \")`. After the inner loop, `print()` ends the row.",
       "tests": [
         {
           "input": "4",
@@ -1379,7 +1380,7 @@ LESSON_TEMPLATES.push({
           "expected": "O wins"
         },
         {
-          "input": "XO.\nOX.\n..X",
+          "input": "XOX\nOXO\nOXX",
           "expected": "X wins"
         },
         {
@@ -1725,7 +1726,7 @@ LESSON_TEMPLATES.push({
     {
       "id": "t2",
       "type": "text",
-      "body": "## Pseudo-random numbers and seeds\nA computer can't really be random – it just follows instructions. The `random` module uses an algorithm that makes a sequence of numbers that *look* random, starting from a value called the **seed**. These are called **pseudo-random** numbers.\n\nNormally the seed comes from the computer's clock, so every run is different. But if you set the seed yourself, you get **exactly the same sequence every time**:\n\n```\nrandom.seed(42)\nprint(random.randint(1, 6), random.randint(1, 6))\nrandom.seed(42)\nprint(random.randint(1, 6), random.randint(1, 6))   # the same two numbers again\n```\n\n## Testing random programs\nRepeatable \"random\" numbers make programs **testable** – and that's how most of the exercises here are marked. The first input is a seed, and the starter code already contains:\n\n```\nrandom.seed(int(input(\"Seed: \")))\n```\n\nThe tests know the seed, so they know which numbers you'll get – **as long as you make exactly the calls the task describes, in the same order**. One extra call (or using a different function from the one the task names) and every number after it changes, so read each task carefully.\n\nA second way to test random code is to check a **property** that should always be true. For example, roll a dice 1000 times and check that every roll is from 1 to 6 and that all six faces turned up. Task 2 works like this."
+      "body": "## Pseudo-random numbers and seeds\nA computer can't really be random – it just follows instructions. The `random` module uses an algorithm that makes a sequence of numbers that *look* random, starting from a value called the **seed**. These are called **pseudo-random** numbers.\n\nNormally the seed comes from the computer's clock, so every run is different. But if you set the seed yourself, you get **exactly the same sequence every time**:\n\n```\nrandom.seed(42)\nprint(random.randint(1, 6), random.randint(1, 6))\nrandom.seed(42)\nprint(random.randint(1, 6), random.randint(1, 6))   # the same two numbers again\n```\n\n## Testing random programs\nRepeatable \"random\" numbers make programs **testable** – and that's how most of the exercises here are marked. The first input is a seed, and the starter code already contains:\n\n```\nrandom.seed(int(input(\"Seed: \")))\n```\n\nThe tests know the seed, so they know which numbers you'll get – **as long as you make exactly the calls the task describes, in the same order**. One extra call (or using a different function from the one the task names) and every number after it changes, so read each task carefully.\n\nA second way to test random code is to check a **property** that should always be true. For example, roll a dice 1000 times and check that every roll is from 1 to 6 and that all six faces turned up. Task 2, *Fair dice check*, works like this."
     },
     {
       "id": "ex2",
@@ -1972,6 +1973,276 @@ LESSON_TEMPLATES.push({
       ],
       "answer": 3,
       "explanation": "random.shuffle mixes up the list it is given and returns None. Assigning that back to cards throws the shuffled list away. Write random.shuffle(cards) on its own."
+    }
+  ]
+}, {
+  "slug": "more-sorting",
+  "title": "Insertion sort and merge sort",
+  "spec": "2.1",
+  "emoji": "🃏",
+  "summary": "Code insertion sort and merge sort in Python, trace them stage by stage and compare them with bubble sort to decide which algorithm suits which job.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Three sorting algorithms\nFor J277 you need to know three standard sorting algorithms: **bubble sort** (from the *Searching and sorting* lesson), **insertion sort** and **merge sort**. You won't be asked to write their code from memory, but you must be able to:\n\n- describe the main steps of each one\n- apply it to a list of data, showing each stage\n- recognise it when you're given code or pseudocode\n- explain when it is a good or a bad choice\n\nCoding them yourself is the best way to really understand them.\n\n## Insertion sort\nInsertion sort works the way most people sort a hand of playing cards. The list is split into a **sorted part** on the left and an **unsorted part** on the right. At the start the sorted part is just the first item – a list of one item is always sorted.\n\nThen, for each remaining item in turn:\n\n1. Take the next item from the unsorted part.\n2. Compare it with the items in the sorted part, working from **right to left**.\n3. Shift every item that is bigger one place to the right.\n4. Drop the item into the gap.\n\nInserting one item is called a **pass**. A list of *n* items needs *n* − 1 passes.\n\nHere is insertion sort on `[5, 2, 4, 6, 1, 3]`. The `|` marks the end of the sorted part:\n\n```\nStart    5 | 2  4  6  1  3\nPass 1   2  5 | 4  6  1  3     insert 2: 5 shifts right\nPass 2   2  4  5 | 6  1  3     insert 4: 5 shifts right\nPass 3   2  4  5  6 | 1  3     insert 6: 5 is not bigger, nothing moves\nPass 4   1  2  4  5  6 | 3     insert 1: 6, 5, 4 and 2 all shift right\nPass 5   1  2  3  4  5  6      insert 3: 6, 5 and 4 shift right\n```\n\n## Insertion sort in Python\n```\ndef insertion_sort(items):\n    for i in range(1, len(items)):\n        current = items[i]              # the item to insert\n        position = i\n        while position > 0 and items[position - 1] > current:\n            items[position] = items[position - 1]   # shift right\n            position = position - 1\n        items[position] = current       # drop it into the gap\n```\n\n- The `for` loop starts at index **1**, because the item at index 0 counts as already sorted.\n- The `while` loop stops when it reaches the front of the list (`position > 0` is False) **or** finds an item that isn't bigger than `current`.\n- `current` must be saved first, because the first shift writes over `items[i]`.\n- The list is sorted **in place** – no second list is needed.\n\nThe same algorithm in OCR Exam Reference Language:\n\n```\nprocedure insertionSort(items)\n    for i = 1 to items.length - 1\n        current = items[i]\n        position = i\n        while position > 0 AND items[position - 1] > current\n            items[position] = items[position - 1]\n            position = position - 1\n        endwhile\n        items[position] = current\n    next i\nendprocedure\n```\n\nExam tip: if a question asks you to show the stages of an insertion sort, write out the whole list again after every pass – even a pass where nothing moves (like pass 3 above)."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Insertion sort – watch every pass",
+      "code": "def insertion_sort(items):\n    print(\"Start:\", items)\n    for i in range(1, len(items)):\n        current = items[i]\n        position = i\n        while position > 0 and items[position - 1] > current:\n            items[position] = items[position - 1]\n            position = position - 1\n        items[position] = current\n        print(\"Pass \" + str(i) + \":\", items)\n\nnumbers = [5, 2, 4, 6, 1, 3]\ninsertion_sort(numbers)\nprint()\n\n# It works on strings too (alphabetical order) - try your own list\nnames = [\"Mo\", \"Ade\", \"Zoe\", \"Bea\", \"Kit\"]\ninsertion_sort(names)"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Insert one item",
+      "prompt": "The heart of insertion sort is inserting **one** item into a list that is already sorted.\n\n`scores` is already in order. The starter code asks for a new score and adds it to the **end** of the list. Now move it left into the right place **without using `sort()`**: while the item to its left is **bigger** than the new score, shift that item one place to the right. Count how many items move.\n\nPrint the list, then `Moves: N`. For example, a new score of `30` prints:\n```\n[12, 25, 30, 31, 47, 58]\nMoves: 3\n```\nIf the new score is equal to one already in the list, it goes **after** the existing one – only bigger items move.",
+      "starter": "scores = [12, 25, 31, 47, 58]\nnew_score = int(input(\"New score: \"))\nscores.append(new_score)\nposition = len(scores) - 1     # where the new score is now\nmoves = 0\n\n",
+      "solution": "scores = [12, 25, 31, 47, 58]\nnew_score = int(input(\"New score: \"))\nscores.append(new_score)\nposition = len(scores) - 1     # where the new score is now\nmoves = 0\n\nwhile position > 0 and scores[position - 1] > new_score:\n    scores[position] = scores[position - 1]\n    position = position - 1\n    moves = moves + 1\nscores[position] = new_score\n\nprint(scores)\nprint(\"Moves: \" + str(moves))",
+      "hint": "Loop `while position > 0 and scores[position - 1] > new_score:`. Inside the loop copy `scores[position - 1]` into `scores[position]`, take 1 off `position` and add 1 to `moves`. After the loop, put `new_score` into `scores[position]`.",
+      "tests": [
+        {
+          "input": "30",
+          "expected": "[12, 25, 30, 31, 47, 58]\nMoves: 3"
+        },
+        {
+          "input": "5",
+          "expected": "[5, 12, 25, 31, 47, 58]\nMoves: 5"
+        },
+        {
+          "input": "60",
+          "expected": "[12, 25, 31, 47, 58, 60]\nMoves: 0"
+        },
+        {
+          "input": "25",
+          "expected": "[12, 25, 25, 31, 47, 58]\nMoves: 3"
+        },
+        {
+          "input": "12",
+          "expected": "[12, 12, 25, 31, 47, 58]\nMoves: 4"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Insertion sort, pass by pass",
+      "prompt": "The user types whole numbers on one line, separated by spaces – the starter code turns them into a list called `numbers`. Sort the list with an **insertion sort** (no `sort()` or `sorted()`).\n\nPrint the list at the start, then again after **every pass** (each time one item has been inserted), even if nothing moved. For `5 2 4 6 1 3` the output is:\n```\nStart: [5, 2, 4, 6, 1, 3]\nPass 1: [2, 5, 4, 6, 1, 3]\nPass 2: [2, 4, 5, 6, 1, 3]\nPass 3: [2, 4, 5, 6, 1, 3]\nPass 4: [1, 2, 4, 5, 6, 3]\nPass 5: [1, 2, 3, 4, 5, 6]\n```\nA list with only one number has no passes, so only the `Start:` line is printed.\n\n`print(\"Pass \" + str(i) + \":\", numbers)` prints a line in exactly the right format.",
+      "starter": "numbers = []\nfor item in input(\"Numbers: \").split():\n    numbers.append(int(item))\n\nprint(\"Start:\", numbers)\n# Your insertion sort here - print the list after every pass\n\n",
+      "solution": "numbers = []\nfor item in input(\"Numbers: \").split():\n    numbers.append(int(item))\n\nprint(\"Start:\", numbers)\nfor i in range(1, len(numbers)):\n    current = numbers[i]\n    position = i\n    while position > 0 and numbers[position - 1] > current:\n        numbers[position] = numbers[position - 1]\n        position = position - 1\n    numbers[position] = current\n    print(\"Pass \" + str(i) + \":\", numbers)",
+      "hint": "Use the insertion sort from the notes: `for i in range(1, len(numbers)):`, save `current = numbers[i]`, shift bigger items right with a while loop, then put `current` in the gap. Print at the end of each pass of the for loop (indented inside the for, but not inside the while).",
+      "tests": [
+        {
+          "input": "5 2 4 6 1 3",
+          "expected": "Start: [5, 2, 4, 6, 1, 3]\nPass 1: [2, 5, 4, 6, 1, 3]\nPass 2: [2, 4, 5, 6, 1, 3]\nPass 3: [2, 4, 5, 6, 1, 3]\nPass 4: [1, 2, 4, 5, 6, 3]\nPass 5: [1, 2, 3, 4, 5, 6]"
+        },
+        {
+          "input": "1 2 3 4",
+          "expected": "Start: [1, 2, 3, 4]\nPass 1: [1, 2, 3, 4]\nPass 2: [1, 2, 3, 4]\nPass 3: [1, 2, 3, 4]"
+        },
+        {
+          "input": "4 3 2 1",
+          "expected": "Start: [4, 3, 2, 1]\nPass 1: [3, 4, 2, 1]\nPass 2: [2, 3, 4, 1]\nPass 3: [1, 2, 3, 4]"
+        },
+        {
+          "input": "7",
+          "expected": "Start: [7]"
+        },
+        {
+          "input": "3 1 3 2",
+          "expected": "Start: [3, 1, 3, 2]\nPass 1: [1, 3, 3, 2]\nPass 2: [1, 3, 3, 2]\nPass 3: [1, 2, 3, 3]"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "The list [7, 3, 9, 1, 5] is being sorted with an insertion sort. What does it look like after the first two passes?",
+      "options": [
+        "[1, 3, 7, 9, 5]",
+        "[3, 7, 9, 1, 5]",
+        "[3, 1, 5, 7, 9]",
+        "[1, 3, 5, 7, 9]"
+      ],
+      "answer": 1,
+      "explanation": "Pass 1 inserts 3 in front of 7, giving [3, 7, 9, 1, 5]. Pass 2 inserts 9, but 7 isn't bigger than 9, so nothing moves. [1, 3, 7, 9, 5] is the list after three passes, [3, 1, 5, 7, 9] is what a bubble sort gives after two passes, and [1, 3, 5, 7, 9] is the finished list."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Merge sort: divide and conquer\nMerge sort uses a **divide and conquer** approach – it breaks one big problem into smaller problems that are easier to solve.\n\n1. **Divide:** split the list in half, then split each half in half, and keep going until every sub-list contains just **one** item. A list of one item is already sorted!\n2. **Conquer:** **merge** pairs of sub-lists back together, keeping the items in order, until there is only one list.\n\n```\n[6, 3, 8, 1, 5, 2, 7, 4]                   split\n[6, 3, 8, 1]          [5, 2, 7, 4]         split\n[6, 3]   [8, 1]       [5, 2]   [7, 4]      split\n[6] [3]  [8] [1]      [5] [2]  [7] [4]     every list has one item\n\n[3, 6]   [1, 8]       [2, 5]   [4, 7]      merge pairs\n[1, 3, 6, 8]          [2, 4, 5, 7]         merge pairs\n[1, 2, 3, 4, 5, 6, 7, 8]                   merge: sorted!\n```\n\nWhen a list has an odd number of items, one half gets one more item than the other – for example `[4, 9, 1]` splits into `[4]` and `[9, 1]`.\n\n## How a merge works\nThe clever part is **merging** two lists that are already sorted. Because each list is in order, the smallest item left must be at the **front** of one of them. So:\n\n1. Compare the front items of the two lists.\n2. Move the smaller one to the end of the result. (If they are equal, take the one from the left list.)\n3. Repeat until one list is empty, then copy the rest of the other list onto the end.\n\nMerging `[1, 3, 6, 8]` with `[2, 4, 5, 7]`:\n\n```\nleft       right      compare   take   result so far\n1 3 6 8    2 4 5 7    1 v 2     1      1\n3 6 8      2 4 5 7    3 v 2     2      1 2\n3 6 8      4 5 7      3 v 4     3      1 2 3\n6 8        4 5 7      6 v 4     4      1 2 3 4\n6 8        5 7        6 v 5     5      1 2 3 4 5\n6 8        7          6 v 7     6      1 2 3 4 5 6\n8          7          8 v 7     7      1 2 3 4 5 6 7\n8          (empty)    -         8      1 2 3 4 5 6 7 8\n```\n\nSeven comparisons merged eight items. Merging never needs more comparisons than the total number of items minus one.\n\n## Merge in Python\nTwo index variables, `i` and `j`, keep track of the front of each list:\n\n```\ndef merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    while i < len(left):          # copy anything left over\n        result.append(left[i])\n        i = i + 1\n    while j < len(right):\n        result.append(right[j])\n        j = j + 1\n    return result\n```\n\n- Only one of the last two loops ever does anything, because by then one of the lists has run out.\n- Using `<=` rather than `<` takes from the left list when two items are equal, so equal items stay in their original order.\n- Merge sort builds **new** lists as it goes, so it needs extra memory – unlike bubble sort and insertion sort.\n\nCommon mistakes in exam answers: merging lists that aren't next to each other, forgetting to keep each merged list in order, and not splitting all the way down to single items before merging."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Merge sort – see every split and merge",
+      "code": "# merge_sort calls itself to sort each half - this is called recursion.\n# You don't need recursion for GCSE: just watch the order of the splits and merges.\n# The computer finishes the left half before it starts on the right half,\n# but the splits and merges are exactly the ones in the diagram above.\n\ndef merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    while i < len(left):\n        result.append(left[i])\n        i = i + 1\n    while j < len(right):\n        result.append(right[j])\n        j = j + 1\n    return result\n\ndef merge_sort(items):\n    if len(items) <= 1:\n        return items                  # one item: already sorted\n    mid = len(items) // 2\n    left = items[:mid]                # slicing works on lists just like strings\n    right = items[mid:]\n    print(\"Split\", items, \"into\", left, \"and\", right)\n    left = merge_sort(left)           # sort each half...\n    right = merge_sort(right)\n    result = merge(left, right)       # ...then merge them\n    print(\"Merge\", left, \"and\", right, \"into\", result)\n    return result\n\nnumbers = [6, 3, 8, 1, 5, 2, 7, 4]\nprint(\"Sorted:\", merge_sort(numbers))"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Merge two sorted lists",
+      "prompt": "Write the **merge** step of merge sort. The user types two lists of whole numbers, each **already in order**, on two lines – the starter code reads them into `left` and `right`. Either line might be empty.\n\nMerge them into `result` using the method from the notes: compare the front items, take the smaller one (take from `left` if they are equal), and when one list runs out copy whatever is left of the other. Don't use `sort()` or `sorted()`.\n\nCount every comparison between a pair of items. Print the merged list, then `Comparisons: N`. For example, `1 3 6 8` and `2 4 5 7` print:\n```\n[1, 2, 3, 4, 5, 6, 7, 8]\nComparisons: 7\n```\nIf one list is empty, no comparisons are needed at all.",
+      "starter": "left = []\nfor item in input(\"First sorted list: \").split():\n    left.append(int(item))\nright = []\nfor item in input(\"Second sorted list: \").split():\n    right.append(int(item))\n\nresult = []\ncomparisons = 0\ni = 0      # index of the front of left\nj = 0      # index of the front of right\n\n# Merge left and right into result here\n\n",
+      "solution": "left = []\nfor item in input(\"First sorted list: \").split():\n    left.append(int(item))\nright = []\nfor item in input(\"Second sorted list: \").split():\n    right.append(int(item))\n\nresult = []\ncomparisons = 0\ni = 0      # index of the front of left\nj = 0      # index of the front of right\n\nwhile i < len(left) and j < len(right):\n    comparisons = comparisons + 1\n    if left[i] <= right[j]:\n        result.append(left[i])\n        i = i + 1\n    else:\n        result.append(right[j])\n        j = j + 1\nwhile i < len(left):\n    result.append(left[i])\n    i = i + 1\nwhile j < len(right):\n    result.append(right[j])\n    j = j + 1\n\nprint(result)\nprint(\"Comparisons: \" + str(comparisons))",
+      "hint": "Add 1 to `comparisons` at the start of the body of `while i < len(left) and j < len(right):` – that's the only place two items are compared. Then use two more while loops to copy the leftovers.",
+      "tests": [
+        {
+          "input": "1 3 6 8\n2 4 5 7",
+          "expected": "[1, 2, 3, 4, 5, 6, 7, 8]\nComparisons: 7"
+        },
+        {
+          "input": "1 2 3\n4 5 6",
+          "expected": "[1, 2, 3, 4, 5, 6]\nComparisons: 3"
+        },
+        {
+          "input": "5\n1 2 3 4",
+          "expected": "[1, 2, 3, 4, 5]\nComparisons: 4"
+        },
+        {
+          "input": "2 4 4\n4 9",
+          "expected": "[2, 4, 4, 4, 9]\nComparisons: 3"
+        },
+        {
+          "input": "\n3 7",
+          "expected": "[3, 7]\nComparisons: 0"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Merge sort, round by round",
+      "prompt": "Merge sort can also be written without a function that calls itself. Start with every number in its **own** list – that's where the splitting stage ends. Then, in each **round**, merge the 1st list with the 2nd, the 3rd with the 4th, and so on. If there's an odd list out at the end, it goes through to the next round unchanged. Stop when only one list is left.\n\nThe `merge` function from the last exercise is in the starter code. Print `groups` (the list of lists) at the start and after every round. For `6 3 8 1 5 2 7 4`:\n```\n[[6], [3], [8], [1], [5], [2], [7], [4]]\n[[3, 6], [1, 8], [2, 5], [4, 7]]\n[[1, 3, 6, 8], [2, 4, 5, 7]]\n[[1, 2, 3, 4, 5, 6, 7, 8]]\n```\nFor `5 1 4 2 3`, the `[3]` is the odd one out in the first two rounds:\n```\n[[5], [1], [4], [2], [3]]\n[[1, 5], [2, 4], [3]]\n[[1, 2, 4, 5], [3]]\n[[1, 2, 3, 4, 5]]\n```\nFor 8 items this gives exactly the merges in the diagram. For other lengths the groups can differ from splitting in half each time, but the method – and the sorted result – is the same.",
+      "starter": "def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    while i < len(left):\n        result.append(left[i])\n        i = i + 1\n    while j < len(right):\n        result.append(right[j])\n        j = j + 1\n    return result\n\n\nnumbers = []\nfor item in input(\"Numbers: \").split():\n    numbers.append(int(item))\n\ngroups = []\nfor number in numbers:\n    groups.append([number])      # every number in its own list\nprint(groups)\n\n# Each round: merge groups[0] with groups[1], groups[2] with groups[3], ...\n# Keep going while there is more than one group\n\n",
+      "solution": "def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    while i < len(left):\n        result.append(left[i])\n        i = i + 1\n    while j < len(right):\n        result.append(right[j])\n        j = j + 1\n    return result\n\n\nnumbers = []\nfor item in input(\"Numbers: \").split():\n    numbers.append(int(item))\n\ngroups = []\nfor number in numbers:\n    groups.append([number])      # every number in its own list\nprint(groups)\n\nwhile len(groups) > 1:\n    new_groups = []\n    for i in range(0, len(groups), 2):\n        if i + 1 < len(groups):\n            new_groups.append(merge(groups[i], groups[i + 1]))\n        else:\n            new_groups.append(groups[i])     # the odd one out\n    groups = new_groups\n    print(groups)",
+      "hint": "Loop `while len(groups) > 1:`. Build the next round in a new list: `for i in range(0, len(groups), 2):` visits every other index. If `i + 1 < len(groups)` there's a partner to merge with, otherwise add `groups[i]` on its own. Then set `groups = new_groups` and print it.",
+      "tests": [
+        {
+          "input": "6 3 8 1 5 2 7 4",
+          "expected": "[[6], [3], [8], [1], [5], [2], [7], [4]]\n[[3, 6], [1, 8], [2, 5], [4, 7]]\n[[1, 3, 6, 8], [2, 4, 5, 7]]\n[[1, 2, 3, 4, 5, 6, 7, 8]]"
+        },
+        {
+          "input": "5 1 4 2 3",
+          "expected": "[[5], [1], [4], [2], [3]]\n[[1, 5], [2, 4], [3]]\n[[1, 2, 4, 5], [3]]\n[[1, 2, 3, 4, 5]]"
+        },
+        {
+          "input": "9",
+          "expected": "[[9]]"
+        },
+        {
+          "input": "2 1",
+          "expected": "[[2], [1]]\n[[1, 2]]"
+        },
+        {
+          "input": "3 3 1 2 2 1",
+          "expected": "[[3], [3], [1], [2], [2], [1]]\n[[3, 3], [1, 2], [1, 2]]\n[[1, 2, 3, 3], [1, 2]]\n[[1, 1, 2, 2, 3, 3]]"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "What is the first stage of a merge sort?",
+      "options": [
+        "Compare the first two items and swap them if they are in the wrong order",
+        "Check that the list is already sorted",
+        "Split the list in half repeatedly until each sub-list contains one item",
+        "Insert the second item into the correct place in the sorted part"
+      ],
+      "answer": 2,
+      "explanation": "Merge sort divides first: it keeps halving the list until every sub-list has one item, then merges pairs back together in order. Swapping neighbours is bubble sort and inserting into a sorted part is insertion sort. Needing a sorted list is the pre-requisite for binary search – no sorting algorithm needs it."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Bubble vs insertion vs merge\nHere's bubble sort again, so you can compare the shape of the code:\n\n```\nswapped = True\nwhile swapped:\n    swapped = False\n    for i in range(len(items) - 1):\n        if items[i] > items[i + 1]:\n            items[i], items[i + 1] = items[i + 1], items[i]\n            swapped = True\n```\n\nHow to recognise each algorithm from code or pseudocode:\n\n- **Bubble sort** compares **neighbours** (`items[i]` and `items[i + 1]`) and **swaps** them, inside a loop that repeats until a pass makes no swaps.\n- **Insertion sort** has a `for` loop that picks the next item, with a `while` loop inside it that **shifts** bigger items to the right.\n- **Merge sort** **splits** the list into halves (often with a function that calls itself) and has a **merge** step that builds a new list from two sorted ones.\n\n## How much work does each one do?\nIn the worst case (a list in reverse order), bubble sort and insertion sort both make about *n* × *n* ÷ 2 comparisons for a list of *n* items. Merge sort makes at most about *n* × log₂*n*, because a list can only be halved about log₂*n* times before every piece has one item. (log₂*n* is how many times you can halve *n* before you reach 1 – for 1,000 it's about 10.)\n\n```\nitems       bubble / insertion      merge sort\n(n)         worst case              at most about\n10                       45                     33\n100                   4,950                    664\n1,000               499,500                  9,966\n1,000,000   499,999,500,000             19,931,569\n```\n\nDoubling the length of a list roughly **quadruples** the work for bubble sort and insertion sort, but only a little more than doubles it for merge sort. For big lists the difference is enormous.\n\n## Which one should I use?\n**Bubble sort**\n\n- Very simple to understand and to code.\n- Sorts in place, so it needs no extra memory.\n- If it stops after a pass with no swaps, an already-sorted list takes just one pass.\n- Very slow on large lists – the least efficient of the three.\n\n**Insertion sort**\n\n- Simple to code, and also sorts in place.\n- Very quick on small lists and on lists that are **already nearly sorted**: a sorted list needs just *n* − 1 comparisons and no shifts at all.\n- Can sort data as it arrives – each new item is inserted into place.\n- Slow on large, jumbled lists, although usually quicker than bubble sort.\n\n**Merge sort**\n\n- Much quicker on **large** lists, and takes a similar time whatever order the list starts in.\n- Needs **extra memory** for the new lists it creates while merging.\n- Harder to code. On a tiny or nearly sorted list it can be slower than insertion sort, because it still splits and merges everything.\n\nExam tips: \"describe\" questions want the steps in words. For insertion sort, mention the **sorted and unsorted parts** and inserting each item into the correct place. For merge sort, mention **splitting until each list has one item** and **merging pairs of lists in order**. And remember: binary search needs a sorted list, but none of the sorting algorithms has a pre-requisite."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Race the algorithms – count the comparisons",
+      "code": "import random\n\n# Every sort below compares items using bigger(), so it can count the comparisons.\ncomparisons = 0\n\ndef bigger(a, b):\n    global comparisons\n    comparisons = comparisons + 1\n    return a > b\n\ndef bubble_sort(items):\n    swapped = True\n    while swapped:\n        swapped = False\n        for i in range(len(items) - 1):\n            if bigger(items[i], items[i + 1]):\n                items[i], items[i + 1] = items[i + 1], items[i]\n                swapped = True\n\ndef insertion_sort(items):\n    for i in range(1, len(items)):\n        current = items[i]\n        position = i\n        while position > 0 and bigger(items[position - 1], current):\n            items[position] = items[position - 1]\n            position = position - 1\n        items[position] = current\n\ndef merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if bigger(left[i], right[j]):\n            result.append(right[j])\n            j = j + 1\n        else:\n            result.append(left[i])\n            i = i + 1\n    return result + left[i:] + right[j:]     # add whatever is left over\n\ndef merge_sort(items):\n    if len(items) <= 1:\n        return items\n    mid = len(items) // 2\n    return merge(merge_sort(items[:mid]), merge_sort(items[mid:]))\n\ndef race(description, data):\n    global comparisons\n    print(description)\n    comparisons = 0\n    bubble_sort(data[:])          # data[:] is a copy, so every sort gets the same list\n    print(\"  Bubble sort:   \", comparisons, \"comparisons\")\n    comparisons = 0\n    insertion_sort(data[:])\n    print(\"  Insertion sort:\", comparisons, \"comparisons\")\n    comparisons = 0\n    merge_sort(data[:])\n    print(\"  Merge sort:    \", comparisons, \"comparisons\")\n\nSIZE = 200      # try 10, 50 or 1000 (1000 takes a few seconds)\n\njumbled = []\nfor i in range(SIZE):\n    jumbled.append(random.randint(1, 1000))\nin_order = list(range(SIZE))\nbackwards = list(range(SIZE, 0, -1))\n\nrace(\"Random order\", jumbled)\nrace(\"Already sorted\", in_order)\nrace(\"Reverse order\", backwards)"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Count the work",
+      "prompt": "How much work does insertion sort really do? The starter code is a working insertion sort. Add code so that it counts:\n\n- **comparisons** – every time `current` is compared with an item in the sorted part\n- **shifts** – every time an item is moved one place to the right\n\nIt already prints the sorted list and both counts. For `5 4 3 2 1` the output should be:\n```\n[1, 2, 3, 4, 5]\nComparisons: 10\nShifts: 10\n```\nFor `1 2 3 4 5` (already sorted) it's 4 comparisons and 0 shifts – each item is compared once with its left-hand neighbour and stays put.\n\nBe careful: a comparison that finds the item is **not** bigger still counts, but when `position` reaches 0 there is nothing left to compare with, so no comparison happens.",
+      "starter": "numbers = []\nfor item in input(\"Numbers: \").split():\n    numbers.append(int(item))\n\ncomparisons = 0\nshifts = 0\nfor i in range(1, len(numbers)):\n    current = numbers[i]\n    position = i\n    while position > 0 and numbers[position - 1] > current:\n        numbers[position] = numbers[position - 1]\n        position = position - 1\n    numbers[position] = current\n\nprint(numbers)\nprint(\"Comparisons: \" + str(comparisons))\nprint(\"Shifts: \" + str(shifts))\n",
+      "solution": "numbers = []\nfor item in input(\"Numbers: \").split():\n    numbers.append(int(item))\n\ncomparisons = 0\nshifts = 0\nfor i in range(1, len(numbers)):\n    current = numbers[i]\n    position = i\n    while position > 0 and numbers[position - 1] > current:\n        comparisons = comparisons + 1      # this comparison was True\n        numbers[position] = numbers[position - 1]\n        shifts = shifts + 1\n        position = position - 1\n    if position > 0:\n        comparisons = comparisons + 1      # the comparison that stopped the loop\n    numbers[position] = current\n\nprint(numbers)\nprint(\"Comparisons: \" + str(comparisons))\nprint(\"Shifts: \" + str(shifts))",
+      "hint": "Shifts are easy: add 1 inside the while loop. For comparisons, every pass of the while loop came from a comparison that was True, so add 1 there too. The loop stops either because `position` reached 0 (no comparison) or because a comparison was False – so after the while loop, `if position > 0:` add 1 more.",
+      "tests": [
+        {
+          "input": "5 4 3 2 1",
+          "expected": "[1, 2, 3, 4, 5]\nComparisons: 10\nShifts: 10"
+        },
+        {
+          "input": "1 2 3 4 5",
+          "expected": "[1, 2, 3, 4, 5]\nComparisons: 4\nShifts: 0"
+        },
+        {
+          "input": "2 1 3 5 4",
+          "expected": "[1, 2, 3, 4, 5]\nComparisons: 5\nShifts: 2"
+        },
+        {
+          "input": "4 1 3 2",
+          "expected": "[1, 2, 3, 4]\nComparisons: 6\nShifts: 4"
+        },
+        {
+          "input": "3 3 3",
+          "expected": "[3, 3, 3]\nComparisons: 2\nShifts: 0"
+        },
+        {
+          "input": "8",
+          "expected": "[8]\nComparisons: 0\nShifts: 0"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Leaderboard",
+      "prompt": "Insertion sort can sort records too. The starter code keeps asking for a player's name until the user types `done`, asks for each player's score, and stores every player as a dictionary like `{\"name\": \"Ava\", \"score\": 32}` in the list `players`.\n\nUse an **insertion sort** to put the players in order of score, **highest first** (no `sort()` or `sorted()`). Players with the same score must stay in the order they were entered – so a player only moves past someone with a **lower** score.\n\nThen print the leaderboard. For example, entering Ben 40, Ava 40, Zara 45 and Kit 12 prints:\n```\n1. Zara 45\n2. Ben 40\n3. Ava 40\n4. Kit 12\n```\nIf no players were entered, print `No players`.",
+      "starter": "players = []\nname = input(\"Name (or done): \")\nwhile name != \"done\":\n    score = int(input(\"Score: \"))\n    players.append({\"name\": name, \"score\": score})\n    name = input(\"Name (or done): \")\n\n# Insertion sort: highest score first\n\n# Print the leaderboard\n\n",
+      "solution": "players = []\nname = input(\"Name (or done): \")\nwhile name != \"done\":\n    score = int(input(\"Score: \"))\n    players.append({\"name\": name, \"score\": score})\n    name = input(\"Name (or done): \")\n\nfor i in range(1, len(players)):\n    current = players[i]\n    position = i\n    while position > 0 and players[position - 1][\"score\"] < current[\"score\"]:\n        players[position] = players[position - 1]\n        position = position - 1\n    players[position] = current\n\nif len(players) == 0:\n    print(\"No players\")\nelse:\n    for i in range(len(players)):\n        print(str(i + 1) + \". \" + players[i][\"name\"] + \" \" + str(players[i][\"score\"]))",
+      "hint": "It's the usual insertion sort, but each item is a dictionary, so compare `players[position - 1][\"score\"] < current[\"score\"]`. Using `<` instead of `>` puts the highest first, and because equal scores never move past each other, ties stay in the order they were entered.",
+      "tests": [
+        {
+          "input": "Ben\n40\nAva\n40\nZara\n45\nKit\n12\ndone",
+          "expected": "1. Zara 45\n2. Ben 40\n3. Ava 40\n4. Kit 12"
+        },
+        {
+          "input": "done",
+          "expected": "No players"
+        },
+        {
+          "input": "Sol\n7\ndone",
+          "expected": "1. Sol 7"
+        },
+        {
+          "input": "A\n1\nB\n2\nC\n3\nD\n4\ndone",
+          "expected": "1. D 4\n2. C 3\n3. B 2\n4. A 1"
+        },
+        {
+          "input": "Ann\n0\nBo\n5\nCy\n0\ndone",
+          "expected": "1. Bo 5\n2. Ann 0\n3. Cy 0"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Which statement about bubble sort, insertion sort and merge sort is true?",
+      "options": [
+        "Merge sort uses less memory than bubble sort",
+        "Bubble sort is quicker than merge sort on a list of a million random numbers",
+        "Merge sort only works if the list is partly sorted first",
+        "Insertion sort is very efficient on a list that is already nearly sorted"
+      ],
+      "answer": 3,
+      "explanation": "On a nearly sorted list most items are compared once and barely move, so insertion sort finishes quickly. Merge sort needs extra memory for the lists it builds (bubble sort sorts in place), it is far quicker than bubble sort on large lists, and like every sorting algorithm it has no pre-requisite about the order of the data."
     }
   ]
 });
