@@ -6,30 +6,45 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 
 ## What's inside
 
-**12 games**, each mapped to the [J277 specification](https://www.ocr.org.uk/images/558027-specification-gcse-computer-science-j277.pdf):
+**20 games**, each mapped to a section of the [J277 specification](https://www.ocr.org.uk/images/558027-specification-gcse-computer-science-j277.pdf):
 
 | Game | Spec | |
 | --- | --- | --- |
-| 👾 Binary Invaders | 1.2 | Arcade shooter: set 8 bits to match an invader's denary or hex value |
-| 🛡️ Firewall Defender | 1.4 | Deploy the right defence (firewall, encryption, validation…) before threats hit the server |
-| 🔤 Byteword | All | Wordle-style daily word from the spec vocabulary |
-| ⚡ Quiz Blitz | All | 166 timed questions, streak multipliers, sudden-death mode |
-| 🕵️ SQL Detective | 2.2 | Solve a mystery with real `SELECT … FROM … WHERE` queries |
-| 🧠 CPU Simulator | 1.1 | Be the control unit: run a program step by step through PC, MAR, MDR and ACC |
-| 🎨 Pixel Decoder | 1.2 | Decode and encode 1-bit and 2-bit images, then calculate file sizes |
-| 🔌 Logic Lab | 2.4 | AND/OR/NOT circuits with up to three inputs and their truth tables |
-| 📊 Algorithm Arena | 2.1 | Step through bubble, insertion and merge sort, binary and linear search |
-| 🔢 Binary Blaster | 1.2 | 90-second rounds on binary, hex, addition, shifts, units and file sizes |
-| 🧾 Code Tracer | 2.2–2.3 | Predict the output of Exam Reference Language and find bugs |
-| 🧩 Keyword Match | All | Match key terms to definitions against the clock |
+| CPU Simulator | 1.1 | Be the control unit: run a program step by step through PC, MAR, MDR and ACC |
+| Storage Shop | 1.1–1.2 | Recommend magnetic, optical or solid-state storage, RAM, ROM and virtual memory, and work out capacities |
+| Binary Invaders | 1.2 | Arcade shooter: set 8 bits to match an invader's denary or hex value |
+| Binary Blaster | 1.2 | 90-second rounds on binary, hex, addition, shifts, units and file sizes |
+| Pixel Decoder | 1.2 | Decode and encode 1-bit and 2-bit images, then calculate file sizes |
+| Sound Studio | 1.2 | Sample a sound wave, calculate sound file sizes, and decode ASCII and Unicode |
+| Packet Path | 1.3 | Guide a packet across the internet: protocols, devices, topologies, layers and addressing |
+| Firewall Defender | 1.4 | Deploy the right defence (firewall, encryption, validation…) before threats hit the server |
+| Kernel Control | 1.5 | Route each request to the right operating-system function or utility before the queue overflows |
+| Cyber Court | 1.6 | Judge cases under the Data Protection, Computer Misuse and Copyright Acts, ethics and licences |
+| Algorithm Arena | 2.1 | Step through bubble, insertion and merge sort, binary and linear search |
+| Trace Table | 2.1 | Fill in trace tables for exam-style programs; every answer comes from actually running the program |
+| SQL Detective | 2.2 | Solve a mystery with real `SELECT … FROM … WHERE` queries |
+| Code Tracer | 2.2–2.3 | Predict the output of Exam Reference Language and find bugs |
+| Test Lab | 2.3 | Normal, boundary, invalid and erroneous test data, syntax and logic errors, defensive design |
+| Logic Lab | 2.4 | AND/OR/NOT circuits with up to three inputs and their truth tables |
+| Compile Clash | 2.5 | Timed sorting: compilers, interpreters and assemblers, high- and low-level languages, IDE features |
+| Quiz Blitz | All | 166 timed questions, streak multipliers, sudden-death mode |
+| Byteword | All | Wordle-style daily word from the spec vocabulary |
+| Keyword Match | All | Match key terms to definitions against the clock |
 
 **Engagement:** XP, levels and ranks, 26 badges, combos, a daily challenge, day streaks, sound effects,
 confetti, avatars and class leaderboards. Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.
 
-**Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 10 auto-marked starter
-lessons (variables, casting, selection, loops, strings, lists, functions, validation, files, searching and
-sorting) plus a playground.
+**Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 21 auto-marked starter
+lessons in nine topics, from `print()` to a capstone quiz-game project. They cover selection, Boolean logic, for
+and while loops, strings and ciphers, lists, 2D lists, records, sub programs and scope, random numbers,
+validation, debugging and testing, files, searching and sorting (including insertion and merge sort) and
+translating OCR Exam Reference Language into Python. There's also a playground. Every lesson's model solutions
+are run against their tests in real Python by `npm test`.
+
+**Design:** the site uses the owner's Shift One design system (`public/css/shift-one.css`, unmodified), with
+consistent SVG icons, calm game tiles, a real landing page for visitors, a progress-first home for students, a
+dashboard home for teachers, and a proper header and menu on phones.
 
 **Student accounts:** anyone can create a free account at `/signup` with a name, a username and a password
 (no email needed). Their XP, badges, high scores, streaks and lesson progress are saved to the account, so they
@@ -89,6 +104,11 @@ npm start       # http://localhost:1001
 
 With PM2: `pm2 restart CsGame` (or `pm2 start server.js --name CsGame`), then `pm2 logs CsGame` to see that it
 connected. CSGame always reads the `.env` in its own folder, wherever it is started from.
+
+**After every update, restart the server:** `git pull && npm install && pm2 restart CsGame`. The server loads its
+code and compiles its page templates once, at startup, so a pull on its own changes nothing until the restart
+(and a pull can't leave a running server half old, half new). When developing, start it with
+`NODE_ENV=development` to see template edits without restarting.
 
 Pyodide is an optional dependency. If it isn't installed, browsers download Python from the jsDelivr CDN instead.
 Serving it locally is faster and works on school networks that block CDNs.
@@ -209,7 +229,7 @@ public/
   js/python.js, py-worker.js   Python runner (Pyodide in a worker)
   js/editor.js            code editor, console and Markdown renderer
   js/lesson-view.js       renders and marks a lesson
-  js/lesson-templates.js  the 10 starter lessons
+  js/lesson-templates.js  the 21 starter lessons
   js/minisql.js           tiny SQL engine for SQL Detective
   js/questions.js         quiz bank · js/glossary.js key terms
 tests/                    node:test suites
