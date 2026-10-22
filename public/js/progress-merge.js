@@ -23,6 +23,10 @@ function mergeProfiles(a, b) {
   out.stats = { ...(a.stats || {}) };
   for (const [k, v] of Object.entries(b.stats || {})) out.stats[k] = Math.max(num(out.stats[k]), num(v));
 
+  // Exam practice: the best mark on each question.
+  out.exam = { ...(a.exam || {}) };
+  for (const [k, v] of Object.entries(b.exam || {})) out.exam[k] = Math.max(num(out.exam[k]), num(v));
+
   const sa = a.streak || { count: 0, last: "" }, sb = b.streak || { count: 0, last: "" };
   out.streak = sa.last === sb.last ? { last: sa.last, count: Math.max(num(sa.count), num(sb.count)) } : (sa.last > sb.last ? sa : sb);
 

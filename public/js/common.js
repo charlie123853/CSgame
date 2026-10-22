@@ -40,14 +40,14 @@ const Profile = (() => {
       v: 1, name: "Player " + randInt(100, 999), avatar: pick(AVATARS.slice(0, 20)), xp: 0,
       badges: {}, games: {}, bestCombo: 0, streak: { count: 0, last: "" }, daily: { date: "", done: false },
       quests: { date: "", progress: {}, done: [], played: [], bonus: false },
-      stats: {}, sound: true, created: Date.now(),
+      stats: {}, exam: {}, sound: true, created: Date.now(),
     };
   }
   // Fills in anything missing, e.g. from a profile saved by an older version or a partial copy from the server.
   function complete(p) {
     const base = fresh();
     return {
-      ...base, ...p, avatar: p.avatar || base.avatar, badges: { ...p.badges }, games: { ...p.games }, stats: { ...p.stats },
+      ...base, ...p, avatar: p.avatar || base.avatar, badges: { ...p.badges }, games: { ...p.games }, stats: { ...p.stats }, exam: { ...p.exam },
       streak: { ...base.streak, ...p.streak }, daily: { ...base.daily, ...p.daily },
       quests: { ...base.quests, ...p.quests },
     };

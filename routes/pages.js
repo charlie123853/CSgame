@@ -5,7 +5,8 @@
 const express = require("express");
 const { HttpError } = require("../lib/security");
 const m = require("../lib/model");
-const { GAMES, BADGES } = require("../public/js/catalog.js");
+const { GAMES, BADGES, SPEC_SECTIONS } = require("../public/js/catalog.js");
+const { EXAM_QUESTIONS, COMMAND_WORDS, examMarks } = require("../public/js/exam-questions.js");
 const { TOPICS, QUESTIONS } = require("../public/js/questions.js");
 const { GLOSSARY } = require("../public/js/glossary.js");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
@@ -35,6 +36,16 @@ for (const game of GAMES) {
     topics: TOPICS,
   }));
 }
+
+// --- Exam practice --------------------------------------------------------------
+router.get("/exam", (req, res) => res.render("exam", {
+  title: "Exam Practice – CSGame", active: "exam", commandWords: COMMAND_WORDS, xpPerMark: 4,
+  description: "OCR GCSE Computer Science (J277) exam-style questions with mark schemes, by topic or as mini mock papers.",
+  sections: Object.entries(SPEC_SECTIONS).map(([code, name]) => {
+    const qs = EXAM_QUESTIONS.filter(q => q.spec === code);
+    return { code, name, questions: qs.length, marks: qs.reduce((t, q) => t + examMarks(q), 0) };
+  }),
+}));
 
 // --- Python ------------------------------------------------------------------
 router.get("/learn", page(async (req, res) => {
@@ -165,7 +176,7 @@ router.get("/teacher/lessons/:id/preview", teacherOnly, page(async (req, res) =>
 }));
 
 // --- Old .html addresses ------------------------------------------------------
-const OLD_PAGES = new Set(["learn", "playground", "leaderboard", "profile", "teacher", "spec", ...GAMES.map(g => g.id)]);
+const OLD_PAGES = new Set(["learn", "exam", "playground", "leaderboard", "profile", "teacher", "spec", ...GAMES.map(g => g.id)]);
 router.get("/:page.html", (req, res, next) => {
   const { page } = req.params;
   const q = req.query;

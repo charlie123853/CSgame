@@ -1,0 +1,126 @@
+/* Exam practice: choosing a topic or mock, a question with its parts and mark schemes, and the results. */
+
+/* --- Choosing what to practise ------------------------------------------------------------ */
+.xmodes { display: flex; flex-direction: column; gap: 18px; }
+.xmodes__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.xmodes__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.xsections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.xsections__group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.xsections__title { margin: 0 0 2px; font-size: 13px; font-weight: 600; color: var(--label-3); }
+.xsection {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; padding: 12px 14px; text-align: left; color: var(--label);
+  background: var(--bg-elevated-2); border: 1px solid transparent; border-radius: var(--r-lg);
+  transition: border-color .15s, transform .15s;
+}
+.xsection:hover { border-color: var(--tint, var(--accent)); }
+.xsection:active { transform: scale(.99); }
+.xsection__code { font: 600 14px var(--font-mono); color: var(--tint, var(--accent)); font-variant-numeric: tabular-nums; }
+.xsection__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.xsection__name { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.xsection__meta { font-size: 12.5px; color: var(--label-3); font-variant-numeric: tabular-nums; }
+.xsection__bar { margin-top: 6px; }
+.xsection__go { color: var(--label-4); }
+.xsection.is-complete .xsection__bar > div { background: var(--success); }
+
+.xmocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.xmock { display: flex; align-items: flex-start; gap: 14px; padding: 18px; background: var(--bg-elevated-2); border-radius: var(--r-lg); }
+.xmock__text { flex: 1 1 auto; min-width: 0; }
+.xmock__title { margin: 0; font-size: 16px; font-weight: 650; }
+.xmock__sub { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--label-2); }
+.xmock__meta { margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: var(--label-3); }
+.xmock .btn { align-self: center; }
+
+.xwords { margin: 0; display: flex; flex-direction: column; }
+.xwords__row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--separator); }
+.xwords__row:first-child { border-top: 0; }
+.xwords dt { font-weight: 600; font-size: 14px; }
+.xwords dd { margin: 0; font-size: 14px; color: var(--label-2); line-height: 1.5; }
+
+/* --- A question ------------------------------------------------------------------------------ */
+.xbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.xbar__text { display: flex; flex-direction: column; min-width: 0; }
+.xbar__label { font-size: 15px; font-weight: 650; }
+.xbar__count { font-size: 12.5px; color: var(--label-3); }
+.xbar .hud__stat b { font-size: 14px; }
+.xbar__timer.is-low b { color: var(--danger); }
+
+.xq__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.xq__title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.xq__topic { font-size: 13px; color: var(--label-3); }
+.xq__total { font-size: 13px; font-weight: 600; color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xq__total b { color: var(--accent); font-size: 15px; }
+.xq__context { margin: 14px 0 0; max-width: 72ch; font-size: 15.5px; line-height: 1.55; color: var(--label-2); }
+.xq__table { margin-top: 12px; max-width: 640px; }
+.xq__table .table th, .xq__table .table td { padding: 8px 14px; font-size: 13.5px; white-space: nowrap; }
+.xq__code { margin-top: 12px; max-width: 640px; }
+.xq__parts { list-style: none; margin: 8px 0 0; padding: 0; }
+
+.xpart { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--separator); }
+.xpart__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
+.xpart__label { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.xpart__q { font-size: 15.5px; font-weight: 500; line-height: 1.5; }
+.xpart__marks { font-size: 13px; font-weight: 600; color: var(--label-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xpart__marks b { font-size: 15px; }
+.xpart__marks .is-full { color: var(--success); }
+.xpart__marks .is-part { color: var(--warning); }
+.xpart__marks .is-zero { color: var(--danger); }
+.xpart > .textarea, .xpart__options, .xpart__answer { margin-top: 12px; }
+.xpart__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.xpart__option { display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 14px; font-size: 14.5px; }
+.xpart__box { flex: none; width: 18px; height: 18px; border: 1.5px solid var(--label-4); border-radius: 50%; transition: background .15s, border-color .15s; }
+[data-type="multi"] .xpart__box { border-radius: 5px; }
+.xpart__option[aria-pressed="true"] { border-color: var(--accent-mid); background: var(--accent-wash); }
+.xpart__option[aria-pressed="true"] .xpart__box { border-color: var(--accent-fill); background: var(--accent-fill); box-shadow: inset 0 0 0 3px var(--bg-elevated); }
+.xpart__option:disabled { cursor: default; }
+.xpart__option:disabled:not(.correct):not(.wrong) { opacity: .6; }
+.xpart__answer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.xpart__answer .input { flex: 0 1 280px; min-width: 0; }
+.xpart__unit { font-weight: 600; color: var(--label-2); }
+.input--mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
+.xpart__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.xpart .feedback { margin-top: 12px; }
+
+/* The mark scheme a student ticks against. */
+.xpart__scheme { margin-top: 12px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--bg-elevated-2); }
+.xscheme__title { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; }
+.xscheme__title svg { color: var(--accent); flex: none; }
+.xscheme__hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--label-3); }
+.xscheme__points { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.xscheme__point { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: var(--r-md); background: var(--bg-elevated); font-size: 14px; line-height: 1.45; cursor: pointer; }
+.xscheme__point input { flex: none; width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--accent-fill); }
+.xscheme__point span:first-of-type { flex: 1 1 auto; }
+.xscheme__point:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--success); }
+.xscheme__seen-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--accent-wash); color: var(--accent); font-size: 11.5px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.xscheme__model { margin-top: 12px; }
+.xscheme__label { margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--label-3); }
+.xscheme__model .code { background: var(--bg-elevated); }
+.xscheme__tip { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 0; font-size: 13px; color: var(--label-2); }
+.xscheme__tip svg { flex: none; margin-top: 2px; color: var(--warning); }
+
+.xnext { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+/* --- Results ------------------------------------------------------------------------------------- */
+.xresults { align-self: stretch; width: 100%; max-width: 680px; margin: 10px auto 0; text-align: left; }
+.xresults__title { margin: 0 0 8px; font-size: 15px; font-weight: 650; }
+.xresults__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.xresults__row { display: grid; grid-template-columns: auto minmax(0, 1fr) 120px auto; align-items: center; gap: 6px 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--bg-elevated-2); font-size: 14px; }
+.xresults__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xresults__marks { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xresults__revise { grid-column: 2 / -1; font-size: 13px; color: var(--label-3); }
+
+@media (max-width: 900px) {
+  .xsections, .xmocks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .xpart__options { grid-template-columns: minmax(0, 1fr); }
+  .xpart__head { grid-template-columns: auto minmax(0, 1fr); }
+  .xpart__marks { grid-column: 2; }
+  .xwords__row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .xmock { flex-wrap: wrap; }
+  .xmock .btn { width: 100%; }
+  .xresults__row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .xresults__bar { grid-column: 1 / -1; grid-row: 2; }
+  .xresults__revise { grid-column: 1 / -1; }
+  .xbar__text { flex: 1 1 100%; }
+}

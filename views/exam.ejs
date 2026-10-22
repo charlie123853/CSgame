@@ -1,0 +1,98 @@
+<%- include('partials/top', { title, styles: ['exam'] }) %>
+<%- include('partials/page-head', { heading: 'Exam practice', eyebrow: 'OCR GCSE Computer Science · J277', svg: 'clipboard', sub: 'Exam-style questions with mark schemes for every section of the specification. Answer, mark your work, and see which topics need more revision.' }) %>
+
+    <div id="home">
+      <section class="card xmodes" aria-labelledby="modes-title">
+        <div class="xmodes__head">
+          <h2 class="card__title" id="modes-title">What would you like to practise?</h2>
+          <div class="segmented" role="tablist" aria-label="Practice mode" id="mode">
+            <button role="tab" aria-selected="true" data-mode="topic">By topic</button>
+            <button role="tab" aria-selected="false" data-mode="mock">Mini mock paper</button>
+          </div>
+        </div>
+
+        <div id="topic-panel">
+          <div class="xmodes__bar">
+            <span class="muted t-footnote" id="overall"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn--secondary btn--sm" data-preset="1">All of Paper 1</button>
+            <button type="button" class="btn btn--secondary btn--sm" data-preset="2">All of Paper 2</button>
+            <button type="button" class="btn btn--secondary btn--sm" data-preset="all">Everything</button>
+          </div>
+          <div class="xsections">
+<% for (const paper of ['1', '2']) { -%>
+            <div class="xsections__group" data-topic="p<%= paper %>">
+              <h3 class="xsections__title"><%= papers['p' + paper].name %></h3>
+<% for (const s of sections.filter(x => x.code.startsWith(paper + '.'))) { -%>
+              <button type="button" class="xsection" data-section="<%= s.code %>">
+                <span class="xsection__code"><%= s.code %></span>
+                <span class="xsection__text"><span class="xsection__name"><%= s.name %></span><span class="xsection__meta"><%= s.questions %> questions · <span data-section-marks><%= s.marks %> marks</span></span>
+                  <span class="progress progress--sm xsection__bar"><div data-section-bar style="width:0%"></div></span></span>
+                <span class="xsection__go" aria-hidden="true"><%- icon('chevron', 16) %></span>
+              </button>
+<% } -%>
+            </div>
+<% } -%>
+          </div>
+        </div>
+
+        <div id="mock-panel" class="hidden">
+          <div class="xmodes__bar">
+            <span class="muted t-footnote" id="mock-best"></span>
+            <span class="spacer"></span>
+            <div class="segmented" role="group" aria-label="Length" id="mock-length">
+              <button type="button" aria-pressed="false" data-length="15">Short</button>
+              <button type="button" aria-pressed="true" data-length="30">Standard</button>
+            </div>
+          </div>
+          <div class="xmocks">
+<% for (const paper of ['1', '2']) { -%>
+            <div class="xmock" data-topic="p<%= paper %>">
+              <span class="icon-tile" aria-hidden="true"><%- icon(paper === '1' ? 'cpu' : 'code', 22) %></span>
+              <div class="xmock__text">
+                <h3 class="xmock__title">Paper <%= paper %> mini mock</h3>
+                <p class="xmock__sub"><%= papers['p' + paper].name.split(' · ')[1] %>. Questions from across the paper, against the clock.</p>
+                <p class="xmock__meta" data-mock-time>About 30 marks · 34 minutes</p>
+              </div>
+              <button type="button" class="btn btn--primary" data-mock="<%= paper %>"><%- icon('play', 16) %> Start</button>
+            </div>
+<% } -%>
+          </div>
+        </div>
+      </section>
+
+      <details class="disclosure mt-3">
+        <summary>How marking works</summary>
+        <div class="disclosure__body prose">
+          <p>Answers with one right answer (multiple choice, conversions, calculations, truth tables) are marked for you. If a calculation is wrong, you can still claim the method marks for the steps you got right, just like in the real exam.</p>
+          <p>For written answers and code, you see the mark scheme and tick each point your answer makes. Points marked <b>mentioned</b> use words from your answer, but be honest: the examiner wants the point made, not just the word.</p>
+          <p>Every mark earns <%= xpPerMark %> XP, and your best mark on each question is saved.</p>
+        </div>
+      </details>
+      <details class="disclosure">
+        <summary>Command words: what the question is asking for</summary>
+        <div class="disclosure__body">
+          <dl class="xwords">
+<% for (const [word, meaning] of commandWords) { -%>
+            <div class="xwords__row"><dt><%= word %></dt><dd><%= meaning %></dd></div>
+<% } -%>
+          </dl>
+        </div>
+      </details>
+    </div>
+
+    <section id="play" class="hidden" aria-label="Exam question">
+      <div class="xbar">
+        <div class="xbar__text"><span class="xbar__label" id="bar-label"></span><span class="xbar__count" id="bar-count"></span></div>
+        <span class="spacer"></span>
+        <div class="hud__stat"><%- icon('check-circle', 14) %> <b id="bar-marks">0 / 0 marks</b></div>
+        <div class="hud__stat xbar__timer hidden" id="timer"><%- icon('clock', 14) %> <b id="timer-text">0:00</b></div>
+        <button type="button" class="btn btn--ghost btn--sm" id="skip"><%- icon('skip', 14) %> Skip</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="end"><%- icon('stop', 14) %> Finish</button>
+      </div>
+      <article class="card xq" id="question"></article>
+      <div class="xnext"><button type="button" class="btn btn--primary btn--lg hidden" id="next">Next question</button></div>
+    </section>
+
+    <section id="results" class="card hidden" aria-live="polite"></section>
+<%- include('partials/bottom', { scripts: ['exam-questions', 'pages/exam'] }) %>

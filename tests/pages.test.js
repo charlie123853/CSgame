@@ -49,7 +49,7 @@ const student = client();
 const pageData = html => JSON.parse(html.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/)[1]);
 
 test("every public page renders with the Shift One shell", async () => {
-  const pages = ["/", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", "/login", "/signup", ...GAMES.map(g => g.href)];
+  const pages = ["/", "/exam", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", "/login", "/signup", ...GAMES.map(g => g.href)];
   for (const url of pages) {
     const r = await anon("GET", url);
     assert.equal(r.status, 200, url);
@@ -57,6 +57,7 @@ test("every public page renders with the Shift One shell", async () => {
     assert.match(r.body, /\/css\/shift-one\.css\?v=[0-9a-f]{10}/, `${url} links Shift One with a stamp`);
     assert.match(r.body, /games\.css\?v=[0-9a-f]{10}">\s*<link rel="stylesheet" href="\/css\/apple\.css\?v=[0-9a-f]{10}"/, `${url} links the Apple layer after games.css`);
     assert.match(r.body, /<footer class="legal-footer">/, `${url} has the footer`);
+    assert.match(r.body, /<a class="nav-link" href="\/exam"[^>]*>.*Exam practice/, `${url} links to exam practice`);
     assert.match(r.body, /<a href="https:\/\/charlielabs\.uk"[^>]*>Designed and coded by Charlie S<\/a>/, `${url} credits Charlie S`);
   }
 });

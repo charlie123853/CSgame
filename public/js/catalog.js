@@ -146,6 +146,8 @@ const BADGES = [
   { id: "graduate", svg: "school", icon: "🎓", name: "Graduate", desc: "Finish every task in a Python lesson" },
   { id: "star-30", svg: "star", icon: "⭐", name: "Star collector", desc: "Earn 30 stars across the games" },
   { id: "star-60", svg: "award", icon: "🌟", name: "All-star", desc: "Earn all three stars in every game" },
+  { id: "full-marks", svg: "check-circle", icon: "✅", name: "Full marks", desc: "Get full marks on an exam question worth 4 marks or more" },
+  { id: "mock-ace", svg: "clipboard", icon: "📝", name: "Mock ace", desc: "Score 80% or more on a mini mock paper" },
   { id: "quest-master", svg: "target", icon: "🎯", name: "Quest master", desc: "Finish all three daily quests in one day" },
 ];
 
@@ -268,6 +270,7 @@ function icon(name, size = 18, cls = "") {
 const NAV_LINKS = {
   home: { id: "home", href: "/", name: "Home", svg: "home" },
   games: { id: "games", href: "/#games", name: "Games", svg: "gamepad", match: GAMES.map(g => g.id) },
+  exam: { id: "exam", href: "/exam", name: "Exam practice", svg: "clipboard" },
   learn: { id: "learn", href: "/learn", name: "Python lessons", svg: "book" },
   playground: { id: "playground", href: "/playground", name: "Python playground", svg: "terminal" },
   spec: { id: "spec", href: "/spec", name: "Spec map", svg: "map" },
@@ -280,9 +283,9 @@ function navFor(role) {
   const L = NAV_LINKS;
   if (role === "teacher") return [
     { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, { ...L.leaderboard, name: "Class leaderboards" }, L.spec] },
-    { label: "For students", links: [L.home, L.games, L.learn, L.playground] },
+    { label: "For students", links: [L.home, L.games, L.exam, L.learn, L.playground] },
   ];
-  const menu = { label: "Menu", links: [L.home, L.games, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
+  const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
   return role === "student" ? [menu] : [menu, { label: "Teachers", links: [L.teacher] }];
 }
 // Kept for older code: the guest navigation.
