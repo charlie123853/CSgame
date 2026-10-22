@@ -1,4 +1,56 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '⚙️', eyebrow: 'Spec 2.5', heading: 'Compile Clash', sub: 'Compiler, interpreter or assembler? High or low level? Sort the facts before time runs out.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['translators'] }) %>
+<%- include('../partials/page-head', { heading: 'Compile Clash', sub: 'Compiler, interpreter or assembler? High-level or low-level? Sort each fact into the right bin before the timer runs out.' }) %>
+
+    <div class="game-bar">
+      <span class="cc-bar__round" id="round-num">Three rounds</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost btn--sm hidden" id="quit"><%- icon('stop', 14) %><span>End game</span></button>
+    </div>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Streak <b id="streak">0</b></div>
+      <div class="hud__stat cc-lives" id="lives"></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
+    </div>
+
+    <section class="card cc-intro" id="intro" aria-labelledby="intro-title">
+      <span class="icon-tile icon-tile--lg" aria-hidden="true"><%- icon('languages', 26) %></span>
+      <h2 class="t-title-2" id="intro-title">Sort the facts</h2>
+      <p class="cc-intro__lead">A fact appears with a timer. Put it in the right bin before time runs out. There are three rounds of eight cards, and each card is a little faster than the last.</p>
+      <ol class="cc-rounds">
+        <li><b>Translators</b><span>Compiler, interpreter or assembler</span></li>
+        <li><b>Languages</b><span>High-level or low-level</span></li>
+        <li><b>The IDE</b><span>Editor, error diagnostics, run-time environment or translator</span></li>
+      </ol>
+      <ul class="cc-rules">
+        <li><span class="cc-rules__icon"><%- icon('heart', 16) %></span><span>You have three lives. A wrong bin or running out of time costs one.</span></li>
+        <li><span class="cc-rules__icon"><%- icon('flame', 16) %></span><span>Faster answers score more, and a streak of five adds a bonus. Sort 20 in a row for the <b>Polyglot</b> badge.</span></li>
+      </ul>
+      <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> Start sorting</button>
+      <p class="cc-intro__goal" id="goal"></p>
+      <p class="kbd-hint">Keys: <span class="kbd">1</span>–<span class="kbd">4</span> choose a bin</p>
+    </section>
+
+    <section class="cc-play hidden" id="play" aria-labelledby="round-title">
+      <div class="card cc-arena">
+        <div class="cc-arena__head">
+          <h2 class="cc-arena__title" id="round-title">Round</h2>
+          <span class="muted t-footnote" id="card-num"></span>
+        </div>
+        <div class="cc-timer" aria-hidden="true"><div id="timer"></div></div>
+        <div class="cc-card" id="card" aria-live="polite"><p class="cc-card__text" id="card-text"></p></div>
+        <div class="cc-bins" id="bins" role="group" aria-label="Bins"></div>
+      </div>
+    </section>
+
+    <section class="cc-log-wrap hidden" id="log-wrap" aria-labelledby="log-title">
+      <h3 class="cc-log__title" id="log-title">Why each answer is right</h3>
+      <ol class="cc-log" id="log"></ol>
+    </section>
+
+    <section class="cc-results hidden" id="results">
+      <div id="results-main"></div>
+      <ul class="cc-break" id="breakdown" aria-label="Score by round"></ul>
+    </section>
+<%- include('../partials/bottom', { scripts: ['translators'] }) %>
