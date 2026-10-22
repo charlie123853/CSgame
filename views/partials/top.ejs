@@ -1,5 +1,6 @@
 <%#
-  Opens every page: the head (Shift One first, then what the page adds), the skip link,
+  Opens every page: the head (Shift One, the site's components, the Apple-style layer, then what
+  the page adds), the skip link,
   the server-rendered sidebar, and the main column.
   Params: title, description?, styles? (names in /css/pages), wrap? (e.g. "wrap--narrow")
   <body> carries data-role (teacher, student or guest) and data-page (the `active` id) for scripts.
@@ -15,8 +16,8 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/img/logo-mark.svg?v=<%= imageVersion %>" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=<%= imageVersion %>">
-  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <meta property="og:site_name" content="CSGame">
   <meta property="og:title" content="<%= title %>">
   <meta property="og:description" content="<%= summary %>">
@@ -30,6 +31,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
   <link rel="stylesheet" href="/css/shift-one.css?v=<%= styleVersion %>">
   <link rel="stylesheet" href="/css/games.css?v=<%= styleVersion %>">
+  <link rel="stylesheet" href="/css/apple.css?v=<%= styleVersion %>">
 <% for (const sheet of (locals.styles || [])) { -%>
   <link rel="stylesheet" href="/css/pages/<%= sheet %>.css?v=<%= styleVersion %>">
 <% } -%>

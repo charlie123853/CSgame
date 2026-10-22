@@ -10,7 +10,7 @@
 
 /* --- Landing hero: the pitch on the left, a playable preview on the right -------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 8px 0 40px; }
-.hero__title { font-size: 46px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; }
+.hero__title { font-size: 54px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; }
 .hero__sub { margin-top: 16px; max-width: 54ch; font-size: 17px; line-height: 1.55; color: var(--label-2); }
 .hero__actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
 .hero__note { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--label-3); }

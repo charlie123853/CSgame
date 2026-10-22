@@ -43,8 +43,12 @@ validation, debugging and testing, files, searching and sorting (including inser
 translating OCR Exam Reference Language into Python. There's also a playground. Every lesson's model solutions
 are run against their tests in real Python by `npm test`.
 
-**Design:** the site uses the owner's Shift One design system (`public/css/shift-one.css`, unmodified), with
-consistent SVG icons, calm game tiles, a real landing page for visitors, a progress-first home for students, a
+**Design:** the site looks and feels like Apple's own apps and website. `public/css/apple.css` sits on top of
+the owner's Shift One design system (`public/css/shift-one.css`, unmodified) and gives it San Francisco type
+(Inter on computers without it), Apple's system colours with system blue as the accent, a light grey page with
+white cards (black and dark grey in dark mode), frosted-glass bars, capsule buttons, Apple-style segmented
+controls and app-style icon tiles. The site follows the device's light or dark setting until someone picks one
+with the sun/moon button. There's a real landing page for visitors, a progress-first home for students, a
 dashboard home for teachers, and a proper header and menu on phones.
 
 **Student accounts:** anyone can create a free account at `/signup` with a name, a username and a password
@@ -221,6 +225,7 @@ views/
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
+  css/apple.css           the Apple-style look: colours, type, shapes and surfaces for both themes
   css/pages/*.css         what single pages add
   img/                    logo, favicon and link-preview image
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser

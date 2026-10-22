@@ -1,0 +1,370 @@
+/* ============================================================
+   CSGame in the Apple style.
+   Linked after shift-one.css and games.css (and before a page's own sheet),
+   so Shift One itself stays as it is. It follows Apple's Human Interface
+   Guidelines and the look of Apple's own apps and website:
+
+   - San Francisco where it's installed (Apple devices), Inter elsewhere.
+   - Light by default. /js/theme.js follows the device's light or dark setting
+     until somebody picks one, so data-theme is always "light" or "dark".
+   - Apple's system colours: a #f5f5f7 page with white cards, or black with
+     #1c1c1e cards. System blue is the accent; text colours are the
+     accessible variants, held at 4.5:1 or better on the surfaces they sit on.
+   - Flat surfaces: no glows or gradients. A card is a rounded rectangle with
+     the softest shadow, and bars are frosted glass.
+   - Pill-shaped buttons, Apple-style segmented controls, and app icons drawn
+     as solid colour tiles with a white glyph, like System Settings.
+   ============================================================ */
+
+/* --- Light (the default) ----------------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base:        #f5f5f7;
+  --bg-elevated:    #ffffff;
+  --bg-elevated-2:  #f5f5f7;
+  --bg-inset:       #f5f5f7;
+  --field:          #ffffff;
+  --seg-on:         #ffffff;
+
+  --fill:           rgba(120,120,128,0.12);
+  --fill-strong:    rgba(120,120,128,0.20);
+
+  --label:          #1d1d1f;
+  --label-2:        #424245;
+  --label-3:        #6e6e73;
+  --label-4:        #aeaeb2;
+
+  --separator:      rgba(0,0,0,0.09);
+  --separator-firm: rgba(0,0,0,0.15);
+
+  --accent:         #0066cc;
+  --accent-fill:    #0071e3;
+  --accent-hover:   #0077ed;
+  --accent-wash:    rgba(0,113,227,0.10);
+  --accent-bright:  #0071e3;
+  --accent-mid:     #0071e3;
+  --accent-deep:    #0058b0;
+  --accent-press:   #004f9e;
+  --accent-line:    rgba(0,113,227,0.28);
+
+  --success:        #1b7f37;
+  --success-wash:   rgba(52,199,89,0.12);
+  --warning:        #a14d00;
+  --warning-wash:   rgba(255,149,0,0.14);
+  --danger:         #d70015;
+  --danger-wash:    rgba(255,59,48,0.10);
+  --success-solid:  #1b7f37;
+  --danger-solid:   #d70015;
+
+  --surface-wash:   none;
+  --surface-edge:   0 0 #0000;
+  --page-aura:      none;
+  --sidebar-wash:   rgba(250,250,252,0.72);
+  --chrome:         rgba(255,255,255,0.72);
+  --chrome-table:   rgba(255,255,255,0.92);
+  --chrome-strong:  rgba(255,255,255,0.80);
+  --quiet-fill:     rgba(0,0,0,0.025);
+  --scrim:          rgba(0,0,0,0.28);
+  --selection-text: var(--label);
+
+  --shadow-1:    0 1px 2px rgba(0,0,0,0.04);
+  --shadow-2:    0 10px 30px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-3:    0 24px 64px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04);
+
+  /* A solid tile for app-style icons, and the colour of the glyph on it. */
+  --tile-fill:      #0071e3;
+
+  /* Topic tints: teal, indigo and pink, so none is mistaken for the blue accent. */
+  --topic-p1: #00758a;  --topic-p1-wash: rgba(0,150,170,0.10);  --topic-p1-line: rgba(0,150,170,0.28);  --topic-p1-fill: #00869e;
+  --topic-p2: #5149d1;  --topic-p2-wash: rgba(88,86,214,0.10);  --topic-p2-line: rgba(88,86,214,0.28);  --topic-p2-fill: #5856d6;
+  --topic-mix: #c2185b; --topic-mix-wash: rgba(255,45,85,0.09); --topic-mix-line: rgba(255,45,85,0.26); --topic-mix-fill: #d6336c;
+}
+
+/* --- Dark --------------------------------------------------------------------- */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-base:        #000000;
+  --bg-elevated:    #1c1c1e;
+  --bg-elevated-2:  #2c2c2e;
+  --bg-inset:       #111113;
+  --field:          #111113;
+  --seg-on:         #636366;
+
+  --fill:           rgba(120,120,128,0.24);
+  --fill-strong:    rgba(120,120,128,0.36);
+
+  --label:          #f5f5f7;
+  --label-2:        #c7c7cc;
+  --label-3:        #98989d;
+  --label-4:        #636366;
+
+  --separator:      rgba(255,255,255,0.10);
+  --separator-firm: rgba(255,255,255,0.16);
+
+  --accent:         #3d9fff;
+  --accent-fill:    #0071e3;
+  --accent-hover:   #0077ed;
+  --accent-wash:    rgba(10,132,255,0.18);
+  --accent-bright:  #64b5ff;
+  --accent-mid:     #0a84ff;
+  --accent-deep:    #0062c4;
+  --accent-press:   #0058b0;
+  --accent-line:    rgba(10,132,255,0.36);
+
+  --success:        #30d158;
+  --success-wash:   rgba(48,209,88,0.16);
+  --warning:        #ff9f0a;
+  --warning-wash:   rgba(255,159,10,0.16);
+  --danger:         #ff6961;
+  --danger-wash:    rgba(255,69,58,0.16);
+  --success-solid:  #1b7f37;
+  --danger-solid:   #d70015;
+
+  --surface-wash:   none;
+  --surface-edge:   0 0 #0000;
+  --page-aura:      none;
+  --sidebar-wash:   rgba(22,22,23,0.72);
+  --chrome:         rgba(22,22,23,0.72);
+  --chrome-table:   rgba(28,28,30,0.92);
+  --chrome-strong:  rgba(22,22,23,0.80);
+  --quiet-fill:     rgba(255,255,255,0.03);
+  --scrim:          rgba(0,0,0,0.5);
+  --selection-text: #fff;
+
+  --shadow-1:    0 1px 2px rgba(0,0,0,0.4);
+  --shadow-2:    0 12px 32px rgba(0,0,0,0.5);
+  --shadow-3:    0 30px 80px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.4);
+  --shadow-card: 0 0 #0000;
+
+  --tile-fill:      #0a84ff;
+
+  --topic-p1: #5ac8e0;  --topic-p1-wash: rgba(90,200,224,0.16);  --topic-p1-line: rgba(90,200,224,0.34);  --topic-p1-fill: #0a9cbc;
+  --topic-p2: #8e8cff;  --topic-p2-wash: rgba(94,92,230,0.22);   --topic-p2-line: rgba(142,140,255,0.36); --topic-p2-fill: #5e5ce6;
+  --topic-mix: #ff6b8f; --topic-mix-wash: rgba(255,55,95,0.16);  --topic-mix-line: rgba(255,107,143,0.34); --topic-mix-fill: #e0386a;
+}
+
+/* Shapes and type: the same in both themes. */
+:root {
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-2xl: 26px;
+  --r-pill: 980px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue",
+          "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+[data-topic="p1"]  { --tile-fill: var(--topic-p1-fill); }
+[data-topic="p2"]  { --tile-fill: var(--topic-p2-fill); }
+[data-topic="mix"] { --tile-fill: var(--topic-mix-fill); }
+
+/* --- Base ------------------------------------------------------------------------ */
+body { background: var(--bg-base); letter-spacing: -0.012em; }
+::selection { background: color-mix(in srgb, var(--accent-mid) 28%, transparent); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent-mid) 55%, transparent); outline-offset: 2px; }
+
+/* Large titles, the way Apple sets them: bold and tight. */
+.t-large-title { font-size: 34px; font-weight: 700; letter-spacing: -0.024em; line-height: 1.12; }
+.t-title-1 { font-weight: 700; letter-spacing: -0.022em; }
+.t-title-2 { font-weight: 700; letter-spacing: -0.02em; }
+.page-head { margin-bottom: 28px; }
+.page-head__eyebrow, .eyebrow {
+  font-size: 13px; font-weight: 600; letter-spacing: -0.005em; text-transform: none; color: var(--label-3);
+}
+.page-head__sub { font-size: 17px; line-height: 1.47; letter-spacing: -0.02em; color: var(--label-3); }
+h2.pane-head__title, .section__title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.card__title { font-weight: 650; }
+.card__eyebrow { font-size: 12px; letter-spacing: 0.02em; }
+
+/* --- Sidebar: a translucent source list ------------------------------------------- */
+.sidebar {
+  background: var(--sidebar-wash);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  border-right-color: var(--separator);
+}
+.brand__cs { color: inherit; }
+.brand__name { font-weight: 700; letter-spacing: -0.03em; }
+.nav { gap: 1px; }
+.nav__label { padding: 0 10px 5px; font-size: 12px; font-weight: 600; letter-spacing: -0.005em; text-transform: none; color: var(--label-3); }
+.nav-link { min-height: 34px; padding: 7px 10px; border-radius: var(--r-sm); color: var(--label); font-weight: 500; }
+.nav-link svg { color: var(--accent); opacity: 1; }
+.nav-link:hover { background: var(--fill); }
+/* The page you're on: filled with the accent, as in System Settings. */
+.nav-link[aria-current="page"], .nav-link[aria-current="page"]:hover {
+  background: var(--accent-fill); color: #fff; font-weight: 600; box-shadow: none;
+}
+.nav-link[aria-current="page"] svg { color: #fff; }
+.nav-link--game .icon-tile--nav svg { color: #fff; }
+.sidebar__footer { background: transparent; border-top-color: var(--separator); }
+.promo, .promo--daily { background: var(--bg-elevated); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+.promo:hover { background: var(--bg-elevated); box-shadow: var(--shadow-2); }
+.identity { border-radius: var(--r-md); }
+.avatar-emoji { background: var(--fill); border: 0; }
+.avatar-initials { background: var(--accent-fill); color: #fff; border: 0; }
+.xpbar { height: 5px; }
+.xpbar > div, .progress > div { background: var(--accent-fill); }
+.streak-badge svg { color: var(--warning); }
+
+/* --- Phone header: frosted glass, like apple.com's bar ------------------------------ */
+@media (max-width: 900px) {
+  .sidebar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sidebar__bar { background: var(--chrome); border-bottom-color: var(--separator); }
+  .sidebar.is-open .sidebar__menu {
+    background: var(--chrome-strong); border-left-color: var(--separator);
+    -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  }
+}
+
+/* --- Buttons: capsules --------------------------------------------------------------- */
+.btn { border-radius: var(--r-pill); border: 0; font-weight: 500; letter-spacing: -0.01em; padding: 8px 18px; }
+.btn:active { transform: scale(0.97); }
+.btn.btn--primary, .btn.btn--primary:hover {
+  background: var(--accent-fill); color: #fff; box-shadow: none; filter: none; transform: none;
+}
+.btn.btn--primary:hover { background: var(--accent-hover); }
+.btn.btn--primary:active { background: var(--accent-press); transform: scale(0.97); }
+/* Secondary is the tinted capsule; ghost is a plain blue text button. */
+.btn--secondary { background: var(--accent-wash); color: var(--accent); box-shadow: none; }
+.btn--secondary:hover { background: color-mix(in srgb, var(--accent-mid) 18%, transparent); border-color: transparent; }
+.btn--ghost { background: transparent; color: var(--accent); }
+.btn--ghost:hover { background: var(--accent-wash); color: var(--accent); }
+.btn--danger { background: var(--danger-wash); color: var(--danger); }
+.btn--sm { min-height: 30px; padding: 5px 14px; font-size: 13px; }
+.btn--lg { min-height: 48px; padding: 12px 26px; font-size: 17px; font-weight: 500; }
+.icon-btn { border-radius: var(--r-pill); }
+.link-more, .link, .auth-links a { color: var(--accent); }
+.link-more { font-weight: 500; font-size: 14px; }
+
+/* --- Surfaces: flat white (or #1c1c1e) cards ---------------------------------------- */
+.card, .stat, .stat-strip, .game-tile, .badge-tile, .empty--page, .stage__panel, .modal__box {
+  border-color: transparent;
+}
+.card { border-radius: var(--r-xl); box-shadow: var(--shadow-card); }
+a.card:hover, .card--tappable:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.stat, .stat-strip { box-shadow: var(--shadow-card); }
+.stat-strip { border-radius: var(--r-xl); }
+.game-tile { border-radius: var(--r-xl); box-shadow: var(--shadow-card); }
+a.game-tile:hover { border-color: transparent; transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.game-tile__name { font-weight: 650; }
+.badge-tile { box-shadow: var(--shadow-card); }
+.badge-tile--earned { box-shadow: var(--shadow-card), inset 0 0 0 1.5px var(--accent-line); }
+.modal__box { border-radius: var(--r-2xl); }
+.item { border-color: transparent; box-shadow: var(--shadow-card); }
+a.item:hover, button.item:hover, .item--tappable:hover { border-color: transparent; background: var(--bg-elevated); box-shadow: var(--shadow-2); }
+:root[data-theme="dark"] .item { box-shadow: none; }
+:root[data-theme="dark"] :is(a.item, button.item, .item--tappable):hover { background: var(--bg-elevated-2); }
+/* Stat tiles carry the same app-style icons as everything else. */
+.stat .stat__icon, .stat .stat__label > svg { background: var(--accent-fill); color: #fff; border: 0; border-radius: 7px; }
+.stat--success .stat__icon, .stat--success .stat__label > svg { background: #28a745; color: #fff; }
+.stat--warning .stat__icon, .stat--warning .stat__label > svg { background: #f08c00; color: #fff; }
+.stat--danger .stat__icon, .stat--danger .stat__label > svg { background: #e5302a; color: #fff; }
+.stat--quiet .stat__icon, .stat--quiet .stat__label > svg { background: var(--fill); color: var(--label-2); }
+.auth .page-head__eyebrow { justify-content: center; }
+/* Disclosures ("How to play", cheat sheets): a card of their own, or a grey well inside one. */
+.disclosure { border: 0; border-radius: var(--r-lg); background: var(--bg-elevated); box-shadow: var(--shadow-card); }
+.card .disclosure, .stage__panel .disclosure { background: var(--bg-elevated-2); box-shadow: none; }
+:root[data-theme="dark"] .disclosure { box-shadow: none; }
+.empty__icon { border: 0; box-shadow: none; background: var(--fill); }
+.notice { border: 0; border-radius: var(--r-lg); }
+.daily { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-mid) 10%, transparent), transparent 55%), var(--bg-elevated); }
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .game-tile { box-shadow: none; }
+:root[data-theme="dark"] a.game-tile:hover, :root[data-theme="dark"] a.card:hover { background: var(--bg-elevated-2); }
+
+/* App-style icon tiles: a solid colour with a white glyph and a hint of light. */
+.icon-tile {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tile-fill) 84%, white), var(--tile-fill));
+  color: #fff; border: 0; border-radius: 23%;
+}
+.icon-tile--quiet { background: var(--fill); color: var(--label-3); }
+.icon-tile--success { background: linear-gradient(180deg, #4cd964, #28a745); color: #fff; }
+.icon-tile--nav { border-radius: 7px; }
+.medal { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-mid) 84%, white), var(--accent-fill)); color: #fff; border: 0; }
+.badge-tile--locked .medal { background: var(--fill); color: var(--label-4); }
+
+/* Chips, tags and the HUD: capsules. */
+.badge { border-radius: var(--r-pill); border-color: transparent; padding: 3px 10px; font-weight: 600; }
+.badge--success, .badge--warning, .badge--danger, .badge--accent { border-color: transparent; }
+.spec-tag { border: 0; border-radius: 6px; }
+.game-chip { border-radius: var(--r-pill); }
+.hud__stat { border: 0; border-radius: var(--r-pill); padding: 7px 14px; box-shadow: var(--shadow-card); }
+.hud__stat--accent b { color: var(--accent); }
+.combo { border: 0; background: var(--chrome-strong); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+
+/* --- Forms ----------------------------------------------------------------------------- */
+.input, .select, .textarea {
+  min-height: 40px; border-radius: var(--r-md); border-color: var(--separator-firm); box-shadow: none; font-size: 15px;
+}
+.input:hover, .select:hover, .textarea:hover { border-color: var(--label-4); }
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--accent-mid); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-mid) 25%, transparent);
+}
+.check input { accent-color: var(--accent-fill); }
+
+/* --- Segmented controls ------------------------------------------------------------------ */
+.segmented { gap: 0; padding: 2px; border-radius: 9px; background: var(--fill); }
+.segmented button { padding: 6px 14px; border-radius: 7px; color: var(--label); font-weight: 500; }
+.segmented button[aria-selected="true"], .segmented button[aria-pressed="true"] {
+  background: var(--seg-on); color: var(--label); font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.04);
+}
+
+/* --- Lists and tables ------------------------------------------------------------------------ */
+.table th { text-transform: none; letter-spacing: -0.005em; font-size: 12.5px; color: var(--label-3); }
+.table-wrap { border: 0; border-radius: var(--r-lg); background: var(--bg-elevated); box-shadow: var(--shadow-card); }
+a.row::before, .row--tappable::before { display: none; }
+
+/* --- Questions, answers, feedback --------------------------------------------------------------- */
+.option, .match-cols button {
+  background: var(--bg-elevated-2); border-color: transparent; border-radius: var(--r-lg);
+}
+.option:hover:not(:disabled), .match-cols button:hover { border-color: var(--accent-mid); transform: none; }
+.feedback { border-radius: var(--r-lg); }
+.feedback.good, .feedback.bad, .feedback.info, .feedback.warn { border-color: transparent; }
+.bit, .cell { border-radius: var(--r-md); }
+pre.code, .code { border: 0; border-radius: var(--r-md); }
+.editor { border-radius: var(--r-md); }
+.kbd { border-radius: 6px; border-bottom-width: 1px; background: var(--bg-elevated); box-shadow: 0 1px 0 var(--separator-firm); }
+
+/* --- Toasts: notification banners ------------------------------------------------------------------ */
+.toast {
+  border: 0; border-radius: var(--r-xl); padding: 12px 16px;
+  background: var(--chrome-strong); box-shadow: var(--shadow-3);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+}
+:root[data-theme="dark"] .toast { box-shadow: var(--shadow-3), inset 0 0 0 0.5px var(--separator-firm); }
+.toast__icon { border-radius: 8px; }
+
+/* --- Scrollbars: thin and quiet ---------------------------------------------------------------------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--fill-strong); border: 2px solid transparent; background-clip: content-box; }
+
+/* --- Game screens (canvas games) are always dark: Apple's dark colours ------------------------------- */
+.stage { border: 0; border-radius: var(--r-xl); box-shadow: var(--shadow-card); }
+.stage--screen, .stage:has(> canvas) { background: #000; color: #f5f5f7; }
+:root[data-theme="light"] :is(.stage--screen, .stage:has(> canvas)) {
+  --bg-base: #000000; --bg-elevated: #1c1c1e; --bg-elevated-2: #2c2c2e; --bg-inset: #111113; --field: #111113; --seg-on: #636366;
+  --fill: rgba(120,120,128,0.24); --fill-strong: rgba(120,120,128,0.36);
+  --label: #f5f5f7; --label-2: #c7c7cc; --label-3: #98989d; --label-4: #636366;
+  --separator: rgba(255,255,255,0.10); --separator-firm: rgba(255,255,255,0.16);
+  --accent: #3d9fff; --accent-fill: #0071e3; --accent-hover: #0077ed; --accent-wash: rgba(10,132,255,0.18);
+  --accent-bright: #64b5ff; --accent-mid: #0a84ff; --accent-deep: #0062c4; --accent-press: #0058b0;
+  --accent-line: rgba(10,132,255,0.36);
+  --success: #30d158; --success-wash: rgba(48,209,88,0.16); --warning: #ff9f0a; --warning-wash: rgba(255,159,10,0.16);
+  --danger: #ff6961; --danger-wash: rgba(255,69,58,0.16);
+  --surface-wash: none; --surface-edge: 0 0 #0000; --quiet-fill: rgba(255,255,255,0.03); --chrome: rgba(22,22,23,0.72);
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.4); --shadow-2: 0 12px 32px rgba(0,0,0,0.5); --shadow-card: 0 0 #0000;
+  border-color: transparent;
+}
+:is(.stage--screen, .stage:has(> canvas)) > .stage__overlay { background: rgba(0,0,0,0.74); color: #f5f5f7; }
+
+@media (max-width: 640px) {
+  .t-large-title { font-size: 30px; }
+  .page-head__sub { font-size: 15px; }
+  .card { border-radius: var(--r-xl); }
+  .game-tile { border-radius: var(--r-lg); }
+}
