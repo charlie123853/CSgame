@@ -35,7 +35,7 @@ const GAMES = [
     blurb: "Guide a packet across the internet: pick the right protocol, device and route at every hop.", daily: { target: 300, text: "Score 300 in Packet Path" } },
   { id: "sound", href: "/sound", name: "Sound Studio", svg: "audio", icon: "🎧", spec: "1.2", cat: "Puzzles",
     blurb: "Sample a sound wave, work out file sizes and decode messages written in ASCII.", daily: { target: 300, text: "Score 300 in Sound Studio" } },
-  { id: "trace", href: "/trace", name: "Trace Table", svg: "table", icon: "📝", spec: "2.1", cat: "Puzzles", ready: false,
+  { id: "trace", href: "/trace", name: "Trace Table", svg: "table", icon: "📝", spec: "2.1", cat: "Puzzles",
     blurb: "Be the computer: fill in the trace table line by line for exam-style programs.", daily: { target: 200, text: "Score 200 in Trace Table" } },
   { id: "binary", href: "/binary", name: "Binary Blaster", svg: "binary", icon: "🔢", spec: "1.2", cat: "Practice",
     blurb: "90-second rounds: binary, hex, binary addition, shifts and file sizes.", daily: { target: 200, text: "Score 200 in Binary Blaster" } },

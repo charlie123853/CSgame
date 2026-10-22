@@ -1,4 +1,76 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '📝', eyebrow: 'Spec 2.1', heading: 'Trace Table', sub: 'Be the computer: fill in the trace table line by line for exam-style programs.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['trace'] }) %>
+<%- include('../partials/page-head', { heading: 'Trace Table', sub: 'Be the computer. Run an exam-style program in your head and fill in the trace table, line by line.' }) %>
+
+    <div class="game-bar hidden" id="bar">
+      <span class="trace-bar__level"><%- icon('bars', 14) %> <span id="level-name">Climb the levels</span></span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost btn--sm" id="change"><%- icon('list', 14) %><span>Change level</span></button>
+    </div>
+
+    <div class="hud" id="hud">
+      <div class="hud__stat">Table <b id="table-num">–</b></div>
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Perfect streak <b id="streak">0</b></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
+    </div>
+
+    <section class="card trace-setup" id="setup" aria-labelledby="setup-title">
+      <div class="trace-setup__grid">
+        <div>
+          <h2 class="t-title-3" id="setup-title">Choose where to start</h2>
+          <p class="c-2 trace-setup__lead">Each run is three programs written in OCR Exam Reference Language. Fill in every row, then check your table.</p>
+          <div class="trace-levels" id="levels" role="radiogroup" aria-labelledby="setup-title"></div>
+          <button type="button" class="btn btn--primary btn--lg mt-2" id="start"><%- icon('play', 16) %> Start tracing</button>
+        </div>
+        <aside class="trace-howto" aria-labelledby="howto-title">
+          <h3 class="trace-howto__title" id="howto-title"><%- icon('lightbulb', 16) %> How to fill in a trace table</h3>
+          <ul class="trace-howto__rules" id="trace-rule">
+            <li>Add a row for each line that <b>changes a variable</b> or <b>prints something</b>, in the order the lines run.</li>
+            <li>On each row, write only what changed. Leave the other cells blank (copying an unchanged value down is accepted too).</li>
+            <li>A <code>for</code> line gives its loop variable the next value, so it gets a row. Lines that only test a condition (<code>if</code>, <code>while</code>, <code>until</code>) don't.</li>
+          </ul>
+          <div class="trace-example" id="example" aria-label="Worked example"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="trace-play hidden" id="play" aria-labelledby="prog-title">
+      <div class="trace-work" id="work">
+        <div class="card trace-program">
+          <div class="trace-program__head">
+            <span class="badge" id="prog-level">Sequence</span>
+            <h2 class="trace-program__title" id="prog-title">Program</h2>
+          </div>
+          <div class="trace-given hidden" id="prog-given"></div>
+          <pre class="code trace-pre" id="code" tabindex="0"></pre>
+        </div>
+
+        <div class="card trace-table">
+          <div class="trace-table__head">
+            <h3 class="trace-table__title">Trace table</h3>
+            <span class="muted t-footnote" id="row-count"></span>
+            <span class="spacer"></span>
+            <span class="badge" id="attempt">First check</span>
+          </div>
+          <div class="tt-scroll" id="table-wrap"></div>
+          <div class="feedback" id="hint-box" role="status" aria-live="polite"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          <div class="trace-actions" id="actions">
+            <button type="button" class="btn btn--primary" id="check"><%- icon('check', 15) %> Check table</button>
+            <button type="button" class="btn btn--secondary" id="hint"><%- icon('lightbulb', 15) %> Hint for this row</button>
+            <button type="button" class="btn btn--ghost" id="reveal"><%- icon('eye', 15) %> Show answer</button>
+            <span class="kbd-hint trace-keys"><span class="kbd">Tab</span> next cell · <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> check</span>
+          </div>
+          <div class="trace-next hidden" id="next-wrap">
+            <button type="button" class="btn btn--primary" id="next">Next table <%- icon('arrow', 15) %></button>
+          </div>
+          <details class="disclosure trace-walk hidden" id="walk-wrap">
+            <summary><%- icon('book', 16) %> Walk through it line by line</summary>
+            <div class="disclosure__body"><ol class="walk" id="walk"></ol></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="trace-results hidden" id="results" aria-live="polite"></section>
+<%- include('../partials/bottom', { scripts: ['trace'] }) %>
