@@ -47,3 +47,15 @@
   .quiz-start .segmented { flex: 1 1 auto; }
   .quiz-start #start { flex: 1 1 100%; }
 }
+
+/* Power-ups under the answers. */
+.powers { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.power { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--accent-line); border-radius: var(--r-pill); background: var(--accent-wash); color: var(--label); font: 600 13px var(--font); cursor: pointer; }
+.power:hover:not(:disabled) { border-color: var(--accent); }
+.power:disabled { opacity: .4; cursor: default; border-color: var(--separator); background: transparent; }
+.power svg { color: var(--accent); }
+.power__count { min-width: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--bg-elevated); font-size: 12px; text-align: center; }
+.powers__hint { margin-left: auto; font-size: 12px; color: var(--label-3); }
+#options .option.is-removed { opacity: .25; text-decoration: line-through; }
+.timer-ring.frozen { background: radial-gradient(closest-side, var(--bg-elevated) 76%, transparent 78%), conic-gradient(var(--info, #38bdf8) var(--p), var(--fill) 0); color: var(--info, #38bdf8); }
+@media (max-width: 640px) { .powers__hint { display: none; } }

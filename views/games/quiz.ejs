@@ -40,6 +40,7 @@
         <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> Start quiz</button>
       </div>
       <p class="quiz-mode-help" id="mode-help">Classic: a fixed number of questions, 20 seconds each.</p>
+      <p class="quiz-mode-help">Power-ups: you start with a 50:50 and earn a random power-up for every 5 in a row. <b>50:50</b> removes two wrong answers, <b>Freeze</b> stops the clock, <b>Skip</b> moves on without breaking your streak.</p>
     </section>
 
     <section id="play" class="hidden">
@@ -57,6 +58,7 @@
         <div class="card__eyebrow"><span class="spec-tag" id="qtag"></span><span id="qtopic"></span></div>
         <div class="question" id="qtext"></div>
         <div id="options"></div>
+        <div class="powers" id="powers" aria-label="Power-ups"></div>
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="q-actions"><button type="button" id="next" class="btn btn--primary hidden">Next question</button></div>
       </div>
