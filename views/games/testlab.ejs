@@ -1,4 +1,56 @@
-<%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '🧪', eyebrow: 'Spec 2.3', heading: 'Test Lab', sub: 'Choose normal, boundary, invalid and erroneous test data, and catch syntax and logic errors.' }) %>
-    <div class="empty"><div class="empty__title">Coming soon</div><div class="empty__body">This game is being built.</div></div>
-<%- include('../partials/bottom', {}) %>
+<%- include('../partials/top', { title, styles: ['testlab'] }) %>
+<%- include('../partials/page-head', { heading: 'Test Lab', sub: 'Choose the right test data, catch syntax and logic errors, and make programs robust. Every answer comes with an explanation.' }) %>
+
+    <div class="game-bar">
+      <span class="tl-bar__hint">Eight tasks a round, mixing test data, errors, defensive design and testing.</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost btn--sm hidden" id="quit"><%- icon('stop', 14) %><span>End round</span></button>
+    </div>
+
+    <div class="hud">
+      <div class="hud__stat">Task <b id="task-num">–</b></div>
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Streak <b id="streak">0</b></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
+    </div>
+    <div class="progress tl-progress" aria-hidden="true"><div id="progress" style="width:0%"></div></div>
+
+    <section class="card tl-intro" id="intro" aria-labelledby="intro-title">
+      <span class="icon-tile icon-tile--lg" aria-hidden="true"><%- icon('flask', 26) %></span>
+      <h2 class="t-title-2" id="intro-title">Welcome to the lab</h2>
+      <p class="tl-intro__lead">A program is only finished when it's been tested. Work through eight tasks and see how robust your thinking is.</p>
+      <div class="tl-kinds">
+        <div class="tl-kind"><b>Normal</b><span>Typical valid data that should be accepted, e.g. 5 for "1 to 10".</span></div>
+        <div class="tl-kind"><b>Boundary</b><span>Valid data on the very edge of the range, e.g. 1 and 10.</span></div>
+        <div class="tl-kind"><b>Invalid</b><span>The right data type, but outside the rules, e.g. 15.</span></div>
+        <div class="tl-kind"><b>Erroneous</b><span>The wrong data type, e.g. "ten" or 3.5 for a whole number.</span></div>
+      </div>
+      <ul class="tl-rules">
+        <li><span class="tl-rules__icon"><%- icon('code', 16) %></span><span>A <b>syntax error</b> breaks the rules of the language, so the program won't run. A <b>logic error</b> lets it run, but it does the wrong thing.</span></li>
+        <li><span class="tl-rules__icon"><%- icon('flame', 16) %></span><span>30 points for each right answer, plus up to 25 more for a streak. Finish a round with no mistakes to earn the <b>Quality control</b> badge.</span></li>
+      </ul>
+      <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> Start testing</button>
+      <p class="tl-intro__goal" id="goal"></p>
+      <p class="kbd-hint">Keys: <span class="kbd">1</span>–<span class="kbd">4</span> choose · <span class="kbd">Enter</span> next</p>
+    </section>
+
+    <section class="card tl-task hidden" id="play" aria-labelledby="task-prompt">
+      <div class="tl-task__label" id="task-label">Test data</div>
+      <h2 class="tl-task__prompt" id="task-prompt" tabindex="-1">Question</h2>
+      <div class="tl-context" id="task-context"></div>
+      <div class="tl-options" id="options" role="group" aria-labelledby="task-prompt"></div>
+      <div class="feedback" id="explain" role="status" aria-live="polite"></div>
+      <div class="tl-next hidden" id="next-row">
+        <button type="button" class="btn btn--primary" id="next">Next task</button>
+        <span class="kbd-hint">or press <span class="kbd">Enter</span></span>
+      </div>
+    </section>
+
+    <section class="tl-results hidden" id="results">
+      <div id="results-main"></div>
+      <section class="tl-review hidden" id="review-wrap" aria-labelledby="review-title">
+        <h3 class="tl-review__title" id="review-title">Worth another look</h3>
+        <ol class="tl-review__list" id="review"></ol>
+      </section>
+    </section>
+<%- include('../partials/bottom', { scripts: ['testlab'] }) %>

@@ -45,7 +45,7 @@ const GAMES = [
     blurb: "Pair key terms with their definitions against the clock.", daily: { target: 600, text: "Score 600 in Keyword Match" } },
   { id: "law", href: "/law", name: "Cyber Court", svg: "scale", icon: "⚖️", spec: "1.6", cat: "Practice",
     blurb: "You're the judge: decide which law was broken, or whether it's an ethical issue rather than a legal one.", daily: { target: 300, text: "Score 300 in Cyber Court" } },
-  { id: "testlab", href: "/testlab", name: "Test Lab", svg: "flask", icon: "🧪", spec: "2.3", cat: "Practice", ready: false,
+  { id: "testlab", href: "/testlab", name: "Test Lab", svg: "flask", icon: "🧪", spec: "2.3", cat: "Practice",
     blurb: "Choose normal, boundary, invalid and erroneous test data, and catch syntax and logic errors.", daily: { target: 300, text: "Score 300 in Test Lab" } },
   { id: "translators", href: "/translators", name: "Compile Clash", svg: "languages", icon: "⚙️", spec: "2.5", cat: "Practice", ready: false,
     blurb: "Compiler, interpreter or assembler? High or low level? Sort the facts before time runs out.", daily: { target: 400, text: "Score 400 in Compile Clash" } },
