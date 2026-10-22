@@ -42,7 +42,7 @@ const GAMES = [
   { id: "tracer", href: "/tracer", name: "Code Tracer", svg: "file-code", icon: "🧾", spec: "2.2", cat: "Practice",
     blurb: "Predict what Exam Reference Language programs output and hunt down bugs.", daily: { target: 100, text: "Score 100 in Code Tracer" } },
   { id: "match", href: "/match", name: "Keyword Match", svg: "link", icon: "🧩", spec: "All", cat: "Practice",
-    blurb: "Pair key terms with their definitions against the clock.", daily: { target: 600, text: "Score 600 in Keyword Match" } },
+    blurb: "Pair key terms with their definitions over five rounds, each board bigger than the last.", daily: { target: 1000, text: "Score 1,000 in Keyword Match" } },
   { id: "law", href: "/law", name: "Cyber Court", svg: "scale", icon: "⚖️", spec: "1.6", cat: "Practice",
     blurb: "You're the judge: decide which law was broken, or whether it's an ethical issue rather than a legal one.", daily: { target: 300, text: "Score 300 in Cyber Court" } },
   { id: "testlab", href: "/testlab", name: "Test Lab", svg: "flask", icon: "🧪", spec: "2.3", cat: "Practice",
@@ -125,7 +125,7 @@ const BADGES = [
   { id: "logic-lord", svg: "gate", icon: "🔌", name: "Logic lord", desc: "Solve 10 circuits in a row" },
   { id: "sort-sensei", svg: "bars", icon: "📊", name: "Sort sensei", desc: "Finish bubble, insertion and merge sort" },
   { id: "bug-hunter", svg: "bug", icon: "🐛", name: "Bug hunter", desc: "Find 10 bugs in Code Tracer" },
-  { id: "speed-demon", svg: "wind", icon: "💨", name: "Speed demon", desc: "Clear Keyword Match in under 20s, no mistakes" },
+  { id: "speed-demon", svg: "wind", icon: "💨", name: "Speed demon", desc: "Clear a Keyword Match board of 6+ pairs in under 20s, no mistakes" },
   { id: "invader-ace", svg: "invader", icon: "👾", name: "Invader ace", desc: "Reach wave 5 in Binary Invaders" },
   { id: "firewall-hero", svg: "shield-wall", icon: "🛡️", name: "Firewall hero", desc: "Reach wave 5 in Firewall Defender" },
   { id: "pixel-artist", svg: "image", icon: "🎨", name: "Pixel artist", desc: "Decode 5 images in Pixel Decoder" },
@@ -296,7 +296,7 @@ const STAR_TARGETS = {
   kernel: [150, 400, 800], storage: [200, 500, 1000], sql: [450, 650, 800], cpu: [80, 150, 400],
   pixels: [150, 300, 500], logic: [60, 150, 300], algorithms: [60, 150, 300], network: [120, 300, 500],
   sound: [120, 300, 500], trace: [80, 200, 380], binary: [100, 200, 350], tracer: [50, 100, 200],
-  match: [250, 600, 1000], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520],
+  match: [500, 1000, 1500], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520],
 };
 const starTargets = gameId => STAR_TARGETS[gameId] || null;
 function starsFor(gameId, score) {

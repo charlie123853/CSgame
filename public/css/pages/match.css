@@ -3,12 +3,30 @@
 .match-cols button .spec-tag { flex: none; }
 .match-cols .feedback { margin-top: 8px; }
 .match-actions { margin-top: 16px; }
-#mistakes-stat.hud__stat--danger b { color: var(--danger); }
+#mistakes-stat.hud__stat--danger b, #time-stat.hud__stat--danger b { color: var(--danger); }
+.match-par { margin-left: 4px; font-size: 12.5px; color: var(--label-3); }
+
+/* The round banner: which round, how big the board is, and dots for the run so far. */
+.match-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 14px; }
+.match-banner__title { font-size: 15px; font-weight: 700; color: var(--label); }
+.match-banner__meta { font-size: 13px; color: var(--label-3); }
+.match-banner__dots { display: inline-flex; gap: 5px; margin-left: auto; }
+.match-banner__dots span { width: 22px; height: 6px; border-radius: var(--r-pill); background: var(--fill-strong); }
+.match-banner__dots .is-done { background: var(--success); }
+.match-banner__dots .is-now { background: var(--accent); }
+.match-cols button.deal { animation: match-deal 260ms var(--ease) backwards; }
+@keyframes match-deal { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* The score for each round under the results. */
+.match-rounds { align-self: center; width: 100%; max-width: 560px; list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.match-rounds li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: baseline; padding: 9px 14px; border: 1px solid var(--separator); border-radius: var(--r-md); background: var(--bg-elevated); font-size: 13.5px; }
+.match-rounds b { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
   /* Four stats in two even rows; the round number isn't needed on a phone. */
   .hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hud__stat--round { display: none; }
+  .match-par { display: none; }
   .match-cols button .spec-tag { display: none; }
   .game-bar #topic { flex: 1 1 0; }
 }

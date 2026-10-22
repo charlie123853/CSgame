@@ -22,17 +22,18 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Cyber Court | 1.6 | Judge cases under the Data Protection, Computer Misuse and Copyright Acts, ethics and licences |
 | Algorithm Arena | 2.1 | Step through bubble, insertion and merge sort, binary and linear search |
 | Trace Table | 2.1 | Fill in trace tables for exam-style programs; every answer comes from actually running the program |
-| SQL Detective | 2.2 | Solve a mystery with real `SELECT … FROM … WHERE` queries |
+| SQL Detective | 2.2 | Three cases (easy to hard) solved with real `SELECT … FROM … WHERE` queries, `ORDER BY`, `NOT LIKE` and brackets |
 | Code Tracer | 2.2–2.3 | Predict the output of Exam Reference Language and find bugs |
 | Test Lab | 2.3 | Normal, boundary, invalid and erroneous test data, syntax and logic errors, defensive design |
 | Logic Lab | 2.4 | AND/OR/NOT circuits with up to three inputs and their truth tables |
 | Compile Clash | 2.5 | Timed sorting: compilers, interpreters and assemblers, high- and low-level languages, IDE features |
-| Quiz Blitz | All | 166 timed questions, streak multipliers, sudden-death mode |
-| Byteword | All | Wordle-style daily word from the spec vocabulary |
-| Keyword Match | All | Match key terms to definitions against the clock |
+| Quiz Blitz | All | 166 timed questions, streak multipliers, 50:50, Freeze and Skip power-ups, sudden-death mode |
+| Byteword | All | Wordle-style daily word from 64 spec terms, with a daily streak, statistics and practice mode |
+| Keyword Match | All | Match key terms to definitions over five rounds that grow from 4 to 8 pairs |
 
-**Engagement:** XP, levels and ranks, 26 badges, combos, a daily challenge, day streaks, sound effects,
-confetti, avatars and class leaderboards. Anyone can play without signing up; progress is kept in the
+**Engagement:** XP, levels and ranks, 39 badges, up to three stars per game, three daily quests, combos, a
+daily challenge, day streaks, a results screen with your next goal and class rank, sound effects, confetti,
+avatars and class leaderboards (overall or per game). Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.
 
 **Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 21 auto-marked starter
