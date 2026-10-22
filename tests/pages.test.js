@@ -57,6 +57,7 @@ test("every public page renders with the Shift One shell", async () => {
     assert.match(r.body, /\/css\/shift-one\.css\?v=[0-9a-f]{10}/, `${url} links Shift One with a stamp`);
     assert.match(r.body, /games\.css\?v=[0-9a-f]{10}">\s*<link rel="stylesheet" href="\/css\/apple\.css\?v=[0-9a-f]{10}"/, `${url} links the Apple layer after games.css`);
     assert.match(r.body, /<footer class="legal-footer">/, `${url} has the footer`);
+    assert.match(r.body, /<a href="https:\/\/charlielabs\.uk"[^>]*>Designed and coded by Charlie S<\/a>/, `${url} credits Charlie S`);
   }
 });
 
