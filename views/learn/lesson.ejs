@@ -5,9 +5,9 @@
 <% } -%>
       <span><%= lesson.title %></span>
     </nav>
-<%- include('../partials/page-head', { emoji: lesson.emoji || '🐍', eyebrow, heading: lesson.title, sub: lesson.summary }) %>
+<%- include('../partials/page-head', { svg: 'code', eyebrow, heading: lesson.title, sub: lesson.summary }) %>
 <% if (locals.preview) { -%>
-    <div class="feedback show good">👀 <b>Preview.</b> This is what students see. Solutions are shown and nothing is saved. <a href="/teacher/lessons/<%= lesson.id %>" style="text-decoration:underline">Back to editing</a></div>
+    <div class="feedback show info"><b>Preview.</b> This is what students see. Solutions are shown and nothing is saved. <a href="/teacher/lessons/<%= lesson.id %>" style="text-decoration:underline">Back to editing</a></div>
 <% } -%>
     <div id="lesson"></div>
     <div class="hstack mt-3">

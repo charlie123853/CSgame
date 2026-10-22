@@ -1,7 +1,7 @@
 <%- include('../partials/top', { title, styles: ['teacher-class'] }) %>
 <% const cls = locals.class; const podium = [[byXp[1], 2], [byXp[0], 1], [byXp[2], 3]].filter(([s]) => s); -%>
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span><%= cls.name %></span></nav>
-<%- include('../partials/page-head', { emoji: '🏫', eyebrow: 'Class', heading: cls.name, sub: `${students.length} student${students.length === 1 ? '' : 's'} · ${lessons.length} lesson${lessons.length === 1 ? '' : 's'} set`, actions: `<button class="btn btn--secondary" id="rename">${icon('edit', 15)} Rename</button><button class="btn btn--danger" id="delete">${icon('trash', 15)} Delete class</button>` }) %>
+<%- include('../partials/page-head', { svg: 'school', eyebrow: 'Class', heading: cls.name, sub: `${students.length} student${students.length === 1 ? '' : 's'} · ${lessons.length} lesson${lessons.length === 1 ? '' : 's'} set`, actions: `<button class="btn btn--secondary" id="rename">${icon('edit', 15)} Rename</button><button class="btn btn--danger" id="delete">${icon('trash', 15)} Delete class</button>` }) %>
 
     <div class="card daily mb-3">
       <div class="code-hero">
@@ -37,7 +37,7 @@
       </div>
       <div class="card card--flush">
         <div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Students</div><div class="card__sub">Click a lesson score below to see their code</div></div></div>
-        <div class="rows">
+        <div class="rows rows--actions">
 <% for (const s of byName) { -%>
           <div class="row">
             <span class="avatar-emoji" aria-hidden="true"><%= s.avatar %></span>
@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <div class="pane-head"><div class="pane-head__title">Lesson progress</div><div class="pane-head__actions"><a class="btn btn--secondary btn--sm" href="/teacher">Set more lessons</a></div></div>
+    <div class="pane-head"><div class="pane-head__title">Lesson progress</div><div class="pane-head__actions"><a class="btn btn--secondary btn--sm" href="/teacher?tab=lessons">Set more lessons</a></div></div>
 <% if (lessons.length) { -%>
     <div class="card card--flush"><div class="table-scroll"><table class="table progress-table">
       <thead><tr><th>Student</th><% for (const l of lessons) { %><th title="<%= l.title %>"><%= l.title.length > 22 ? l.title.slice(0, 21) + '…' : l.title %><%= l.published ? '' : ' (draft)' %></th><% } %></tr></thead>

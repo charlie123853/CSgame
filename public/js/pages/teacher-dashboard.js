@@ -9,7 +9,10 @@ function showTab(tab) {
   try { sessionStorage.setItem("teacher-tab", tab); } catch {}
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-try { const saved = sessionStorage.getItem("teacher-tab"); if (saved) showTab(saved); } catch {}
+// ?tab=lessons (from "Set more lessons" on a class page) wins over the tab last used.
+const askedTab = new URLSearchParams(location.search).get("tab");
+if (askedTab && document.querySelector(`[data-tab="${CSS.escape(askedTab)}"]`)) showTab(askedTab);
+else { try { const saved = sessionStorage.getItem("teacher-tab"); if (saved) showTab(saved); } catch {} }
 
 const copyCode = document.getElementById("copy-code");
 if (copyCode) copyCode.onclick = async () => {

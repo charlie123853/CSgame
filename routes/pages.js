@@ -75,11 +75,11 @@ router.get("/lessons/:id", page(async (req, res) => {
 router.get("/playground", (req, res) => res.render("playground", { title: "Python Playground – CSGame", active: "playground" }));
 
 // --- Players -----------------------------------------------------------------
-router.get("/profile", (req, res) => res.render("profile", {
+router.get("/profile", (req, res) => (isTeacher(req) ? res.redirect("/teacher") : res.render("profile", {
   title: "Profile – CSGame", active: "profile",
   account: isStudent(req) ? m.studentView(req.user.student) : null,
   classes: isStudent(req) ? req.user.classes : [],
-}));
+})));
 
 // --- Accounts ----------------------------------------------------------------
 router.get("/login", (req, res) => {

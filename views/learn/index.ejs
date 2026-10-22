@@ -1,5 +1,5 @@
 <%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { emoji: '🐍', eyebrow: 'Spec 2.1–2.3 · Programming', heading: 'Python lessons', sub: 'Write real Python in your browser. Every task is checked automatically – and earns XP.', actions: `<a class="btn btn--secondary" href="/playground">${icon('terminal', 16)} Open the playground</a>` }) %>
+<%- include('../partials/page-head', { svg: 'book', eyebrow: 'Spec 2.1–2.3 · Programming', heading: 'Python lessons', sub: 'Write real Python in your browser. Every task is checked automatically – and earns XP.', actions: `<a class="btn btn--secondary" href="/playground">${icon('terminal', 16)} Open the playground</a>` }) %>
 
     <section id="class-area" class="mb-3">
 <% if (locals.user && user.role === 'teacher') { -%>
@@ -42,15 +42,41 @@
 <% } -%>
     </section>
 
-    <div class="pane-head"><div class="pane-head__title">Starter lessons</div><div class="pane-head__actions"><span class="muted t-footnote">Anyone can do these – progress is saved in this browser.</span></div></div>
-    <div class="item-stack" id="templates">
-<% templates.forEach((l, i) => { -%>
-      <a class="item" href="/learn/<%= l.slug %>" data-slug="<%= l.slug %>">
-        <span class="avatar-emoji" aria-hidden="true"><%= l.emoji %></span>
-        <span class="item__main"><span class="item__title"><%= i + 1 %>. <%= l.title %> <span class="spec-tag"><%= l.spec %></span></span>
-        <span class="item__meta"><span><%= l.summary %></span></span></span>
-        <span class="item__aside"><span class="badge" data-progress><%= taskCount(l) %> tasks</span><%- icon('chevron') %></span>
-      </a>
-<% }) -%>
+<%
+  const groups = [
+    ['Getting started', ['hello-python', 'numbers-casting']],
+    ['Making decisions', ['selection', 'boolean-logic']],
+    ['Loops', ['loops', 'while-loops']],
+    ['Working with text', ['strings', 'ciphers']],
+    ['Storing data', ['lists', 'nested-loops-2d', 'records']],
+    ['Sub programs', ['functions', 'subprograms-scope', 'random-numbers']],
+    ['Robust programs and files', ['robust', 'debugging-testing', 'files']],
+    ['Algorithms', ['search-sort', 'more-sorting', 'erl-to-python']],
+    ['Put it all together', ['project-quiz']],
+  ];
+  const grouped = new Set(groups.flatMap(([, slugs]) => slugs));
+  const extra = templates.filter(l => !grouped.has(l.slug)).map(l => l.slug);
+  if (extra.length) groups.push(['More lessons', extra]);
+  const number = Object.fromEntries(templates.map((l, i) => [l.slug, i + 1]));
+  const role = locals.user ? user.role : 'guest';
+  const saved = role === 'student' ? 'Your progress is saved to your account.' : role === 'teacher' ? 'You can copy any of these into your own lessons from the dashboard.' : 'Progress is saved in this browser. Sign up to keep it on any computer.';
+-%>
+    <div class="pane-head"><div class="pane-head__title">Starter lessons</div><div class="pane-head__actions"><span class="muted t-footnote"><%= templates.length %> lessons · <%= saved %></span></div></div>
+    <div class="lesson-groups" id="templates">
+<% for (const [name, slugs] of groups) { const ls = slugs.map(sl => templates.find(l => l.slug === sl)).filter(Boolean); if (!ls.length) continue; -%>
+      <section class="lesson-group" aria-label="<%= name %>">
+        <h3 class="lesson-group__title"><%= name %></h3>
+        <div class="item-stack">
+<% for (const l of ls) { -%>
+          <a class="item" href="/learn/<%= l.slug %>" data-slug="<%= l.slug %>">
+            <span class="lesson-step" data-state="todo" aria-hidden="true"><%= String(number[l.slug]).padStart(2, '0') %></span>
+            <span class="item__main"><span class="item__title"><%= l.title %> <span class="spec-tag"><%= l.spec %></span></span>
+            <span class="item__meta"><span><%= l.summary %></span></span></span>
+            <span class="item__aside"><span class="badge" data-progress><%= taskCount(l) %> tasks</span><%- icon('chevron') %></span>
+          </a>
+<% } -%>
+        </div>
+      </section>
+<% } -%>
     </div>
 <%- include('../partials/bottom', { scripts: ['lesson-templates', 'pages/learn'] }) %>

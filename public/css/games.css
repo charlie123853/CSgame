@@ -822,3 +822,26 @@ table.tt td.toggle.wrongc { color: var(--danger); }
   .item--stack-sm .item__main { flex: 1 1 calc(100% - 56px); }
   .item--stack-sm .item__aside { width: 100%; justify-content: flex-end; }
 }
+
+/* Lesson test results: a check or cross icon instead of emoji. */
+.test__mark { display: flex; align-items: flex-start; padding-top: 2px; }
+.test--pass .test__mark { color: var(--success); }
+.test--fail .test__mark { color: var(--danger); }
+
+/* Python lessons index: lessons grouped by topic. */
+.lesson-groups { display: flex; flex-direction: column; gap: 22px; }
+.lesson-group__title { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--label-3); }
+
+/* Leaderboard: personal bests list. */
+.bests__row { color: inherit; text-decoration: none; }
+.bests__row:hover { background: var(--fill); }
+.bests__score { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--label); }
+.bests__empty { border: 0; }
+
+/* Lists whose rows carry buttons (the class page's students): on phones the buttons move under the
+   name instead of squeezing it to one letter. */
+@media (max-width: 640px) {
+  .rows--actions .row { flex-wrap: wrap; }
+  .rows--actions .row__main { flex: 1 1 calc(100% - 56px); min-width: 0; }
+  .rows--actions .row__aside { width: 100%; justify-content: flex-end; }
+}

@@ -1,5 +1,5 @@
 <%- include('partials/top', { title, wrap: 'wrap--column' }) %>
-<%- include('partials/page-head', { emoji: '📋', eyebrow: 'OCR GCSE (9–1) Computer Science · J277', heading: 'Specification map', sub: 'Every section of the J277 specification, and where to practise it.' }) %>
+<%- include('partials/page-head', { svg: 'map', eyebrow: 'OCR GCSE (9–1) Computer Science · J277', heading: 'Specification map', sub: 'Every section of the J277 specification, and where to practise it.' }) %>
 
 <% for (const [paper, title] of [['1', 'J277/01 · Computer systems'], ['2', 'J277/02 · Computational thinking, algorithms and programming']]) { -%>
     <div class="pane-head"<% if (paper === '1') { %> style="margin-top:0"<% } %>><div class="pane-head__title"><%= title %></div></div>

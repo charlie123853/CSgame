@@ -1,11 +1,12 @@
 <%- include('../partials/top', { title, styles: ['network'] }) %>
-<%- include('../partials/page-head', { emoji: '📡', eyebrow: 'Spec 1.3 · Networks, connections and protocols', heading: 'Packet Path', sub: 'Get each packet from a device on the school network to its server. Answer a question at every hop to send it on its way.', best: true }) %>
+<%- include('../partials/page-head', { eyebrow: 'Spec 1.3 · Networks, connections and protocols', heading: 'Packet Path', sub: 'Get each packet from a device on the school network to its server. Answer a question at every hop to send it on its way.' }) %>
 
     <div class="hud pp-hud">
       <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
       <div class="hud__stat">Delivery <b id="delivery">1/4</b></div>
       <div class="hud__stat">Hop <b id="hop">1/6</b></div>
       <div class="hud__stat pp-lives">Lives <span class="pp-hearts" id="hearts" role="img" aria-label="3 of 3 lives left"></span></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
 
     <section class="stage pp-stage" id="stage" aria-labelledby="m-title">

@@ -1,5 +1,5 @@
 <%- include('../partials/top', { title, styles: ['storage'] }) %>
-<%- include('../partials/page-head', { eyebrow: 'Spec 1.1 and 1.2 · Primary and secondary storage', heading: 'Storage Shop', sub: 'Customers need storage. Recommend magnetic, optical or solid state – and get the capacity right.', best: true }) %>
+<%- include('../partials/page-head', { eyebrow: 'Spec 1.1 and 1.2 · Primary and secondary storage', heading: 'Storage Shop', sub: 'Customers need storage. Recommend magnetic, optical or solid state – and get the capacity right.' }) %>
 
     <div class="hud ss-hud">
       <div class="hud__stat">Day <b id="day">1</b></div>
@@ -8,6 +8,7 @@
       <div class="hud__stat">Streak <b id="streak">0</b></div>
       <span class="spacer"></span>
       <button class="btn btn--secondary btn--sm" id="pause" type="button" disabled aria-keyshortcuts="P Escape">Pause</button>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
 
     <div class="stage ss-stage" id="stage">

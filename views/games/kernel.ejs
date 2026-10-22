@@ -1,5 +1,5 @@
 <%- include('../partials/top', { title, styles: ['kernel'] }) %>
-<%- include('../partials/page-head', { emoji: '🖥️', eyebrow: 'Spec 1.5 · Systems software', heading: 'Kernel Control', sub: 'Requests flood in. Send each one to the right part of the operating system before the queue overflows.', best: true }) %>
+<%- include('../partials/page-head', { eyebrow: 'Spec 1.5 · Systems software', heading: 'Kernel Control', sub: 'Requests flood in. Send each one to the right part of the operating system before the queue overflows.' }) %>
 
     <div id="game" class="kc-game">
       <div class="hud kc-hud" id="hud">
@@ -9,6 +9,7 @@
         <div class="hud__stat"><span class="kc-hud__label">Streak</span><span class="kc-hud__value"><b id="streak">0</b><span class="kc-mult" id="mult">×1</span></span></div>
         <span class="spacer"></span>
         <button type="button" class="btn btn--secondary btn--sm kc-pause" id="pause" disabled aria-keyshortcuts="P Escape">Pause</button>
+        <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
       </div>
 
       <div class="stage kc-stage" id="stage">

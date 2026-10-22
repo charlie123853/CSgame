@@ -1,5 +1,5 @@
 <%- include('../partials/top', { title, styles: ['sound'], wrap: 'wrap--narrow' }) %>
-<%- include('../partials/page-head', { eyebrow: 'Spec 1.2 · Sound and characters', heading: 'Sound Studio', sub: 'Sample a sound wave, work out file sizes and decode messages written in ASCII.', best: true }) %>
+<%- include('../partials/page-head', { eyebrow: 'Spec 1.2 · Sound and characters', heading: 'Sound Studio', sub: 'Sample a sound wave, work out file sizes and decode messages written in ASCII.' }) %>
 
     <section class="card snd-setup" id="setup" aria-labelledby="setup-title" data-topic="p1">
       <div class="snd-setup__head">
@@ -58,6 +58,7 @@
         <div class="hud__stat">Streak <b id="streak">0</b></div>
         <span class="spacer"></span>
         <button class="btn btn--ghost btn--sm" id="quit" type="button">End session</button>
+        <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
       </div>
       <ol class="snd-steps" id="steps" aria-label="Desks in this session"></ol>
       <div class="progress progress--sm snd-progress" id="progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar" style="width:0"></div></div>

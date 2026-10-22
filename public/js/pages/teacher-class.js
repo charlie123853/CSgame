@@ -19,7 +19,8 @@ document.getElementById("rename").onclick = async () => {
 
 document.getElementById("delete").onclick = async () => {
   if (!await confirmDialog(`Delete ${escapeHtml(name)}?`, "Students keep their accounts and progress but leave the class. Your lessons are kept. This can't be undone.", "Delete class")) return;
-  await Api.call("DELETE", base);
+  try { await Api.call("DELETE", base); }
+  catch (err) { toast(`Couldn't delete the class: ${escapeHtml(err.message)}`, { kind: "error" }); return; }
   location.href = "/teacher";
 };
 
@@ -41,7 +42,8 @@ document.querySelectorAll("[data-password]").forEach(b => b.onclick = async () =
 
 document.querySelectorAll("[data-remove]").forEach(b => b.onclick = async () => {
   if (!await confirmDialog(`Remove ${escapeHtml(b.dataset.name)} from ${escapeHtml(name)}?`, "They keep their account and progress, but won't see this class's lessons. They can rejoin with the class code.", "Remove")) return;
-  await Api.call("DELETE", `${base}/students/${b.dataset.remove}`);
+  try { await Api.call("DELETE", `${base}/students/${b.dataset.remove}`); }
+  catch (err) { toast(`Couldn't remove ${escapeHtml(b.dataset.name)}: ${escapeHtml(err.message)}`, { kind: "error" }); return; }
   location.reload();
 });
 

@@ -37,7 +37,7 @@ $("avatars").onclick = e => {
   render();
 };
 $("name").addEventListener("change", e => {
-  const name = e.target.value.trim().slice(0, 24);
+  const name = e.target.value.trim().slice(0, 30);
   if (!name) { e.target.value = Profile.get().name; return; }
   Profile.get().name = name;
   Profile.save();

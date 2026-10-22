@@ -9,6 +9,7 @@ const { startSession, endSession, endStudentSessions, requireTeacher, requireStu
 const { TEACHER_COLUMNS, STUDENT_COLUMNS, teacherRow, studentRow, classRow, progressRow } = require("../lib/rows");
 const m = require("../lib/model");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
+const { AVATARS } = require("../public/js/catalog.js");
 const { mergeProfiles, mergeLessons } = require("../public/js/progress-merge.js");
 const { isTeacherCode } = require("../lib/teacher-code");
 const router = express.Router();
@@ -189,7 +190,7 @@ router.put("/account/progress", handle(async req => {
       s.profile = reset ? clean : mergeProfiles(s.profile, clean);
       s.xp = Math.max(0, Math.min(10_000_000, Math.round(Number(s.profile.xp) || 0)));
       s.level = m.levelOf(s.xp);
-      if (typeof s.profile.avatar === "string" && s.profile.avatar.length <= 8) s.avatar = s.profile.avatar;
+      if (AVATARS.includes(s.profile.avatar)) s.avatar = s.profile.avatar;
       if (typeof s.profile.name === "string" && s.profile.name.trim() && !s.profile.name.startsWith("Player ")) {
         s.name = s.profile.name.trim().replace(/\s+/g, " ").slice(0, 30);
       }

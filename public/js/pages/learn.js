@@ -6,8 +6,14 @@ document.querySelectorAll("#templates [data-slug]").forEach(item => {
   const tasks = lesson.sections.filter(s => s.type === "exercise" || s.type === "question");
   const done = tasks.filter(t => local[lesson.slug]?.[t.id]?.passed).length;
   const badge = item.querySelector("[data-progress]");
-  if (done === tasks.length) { badge.className = "badge badge--success"; badge.textContent = "✓ Complete"; }
-  else if (done) { badge.className = "badge badge--warning"; badge.textContent = `◐ ${done}/${tasks.length}`; }
+  const step = item.querySelector(".lesson-step");
+  if (done === tasks.length) {
+    badge.className = "badge badge--success"; badge.innerHTML = `${icon("check", 12)} Complete`;
+    step.dataset.state = "done"; step.innerHTML = icon("check", 15);
+  } else if (done) {
+    badge.className = "badge badge--warning"; badge.textContent = `${done} of ${tasks.length} done`;
+    step.dataset.state = "doing";
+  }
 });
 
 const join = document.getElementById("join");

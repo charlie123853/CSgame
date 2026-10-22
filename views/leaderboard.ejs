@@ -1,5 +1,5 @@
 <%- include('partials/top', { title, styles: ['leaderboard'], wrap: 'wrap--column' }) %>
-<%- include('partials/page-head', { emoji: '🏆', eyebrow: 'Compete', heading: 'Leaderboard', sub: 'Earn XP from every game and Python lesson to climb your class leaderboard.' }) %>
+<%- include('partials/page-head', { svg: 'trophy', eyebrow: 'Compete', heading: 'Leaderboard', sub: 'Earn XP from every game and Python lesson to climb your class leaderboard.' }) %>
 <% if (classes && classes.length > 1) { -%>
     <form method="get" action="/leaderboard" class="hstack mb-2">
       <label class="field__label" for="class-pick">Class</label>
@@ -48,13 +48,11 @@
 <% } -%>
     </div>
 
-    <div class="pane-head"><div class="pane-head__title">Your hall of fame</div><div class="pane-head__actions"><a class="btn btn--ghost btn--sm" href="/profile">Profile & badges →</a></div></div>
-    <div class="covers">
-<% for (const g of games) { -%>
-      <a class="cover" href="<%= g.href %>" style="--c1:<%= g.c1 %>;--c2:<%= g.c2 %>"><div class="cover__art"></div>
-        <div class="cover__icon cover__emoji" aria-hidden="true"><%= g.icon %></div>
-        <div class="cover__text"><span class="cover__name"><%= g.name %></span><span class="cover__meta" data-best="<%= g.id %>">Not played yet – set a score!</span></div>
-        <span class="cover__go" aria-hidden="true"><%- icon('arrow', 16) %></span></a>
-<% } -%>
+<% if (!(locals.user && user.role === 'teacher')) { -%>
+    <div class="pane-head"><div class="pane-head__title">Your personal bests</div><div class="pane-head__actions"><a class="btn btn--ghost btn--sm" href="/profile">All scores and badges <%- icon('arrow', 14) %></a></div></div>
+    <div class="card card--flush bests" id="bests">
+      <div class="rows" id="bests-list"></div>
+      <div class="empty bests__empty hidden" id="bests-empty"><div class="empty__title">No scores yet</div><div class="empty__body">Play any game and your best scores will show here.</div><a class="btn btn--primary" href="/#games">Browse games</a></div>
     </div>
+<% } -%>
 <%- include('partials/bottom', { scripts: ['pages/leaderboard'] }) %>

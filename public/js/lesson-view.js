@@ -26,15 +26,15 @@ async function runInConsole(code, cons, { inputBox, helpEl } = {}) {
       timeout: live ? 0 : 10000,
     });
   } catch (err) {
-    cons.note("⚠️ " + err.message, "console__err");
+    cons.note(err.message, "console__err");
     return { ok: false };
   }
   cons.cancelInput();
   if (result.error) {
-    cons.write((cons ? "\n" : "") + result.error + "\n", "console__err");
-    if (helpEl) { helpEl.innerHTML = "💡 " + escapeHtml(explainPythonError(result.error)); helpEl.classList.remove("hidden"); }
-  } else if (result.stopped) cons.note(result.stopped === "timeout" ? "⏱ Stopped – it took too long. Is there an infinite loop?" : "⏹ Stopped.");
-  else cons.note("✔ Finished", "console__ok");
+    cons.note(result.error.trimEnd(), "console__err");
+    if (helpEl) { helpEl.innerHTML = icon("lightbulb", 14) + " " + escapeHtml(explainPythonError(result.error)); helpEl.classList.remove("hidden"); }
+  } else if (result.stopped) cons.note(result.stopped === "timeout" ? "Stopped – it took too long. Is there an infinite loop?" : "Stopped.");
+  else cons.note("Finished", "console__ok");
   return result;
 }
 
@@ -66,9 +66,11 @@ function renderLessonView(root, lesson, { progress = {}, record, showSolutions =
   bindPythonStatus(root.querySelector("#py-status"));
   const container = root.querySelector("#lesson-sections");
 
+  const inlineMd = text => renderMarkdown(text).replace(/^<p>|<\/p>$/g, "");
+
   function updateProgress() {
     const done = tasks.filter(t => state[t.id].passed).length;
-    root.querySelector("#lp-text").textContent = tasks.length ? `${done} of ${tasks.length} tasks done` : "No tasks in this lesson";
+    root.querySelector("#lp-text").textContent = tasks.length ? `${done} of ${tasks.length} done (tasks and quick checks)` : "No tasks in this lesson";
     root.querySelector("#lp-bar").style.width = (tasks.length ? done / tasks.length * 100 : 0) + "%";
     return done === tasks.length && tasks.length > 0;
   }
@@ -104,76 +106,76 @@ function renderLessonView(root, lesson, { progress = {}, record, showSolutions =
       el.classList.add("prose");
       el.innerHTML = renderMarkdown(section.body);
     } else if (section.type === "example") {
-      el.innerHTML = `<div class="task-head"><span class="badge badge--accent">▶ Example</span><span class="task-head__title">${escapeHtml(section.title || "Try this code")}</span></div>
+      el.innerHTML = `<div class="task-head"><span class="badge badge--accent">${icon("play", 12)} Example</span><span class="task-head__title">${escapeHtml(section.title || "Try this code")}</span></div>
         <div class="ed"></div>
-        <div class="runbar"><button class="btn btn--primary btn--sm" data-run>▶ Run</button><button class="btn btn--ghost btn--sm hidden" data-stop>⏹ Stop</button><button class="btn btn--ghost btn--sm" data-reset>↺ Reset</button></div>
-        <pre class="console" data-placeholder="Press Run to see the output."></pre><div class="err-help hidden"></div>`;
+        <div class="runbar"><button class="btn btn--primary btn--sm" data-run>${icon("play", 14)} Run</button><button class="btn btn--ghost btn--sm hidden" data-stop>${icon("stop", 14)} Stop</button><button class="btn btn--ghost btn--sm" data-reset>${icon("reset", 14)} Reset</button></div>
+        <pre class="console hidden" data-placeholder="Output will appear here."></pre><div class="err-help hidden"></div>`;
       wireRunner(el, section.code, null);
     } else if (section.type === "exercise") {
       taskNo++;
-      el.innerHTML = `<div class="task-head"><span class="badge badge--accent">🧩 Task ${taskNo}</span><span class="task-head__title">${escapeHtml(section.title || "")}</span><span class="spacer"></span><span data-status></span></div>
+      el.innerHTML = `<div class="task-head"><span class="badge badge--accent">${icon("code", 12)} Task ${taskNo}</span><span class="task-head__title">${escapeHtml(section.title || "")}</span><span class="spacer"></span><span data-status></span></div>
         <div class="prose">${renderMarkdown(section.prompt)}</div>
         <div class="ed mt-2"></div>
         ${Python.isolated ? "" : `<details class="disclosure mt-1" data-input-wrap><summary>Program input <span class="disclosure__count">for input() – one line each</span></summary><div class="disclosure__body"><textarea class="textarea t-mono" rows="3" data-input placeholder="Type what your program should read, one line per input()"></textarea></div></details>`}
         <div class="runbar">
-          <button class="btn btn--secondary btn--sm" data-run>▶ Run</button>
-          <button class="btn btn--primary btn--sm" data-check>✓ Check my code</button>
-          <button class="btn btn--ghost btn--sm hidden" data-stop>⏹ Stop</button>
+          <button class="btn btn--secondary btn--sm" data-run>${icon("play", 14)} Run</button>
+          <button class="btn btn--primary btn--sm" data-check>${icon("check", 14)} Check my code</button>
+          <button class="btn btn--ghost btn--sm hidden" data-stop>${icon("stop", 14)} Stop</button>
           <span class="spacer"></span>
-          ${section.hint ? `<button class="btn btn--ghost btn--sm" data-hint>💡 Hint</button>` : ""}
-          <button class="btn btn--ghost btn--sm hidden" data-solution>👀 Solution</button>
-          <button class="btn btn--ghost btn--sm" data-reset>↺ Reset</button>
+          ${section.hint ? `<button class="btn btn--ghost btn--sm" data-hint>${icon("lightbulb", 14)} Hint</button>` : ""}
+          <button class="btn btn--ghost btn--sm hidden" data-solution>${icon("eye", 14)} Solution</button>
+          <button class="btn btn--ghost btn--sm" data-reset>${icon("reset", 14)} Reset</button>
         </div>
         <div class="feedback" data-hint-box></div>
-        <pre class="console" data-placeholder="Run your code to see what it prints, or Check it against the tests."></pre><div class="err-help hidden"></div>
+        <pre class="console hidden" data-placeholder="Output will appear here."></pre><div class="err-help hidden"></div>
         <div class="feedback" data-result></div>
         <div class="tests" data-tests></div>`;
       const ed = wireRunner(el, progress[section.id]?.code ?? section.starter ?? "", section);
-      const setStatus = () => el.querySelector("[data-status]").innerHTML = state[section.id].passed ? '<span class="badge badge--success">✓ Done</span>' : '<span class="badge">○ To do</span>';
+      const setStatus = () => el.querySelector("[data-status]").innerHTML = state[section.id].passed ? `<span class="badge badge--success">${icon("check", 12)} Done</span>` : '<span class="badge">To do</span>';
       setStatus();
       const solutionBtn = el.querySelector("[data-solution]");
       const canShowSolution = () => section.solution && (showSolutions || state[section.id].attempts >= solutionAfter);
       solutionBtn.classList.toggle("hidden", !canShowSolution());
-      el.querySelector("[data-hint]")?.addEventListener("click", () => showFeedback(el.querySelector("[data-hint-box]"), true, "💡 " + renderMarkdown(section.hint).replace(/^<p>|<\/p>$/g, "")));
+      el.querySelector("[data-hint]")?.addEventListener("click", () => showFeedback(el.querySelector("[data-hint-box]"), "info", inlineMd(section.hint)));
       solutionBtn.onclick = () => {
-        showFeedback(el.querySelector("[data-hint-box]"), true, `👀 One possible solution:<pre class="code">${highlightPython(section.solution)}</pre>`);
+        showFeedback(el.querySelector("[data-hint-box]"), "info", `One possible solution:<pre class="code">${highlightPython(section.solution)}</pre>`);
       };
       el.querySelector("[data-check]").onclick = async () => {
         const btns = el.querySelectorAll("[data-run],[data-check]");
         btns.forEach(b => b.disabled = true);
         const result = el.querySelector("[data-result]");
-        showFeedback(result, true, "🧪 Testing your code…");
+        showFeedback(result, "neutral", "Testing your code…");
         let outcome;
         try { outcome = await runTests(ed.value, section.tests || []); }
-        catch (err) { showFeedback(result, false, "⚠️ " + escapeHtml(err.message)); btns.forEach(b => b.disabled = false); return; }
+        catch (err) { showFeedback(result, false, escapeHtml(err.message)); btns.forEach(b => b.disabled = false); return; }
         btns.forEach(b => b.disabled = false);
         state[section.id].attempts++;
         el.querySelector("[data-tests]").innerHTML = outcome.results.map((r, i) => `
           <div class="test test--${r.pass ? "pass" : "fail"}">
-            <div style="font-size:18px">${r.pass ? "✅" : "❌"}</div>
+            <div class="test__mark">${icon(r.pass ? "check" : "x", 18)}</div>
             <div><div class="test__label">Test ${i + 1} input</div><pre>${r.input ? escapeHtml(r.input) : "<span class='muted'>(none)</span>"}</pre></div>
             <div><div class="test__label">Expected output</div><pre>${escapeHtml(r.expected)}</pre></div>
             <div><div class="test__label">Your output</div><pre>${escapeHtml(r.got) || "<span class='muted'>(nothing)</span>"}${r.error ? `\n<span class="console__err">${escapeHtml(r.error.split("\n").pop())}</span>` : ""}</pre></div>
           </div>`).join("");
         if (outcome.passed) {
           Arcade.hit(5, el.querySelector("[data-check]"));
-          showFeedback(result, true, `🎉 <b>All ${outcome.results.length} test${outcome.results.length === 1 ? "" : "s"} passed!</b> Nice work.`);
+          showFeedback(result, true, `<b>All ${outcome.results.length} test${outcome.results.length === 1 ? "" : "s"} passed!</b> Nice work.`);
         } else {
           Arcade.miss(el);
           const failed = outcome.results.filter(r => !r.pass);
           const err = failed.find(r => r.error)?.error;
-          showFeedback(result, false, `${failed.length} of ${outcome.results.length} test${outcome.results.length === 1 ? "" : "s"} didn't match. Compare your output with the expected output below${err ? `<div class="err-help">💡 ${escapeHtml(explainPythonError(err))}</div>` : " – check spelling, spaces and capital letters."}`);
+          showFeedback(result, false, `${failed.length} of ${outcome.results.length} test${outcome.results.length === 1 ? "" : "s"} didn't match. Compare your output with the expected output below${err ? `<div class="err-help">${icon("lightbulb", 14)} ${escapeHtml(explainPythonError(err))}</div>` : " – check spelling, spaces and capital letters."}`);
         }
         await report(section, { passed: outcome.passed, code: ed.value });
         setStatus();
         solutionBtn.classList.toggle("hidden", !canShowSolution());
       };
     } else if (section.type === "question") {
-      el.innerHTML = `<div class="task-head"><span class="badge badge--accent">❓ Quick check</span><span class="spacer"></span><span data-status></span></div>
-        <div class="question" style="margin-top:0">${escapeHtml(section.question)}</div>
-        <div data-options>${section.options.map((o, i) => `<button class="option" data-i="${i}">${escapeHtml(o)}</button>`).join("")}</div>
+      el.innerHTML = `<div class="task-head"><span class="badge badge--accent">${icon("help", 12)} Quick check</span><span class="spacer"></span><span data-status></span></div>
+        <div class="question" style="margin-top:0">${inlineMd(section.question)}</div>
+        <div data-options>${section.options.map((o, i) => `<button class="option" data-i="${i}">${inlineMd(o)}</button>`).join("")}</div>
         <div class="feedback" data-result></div>`;
-      const setStatus = () => el.querySelector("[data-status]").innerHTML = state[section.id].passed ? '<span class="badge badge--success">✓ Done</span>' : "";
+      const setStatus = () => el.querySelector("[data-status]").innerHTML = state[section.id].passed ? `<span class="badge badge--success">${icon("check", 12)} Done</span>` : "";
       setStatus();
       const prev = progress[section.id];
       if (prev?.choice !== undefined && prev.passed) {
@@ -196,10 +198,8 @@ function renderLessonView(root, lesson, { progress = {}, record, showSolutions =
           b.classList.add("wrong");
           el.querySelector(`[data-i="${answer}"]`)?.classList.add("correct");
           Arcade.miss(el);
-          // Let them have another go after seeing why.
-          setTimeout(() => el.querySelectorAll(".option").forEach(x => { if (!state[section.id].passed) { x.disabled = false; x.classList.remove("wrong", "correct"); } }), 2600);
         }
-        showFeedback(el.querySelector("[data-result]"), ok, `${ok ? "✅ Correct!" : "❌ Not quite."} ${escapeHtml(explanation || "")}`);
+        showFeedback(el.querySelector("[data-result]"), ok, `<b>${ok ? "Correct!" : "Not quite."}</b> ${inlineMd(explanation || "")}`);
         setStatus();
       };
     }
@@ -211,6 +211,7 @@ function renderLessonView(root, lesson, { progress = {}, record, showSolutions =
     const runBtn = el.querySelector("[data-run]"), stopBtn = el.querySelector("[data-stop]");
     const helpEl = el.querySelector(".err-help");
     runBtn.onclick = async () => {
+      el.querySelector(".console").classList.remove("hidden");
       runBtn.disabled = true;
       stopBtn.classList.remove("hidden");
       await runInConsole(ed.value, cons, { inputBox: el.querySelector("[data-input]"), helpEl });
