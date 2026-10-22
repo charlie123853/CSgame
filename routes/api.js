@@ -9,7 +9,7 @@ const { startSession, endSession, endStudentSessions, requireTeacher, requireStu
 const { TEACHER_COLUMNS, STUDENT_COLUMNS, teacherRow, studentRow, classRow, progressRow } = require("../lib/rows");
 const m = require("../lib/model");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
-const { AVATARS } = require("../public/js/catalog.js");
+const { AVATARS, GAMES } = require("../public/js/catalog.js");
 const { mergeProfiles, mergeLessons } = require("../public/js/progress-merge.js");
 const { isTeacherCode } = require("../lib/teacher-code");
 const router = express.Router();
@@ -387,6 +387,18 @@ router.post("/student/progress", handle(async req => {
     result.explanation = section.explanation;
   }
   return result;
+}));
+
+// Where a student's classmates are in one game (for "#2 of 14 in 10X/Cs1" at the end of a round).
+router.get("/class-scores", handle(async req => {
+  const student = requireStudent(req);
+  const gameId = String(req.query.game || "");
+  if (!GAMES.some(g => g.id === gameId)) throw new HttpError(404, "Unknown game.");
+  const classId = student.classIds.includes(String(req.query.classId || "")) ? String(req.query.classId) : student.classIds[0];
+  if (!classId) return { class: null, players: [] };
+  const cls = req.user.classes.find(c => c.id === classId);
+  const players = (await m.gameScores(classId, gameId)).map(p => ({ name: p.name, avatar: p.avatar, best: p.best, me: p.id === student.id }));
+  return { class: { id: cls.id, name: cls.name }, players };
 }));
 
 router.get("/leaderboard", handle(async req => {

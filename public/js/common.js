@@ -39,6 +39,7 @@ const Profile = (() => {
     return {
       v: 1, name: "Player " + randInt(100, 999), avatar: pick(AVATARS.slice(0, 20)), xp: 0,
       badges: {}, games: {}, bestCombo: 0, streak: { count: 0, last: "" }, daily: { date: "", done: false },
+      quests: { date: "", progress: {}, done: [], played: [], bonus: false },
       stats: {}, sound: true, created: Date.now(),
     };
   }
@@ -48,6 +49,7 @@ const Profile = (() => {
     return {
       ...base, ...p, avatar: p.avatar || base.avatar, badges: { ...p.badges }, games: { ...p.games }, stats: { ...p.stats },
       streak: { ...base.streak, ...p.streak }, daily: { ...base.daily, ...p.daily },
+      quests: { ...base.quests, ...p.quests },
     };
   }
   function load() {
@@ -360,6 +362,11 @@ addEventListener("pagehide", () => Account.flush());
 // ---------------------------------------------------------------------------
 const Arcade = {
   combo: 0,
+  last: null,       // the most recent finish() on this page: { gameId, score, prevBest, best, roundStars, bestStars, prevStars, record, at, shown }
+  _listeners: {},
+
+  on(type, fn) { (Arcade._listeners[type] ??= []).push(fn); },
+  _emit(type, data) { for (const fn of Arcade._listeners[type] || []) { try { fn(data); } catch (err) { console.error(err); } } },
 
   xp(amount, anchor) {
     if (!amount) return;
@@ -372,6 +379,7 @@ const Arcade = {
     const after = Levels.levelOf(p.xp);
     if (after > before) Arcade._levelUp(after);
     Arcade._refreshIdentity();
+    Arcade._emit("xp", { amount: Math.round(amount) });
   },
 
   // A correct answer: sound, XP and the combo counter.
@@ -384,6 +392,7 @@ const Arcade = {
     Sfx.play(Arcade.combo >= 5 && Arcade.combo % 5 === 0 ? "combo" : "correct");
     Arcade.xp(xp, anchor);
     Arcade._showCombo();
+    Arcade._emit("hit", { combo: Arcade.combo });
   },
 
   miss(el) {
@@ -415,6 +424,8 @@ const Arcade = {
 
   // Saves a score for endless games without celebrating every time.
   progress(gameId, score) {
+    // Endless games never call finish(), so this is where they count as played.
+    if (!(Arcade._played ??= new Set()).has(gameId)) { Arcade._played.add(gameId); Arcade._emit("played", { gameId }); }
     const p = Profile.get();
     const g = (p.games[gameId] ??= { best: 0, plays: 0 });
     if (!g.plays) {
@@ -423,15 +434,20 @@ const Arcade = {
       Arcade.unlock("first-steps");
       if (playableGames().every(x => p.games[x.id]?.plays)) Arcade.unlock("explorer");
     }
-    saveBest(gameId, score);
+    const prevBest = g.best || 0;
+    if (saveBest(gameId, score)) {
+      const prevStars = starsFor(gameId, prevBest), bestStars = starsFor(gameId, score);
+      if (bestStars > prevStars) Arcade._emit("stars", { gameId, prevStars, bestStars, score, endless: true });
+    }
     Arcade._checkDaily(gameId, score);
   },
 
-  // Call when a round or game ends. Returns { record } for a new personal best.
+  // Call when a round or game ends. Returns { record, best, stars } (stars: 0–3 for this round).
   finish(gameId, score, { xp = 0 } = {}) {
     const p = Profile.get();
     const g = (p.games[gameId] ??= { best: 0, plays: 0 });
     g.plays++;
+    const prevBest = g.best || 0;
     const record = score > g.best && score > 0;
     const firstTime = g.plays === 1 && g.best === 0;
     if (record) g.best = score;
@@ -448,7 +464,15 @@ const Arcade = {
       toast(`New personal best: <b>${fmtNum(score)}</b>`, { icon: "trophy", kind: "reward" });
     }
     Arcade._checkDaily(gameId, score);
-    return { record, best: g.best };
+    const result = {
+      gameId, score, prevBest, best: g.best, record, firstTime,
+      roundStars: starsFor(gameId, score), prevStars: starsFor(gameId, prevBest), bestStars: starsFor(gameId, g.best),
+      at: Date.now(), shown: false,
+    };
+    Arcade.last = result;
+    Arcade._emit("finish", result);
+    if (result.bestStars > result.prevStars) Arcade._emit("stars", { gameId, prevStars: result.prevStars, bestStars: result.bestStars, score });
+    return { record, best: g.best, stars: result.roundStars };
   },
 
   _checkDaily(gameId, score) {
@@ -458,6 +482,7 @@ const Arcade = {
     p.daily = { date: todayKey(), done: true };
     Profile.save();
     Arcade.unlock("daily-1");
+    Arcade._emit("daily", { gameId });
     toast(`Today's challenge complete: <b>+${d.reward} XP</b>`, { icon: "calendar-check", kind: "reward", ms: 5000 });
     confetti();
     Arcade.xp(d.reward);
@@ -557,15 +582,51 @@ function gameTileHTML(g) {
   <span class="icon-tile" aria-hidden="true">${icon(g.svg, 22)}</span>
   <span class="game-tile__name">${escapeHtml(g.name)}</span>
   <span class="game-tile__blurb">${escapeHtml(g.blurb)}</span>
-  <span class="game-tile__foot"><span class="spec-tag" title="${escapeHtml(specTitle(g))}">${escapeHtml(specLabel(g))}</span><span class="game-tile__type">${soon ? "Coming soon" : g.cat}</span><span class="game-tile__best" data-best="${g.id}">${bestHTML(g.id)}</span></span>
+  <span class="game-tile__foot"><span class="spec-tag" title="${escapeHtml(specTitle(g))}">${escapeHtml(specLabel(g))}</span><span class="game-tile__type">${soon ? "Coming soon" : g.cat}</span><span class="game-tile__stars" data-tile-stars="${g.id}"></span><span class="game-tile__best" data-best="${g.id}">${bestHTML(g.id)}</span></span>
 </a>`;
 }
 const bestHTML = id => (getBest(id) ? `${icon("trophy", 12)}<span>Best ${fmtNum(getBest(id))}</span>` : "");
+
+// Three stars, `count` of them lit. With animate, they pop in one after another.
+function starRowHTML(count, { size = 16, animate = false } = {}) {
+  return `<span class="stars${animate ? " stars--animate" : ""}" role="img" aria-label="${count} of 3 stars">${[0, 1, 2].map(i =>
+    `<span class="stars__star${i < count ? " is-on" : ""}" style="--i:${i}">${icon("star", size)}</span>`).join("")}</span>`;
+}
+
+// What to aim for next, after a round: the next star, or a best score to beat.
+function nextGoalText({ gameId, score, prevBest, best, roundStars, record }) {
+  const targets = starTargets(gameId) || [];
+  const parts = [];
+  if (record && prevBest) parts.push(`New personal best, ${fmtNum(score - prevBest)} more than before.`);
+  else if (record) parts.push("Your first score in this game.");
+  if (roundStars >= 3) parts.push("Three stars: a top-class round.");
+  else if (targets[roundStars]) parts.push(`Score ${fmtNum(targets[roundStars])} for ${roundStars + 1} star${roundStars ? "s" : ""}.`);
+  if (!record && best > score) parts.push(`Your best is ${fmtNum(best)}.`);
+  return parts.join(" ");
+}
+
+// Counts the numbers in stat values up from zero (skipped for reduced motion).
+function countUp(root) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll("[data-count]").forEach(el => {
+    const m = /^(\D*)([\d,]+)(.*)$/.exec(el.textContent);
+    if (!m) return;
+    const target = Number(m[2].replace(/,/g, ""));
+    if (!target || target < 10) return;
+    const start = performance.now(), ms = 700;
+    (function step(t) {
+      const k = Math.min(1, (t - start) / ms), eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = m[1] + fmtNum(Math.round(target * eased)) + m[3];
+      if (k < 1) requestAnimationFrame(step);
+    })(start);
+  });
+}
 
 // Fills in the best score on every game tile, and wires any game-filter (All · Paper 1 · Paper 2 · Mixed).
 // Runs on every page; call it again after drawing tiles yourself.
 function initGameTiles(root = document) {
   root.querySelectorAll(".game-tile__best[data-best]").forEach(el => { el.innerHTML = bestHTML(el.dataset.best); });
+  root.querySelectorAll("[data-tile-stars]").forEach(el => { el.innerHTML = starRowHTML(starsFor(el.dataset.tileStars, getBest(el.dataset.tileStars)), { size: 12 }); });
   root.querySelectorAll("[data-game-filter]").forEach(bar => {
     if (bar.dataset.wired) return;
     bar.dataset.wired = "true";
@@ -591,11 +652,17 @@ function initGameTiles(root = document) {
 function renderResults(el, { title, summary = "", stats = [], actions = [{ label: "All games", href: "/#games" }] } = {}) {
   el.classList.remove("hidden");
   el.hidden = false;
+  // A game that has just called Arcade.finish gets its stars and next goal here.
+  const last = Arcade.last && !Arcade.last.shown && Date.now() - Arcade.last.at < 5000 ? Arcade.last : null;
+  if (last) last.shown = true;
   el.innerHTML = `<div class="results">
+    ${last ? `<div class="results__stars">${starRowHTML(last.roundStars, { size: 34, animate: true })}</div>` : ""}
     <h2 class="results__title">${escapeHtml(title)}</h2>
     ${summary ? `<p class="results__summary">${summary}</p>` : ""}
+    ${last ? `<p class="results__goal">${escapeHtml(nextGoalText(last))}</p>` : ""}
+    <div class="results__extra" data-results-extra></div>
     ${stats.length ? `<div class="stat-strip results__stats" style="--cols:${stats.length}">${stats.map(([label, value, meta]) => `
-      <div class="stat-strip__item"><div class="stat-strip__label">${escapeHtml(label)}</div><div class="stat-strip__value">${escapeHtml(value)}</div>${meta ? `<div class="stat-strip__meta">${escapeHtml(meta)}</div>` : ""}</div>`).join("")}
+      <div class="stat-strip__item"><div class="stat-strip__label">${escapeHtml(label)}</div><div class="stat-strip__value" data-count>${escapeHtml(value)}</div>${meta ? `<div class="stat-strip__meta">${escapeHtml(meta)}</div>` : ""}</div>`).join("")}
     </div>` : ""}
     <div class="results__actions">${actions.map((a, i) => a.href
       ? `<a class="btn ${a.primary ? "btn--primary" : "btn--secondary"}" href="${a.href}">${escapeHtml(a.label)} ${icon("arrow", 16)}</a>`
@@ -603,6 +670,12 @@ function renderResults(el, { title, summary = "", stats = [], actions = [{ label
   </div>`;
   el.querySelectorAll("[data-result-action]").forEach(b => { b.onclick = () => actions[Number(b.dataset.resultAction)].onClick?.(); });
   el.querySelector(".btn--primary")?.focus({ preventScroll: true });
+  countUp(el);
+  if (last) {
+    // A soft tick for each star as it lands.
+    for (let i = 0; i < last.roundStars; i++) setTimeout(() => Sfx.play(i === 2 ? "combo" : "click"), 260 + i * 220);
+    Arcade._emit("results", { el: el.firstElementChild, result: last });
+  }
   return el.firstElementChild;
 }
 

@@ -63,6 +63,7 @@ app.locals.gameEyebrow = catalog.gameEyebrow;
 app.locals.specSections = catalog.SPEC_SECTIONS;
 app.locals.papers = catalog.PAPERS;
 app.locals.ranks = catalog.RANKS;
+app.locals.starTotal = catalog.STAR_TOTAL;
 app.locals.dailyGame = () => catalog.dailyGameFor(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }));
 app.locals.fmtNum = n => Number(n).toLocaleString("en-GB");
 app.locals.timeAgo = ms => {

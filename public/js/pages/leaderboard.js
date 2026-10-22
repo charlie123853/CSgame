@@ -8,4 +8,4 @@ if (list) {
     <span class="row__aside bests__score">${fmtNum(best)}</span></a>`).join("");
   document.getElementById("bests-empty").classList.toggle("hidden", played.length > 0);
 }
-document.getElementById("class-pick")?.addEventListener("change", e => e.target.form.submit());
+document.querySelectorAll("[data-autosubmit]").forEach(el => el.addEventListener("change", () => el.form.submit()));

@@ -83,7 +83,7 @@ function renderLessonView(root, lesson, { progress = {}, record, showSolutions =
     state[section.id].passed = before || res.passed;
     const complete = updateProgress();
     if (res.firstPass && !before) {
-      if (section.type === "exercise") { Arcade.xp(30); Arcade.unlock("pythonista"); }
+      if (section.type === "exercise") { Arcade.xp(30); Arcade.unlock("pythonista"); Arcade._emit("python", { lesson: lesson.slug || lesson.id }); }
       else Arcade.xp(10);
       if (complete) {
         Arcade.unlock("graduate");

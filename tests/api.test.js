@@ -260,6 +260,13 @@ test("progress is saved to the account and merged, never lost", async () => {
   r = await otherTeacher("GET", `/api/leaderboard?classId=${classInfo.id}`);
   assert.equal(r.status, 404);
 
+  // Each game's best scores, for "#2 in your class" and the per-game boards.
+  r = await student("GET", "/api/class-scores?game=quiz");
+  assert.equal(r.data.class.id, classInfo.id);
+  assert.deepEqual(r.data.players.map(x => [x.best, x.me]), [[900, true]]);
+  assert.equal((await student("GET", "/api/class-scores?game=nope")).status, 404);
+  assert.equal((await client()("GET", "/api/class-scores?game=quiz")).status, 401);
+
   // "Reset all progress" replaces instead of merging.
   r = await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam K", avatar: "🐼", xp: 0, badges: {}, games: {} }, lessons: {}, reset: true });
   assert.equal(r.data.profile.xp, 0);

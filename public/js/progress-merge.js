@@ -28,6 +28,15 @@ function mergeProfiles(a, b) {
 
   const da = a.daily || { date: "", done: false }, db = b.daily || { date: "", done: false };
   out.daily = da.date === db.date ? { date: da.date, done: Boolean(da.done || db.done) } : (da.date > db.date ? da : db);
+
+  // Today's quests: the later day wins; on the same day, progress is never lost.
+  const qa = a.quests || { date: "" }, qb = b.quests || { date: "" };
+  if (qa.date === qb.date) {
+    const progress = { ...(qa.progress || {}) };
+    for (const [k, v] of Object.entries(qb.progress || {})) progress[k] = Math.max(num(progress[k]), num(v));
+    const union = key => [...new Set([...(qa[key] || []), ...(qb[key] || [])])];
+    out.quests = { date: qa.date, progress, done: union("done"), played: union("played"), bonus: Boolean(qa.bonus || qb.bonus) };
+  } else out.quests = qa.date > qb.date ? qa : qb;
   return out;
 }
 

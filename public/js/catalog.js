@@ -142,6 +142,9 @@ const BADGES = [
   { id: "trace-ace", svg: "table", icon: "📝", name: "Trace ace", desc: "Complete 3 trace tables in a row with no mistakes" },
   { id: "pythonista", svg: "terminal", icon: "🐍", name: "Pythonista", desc: "Pass your first Python exercise" },
   { id: "graduate", svg: "school", icon: "🎓", name: "Graduate", desc: "Finish every task in a Python lesson" },
+  { id: "star-30", svg: "star", icon: "⭐", name: "Star collector", desc: "Earn 30 stars across the games" },
+  { id: "star-60", svg: "award", icon: "🌟", name: "All-star", desc: "Earn all three stars in every game" },
+  { id: "quest-master", svg: "target", icon: "🎯", name: "Quest master", desc: "Finish all three daily quests in one day" },
 ];
 
 const RANKS = [
@@ -284,7 +287,24 @@ function navFor(role) {
 const NAV = navFor(null);
 
 
+// Star targets for each game's best score: [one star, two stars, three stars]. Two stars is the
+// daily challenge target (or, for Byteword and SQL Detective, a good solve); three takes a strong round.
+const STAR_TARGETS = {
+  invaders: [600, 1500, 3000], firewall: [500, 1200, 2500], byteword: [100, 300, 400], quiz: [600, 1500, 2500],
+  kernel: [150, 400, 800], storage: [200, 500, 1000], sql: [450, 650, 800], cpu: [80, 150, 400],
+  pixels: [150, 300, 500], logic: [60, 150, 300], algorithms: [60, 150, 300], network: [120, 300, 500],
+  sound: [120, 300, 500], trace: [80, 200, 380], binary: [100, 200, 350], tracer: [50, 100, 200],
+  match: [250, 600, 1000], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520],
+};
+const starTargets = gameId => STAR_TARGETS[gameId] || null;
+function starsFor(gameId, score) {
+  const t = STAR_TARGETS[gameId];
+  return t && score > 0 ? t.filter(x => score >= x).length : 0;
+}
+const STAR_TOTAL = GAMES.filter(g => STAR_TARGETS[g.id]).length * 3;
+
 if (typeof module !== "undefined") module.exports = {
   GAMES, GAMES_BY_SPEC, BADGES, RANKS, AVATARS, ICONS, icon, NAV, navFor, SPEC_SECTIONS, PAPERS,
   topicOf, specLabel, specTitle, gameEyebrow, playableGames, dailyGameFor,
+  STAR_TARGETS, starTargets, starsFor, STAR_TOTAL,
 };

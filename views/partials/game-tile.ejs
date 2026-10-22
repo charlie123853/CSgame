@@ -11,5 +11,5 @@
   <span class="icon-tile" aria-hidden="true"><%- icon(g.svg, 22) %></span>
   <span class="game-tile__name"><%= g.name %></span>
   <span class="game-tile__blurb"><%= g.blurb %></span>
-  <span class="game-tile__foot"><span class="spec-tag" title="<%= specTitle(g) %>"><%= specLabel(g) %></span><span class="game-tile__type"><%= soon ? 'Coming soon' : g.cat %></span><span class="game-tile__best" data-best="<%= g.id %>"></span></span>
+  <span class="game-tile__foot"><span class="spec-tag" title="<%= specTitle(g) %>"><%= specLabel(g) %></span><span class="game-tile__type"><%= soon ? 'Coming soon' : g.cat %></span><span class="game-tile__stars" data-tile-stars="<%= g.id %>"></span><span class="game-tile__best" data-best="<%= g.id %>"></span></span>
 </a>

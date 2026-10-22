@@ -69,6 +69,15 @@ test("the logo, favicon and link-preview image are served", async () => {
   }
 });
 
+test("the leaderboard can rank a class by one game's best scores", async () => {
+  const r = await anon("GET", "/leaderboard?game=quiz");
+  assert.equal(r.status, 200);
+  const t = await anon("GET", "/");
+  assert.match(t.body, /data-tile-stars="quiz"/, "game tiles have room for stars");
+  assert.match(t.body, /data-quests/, "the home page shows today's quests");
+  assert.match(t.body, /\/js\/engage\.js\?v=/);
+});
+
 test("the current page is marked in the navigation", async () => {
   // Games are reached through one "Games" link, which is marked on every game page.
   let r = await anon("GET", "/invaders");

@@ -230,12 +230,20 @@
       </div>
     <%- isGuest ? '</section>' : '</div>' %>
 
+<% if (!isTeacher) { -%>
+    <section class="home-section" aria-labelledby="quests-title">
+      <%- include('partials/section-head', { heading: "Today's quests", sectionId: 'quests-title', sub: 'Three new quests every day, the same for everyone. Finish all three for a bonus.' }) %>
+      <div class="quests-wrap" data-quests></div>
+    </section>
+<% } -%>
+
 <% if (isStudent) { -%>
     <section class="home-section" aria-labelledby="progress-title">
       <%- include('partials/section-head', { heading: 'Your progress', sectionId: 'progress-title', actions: `<a class="link-more" href="/profile">Profile &amp; badges ${icon('arrow', 14)}</a>` }) %>
-      <div class="stat-strip">
+      <div class="stat-strip" style="--cols:5">
         <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('zap', 14) %> XP</div><div class="stat-strip__value" data-stat="xp"><%= fmtNum(me.xp) %></div><div class="stat-strip__meta" data-stat-meta="xp">Level <%= me.level %> · <%= me.rank %></div></div>
         <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('flame', 14) %> Day streak</div><div class="stat-strip__value" data-stat="streak"><%= me.streak %> <small><%= me.streak === 1 ? 'day' : 'days' %></small></div><div class="stat-strip__meta" data-stat-meta="streak"><%= !me.streak ? 'Play today to start one' : me.playedToday ? 'You played today' : 'Play today to keep it going' %></div></div>
+        <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('star', 14) %> Stars</div><div class="stat-strip__value" data-stat="stars">0 <small>of <%= starTotal %></small></div><div class="stat-strip__meta">from your best scores</div></div>
         <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('award', 14) %> Badges</div><div class="stat-strip__value" data-stat="badges"><%= me.badges %> <small>of <%= badgeCount %></small></div><div class="stat-strip__meta" data-stat-meta="badges"><%= me.badges ? 'Earned so far' : 'Finish a game to earn one' %></div></div>
         <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('gamepad', 14) %> Games tried</div><div class="stat-strip__value" data-stat="tried"><%= me.tried %> <small>of <%= playable.length %></small></div><div class="stat-strip__meta" data-stat-meta="tried"><%= me.tried === playable.length ? 'Every game played' : `Play all ${playable.length} for Explorer` %></div></div>
       </div>

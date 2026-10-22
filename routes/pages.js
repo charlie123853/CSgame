@@ -97,8 +97,9 @@ router.get("/leaderboard", page(async (req, res) => {
   if (isStudent(req)) classes = req.user.classes;
   else if (isTeacher(req)) classes = await m.teacherClasses(req.user.teacher);
   const chosen = classes && (classes.find(c => c.id === req.query.class) || classes[0]);
-  if (chosen) board = await m.leaderboard(chosen.id);
-  res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, meId: isStudent(req) ? req.user.student.id : null });
+  const game = GAMES.find(g => g.id === req.query.game && g.ready !== false) || null;
+  if (chosen) board = await m.leaderboard(chosen.id, game?.id);
+  res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, game, meId: isStudent(req) ? req.user.student.id : null });
 }));
 
 router.get("/spec", (req, res) => res.render("spec", {
