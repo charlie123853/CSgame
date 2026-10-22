@@ -37,12 +37,41 @@ const WORDS = [
   ["TRUTH", "2.4", "A ___ table shows the output for every input"],
   ["LOGIC", "2.4", "Boolean ___ uses AND, OR and NOT"],
   ["SERVE", "1.3", "What a server does for its clients"],
+  ["FETCH", "1.1", "The first stage of the CPU's cycle"],
+  ["FLASH", "1.2", "Solid state storage uses ___ memory"],
+  ["DISKS", "1.2", "Magnetic hard ___ have spinning platters"],
+  ["SOUND", "1.2", "Sampled at regular intervals to be stored digitally"],
+  ["IMAGE", "1.2", "Stored as pixels, with a resolution and colour depth"],
+  ["DEPTH", "1.2", "Colour ___: the number of bits used for each pixel"],
+  ["MEDIA", "1.3", "Copper, fibre or radio waves: the transmission ___"],
+  ["CABLE", "1.3", "Copper or fibre optic ___ carries a wired connection"],
+  ["LAYER", "1.3", "Protocols are grouped into these, e.g. the application ___"],
+  ["HTTPS", "1.3", "The secure protocol for web pages"],
+  ["NODES", "1.3", "The devices connected to a network"],
+  ["WIRED", "1.3", "Ethernet is a ___ connection"],
+  ["HOSTS", "1.3", "A web server ___ websites"],
+  ["BRUTE", "1.4", "A ___-force attack tries every possible password"],
+  ["PATCH", "1.4", "A software update that fixes a vulnerability"],
+  ["USERS", "1.5", "The OS manages these with accounts and permissions"],
+  ["LEGAL", "1.6", "Issues about laws, like copyright and data protection"],
+  ["WASTE", "1.6", "E-___: thrown-away electronic devices"],
+  ["UNTIL", "2.2", "do … ___ is a condition-controlled loop"],
+  ["INDEX", "2.2", "The position of an item in an array or string"],
+  ["ROUND", "2.2", "Function that rounds a real number to some decimal places"],
+  ["UPPER", "2.2", ".___() converts a string to capital letters"],
+  ["LOWER", "2.2", ".___() converts a string to small letters"],
+  ["SCOPE", "2.2", "Local or global: where a variable can be used"],
+  ["WRITE", "2.2", "Open a file, then read from it or ___ to it"],
+  ["WHERE", "2.2", "The SQL keyword that filters records"],
+  ["TESTS", "2.3", "Iterative and final ___ check a program works"],
+  ["SORTS", "2.1", "Bubble, insertion and merge are all ___"],
 ];
 const MAX_GUESSES = 6;
 const KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "↵ZXCVBNM⌫"];
 
-let mode = "daily", answer, info, guesses, current, over, clueUsed;
+let mode = "daily", answer, info, guesses, current, over, clueUsed, practiceRun = 0, countdown = 0;
 $("best").textContent = fmtNum(getBest("byteword"));
+const STREAK_BADGE = 5;
 // The clue line: empty (and hidden) until the clue is revealed or the round is over.
 function showClue(on) {
   $("clue").innerHTML = on ? `${icon("lightbulb", 16)}<span>${escapeHtml(info.clue)}</span>` : "";
@@ -51,11 +80,71 @@ const DELETE_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
 
 const dayNumber = () => Math.floor(new Date(todayKey() + "T00:00:00Z").getTime() / 86400000);
 const dailyKey = () => "csgame-byteword-" + todayKey();
+// The daily word steps through the list by a stride that shares no factor with its length, so every word gets a turn.
+const dailyWord = () => WORDS[(dayNumber() * ([7, 11, 13].find(n => WORDS.length % n) || 1) + 3) % WORDS.length];
+
+// Daily results live in the profile's stats, so they follow a signed-in player between devices.
+const K = key => "byteword-" + key;
+const stats = () => Profile.get().stats;
+const currentStreak = () => (stats()[K("win-day")] >= dayNumber() - 1 ? stats()[K("streak")] || 0 : 0);
+
+function recordDaily(won, n) {
+  const p = Profile.get(), s = p.stats, today = dayNumber();
+  if (s[K("day")] >= today) return; // already counted today
+  s[K("day")] = today;
+  s[K("played")] = (s[K("played")] || 0) + 1;
+  if (won) {
+    s[K("wins")] = (s[K("wins")] || 0) + 1;
+    s[K("streak")] = s[K("win-day")] === today - 1 ? (s[K("streak")] || 0) + 1 : 1;
+    s[K("win-day")] = today;
+    s[K("max-streak")] = Math.max(s[K("max-streak")] || 0, s[K("streak")]);
+    s[K("dist-" + n)] = (s[K("dist-" + n)] || 0) + 1;
+  } else s[K("streak")] = 0;
+  Profile.save();
+  if (won && s[K("streak")] >= STREAK_BADGE) Arcade.unlock("word-streak");
+}
+
+function renderStats(today = 0) {
+  const s = stats(), played = s[K("played")] || 0, wins = s[K("wins")] || 0;
+  const dist = Array.from({ length: MAX_GUESSES }, (_, i) => s[K("dist-" + (i + 1))] || 0);
+  const top = Math.max(1, ...dist);
+  const tiles = [["Played", played], ["Win %", played ? Math.round((wins / played) * 100) : 0], ["Streak", currentStreak()], ["Best streak", s[K("max-streak")] || 0]];
+  $("stats").innerHTML = `
+    <div class="bw-stats__head"><h2 class="bw-stats__title">Daily word statistics</h2><span class="bw-stats__next" id="next-word"></span></div>
+    <div class="stat-strip bw-stats__strip" style="--cols:4">${tiles.map(([label, value]) =>
+      `<div class="stat-strip__item"><div class="stat-strip__label">${label}</div><div class="stat-strip__value">${fmtNum(value)}</div></div>`).join("")}</div>
+    <div class="bw-dist" aria-label="Guess distribution">
+      <div class="bw-dist__title">Guesses needed</div>
+      ${dist.map((c, i) => `<div class="bw-dist__row${today === i + 1 ? " is-today" : ""}"><span class="bw-dist__n">${i + 1}</span>
+        <span class="bw-dist__track"><span class="bw-dist__bar" style="width:${Math.max(7, (c / top) * 100)}%">${c}</span></span></div>`).join("")}
+    </div>`;
+  $("streak").textContent = fmtNum(currentStreak());
+  tick();
+}
+
+// Counts down to midnight, when the next daily word arrives.
+function tick() {
+  const el = $("next-word");
+  if (!el) return;
+  const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const secs = Math.max(0, Math.round((next - now) / 1000));
+  const pad = n => String(n).padStart(2, "0");
+  el.innerHTML = `${icon("clock", 14)} Next daily word in <b>${pad(Math.floor(secs / 3600))}:${pad(Math.floor(secs / 60) % 60)}:${pad(secs % 60)}</b>`;
+}
+function showStats(on, today = 0) {
+  $("stats").classList.toggle("hidden", !on);
+  $("stats-btn").setAttribute("aria-expanded", String(on));
+  clearInterval(countdown);
+  if (!on) return;
+  renderStats(today);
+  countdown = setInterval(tick, 1000);
+}
 
 function start(newMode = mode) {
   mode = newMode;
   [...$("mode").children].forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
-  const entry = mode === "daily" ? WORDS[(dayNumber() * 7 + 3) % WORDS.length] : pick(WORDS);
+  let entry = mode === "daily" ? dailyWord() : pick(WORDS);
+  while (mode === "practice" && entry[0] === answer) entry = pick(WORDS);
   [answer] = entry;
   info = { spec: entry[1], clue: entry[2] };
   guesses = []; current = ""; over = false; clueUsed = false;
@@ -74,6 +163,8 @@ function start(newMode = mode) {
   // the primary button under the result offers the next one.
   $("again").classList.add("hidden");
   $("new-word").classList.toggle("hidden", mode === "daily" || over);
+  $("streak").textContent = fmtNum(currentStreak());
+  showStats(false);
   render();
   if (over) showResult(guesses[guesses.length - 1] === answer, true);
 }
@@ -156,9 +247,15 @@ function showResult(won, restored) {
   const n = guesses.length;
   const points = won ? Math.max(50, (MAX_GUESSES + 1 - n) * 100 - (clueUsed ? 100 : 0)) : 0;
   const pattern = guesses.map(g => score(g).map(m => m === "correct" ? "🟩" : m === "present" ? "🟨" : "⬛").join("")).join("\n");
+  if (mode === "practice" && !restored) practiceRun = won ? practiceRun + 1 : 0;
+  const run = mode === "practice" && practiceRun > 1 ? ` That's <b>${practiceRun}</b> in a row.` : "";
   showFeedback($("feedback"), won, won
-    ? `Solved: <b>${answer}</b> in ${n} guess${n === 1 ? "" : "es"}.${restored ? "" : ` <b>+${points}</b> points.`}`
+    ? `Solved: <b>${answer}</b> in ${n} guess${n === 1 ? "" : "es"}.${restored ? "" : ` <b>+${points}</b> points.`}${run}`
     : `The word was <b>${answer}</b>.`);
+  if (mode === "daily") {
+    if (!restored) recordDaily(won, n);
+    showStats(true, won ? n : 0);
+  }
   $("share").classList.remove("hidden");
   $("share").onclick = async () => {
     const text = `Byteword ${mode === "daily" ? todayKey() : "practice"} ${won ? n : "X"}/${MAX_GUESSES}\n${pattern}`;
@@ -187,6 +284,7 @@ document.addEventListener("keydown", e => {
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { $("share").classList.add("hidden"); start(b.dataset.mode); } };
 $("again").onclick = () => { $("share").classList.add("hidden"); start("practice"); };
 $("new-word").onclick = () => { $("share").classList.add("hidden"); start("practice"); };
+$("stats-btn").onclick = () => showStats($("stats").classList.contains("hidden"));
 $("clue-btn").onclick = () => {
   clueUsed = true;
   showClue(true);

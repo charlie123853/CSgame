@@ -1,5 +1,5 @@
 <%- include('../partials/top', {"title": "SQL Detective – CSGame", "styles": ["sql"]}) %>
-<%- include('../partials/page-head', {"heading": "SQL Detective", "sub": "Case file: the leaked exam. Query the school database with SELECT, FROM and WHERE to catch the culprit."}) %>
+<%- include('../partials/page-head', {"heading": "SQL Detective", "sub": "Three case files, three culprits. Query each database with SELECT, FROM and WHERE to follow the evidence."}) %>
 
     <div class="hud">
       <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
@@ -7,10 +7,12 @@
       <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
 
+    <div class="cases" id="cases" role="group" aria-label="Case files"></div>
+
     <div class="sql-layout">
       <div class="vstack sql-main">
         <div class="card case-file">
-          <div class="card__eyebrow"><%- icon('file-text', 14) %> Case file</div>
+          <div class="card__eyebrow"><%- icon('file-text', 14) %> Case file · <span id="case-title"></span></div>
           <div class="case-file__story" id="story"></div>
           <div class="case-file__task" id="task"></div>
           <div class="feedback info show hidden" id="hint" aria-live="polite"></div>
