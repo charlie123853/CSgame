@@ -1,10 +1,49 @@
 /* SQL Detective: what this page adds to Shift One and games.css. */
-.sql-layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: start; }
-.case-file { border-left: 3px solid var(--accent); }
+.sql-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
+.sql-main { min-width: 0; gap: 16px; }
+
+/* The case file: the story, then the task in bold. */
+.case-file__story { font-size: 15px; line-height: 1.55; color: var(--label-2); }
+.case-file__story b { color: var(--label); }
+.case-file__task { margin-top: 12px; font-size: 16px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.45; }
+.case-file .feedback { margin-top: 14px; }
+.accuse { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.accuse .input { flex: 0 1 300px; min-width: 0; }
+
 #query { font-family: var(--font-mono); font-size: 14.5px; min-height: 96px; }
-.schema-table + .schema-table { margin-top: 12px; }
-.schema-name { font: 600 13px var(--font-mono); color: var(--label); padding: 2px 4px; border-radius: var(--r-sm); }
-.schema-cols { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0 18px; }
-.schema-cols button { font: 500 12px var(--font-mono); color: var(--label-2); padding: 2px 7px; border-radius: var(--r-sm); background: var(--fill); }
+.runbar { margin-bottom: 0; }
+
+/* Results: a compact table that scrolls inside itself rather than pushing the page down. */
+.sql-results:not(:empty) { margin-top: 16px; }
+.sql-results__meta { margin-bottom: 8px; font-size: 12px; font-weight: 500; color: var(--label-3); }
+.sql-results .table-wrap { max-height: 360px; overflow: auto; }
+.sql-results .table th, .sql-results .table td { padding: 8px 14px; font-size: 13.5px; white-space: nowrap; }
+.sql-results .table thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-elevated-2); }
+.sql-empty { padding: 24px 20px; }
+.sql-empty .empty__body { margin-bottom: 0; }
+
+/* The evidence board: an empty state until the first clue. */
+.evidence .pane-head { margin-top: 8px; }
+#log:empty { display: none; }
+#log:not(:empty) + .evidence__empty { display: none; }
+.evidence__empty { background: var(--quiet-fill); border: 1px dashed var(--separator-firm); border-radius: var(--r-xl); padding: 28px 20px; }
+.evidence__empty .empty__body { margin-bottom: 0; }
+.clue { align-items: flex-start; }
+.clue__text { margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: var(--label-2); }
+.clue__query { display: block; margin-top: 8px; font: 12.5px/1.5 var(--font-mono); color: var(--label-3); overflow-wrap: anywhere; }
+
+/* The schema: each table, then its fields in two columns. */
+.schema-card { padding: 18px; }
+.schema { margin-top: 14px; }
+.schema-table + .schema-table { margin-top: 14px; }
+.schema-name { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px; margin-left: -6px; border-radius: var(--r-sm); font: 600 13px var(--font-mono); color: var(--label); }
+.schema-name svg { color: var(--label-3); }
+.schema-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 6px 0 0 20px; }
+.schema-cols button { min-width: 0; padding: 3px 8px; text-align: left; border-radius: var(--r-sm); background: var(--fill); font: 500 12px var(--font-mono); color: var(--label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .schema-name:hover, .schema-cols button:hover { background: var(--accent-wash); color: var(--accent); }
+.cheat { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12.5px; }
+.cheat code.inline { font-size: 12px; overflow-wrap: anywhere; }
+.cheat p { margin-top: 4px; color: var(--label-3); }
+
 @media (max-width: 900px) { .sql-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .schema-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

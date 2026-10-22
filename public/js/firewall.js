@@ -1,67 +1,78 @@
 const $ = id => document.getElementById(id);
 
+// Icons for the defences that ICONS (catalog.js) doesn't have, in the same 24px stroke style.
+const svgIcon = (paths, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const LOCAL_ICONS = {
+  wall: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v6M8 9v6M16 9v6M12 15v6"/>',
+  input: '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M7 10v4"/>',
+  "id-card": '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h4M14 14h3"/>',
+  door: '<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M3 21h18M14 12h.01"/>',
+};
+const defenceIcon = name => (LOCAL_ICONS[name] ? svgIcon(LOCAL_ICONS[name]) : icon(name, 20));
+
+// The first eight are the defence grid; Allow is its own button below it (key 9).
 const DEFENCES = [
-  { id: "firewall", emoji: "🧱", name: "Firewall" },
-  { id: "antimalware", emoji: "🦠", name: "Anti-malware" },
-  { id: "training", emoji: "🎓", name: "Staff training" },
-  { id: "passwords", emoji: "🔑", name: "Strong passwords + lockout" },
-  { id: "validation", emoji: "✅", name: "Input validation" },
-  { id: "encryption", emoji: "🔒", name: "Encryption" },
-  { id: "access", emoji: "🪪", name: "User access levels" },
-  { id: "physical", emoji: "🚪", name: "Physical security" },
-  { id: "allow", emoji: "➡️", name: "Allow (it's safe)" },
+  { id: "firewall", svg: "wall", name: "Firewall" },
+  { id: "antimalware", svg: "bug", name: "Anti-malware" },
+  { id: "training", svg: "school", name: "Staff training" },
+  { id: "passwords", svg: "key", name: "Passwords & lockout" },
+  { id: "validation", svg: "input", name: "Input validation" },
+  { id: "encryption", svg: "lock", name: "Encryption" },
+  { id: "access", svg: "id-card", name: "User access levels" },
+  { id: "physical", svg: "door", name: "Physical security" },
+  { id: "allow", svg: "arrow", name: "Allow safe traffic" },
 ];
 
 const THREATS = {
   phishing: { defence: "training", why: "Phishing is social engineering: staff training teaches people to spot fake messages and never hand over details.", items: [
-    "📧 'Your account will be closed! Click here and enter your password to keep it.'",
-    "📧 Email from 'paypa1.com' asking you to confirm your bank details",
-    "📞 Caller pretending to be IT support asks for your password",
-    "💬 Text: 'You've won a free phone! Reply with your card number'",
+    "Email: 'Your account will be closed! Click here and enter your password to keep it.'",
+    "Email from 'paypa1.com' asking you to confirm your bank details",
+    "Caller pretending to be IT support asks for your password",
+    "Text: 'You've won a free phone! Reply with your card number'",
   ] },
   brute: { defence: "passwords", why: "Brute-force attacks try password after password. Strong passwords and locking accounts after a few failed attempts stop them.", items: [
-    "🔁 5,000 login attempts on one account in a minute",
-    "🔁 Script trying every password from aaaa to zzzz",
-    "🔁 Repeated logins using common passwords like 123456",
+    "5,000 login attempts on one account in a minute",
+    "Script trying every password from aaaa to zzzz",
+    "Repeated logins using common passwords like 123456",
   ] },
   dos: { defence: "firewall", why: "A denial of service attack floods a server with requests. A firewall can spot and block the flood of traffic.", items: [
-    "🌊 Millions of requests per second flooding the web server",
-    "🌊 Botnet sending junk traffic to take the school site offline",
-    "🌊 Sudden traffic spike from thousands of hijacked devices",
+    "Millions of requests per second flooding the web server",
+    "Botnet sending junk traffic to take the school site offline",
+    "Sudden traffic spike from thousands of hijacked devices",
   ] },
   sqli: { defence: "validation", why: "SQL injection hides database commands in an input box. Validating and sanitising input stops the commands being run.", items: [
-    "💉 Login box input:  ' OR 1=1 --",
-    "💉 Search box input:  '; DROP TABLE students; --",
-    "💉 Web form field stuffed with SQL commands",
+    "Login box input:  ' OR 1=1 --",
+    "Search box input:  '; DROP TABLE students; --",
+    "Web form field stuffed with SQL commands",
   ] },
   malware: { defence: "antimalware", why: "Malware is malicious software (viruses, worms, trojans, ransomware, spyware). Anti-malware software detects and removes it.", items: [
-    "🦠 Email attachment: homework.pdf.exe",
-    "🦠 USB stick from the car park labelled 'Exam answers'",
-    "🦠 'Free games' download that installs ransomware",
-    "🦠 Hidden program logging every key you press",
-    "🦠 Worm copying itself from computer to computer",
+    "Email attachment: homework.pdf.exe",
+    "USB stick from the car park labelled 'Exam answers'",
+    "'Free games' download that installs ransomware",
+    "Hidden program logging every key you press",
+    "Worm copying itself from computer to computer",
   ] },
   intercept: { defence: "encryption", why: "Data can be intercepted as it travels. If it's encrypted, whoever intercepts it can't read it without the key.", items: [
-    "📡 Passwords sent as plain text over café Wi-Fi",
-    "📡 Hacker sniffing packets on a public network",
-    "📡 Card details sent over HTTP instead of HTTPS",
+    "Passwords sent as plain text over café Wi-Fi",
+    "Hacker sniffing packets on a public network",
+    "Card details sent over HTTP instead of HTTPS",
   ] },
   insider: { defence: "access", why: "User access levels mean people can only open the files and settings they actually need.", items: [
-    "🪪 Student account trying to open the staff exam folder",
-    "🪪 Reception login trying to change payroll records",
-    "🪪 Year 7 account trying to delete the shared drive",
+    "Student account trying to open the staff exam folder",
+    "Reception login trying to change payroll records",
+    "Year 7 account trying to delete the shared drive",
   ] },
   physical: { defence: "physical", why: "Physical security – locks, keycards, CCTV, security staff – stops people getting their hands on the hardware.", items: [
-    "🚪 Stranger tailgating staff into the server room",
-    "🚪 Someone walking out with a server hard drive",
-    "🚪 Visitor plugging a laptop into the network cupboard",
+    "Stranger tailgating staff into the server room",
+    "Someone walking out with a server hard drive",
+    "Visitor plugging a laptop into the network cupboard",
   ] },
   safe: { defence: "allow", why: "That's normal, legitimate traffic – it should be allowed through.", items: [
-    "✅ Teacher opening the school website",
-    "✅ Student logging in with the correct password",
-    "✅ Normal email from a parent about a trip",
-    "✅ Software update from the official vendor",
-    "✅ Homework uploaded to the school site over HTTPS",
+    "Teacher opening the school website",
+    "Student logging in with the correct password",
+    "Normal email from a parent about a trip",
+    "Software update from the official vendor",
+    "Homework uploaded to the school site over HTTPS",
   ] },
 };
 const TYPES = Object.keys(THREATS);
@@ -69,12 +80,13 @@ const TYPES = Object.keys(THREATS);
 let s = null, running = false, paused = false, last = 0;
 $("best").textContent = fmtNum(getBest("firewall"));
 
-$("defences").innerHTML = DEFENCES.map((d, i) =>
-  `<button class="defence${d.id === "allow" ? " defence--allow" : ""}" data-id="${d.id}"><span class="kbd">${i + 1}</span><span class="emo">${d.emoji}</span>${d.name}</button>`).join("");
+$("defences").innerHTML = DEFENCES.filter(d => d.id !== "allow").map((d, i) =>
+  `<button type="button" class="defence" data-id="${d.id}"><span class="kbd">${i + 1}</span><span class="defence__icon">${defenceIcon(d.svg)}</span><span class="defence__name">${d.name}</span></button>`).join("");
 $("defences").onclick = e => {
   const b = e.target.closest(".defence");
   if (b) deploy(b.dataset.id);
 };
+$("allow").onclick = () => deploy("allow");
 $("lanes").onclick = e => {
   const card = e.target.closest(".packet");
   if (!card || !s) return;
@@ -98,7 +110,9 @@ function startGame() {
   running = true; paused = false;
   Arcade.combo = 0;
   $("overlay").classList.add("hidden");
-  $("pause").disabled = false;
+  $("ov-results").classList.add("hidden");
+  $("pause").classList.remove("hidden");
+  renderPause();
   hideFeedback($("tip"));
   nextWave();
   last = performance.now();
@@ -112,7 +126,7 @@ function nextWave() {
   s.speed = 34 + s.wave * 9;
   s.spawnTimer = 1.2;
   if (s.wave >= 5) Arcade.unlock("firewall-hero");
-  toast(`Wave ${s.wave}${s.wave === 1 ? " – here they come!" : ""}`, { emoji: "🌊", ms: 1800 });
+  toast(`Wave ${s.wave}`, { icon: "shield-wall", kind: "info", ms: 1800 });
   updateHud();
 }
 
@@ -161,27 +175,27 @@ function deploy(defenceId) {
     if (p.type === "safe") {
       s.score += 50;
       finishPacket(p, "allowed");
-      showFeedback($("tip"), true, `➡️ Allowed. ${info.why}`);
+      showFeedback($("tip"), true, `<b>Allowed.</b> ${info.why}`);
       Arcade.hit(2, p.el);
     } else {
       const points = 100 + s.wave * 10;
       s.score += points;
       s.blocked++;
       finishPacket(p, "blocked");
-      showFeedback($("tip"), true, `${defence.emoji} <b>Blocked! +${points}</b> ${info.why}`);
+      showFeedback($("tip"), true, `<b>${defence.name} blocked it: +${points}.</b> ${info.why}`);
       Arcade.hit(5, p.el);
       Sfx.play("boom");
     }
   } else if (defenceId === "allow") {
     // Letting a threat through: it reaches the server straight away.
-    damage(p, `➡️ You let a threat through! It needed <b>${DEFENCES.find(d => d.id === info.defence).name}</b>. ${info.why}`);
+    damage(p, `You let a threat through. It needed <b>${DEFENCES.find(d => d.id === info.defence).name}</b>. ${info.why}`);
   } else {
     s.score = Math.max(0, s.score - 30);
     Arcade.miss(p.el);
     const right = DEFENCES.find(d => d.id === info.defence);
     showFeedback($("tip"), false, p.type === "safe"
-      ? `🚫 That was safe traffic – blocking it stops real users working. Use <b>Allow</b>.`
-      : `${defence.emoji} ${defence.name} won't stop that. Try <b>${right.emoji} ${right.name}</b>. ${info.why}`);
+      ? `That was safe traffic, and blocking it stops real users working. Use <b>Allow safe traffic</b>.`
+      : `${defence.name} won't stop that. It needs <b>${right.name}</b>. ${info.why}`);
     if (p.type === "safe") { s.score = Math.max(0, s.score - 20); finishPacket(p, "hit"); }
   }
   updateHud();
@@ -205,7 +219,7 @@ function damage(p, message) {
   if (hit) {
     Sfx.play("hurt");
     Arcade.miss($("hp").closest(".stage"));
-    showFeedback($("tip"), false, message || `💥 A threat hit the server! ${THREATS[p.type].why}`);
+    showFeedback($("tip"), false, message || `A threat reached the server. ${THREATS[p.type].why}`);
   }
   updateHud();
   if (s.hp <= 0) gameOver();
@@ -215,7 +229,7 @@ function checkWaveEnd() {
   if (!running || s.toSpawn > 0 || s.packets.some(p => !p.done) || s.waveBreak > 0) return;
   const bonus = s.wave * 50 + s.hp;
   s.score += bonus;
-  toast(`Wave ${s.wave} survived! <b>+${bonus}</b>`, { emoji: "🛡️", ms: 2200 });
+  toast(`Wave ${s.wave} cleared: <b>+${bonus}</b>`, { icon: "shield-check", ms: 2200 });
   Sfx.play("win");
   s.waveBreak = 2.2;
   updateHud();
@@ -223,20 +237,29 @@ function checkWaveEnd() {
 
 function gameOver() {
   running = false;
-  $("pause").disabled = true;
+  $("pause").classList.add("hidden");
   const { record } = Arcade.finish("firewall", s.score, { xp: s.wave * 10 });
   if (!record) Sfx.play("lose");
   $("best").textContent = fmtNum(getBest("firewall"));
-  $("ov-title").textContent = "Server down! 💥";
-  $("ov-text").innerHTML = `You survived to <b>wave ${s.wave}</b>, blocked <b>${s.blocked}</b> threats and scored <b>${fmtNum(s.score)}</b>.${record ? " 🏆 New personal best!" : ""}`;
-  $("start").textContent = "Defend again";
+  $("ov-intro").classList.add("hidden");
   $("overlay").classList.remove("hidden");
+  renderResults($("ov-results"), {
+    title: "Server down",
+    summary: `You reached <b>wave ${s.wave}</b> and blocked <b>${s.blocked}</b> threat${s.blocked === 1 ? "" : "s"}.`,
+    stats: [["Score", fmtNum(s.score), record ? "New best" : ""], ["Wave", String(s.wave)], ["Best", fmtNum(getBest("firewall"))]],
+    actions: [{ label: "Defend again", primary: true, icon: "reset", onClick: startGame }, { label: "All games", href: "/#games" }],
+  });
+}
+
+function renderPause() {
+  $("pause").innerHTML = paused ? `${icon("play", 16)}<span>Resume</span>` : `${icon("pause", 16)}<span>Pause</span>`;
 }
 
 function togglePause() {
   if (!running) return;
   paused = !paused;
-  $("pause").textContent = paused ? "Resume" : "Pause";
+  renderPause();
+  $("stage").classList.toggle("is-paused", paused);
   if (!paused) { last = performance.now(); requestAnimationFrame(loop); }
 }
 

@@ -207,6 +207,18 @@ const PRIMARY = [
     why: "RAM holds the apps and data in use. More RAM lets more apps stay open at once without slowing down." },
   { id: "p12", name: "Ivy", role: "Tech reviewer", need: "Which memory sits between the CPU and RAM, keeping copies of data the CPU uses again and again?", best: "cache",
     why: "Cache sits between the CPU and RAM, holding frequently used data and instructions. It's faster than RAM but much smaller." },
+  { id: "p13", name: "Marcus", role: "Coding club member", need: "When I double-click a program, it's copied off my SSD into memory so the CPU can run it. Which memory?", best: "ram",
+    why: "Programs are loaded from secondary storage into RAM when you open them. The CPU fetches instructions and data from RAM, which is much faster than the SSD." },
+  { id: "p14", name: "Bella", role: "Games programmer", need: "My game runs the same loop of instructions millions of times. Where does the CPU keep copies so it needn't fetch them from RAM each time?", best: "cache",
+    why: "Cache keeps copies of frequently used instructions and data inside the CPU. Fetching from cache is much faster than going out to RAM every time." },
+  { id: "p15", name: "Mr Novak", role: "Office manager", need: "Our old PCs have only 4 GB of RAM. Without buying more, what lets them keep extra programs open – if slowly?", best: "vm",
+    why: "Virtual memory uses part of secondary storage as extra RAM, so more programs can stay open. Moving data to and from secondary storage is slow, so performance drops." },
+  { id: "p16", name: "Keisha", role: "Smart thermostat maker", need: "Our thermostat's start-up program must be ready the moment it's switched on and never be changed by accident. Where should it go?", best: "rom",
+    why: "ROM is non-volatile, so the start-up program is there as soon as the power comes on, and it's read-only, so it can't be overwritten by accident." },
+  { id: "p17", name: "Dan", role: "Night-shift IT support", need: "Which of these is non-volatile but still counts as primary storage?", best: "rom",
+    why: "ROM is primary storage that keeps its contents without power – that's how the boot-up instructions survive being switched off. RAM and cache are volatile, and virtual memory lives on secondary storage." },
+  { id: "p18", name: "Lucy", role: "Photo editor", need: "When I open lots of big photos, my laptop's drive starts working hard and everything lags. What's the computer using?", best: "vm",
+    why: "RAM has filled up, so the computer is using virtual memory: data is swapped out to secondary storage and back. Secondary storage is far slower than RAM, which causes the lag." },
 ];
 
 // ---------------------------------------------------------------------------
@@ -222,27 +234,27 @@ const unitWord = (u, v) => (v === 1 ? u[0] : u[1]);
 const CAPACITY = [
   { id: "c01", group: "fit", make() {
     const s = pick([2, 4, 5, 8, 10, 20, 25, 50]), t = pick([1, 2, 4]), gb = t * 1000, ans = gb / s;
-    return { role: "Film collector", need: `Each of my films is ${s} GB. How many will fit on a ${t} TB hard drive?`, answer: ans, unit: ["film", "films"],
-      slips: [t / s, gb * s, ans * 1000], why: `1 TB = 1,000 GB, so ${t} TB = ${n0(gb)} GB. Then ${n0(gb)} ÷ ${s} = ${n0(ans)} films.` };
+    return { role: "Film collector", need: `Each of my films is ${s} GB. How many will fit on a ${t} TB hard drive?`, answer: ans, unit: ["film", "films"], whole: true,
+      slips: [ans / 10, gb * s, ans * 10], why: `1 TB = 1,000 GB, so ${t} TB = ${n0(gb)} GB. Then ${n0(gb)} ÷ ${s} = ${n0(ans)} films.` };
   } },
   { id: "c02", group: "fit", make() {
     const p = pick([2, 4, 5, 8]), c = pick([8, 16, 32, 64]), mb = c * 1000, ans = mb / p;
-    return { role: "Photographer", need: `My camera takes ${p} MB photos. How many will fit on a ${c} GB SD card?`, answer: ans, unit: ["photo", "photos"],
+    return { role: "Photographer", need: `My camera takes ${p} MB photos. How many will fit on a ${c} GB SD card?`, answer: ans, unit: ["photo", "photos"], whole: true,
       slips: [c / p, c * p, ans * 10], why: `1 GB = 1,000 MB, so ${c} GB = ${n0(mb)} MB. Then ${n0(mb)} ÷ ${p} = ${n0(ans)} photos.` };
   } },
   { id: "c03", group: "fit", make() {
     const s = pick([4, 5, 8]), c = pick([2, 4, 8, 16]), mb = c * 1000, ans = mb / s;
-    return { role: "Music fan", need: `Each song in my collection is ${s} MB. How many songs fit on a ${c} GB USB flash drive?`, answer: ans, unit: ["song", "songs"],
+    return { role: "Music fan", need: `Each song in my collection is ${s} MB. How many songs fit on a ${c} GB USB flash drive?`, answer: ans, unit: ["song", "songs"], whole: true,
       slips: [c / s, ans * 10, ans / 10], why: `${c} GB = ${n0(mb)} MB. Then ${n0(mb)} ÷ ${s} = ${n0(ans)} songs.` };
   } },
   { id: "c04", group: "fit", make() {
     const m = pick([100, 125, 200, 250, 400, 500]), c = pick([8, 16, 32, 64]), mb = c * 1000, ans = mb / m;
-    return { role: "Drone pilot", need: `My drone records ${m} MB of video every minute. How many minutes fit on a ${c} GB card?`, answer: ans, unit: ["minute", "minutes"],
+    return { role: "Drone pilot", need: `My drone records ${m} MB of video every minute. How many minutes fit on a ${c} GB card?`, answer: ans, unit: ["minute", "minutes"], whole: true,
       slips: [ans * 10, ans / 10, ans * 60], why: `${c} GB = ${n0(mb)} MB. Then ${n0(mb)} ÷ ${m} = ${n0(ans)} minutes.` };
   } },
   { id: "c05", group: "fit", make() {
     const k = pick([100, 200, 250, 500]), m = pick([2, 5, 10, 20]), kb = m * 1000, ans = kb / k;
-    return { role: "Sixth-form student", need: `My school email lets me attach up to ${m} MB. Each scanned page is ${k} KB. How many pages can I attach?`, answer: ans, unit: ["page", "pages"],
+    return { role: "Sixth-form student", need: `My school email lets me attach up to ${m} MB. Each scanned page is ${k} KB. How many pages can I attach?`, answer: ans, unit: ["page", "pages"], whole: true,
       slips: [ans * 10, ans / 2, ans * 1000], why: `1 MB = 1,000 KB, so ${m} MB = ${n0(kb)} KB. Then ${n0(kb)} ÷ ${k} = ${n0(ans)} pages.` };
   } },
   { id: "c06", group: "smallest", make() {
@@ -273,22 +285,22 @@ const CAPACITY = [
   } },
   { id: "c08", group: "bits", make() {
     const b = pick([20, 25, 40, 50, 60, 75, 80, 100, 120, 125, 150]), ans = b * 8;
-    return { role: "Electronics student", need: `A text message uses ${b} bytes. How many bits is that?`, answer: ans, unit: ["bit", "bits"],
+    return { role: "Electronics student", need: `A text message uses ${b} bytes. How many bits is that?`, answer: ans, unit: ["bit", "bits"], whole: true,
       slips: [b / 8, b * 4, b * 2], why: `1 byte = 8 bits, so ${b} × 8 = ${n0(ans)} bits.` };
   } },
   { id: "c09", group: "bits", make() {
     const n = pick([64, 128, 256, 512, 1024, 2048]), ans = n / 8;
-    return { role: "Security researcher", need: `My encryption key is ${n0(n)} bits long. How many bytes is that?`, answer: ans, unit: ["byte", "bytes"],
+    return { role: "Security researcher", need: `My encryption key is ${n0(n)} bits long. How many bytes is that?`, answer: ans, unit: ["byte", "bytes"], whole: true,
       slips: [n * 8, n / 4, n / 2], why: `8 bits = 1 byte, so ${n0(n)} ÷ 8 = ${n0(ans)} bytes.` };
   } },
   { id: "c10", group: "bits", make() {
     const b = pick([3, 4, 6, 8, 12, 16, 25, 32, 50]), ans = b * 2;
-    return { role: "Robotics club member", need: `How many nibbles are there in ${b} bytes?`, answer: ans, unit: ["nibble", "nibbles"],
+    return { role: "Robotics club member", need: `How many nibbles are there in ${b} bytes?`, answer: ans, unit: ["nibble", "nibbles"], whole: true,
       slips: [b * 4, b * 8, b / 2], why: `A nibble is 4 bits and a byte is 8 bits, so every byte is 2 nibbles: ${b} × 2 = ${ans} nibbles.` };
   } },
   { id: "c11", group: "bits", make() {
     const n = pick([16, 24, 32, 48, 64, 96]), ans = n / 4;
-    return { role: "Weather station builder", need: `My sensor sends each reading as ${n} bits. How many nibbles is that?`, answer: ans, unit: ["nibble", "nibbles"],
+    return { role: "Weather station builder", need: `My sensor sends each reading as ${n} bits. How many nibbles is that?`, answer: ans, unit: ["nibble", "nibbles"], whole: true,
       slips: [n / 8, n * 4, n / 2], why: `1 nibble = 4 bits, so ${n} ÷ 4 = ${ans} nibbles.` };
   } },
   { id: "c12", group: "convert", make() {
@@ -325,7 +337,7 @@ const CAPACITY = [
     const x = pick(kind.sizes), exact = Math.round((x / kind.size) * 1000) / 1000, ans = Math.ceil(exact - 1e-9);
     const shown = Number.isInteger(exact) ? `exactly ${exact}` : `about ${n0(Math.round(exact * 10) / 10)}`;
     const working = kind.disc === "CD" ? `${n0(x)} GB = ${n0(x * 1000)} MB. ${n0(x * 1000)} ÷ 700 is ${shown}` : `${n0(x)} ÷ ${kind.size} is ${shown}`;
-    return { role: kind.role, need: `I need to copy ${n0(x)} GB onto ${kind.plural} (${kind.label} each). How many ${kind.plural} do I need?`, answer: ans, unit: [kind.disc, kind.plural],
+    return { role: kind.role, need: `I need to copy ${n0(x)} GB onto ${kind.plural} (${kind.label} each). How many ${kind.plural} do I need?`, answer: ans, unit: [kind.disc, kind.plural], whole: true,
       slips: [Math.floor(exact), ans + 1, ans + 2, ans * 10], why: `${working}, so you need ${ans} ${unitWord([kind.disc, kind.plural], ans)}.${Number.isInteger(exact) ? "" : " Always round up – the last bit of data still needs a whole disc."}` };
   } },
   { id: "c18", group: "pb", make() {
@@ -378,21 +390,32 @@ function capacityCustomer(tpl) {
   const base = { id: tpl.id, kind: "capacity", key: tpl.group, name: pick(NAMES), role: q.role, need: q.need, why: q.why, tag: "1.2 Units" };
   if (q.drive) {
     const d = q.drive;
-    return { ...base, prompt: "Which is the smallest that will fit?",
+    return { ...base, drive: true, prompt: "Which is the smallest that will fit?",
       options: d.caps.map(gb => ({ id: "g" + gb, name: capLabel(gb), sub: d.sub, glyph: d.glyph,
         verdict: gb === d.best ? "good" : gb > d.best ? "ok" : "bad",
-        note: gb > d.best ? `That fits, but it's bigger – and dearer – than they need. ${capLabel(d.best)} is the smallest that fits.` : "" })),
+        note: gb > d.best ? "That fits, but it's bigger – and dearer – than they need." : "" })),
       bestLabel: `the ${capLabel(d.best)} ${d.sub}` };
   }
   const values = [q.answer];
   for (const v of [...q.slips, q.answer * 10, q.answer / 10, q.answer * 2, q.answer / 2, q.answer + 1, q.answer * 1000]) {
     if (values.length >= 4) break;
+    if (q.whole && !Number.isInteger(v)) continue;
     if (nice(v) && !values.some(x => numKey(x) === numKey(v))) values.push(v);
   }
   return { ...base, prompt: "Work it out – no calculator needed.", numeric: true,
     options: shuffle(values).map(v => ({ id: "n" + numKey(v), name: n0(v), sub: unitWord(q.unit, v), glyph: "",
       verdict: v === q.answer ? "good" : "bad", note: "" })),
     bestLabel: `${n0(q.answer)} ${unitWord(q.unit, q.answer)}` };
+}
+
+// What each outcome is called depends on the question: a product can be a poor fit,
+// but a sum is simply not right.
+function verdictTitle(c, v) {
+  if (v === "timeout") return "Walked out";
+  if (c.kind === "secondary") return { good: "Great fit", ok: "It'll do", bad: "Poor fit" }[v];
+  if (c.kind === "primary") return { good: "Correct", bad: "Wrong memory" }[v];
+  if (c.drive) return { good: "Perfect fit", ok: "Too big", bad: "Too small" }[v];
+  return { good: "Correct", bad: "Not quite" }[v];
 }
 
 // ---------------------------------------------------------------------------
@@ -461,13 +484,12 @@ function renderHud() {
 }
 
 function renderQueue() {
-  const labels = { good: "great fit", ok: "it'll do", bad: "poor fit", timeout: "walked out" };
   const glyphs = { good: "check", ok: "minus", bad: "cross", timeout: "exit" };
   $("queue").innerHTML = Array.from({ length: s ? s.customers.length : PER_DAY }, (_, i) => {
     const entry = s?.log[i];
     const isCur = s && i === s.i && phase !== "summary" && !entry;
     const state = entry ? entry.verdict : isCur ? "current" : "waiting";
-    const label = `Customer ${i + 1}${entry ? ": " + labels[entry.verdict] : isCur ? ": being served" : ""}`;
+    const label = `Customer ${i + 1}${entry ? ": " + verdictTitle(entry.c, entry.verdict).toLowerCase() : isCur ? ": being served" : ""}`;
     return `<li class="ss-dot ss-dot--${state}" aria-label="${label}"${isCur ? ' aria-current="step"' : ""}>${entry ? glyph(glyphs[entry.verdict], 13) : `<span>${i + 1}</span>`}</li>`;
   }).join("");
 }
@@ -615,8 +637,8 @@ function resolve(index) {
     const sr = b.querySelector(".ss-option__sr");
     const mark = b.querySelector(".ss-option__mark");
     if (o.verdict === "good") { b.classList.add("is-best"); sr.textContent = i === index ? " – your choice: best choice" : " – best choice"; mark.innerHTML = glyph("check", 18); }
-    if (i === index && o.verdict === "ok") { b.classList.add("is-ok"); sr.textContent = " – your choice: it'll do"; mark.innerHTML = glyph("minus", 18); }
-    if (i === index && o.verdict === "bad") { b.classList.add("is-wrong"); sr.textContent = " – your choice: poor fit"; mark.innerHTML = glyph("cross", 18); }
+    if (i === index && o.verdict === "ok") { b.classList.add("is-ok"); sr.textContent = ` – your choice: ${verdictTitle(c, "ok").toLowerCase()}`; mark.innerHTML = glyph("minus", 18); }
+    if (i === index && o.verdict === "bad") { b.classList.add("is-wrong"); sr.textContent = ` – your choice: ${verdictTitle(c, "bad").toLowerCase()}`; mark.innerHTML = glyph("cross", 18); }
     if (i === index) b.classList.add("is-picked");
   });
   showVerdict(entry);
@@ -633,9 +655,9 @@ function resolve(index) {
 function showVerdict(e) {
   const c = e.c;
   const parts = {
-    good: { cls: "good", glyph: "check", title: "Great fit", amount: `+${money(e.earned)}` },
-    ok: { cls: "ss-ok", glyph: "minus", title: "It'll do", amount: `+${money(e.earned)}` },
-    bad: { cls: "bad", glyph: "cross", title: "Poor fit", amount: "−1 star" },
+    good: { cls: "good", glyph: "check", title: verdictTitle(c, "good"), amount: `+${money(e.earned)}` },
+    ok: { cls: "ss-ok", glyph: "minus", title: verdictTitle(c, "ok"), amount: `+${money(e.earned)}` },
+    bad: { cls: "bad", glyph: "cross", title: verdictTitle(c, "bad"), amount: "−1 star" },
     timeout: { cls: "bad", glyph: "exit", title: "The customer walked out", amount: "−1 star" },
   }[e.verdict];
   let body = "";
@@ -726,7 +748,7 @@ function callCard(title, e, empty) {
 }
 
 function reviewItem(e) {
-  const badge = { good: ["success", "Great fit"], ok: ["warning", "It'll do"], bad: ["danger", "Poor fit"], timeout: ["danger", "Walked out"] }[e.verdict];
+  const badge = [{ good: "success", ok: "warning", bad: "danger", timeout: "danger" }[e.verdict], verdictTitle(e.c, e.verdict)];
   const picked = e.pick ? escapeHtml(e.pick.name + (e.c.numeric ? " " + e.pick.sub : "")) : "–";
   return `<div class="item ss-review"><div class="item__main">
     <div class="item__title"><span class="badge badge--${badge[0]}">${glyph({ good: "check", ok: "minus", bad: "cross", timeout: "exit" }[e.verdict], 12)} ${badge[1]}</span> <span class="spec-tag">${escapeHtml(e.c.tag)}</span></div>
@@ -743,10 +765,10 @@ function renderSummary({ record, closedEarly, good, hadBadge }) {
   $("sum-title").textContent = closedEarly ? `Closed early on day ${s.day}` : `Day ${s.day} closed`;
   $("sum-sub").textContent = closedEarly
     ? `Your reputation ran out after ${served} customer${served === 1 ? "" : "s"}. Check the calls below, then try again.`
-    : good === served ? `A perfect day: all ${served} customers got a great fit.` : `${good} of ${served} customers got a great fit.`;
+    : good === served ? `A perfect day: all ${served} customers got the best answer.` : `${good} of ${served} customers got the best answer.`;
   $("sum-stats").innerHTML = [
     ["Takings", money(s.score), record ? "New personal best" : `Best ${money(getBest(GAME))}`, record ? "success" : ""],
-    ["Great fits", `${good}/${served}`, `${ok} it'll do · ${poor} poor or walked out`, ""],
+    ["Great calls", `${good}/${served}`, `${ok} close · ${poor} wrong or walked out`, ""],
     ["Reputation", `${s.rep}/${MAX_REP}`, s.repBonus ? `+${money(s.repBonus)} word-of-mouth bonus` : "No word-of-mouth bonus", s.rep >= 4 ? "" : s.rep >= 2 ? "warning" : "danger"],
   ].map(([label, value, meta, tone]) => `<div class="stat ss-stat${tone ? " ss-stat--" + tone : ""}"><div class="stat__label">${label}</div><div class="stat__meta">${meta}</div><div class="stat__value">${value}</div></div>`).join("");
   $("sum-breakdown").innerHTML = `Sales <b>${money(s.sales)}</b> · Speed tips <b>${money(s.tips)}</b> · Streak bonuses <b>${money(s.streakBonus)}</b> · Word of mouth <b>${money(s.repBonus)}</b>`;
@@ -754,8 +776,8 @@ function renderSummary({ record, closedEarly, good, hadBadge }) {
   const goods = s.log.filter(e => e.verdict === "good");
   const bestCall = goods.length ? goods.reduce((a, b) => (b.earned > a.earned ? b : a)) : null;
   const worstCall = s.log.find(e => e.verdict === "bad" || e.verdict === "timeout") || s.log.find(e => e.verdict === "ok") || null;
-  $("sum-calls").innerHTML = callCard("Best call", bestCall, "No great fits today – the storage guide below will help.")
-    + callCard("Worst call", worstCall, "None – not a single poor fit all day.");
+  $("sum-calls").innerHTML = callCard("Best call", bestCall, "No great calls today – the storage guide below will help.")
+    + callCard("Worst call", worstCall, "None – every customer got the best answer.");
 
   const toReview = s.log.filter(e => e.verdict !== "good");
   $("review-head").classList.toggle("hidden", !toReview.length);

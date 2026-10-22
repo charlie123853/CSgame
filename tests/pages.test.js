@@ -70,9 +70,13 @@ test("the logo, favicon and link-preview image are served", async () => {
 });
 
 test("the current page is marked in the navigation", async () => {
-  const r = await anon("GET", "/invaders");
-  assert.match(r.body, /<a class="nav-link" href="\/invaders" aria-current="page">/);
-  assert.doesNotMatch(r.body, /href="\/quiz" aria-current/);
+  // Games are reached through one "Games" link, which is marked on every game page.
+  let r = await anon("GET", "/invaders");
+  assert.match(r.body, /<a class="nav-link" href="\/#games" aria-current="page">/);
+  assert.doesNotMatch(r.body, /href="\/" aria-current/);
+  r = await anon("GET", "/learn");
+  assert.match(r.body, /<a class="nav-link" href="\/learn" aria-current="page">/);
+  assert.doesNotMatch(r.body, /href="\/#games" aria-current/);
 });
 
 test("stamped assets are cached for a year, unstamped ones revalidate", async () => {
@@ -186,4 +190,36 @@ test("a signed-in student's saved progress is embedded for the browser; nobody e
   assert.equal(r.status, 302);
   assert.equal(r.headers.get("location"), "/learn");
   assert.equal((await kim("GET", "/login?next=//evil.example")).headers.get("location"), "/", "no redirects off the site");
+});
+
+test("the sidebar knows who is signed in", async () => {
+  const nav = html => html.match(/<nav class="sidebar__nav"[\s\S]*?<\/nav>/)[0];
+
+  // A guest: Sign up in the header, a menu button for phones, and the teacher link at the bottom.
+  let html = (await anon("GET", "/learn")).body;
+  assert.match(html, /<button class="icon-btn nav-toggle" type="button" aria-controls="sidebar-menu" aria-expanded="false"/);
+  assert.match(html, /id="sidebar-menu"/);
+  assert.match(html, /class="btn btn--primary btn--sm sidebar__signup" href="\/signup"/);
+  assert.match(nav(html), /href="\/teacher"/);
+
+  // A teacher: their name and "Teacher", no game identity or XP, and their classes first.
+  const t = client();
+  await t("POST", "/api/teacher/register", { name: "Ms Lovelace", email: "lovelace@school.test", password: "password123" });
+  html = (await t("GET", "/learn")).body;
+  assert.match(html, /<span class="identity__name">Ms Lovelace<\/span><span class="identity__meta">Teacher<\/span>/);
+  assert.match(html, /<span class="avatar-initials" aria-hidden="true">ML<\/span>/);
+  assert.doesNotMatch(html, /data-identity-name|data-xpbar|data-daily-promo|data-streak/);
+  assert.match(html, /<body data-role="teacher"/);
+  const links = [...nav(html).matchAll(/<a class="nav-link" href="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(links[0], "/teacher", "My classes & lessons comes first");
+  assert.match(nav(html), /My classes &amp; lessons/);
+
+  // A student: their name and level from the account, and no teacher dashboard in the menu.
+  const s = client();
+  await s("POST", "/api/account/register", { name: "Priya", username: "priya", password: "password123" });
+  await s("PUT", "/api/account/progress", { profile: { v: 1, name: "Priya", xp: 320, badges: {}, games: {} } });
+  html = (await s("GET", "/learn")).body;
+  assert.match(html, /<span class="identity__name" data-identity-name>Priya<\/span><span class="identity__meta" data-identity-meta>Level 3 · Bit Flipper<\/span>/);
+  assert.doesNotMatch(nav(html), /href="\/teacher"/);
+  assert.match(html, /<body data-role="student"/);
 });

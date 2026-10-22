@@ -1,0 +1,12 @@
+<%#
+  A segmented filter for a game grid: All · Paper 1 · Paper 2 · Mixed. It hides the tiles whose
+  data-topic doesn't match (common.js initGameTiles wires it). Put it in a section head's actions.
+  Params:
+    gridId? – the id of the grid it filters (default "game-grid").
+%>
+<div class="segmented game-filter" role="group" aria-label="Show games from" data-game-filter="<%= locals.gridId || 'game-grid' %>">
+  <button type="button" aria-pressed="true" data-topic-filter="all">All</button>
+<% for (const [key, paper] of Object.entries(papers)) { -%>
+  <button type="button" aria-pressed="false" data-topic-filter="<%= key %>" title="<%= paper.name %>"><%= paper.short %></button>
+<% } -%>
+</div>

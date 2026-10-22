@@ -23,6 +23,8 @@ const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 const sup = n => String(n).split("").map(d => SUP[d]).join("");
 // A number for people: 44,100 or 5.29 (up to three decimal places, no float noise).
 const num = x => Number(x).toLocaleString("en-GB", { maximumFractionDigits: 3 });
+// The same with every digit, for working that must stay exact (2.97675 MB, not 2.977).
+const numExact = x => Number(x).toLocaleString("en-GB", { maximumFractionDigits: 8 });
 const decimals = x => { const t = String(+Number(x).toFixed(6)); return t.includes(".") ? t.split(".")[1].length : 0; };
 const plural = (n, one, many = one + "s") => `${num(n)} ${n === 1 ? one : many}`;
 const bin8 = code => code.toString(2).padStart(8, "0");
@@ -432,7 +434,8 @@ function genVisualCode() {
     desk: "sampling", gen: "v-code", topic: "Samples as binary",
     visual: { type: "wave", wave, n, bits: b, codes: true, highlight: k },
     prompt: `Sample ${k + 1} is ringed. Which binary code is stored for it?`,
-    answer: { type: "mcq", mono: true, options: choices(i, [i + 1, i - 1, i + 2, i - 2, L - 1 - i].filter(v => v >= 0 && v < L), code) },
+    // Codes are passed as strings: choices() skips numbers below 1, and 000 is a real code here.
+    answer: { type: "mcq", mono: true, options: choices(code(i), [i + 1, i - 1, i + 2, i - 2, L - 1 - i, i + 3, i - 3].filter(v => v >= 0 && v < L).map(code)) },
     explain: `The sample is rounded to the nearest dashed line. That line's code is ${code(i)}, so ${code(i)} is stored for this sample (${i} in denary).`,
     answerText: code(i),
   };
@@ -470,9 +473,9 @@ function sizeWorking(rate, depth, dur, unit) {
   if (unit === "bits") return lines;
   lines.push(`${num(bits)} bits ÷ 8 = ${num(bits / 8)} bytes`);
   if (unit === "bytes") return lines;
-  lines.push(`${num(bits / 8)} bytes ÷ 1,000 = ${num(bits / 8000)} KB`);
+  lines.push(`${num(bits / 8)} bytes ÷ 1,000 = ${numExact(bits / 8000)} KB`);
   if (unit === "KB") return lines;
-  lines.push(`${num(bits / 8000)} KB ÷ 1,000 = ${num(bits / 8e6)} MB`);
+  lines.push(`${numExact(bits / 8000)} KB ÷ 1,000 = ${numExact(bits / 8e6)} MB`);
   return lines;
 }
 const specRows = rows => ({ type: "spec", rows });
@@ -486,7 +489,7 @@ function calcTask(gen, rate, depth, dur, unit, topic) {
   if (dp !== null) working.push(`= ${num(value)} MB to 2 decimal places`);
   return {
     desk: "files", gen, topic,
-    prompt: `What is the size of this sound file in ${UNIT_NAMES[unit]}?`,
+    prompt: `What is the size of this sound file in ${UNIT_NAMES[unit]}?${dp !== null ? " Give your answer to 2 decimal places." : ""}`,
     context: `${num(rate)} Hz, ${depth}-bit, ${num(dur)} s`,
     visual: specRows([...RECORDING(rate, depth, dur), ["File size", `? ${unit}`, true]]),
     answer: { type: "number", value: exact, dp, unit, hint: dp !== null ? "Give your answer to 2 decimal places." : "" },
@@ -630,7 +633,7 @@ function genLargest() {
       prompt: "Which of these recordings makes the largest file?",
       answer: { type: "mcq", options: shuffle(recs.map(r => ({ text: label(r), correct: r === best }))) },
       explain: "Multiply sample rate × bit depth × duration for each one. The highest sample rate alone doesn't decide it.",
-      working: recs.slice().sort((a, b) => b.bits - a.bits).map(r => `${num(r.rate)} × ${r.depth} × ${r.dur} = ${num(r.bits)} bits (${num(r.bits / 8e6)} MB)`),
+      working: recs.slice().sort((a, b) => b.bits - a.bits).map(r => `${num(r.rate)} × ${r.depth} × ${r.dur} = ${num(r.bits)} bits (${numExact(r.bits / 8e6)} MB)`),
       answerText: label(best),
     };
   }
@@ -760,7 +763,7 @@ function genBitsForN() {
 }
 function genCharsForBits() {
   const b = pick([3, 4, 5, 6, 7, 8, 10, 12, 16]);
-  const note = b === 7 ? " That's standard ASCII." : b === 8 ? " That's extended ASCII." : b === 16 ? " That's how many 16-bit Unicode can represent." : "";
+  const note = b === 7 ? " That's standard ASCII." : b === 8 ? " That's extended ASCII." : b === 16 ? " A 16-bit Unicode character set has this many codes." : "";
   return {
     desk: "chars", gen: "chars-for-bits", topic: "Bits per character",
     prompt: `A character set uses ${b} bits for each character. How many different characters can it represent?`,
@@ -868,6 +871,7 @@ function renderTask() {
   $("task-topic").textContent = t.topic;
   $("task-prompt").textContent = t.prompt;
   $("task").dataset.kind = t.answer.type;
+  $("task").dataset.answered = "false";
   hideFeedback($("feedback"));
   $("next-row").classList.add("hidden");
   renderVisual(t);
@@ -927,7 +931,7 @@ function renderAnswer(t) {
 function renderStudio(t) {
   const a = t.answer, budget = a.mode === "budget";
   s.studio = { n: a.start.n, b: a.start.b };
-  $("task-visual").innerHTML = `<div class="snd-graph snd-graph--live" id="graph"></div>${LEGEND(budget)}`;
+  $("task-visual").innerHTML = `<div class="snd-graph snd-graph--live" id="graph"></div>${LEGEND(true)}`;
   $("task-answer").innerHTML = `
     <div class="snd-studio${budget ? " snd-studio--budget" : ""}">
       <div class="snd-sliders">
@@ -974,6 +978,9 @@ function updateStudio() {
   $("depth-out").textContent = plural(b, "bit");
   $("rate").setAttribute("aria-valuetext", `${num(n * 1000)} hertz`);
   $("depth").setAttribute("aria-valuetext", plural(b, "bit"));
+  const fill = (el, v, lo, hi) => el.style.setProperty("--pct", `${(v - lo) / (hi - lo) * 100}%`);
+  fill($("rate"), n, RATE.min, RATE.max);
+  fill($("depth"), b, DEPTH.min, DEPTH.max);
   drawWave($("graph"), { wave: a.wave, n, bits: b, error: true });
   if (a.mode !== "budget") return;
   const err = errorPct(a.wave, n, b), kb = n * b / 8;
@@ -1021,7 +1028,8 @@ function answerTyped() {
     ok = a.dp === null || a.dp === undefined
       ? Math.abs(x - a.value) <= 1e-9 * Math.max(1, Math.abs(a.value))
       : Math.abs(x - a.value) <= 0.5 * 10 ** -a.dp + 1e-9;
-    given = `${num(x)}${a.unit ? " " + a.unit : ""}`;
+    const unit = x === 1 && /s$/.test(a.unit || "") ? a.unit.slice(0, -1) : a.unit;
+    given = `${num(x)}${unit ? " " + unit : ""}`;
   } else {
     const guess = raw.toUpperCase().replace(/[^A-Z]/g, "");
     if (!guess) {
@@ -1069,6 +1077,7 @@ function answerStudio() {
 function resolve(ok, { given, anchor, detail = "" }) {
   const t = task();
   s.answered = true;
+  $("task").dataset.answered = "true";
   let pts = 0;
   if (ok) {
     s.streak++;
@@ -1081,7 +1090,7 @@ function resolve(ok, { given, anchor, detail = "" }) {
     s.streak = 0;
     Arcade.miss($("task"));
   }
-  s.log.push({ desk: t.desk, ok, pts, prompt: t.prompt, context: t.context || "", answer: t.answerText, given, explain: t.explain, gen: t.gen, id: t.id });
+  s.log.push({ desk: t.desk, ok, pts, prompt: t.prompt, context: t.context || "", answer: t.answerText, given, explain: t.explain, working: t.working || null, gen: t.gen, id: t.id });
 
   const bonus = pts - RULES.base;
   const head = ok
@@ -1234,7 +1243,7 @@ function showResults() {
   const goals = [];
   const earned = Boolean(Profile.get().badges[BADGE.id]);
   goals.push(goal(earned, "award", "Sound engineer badge",
-    s.badgeNow ? "Earned this session for scoring 500 or more." : earned ? "Already earned. Score 500 in one session to earn it." : `Score ${num(BADGE.score)} in one session. You were ${num(BADGE.score - s.score)} points short.`));
+    s.badgeNow ? "Earned this session for scoring 500 or more." : earned ? "Earned in an earlier session." : `Score ${num(BADGE.score)} in one session. You were ${num(BADGE.score - s.score)} points short.`));
   const daily = dailyChallenge();
   if (daily.game.id === GAME_ID) {
     goals.push(goal(daily.done, "calendar-check", "Daily challenge",
@@ -1261,7 +1270,8 @@ function showResults() {
         ${l.context ? `<div class="snd-review__context">${escapeHtml(l.context)}</div>` : ""}
         <div class="snd-review__answer">${icon("check", 14)}<span>${escapeHtml(l.answer)}</span></div>
         <div class="snd-review__given">You answered: ${escapeHtml(l.given)}</div>
-        <div class="snd-review__why">${l.explain}</div></div></div>`).join("")
+        <div class="snd-review__why">${l.explain}</div>
+        ${l.working ? `<ol class="snd-working snd-working--review" aria-label="Working">${l.working.map(w => `<li>${escapeHtml(w)}</li>`).join("")}</ol>` : ""}</div></div>`).join("")
     : `<div class="item snd-review snd-review--clear"><span class="icon-tile icon-tile--sm icon-tile--success">${icon("check", 16)}</span><div class="item__main">
         <div class="item__title">Nothing to review</div><div class="snd-review__why">You answered every task correctly. Play again for a fresh set.</div></div></div>`;
   $("res-title").focus({ preventScroll: true });

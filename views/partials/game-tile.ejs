@@ -1,0 +1,15 @@
+<%#
+  One game as a tile: the single game card, used everywhere a game is listed (home, the
+  404 page, anything that shows several games). Params:
+    g – a GAMES entry from catalog.js.
+  The best score in the foot is filled in by common.js (initGameTiles) from this browser's
+  profile. A game with `ready: false` shows "Coming soon" instead of its type.
+  In the browser, gameTileHTML(g) in common.js draws exactly the same markup.
+%>
+<% const soon = g.ready === false; -%>
+<a class="game-tile<%= soon ? ' game-tile--soon' : '' %>" href="<%= g.href %>" data-topic="<%= g.topic %>" data-game="<%= g.id %>">
+  <span class="icon-tile" aria-hidden="true"><%- icon(g.svg, 22) %></span>
+  <span class="game-tile__name"><%= g.name %></span>
+  <span class="game-tile__blurb"><%= g.blurb %></span>
+  <span class="game-tile__foot"><span class="spec-tag" title="<%= specTitle(g) %>"><%= specLabel(g) %></span><span class="game-tile__type"><%= soon ? 'Coming soon' : g.cat %></span><span class="game-tile__best" data-best="<%= g.id %>"></span></span>
+</a>

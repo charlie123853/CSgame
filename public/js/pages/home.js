@@ -1,52 +1,228 @@
-// Home: fills in the parts that depend on this player's progress (kept in their browser).
-const $ = id => document.getElementById(id);
-const p = Profile.get();
-const prog = Levels.progress(p.xp);
-const hour = new Date().getHours();
+// Home: the server draws every part of the page. This only brings in what lives in this browser
+// (XP, streak, bests, today's challenge, starter-lesson progress) and, for a signed-in student or
+// teacher, a little from their account (class lessons, class counts). Text changes; nothing moves.
+(() => {
+  const $ = sel => document.querySelector(sel);
+  const setText = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+  const plural = (n, one, many = one + "s") => `${fmtNum(n)} ${n === 1 ? one : many}`;
+  const role = document.body.dataset.role;
+  const p = Profile.get();
+  const prog = Levels.progress(p.xp);
 
-$("date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-$("hello").textContent = `${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${p.name.startsWith("Player ") ? "player" : p.name.split(" ")[0]} 👋`;
-if (p.xp) $("hello-sub").innerHTML = `You're a <b>${prog.rank}</b> on level ${prog.level}. ${fmtNum(prog.needed - prog.into)} XP until level ${prog.level + 1} – let's go!`;
+  // --- Greeting: this computer's date and time of day -----------------------------------
+  const title = $("[data-greeting-title]");
+  if (title) {
+    const hour = new Date().getHours();
+    const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    const name = role === "teacher" ? title.dataset.name : /^Player \d+$/.test(p.name) ? "" : String(p.name).trim().split(/\s+/)[0];
+    setText("[data-greeting-date]", new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }));
+    if (name) title.textContent = `${part}, ${name}`;
+  }
 
-const played = GAMES.filter(g => p.games[g.id]?.plays).length;
-const stats = {
-  level: [prog.level, prog.rank],
-  streak: [p.streak.count || 0, p.streak.count ? "days in a row" : "play today to start one"],
-  badges: [`${Object.keys(p.badges).length}/${BADGES.length}`, "unlocked"],
-  played: [`${played}/${GAMES.length}`, played === GAMES.length ? "Explorer!" : "try them all"],
-};
-for (const [key, [value, meta]] of Object.entries(stats)) {
-  document.querySelector(`[data-stat="${key}"]`).textContent = value;
-  document.querySelector(`[data-stat-meta="${key}"]`).textContent = meta;
-}
+  // --- A student's level and stats ----------------------------------------------------------
+  if (role === "student") {
+    setText("[data-level-text]", `Level ${prog.level} · ${prog.rank} · ${fmtNum(prog.needed - prog.into)} XP to level ${prog.level + 1}`);
+    const bar = $("[data-level-bar]");
+    if (bar) bar.style.width = prog.pct + "%";
 
-document.querySelectorAll("[data-best]").forEach(el => {
-  const best = getBest(el.dataset.best);
-  if (best) el.textContent = `🏆 Best ${fmtNum(best)} · `;
-});
+    const today = todayKey(), yesterday = todayKey(new Date(Date.now() - 86400000));
+    const streak = [today, yesterday].includes(p.streak.last) ? p.streak.count || 0 : 0;
+    const playable = playableGames();
+    const tried = playable.filter(g => p.games[g.id]?.plays).length;
+    const badges = Object.keys(p.badges).length;
+    const stats = {
+      xp: [fmtNum(p.xp), `Level ${prog.level} · ${prog.rank}`],
+      streak: [`${streak} <small>${streak === 1 ? "day" : "days"}</small>`, !streak ? "Play today to start one" : p.streak.last === today ? "You played today" : "Play today to keep it going"],
+      badges: [`${badges} <small>of ${BADGES.length}</small>`, badges ? "Earned so far" : "Finish a game to earn one"],
+      tried: [`${tried} <small>of ${playable.length}</small>`, tried === playable.length ? "Every game played" : `Play all ${playable.length} for Explorer`],
+    };
+    for (const [key, [value, meta]] of Object.entries(stats)) {
+      const el = $(`[data-stat="${key}"]`);
+      if (el) el.innerHTML = value;
+      setText(`[data-stat-meta="${key}"]`, meta);
+    }
+  }
 
-const d = dailyChallenge();
-$("daily").innerHTML = `<div class="card__head" style="margin-bottom:0"><div><div class="page-head__eyebrow" style="margin-bottom:4px">${icon("calendar", 12)} Daily challenge</div>
-  <div class="card__title t-title-3">${d.done ? "Done for today! ✅" : escapeHtml(d.text)}</div></div><span class="badge badge--accent">+${d.reward} XP</span></div>
-  <div class="daily__game" style="--c1:${d.game.c1};--c2:${d.game.c2}">
-    <div class="daily__icon" aria-hidden="true">${d.game.icon}</div>
-    <div style="flex:1"><div class="t-headline">${d.game.name}</div><div class="c-3 t-callout">${escapeHtml(d.game.blurb)}</div></div>
-    <a class="btn btn--primary btn--lg" href="${d.game.href}">${d.done ? "Play again" : "Play now"} ${icon("arrow", 16)}</a>
-  </div>`;
+  // --- A guest who has played before: their progress is only in this browser -----------------
+  const welcome = $("[data-welcome]");
+  if (welcome && p.xp > 0) {
+    setText("[data-welcome-text]", `Welcome back. Your ${fmtNum(p.xp)} XP and level ${prog.level} are saved in this browser only – create an account to keep them on any computer.`);
+    welcome.hidden = false;
+  }
 
-// Suggest the first starter lesson that isn't finished.
-let local = {};
-try { local = JSON.parse(localStorage.getItem("csgame-lessons")) || {}; } catch {}
-const tasksOf = l => l.sections.filter(s => s.type === "exercise" || s.type === "question");
-const isDone = l => tasksOf(l).every(t => local[l.slug]?.[t.id]?.passed);
-const nextLesson = LESSON_TEMPLATES.find(l => !isDone(l)) || LESSON_TEMPLATES[0];
-const lessonsDone = LESSON_TEMPLATES.filter(isDone).length;
-$("learn-card").innerHTML = `<div class="page-head__eyebrow" style="margin-bottom:4px">${icon("book", 12)} Learn Python</div>
-  <div class="card__title t-title-3">${lessonsDone ? "Keep going" : "Start coding"}: ${escapeHtml(nextLesson.title)}</div>
-  <div class="card__sub">${escapeHtml(nextLesson.summary)}</div>
-  <div class="progress mt-2"><div style="width:${lessonsDone / LESSON_TEMPLATES.length * 100}%"></div></div>
-  <div class="muted t-footnote mt-1">${lessonsDone} of ${LESSON_TEMPLATES.length} starter lessons complete</div>
-  <div class="hstack mt-2"><a class="btn btn--primary" href="/learn/${nextLesson.slug}">${icon("play", 14)} Continue</a><a class="btn btn--ghost" href="/learn" id="class-link">All lessons</a></div>`;
-Api.me().then(me => {
-  if (me.role === "student") $("class-link").innerHTML = `${icon("users", 14)} ${escapeHtml(me.class?.name || "My class")}'s lessons`;
-});
+  // --- Today's challenge --------------------------------------------------------------------
+  const daily = dailyChallenge();
+  const card = $("[data-daily-card]");
+  // The server picks the game by the UK date; a browser in another time zone may be on another day.
+  document.querySelectorAll("[data-daily-href]").forEach(a => { a.href = daily.game.href; });
+  if (card && card.dataset.game !== daily.game.id) {
+    card.dataset.game = daily.game.id;
+    const tile = card.querySelector("[data-daily-tile]");
+    tile.dataset.topic = daily.game.topic;
+    tile.innerHTML = icon(daily.game.svg, 26);
+    setText("[data-daily-link]", daily.game.name);
+    setText("[data-daily-target]", daily.text);
+    setText("[data-daily-blurb]", daily.game.blurb);
+    setText("[data-daily-topic]", daily.game.spec === "All" ? "All topics" : `Spec ${daily.game.spec}`);
+  }
+  if (card && daily.done && role !== "teacher") {
+    card.dataset.done = "true";
+    setText("[data-daily-target]", "Today's challenge complete");
+    $("[data-daily-reward]").innerHTML = `<span class="badge badge--success">${icon("check", 14)} +${daily.reward} XP earned</span>`;
+    setText("[data-daily-left-label]", "Next one in");
+    const go = card.querySelector("[data-daily-go]");
+    go.classList.replace("btn--primary", "btn--secondary");
+    go.querySelector("span").textContent = "Play again";
+  }
+  // Counts down to midnight on this computer, when the challenge changes.
+  const left = $("[data-daily-left]");
+  const tick = () => {
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    const mins = Math.max(1, Math.ceil((midnight - Date.now()) / 60000));
+    left.textContent = mins >= 60 ? `${Math.floor(mins / 60)} hr ${mins % 60} min` : `${mins} min`;
+  };
+  if (left) { tick(); setInterval(tick, 30000); }
+
+  // --- Python lessons: the next starter lesson, from this browser's progress -------------------
+  const lessons = pageData()?.lessons || [];
+  const saved = Account.readLessons();
+  const passedIn = l => l.tasks.filter(id => saved[l.slug]?.[id]?.passed).length;
+  const finished = l => passedIn(l) === l.tasks.length;
+  const started = lessons.some(l => saved[l.slug] && Object.keys(saved[l.slug]).length);
+  const nextIndex = Math.max(0, lessons.findIndex(l => !finished(l)));
+  const next = lessons[nextIndex];
+  const lessonsDone = lessons.filter(finished).length;
+  const learnGo = $("[data-learn-go]");
+
+  if (next && role === "guest" && started) {
+    // A guest who has started: show where they are rather than lesson 1.
+    setText("[data-learn-title]", lessonsDone === lessons.length ? "Every starter lesson complete" : "Pick up where you left off");
+    setText("[data-learn-sub]", `${lessonsDone} of ${lessons.length} lessons complete. Your code is saved in this browser.`);
+    const first = Math.min(nextIndex, Math.max(0, lessons.length - 3));
+    const list = $("[data-learn-list]");
+    if (list) {
+      list.innerHTML = lessons.slice(first, first + 3).map((l, i) => {
+        const n = first + i + 1, done = passedIn(l);
+        const meta = finished(l) ? `${icon("check", 14)} Done` : done ? `${done} of ${l.tasks.length} tasks` : plural(l.tasks.length, "task");
+        return `<li><a class="lesson-row${finished(l) ? " lesson-row--done" : ""}" href="/learn/${encodeURIComponent(l.slug)}" data-topic="${topicOf(l)}">
+          <span class="icon-tile icon-tile--sm icon-tile--num${finished(l) ? " icon-tile--success" : ""}" aria-hidden="true">${finished(l) ? icon("check", 16) : String(n).padStart(2, "0")}</span>
+          <span class="lesson-row__title">${escapeHtml(l.title)}</span><span class="lesson-row__meta">${meta}</span></a></li>`;
+      }).join("");
+    }
+    if (learnGo) {
+      learnGo.href = `/learn/${encodeURIComponent(next.slug)}`;
+      learnGo.querySelector("span").textContent = `${passedIn(next) ? "Continue" : "Start"} lesson ${nextIndex + 1}`;
+    }
+  }
+
+  if (next && role === "student") {
+    const showStarter = () => {
+      const done = passedIn(next);
+      setText("[data-learn-eyebrow] span", started ? "Continue learning" : "Start learning Python");
+      showLesson({
+        href: `/learn/${encodeURIComponent(next.slug)}`, title: next.title, summary: next.summary,
+        meta: done ? `${done} of ${next.tasks.length} tasks done` : `${plural(next.tasks.length, "task")} · Spec ${next.spec}`,
+        total: `${lessonsDone} of ${lessons.length} lessons complete`, pct: lessonsDone / lessons.length, go: started ? "Continue" : "Start lesson",
+      });
+    };
+    showStarter();
+    // A lesson set by their teacher comes first, and the "All lessons" link names their class.
+    Promise.all([Api.me(), Api.call("GET", "/api/student/lessons")]).then(([me, set]) => {
+      const classes = me.classes || [];
+      const link = $("[data-class-link]");
+      if (link && classes.length) link.innerHTML = `${escapeHtml(classes.length === 1 ? `${classes[0].name} lessons` : "Class lessons")} ${icon("arrow", 14)}`;
+      const todo = set.find(l => l.passed < l.taskCount);
+      if (!todo) return;
+      const names = classes.filter(c => (todo.classIds || []).includes(c.id)).map(c => c.name);
+      setText("[data-learn-eyebrow] span", names.length ? `Set for ${names.join(", ")}` : "Set by your teacher");
+      const finishedSet = set.filter(l => l.passed >= l.taskCount).length;
+      showLesson({
+        href: `/lessons/${encodeURIComponent(todo.id)}`, title: todo.title, summary: todo.summary || "",
+        meta: todo.passed ? `${todo.passed} of ${todo.taskCount} tasks done` : plural(todo.taskCount, "task"),
+        total: `${finishedSet} of ${set.length} class ${set.length === 1 ? "lesson" : "lessons"} complete`, pct: finishedSet / set.length,
+        go: todo.passed ? "Continue" : "Start lesson",
+      });
+    }).catch(() => {});
+  }
+
+  function showLesson({ href, title, summary, meta, total, pct, go }) {
+    const link = $("[data-learn-link]");
+    if (link) { link.href = href; link.textContent = title; }
+    setText("[data-learn-sub]", summary);
+    setText("[data-learn-meta]", meta);
+    setText("[data-learn-total]", total);
+    const bar = $("[data-learn-bar]");
+    if (bar) bar.style.width = Math.round(pct * 100) + "%";
+    if (learnGo) { learnGo.href = href; learnGo.querySelector("span").textContent = go; }
+  }
+
+  // --- Jump back in: the games this browser played last (2 or 4, so the row is never ragged) ----
+  const recentSection = $("[data-recent]");
+  if (recentSection) {
+    let recent = [];
+    try { recent = JSON.parse(localStorage.getItem("csgame-recent-games")) || []; } catch {}
+    const list = (Array.isArray(recent) ? recent : []).map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+    const shown = list.slice(0, list.length >= 4 ? 4 : list.length >= 2 ? 2 : 0);
+    if (shown.length) {
+      recentSection.querySelector(".game-grid").innerHTML = shown.map(gameTileHTML).join("");
+      initGameTiles(recentSection);
+      recentSection.hidden = false;
+    }
+  }
+
+  // --- A teacher's classes at a glance ----------------------------------------------------------
+  if ($("[data-teacher-stats]")) {
+    const setCount = (key, value, meta) => { setText(`[data-count="${key}"]`, value); setText(`[data-count-meta="${key}"]`, meta); };
+    Promise.all([Api.call("GET", "/api/classes"), Api.call("GET", "/api/lessons")]).then(([classes, own]) => {
+      const students = classes.reduce((n, c) => n + (c.studentCount || 0), 0);
+      const published = own.filter(l => l.published).length;
+      setCount("classes", fmtNum(classes.length), classes.length ? classes.slice(0, 2).map(c => c.name).join(", ") + (classes.length > 2 ? ` and ${classes.length - 2} more` : "") : "Create one on your dashboard");
+      setCount("students", fmtNum(students), students ? `In ${plural(classes.length, "class", "classes")}` : "Share a class code to add them");
+      setCount("lessons", fmtNum(own.length), own.length ? `${published} published` : "Copy a starter lesson to begin");
+    }).catch(() => {
+      for (const key of ["classes", "students", "lessons"]) setText(`[data-count-meta="${key}"]`, "See your dashboard");
+    });
+  }
+
+  // --- The hero's "Try it": set the bits to make a number ---------------------------------------
+  const preview = $("[data-preview]");
+  if (preview) {
+    const bits = [...preview.querySelectorAll("[data-bit]")];
+    const status = preview.querySelector("[data-preview-status]");
+    const targetEl = preview.querySelector("[data-preview-target]");
+    let target = Number(targetEl.textContent) || 77, solved = 0, waiting = false;
+    const isOn = b => b.getAttribute("aria-pressed") === "true";
+    const draw = () => {
+      const value = bits.reduce((n, b) => n + (isOn(b) ? Number(b.dataset.bit) : 0), 0);
+      const binary = value.toString(2).padStart(8, "0");
+      bits.forEach(b => { b.classList.toggle("on", isOn(b)); b.querySelector(".v").textContent = isOn(b) ? "1" : "0"; });
+      preview.querySelector("[data-preview-binary]").textContent = `${binary.slice(0, 4)} ${binary.slice(4)}`;
+      preview.querySelector("[data-preview-denary]").textContent = value;
+      return value;
+    };
+    const setStatus = (kind, html) => { status.className = `badge preview__status${kind ? " badge--" + kind : ""}`; status.innerHTML = html; };
+    preview.addEventListener("click", e => {
+      const bit = e.target.closest("[data-bit]");
+      if (!bit || waiting) return;
+      bit.setAttribute("aria-pressed", String(!isOn(bit)));
+      Sfx.play("click");
+      if (draw() !== target) return;
+      waiting = true;
+      solved++;
+      Sfx.play("correct");
+      setStatus("success", `${icon("check", 14)} Correct`);
+      setText("[data-preview-solved]", `${plural(solved, "number")} solved. Here comes another.`);
+      setTimeout(() => {
+        let n;
+        do n = randInt(3, 254); while (n === target);
+        target = n;
+        targetEl.textContent = target;
+        bits.forEach(b => b.setAttribute("aria-pressed", "false"));
+        draw();
+        setStatus("", "Your turn");
+        waiting = false;
+      }, 1400);
+    });
+  }
+})();

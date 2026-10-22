@@ -34,7 +34,7 @@ const DB = {
 
 // Each step is solved by any query that returns exactly the expected records (any fields, any order).
 const STEPS = [
-  { story: "🚨 <b>The Year 11 Computer Science exam paper has been leaked online.</b> The head teacher has handed you the school database. Start by getting to know it.",
+  { story: "<b>The Year 11 Computer Science exam paper has been leaked online.</b> The head teacher has handed you the school database. Start by getting to know it.",
     task: "Show <b>every record</b> in the <code class='inline'>students</code> table.",
     hint: "Use * to mean every field.", answer: "SELECT * FROM students", table: "students", ids: DB.students.rows.map(r => r.id),
     done: "16 students. Any of them could be our leaker…" },
@@ -65,8 +65,8 @@ let step = 0, score = 0, hintsUsed = 0, solved = false;
 $("best").textContent = fmtNum(getBest("sql"));
 
 $("schema").innerHTML = Object.entries(DB).map(([name, t]) =>
-  `<div class="schema-table"><button class="schema-name" data-insert="${name}">🗂️ ${name}</button>
-   <div class="schema-cols">${t.columns.map(c => `<button data-insert="${c}">${c}</button>`).join("")}</div></div>`).join("");
+  `<div class="schema-table"><button type="button" class="schema-name" data-insert="${name}">${icon("database", 14)}${name}</button>
+   <div class="schema-cols">${t.columns.map(c => `<button type="button" data-insert="${c}">${c}</button>`).join("")}</div></div>`).join("");
 $("schema").onclick = e => {
   const b = e.target.closest("[data-insert]");
   if (!b) return;
@@ -83,7 +83,7 @@ function renderStep() {
   $("step").textContent = `${Math.min(step + 1, STEPS.length + 1)}/${STEPS.length + 1}`;
   $("score").textContent = fmtNum(score);
   if (!s) {
-    $("story").innerHTML = "🕵️ <b>Time to make your accusation.</b> Who was in the Library at the right time <i>and</i> matches the witness description?";
+    $("story").innerHTML = "<b>Time to make your accusation.</b> Who was in the Library at the right time <i>and</i> matches the witness description?";
     $("task").innerHTML = "Type the culprit's full name.";
     $("accuse-form").classList.remove("hidden");
     $("hint-btn").classList.add("hidden");
@@ -94,7 +94,7 @@ function renderStep() {
   $("task").innerHTML = s.task;
   $("hint").classList.add("hidden");
   $("hint-btn").classList.remove("hidden");
-  $("hint-btn").textContent = "💡 Hint (−20)";
+  $("hint-btn").innerHTML = `${icon("lightbulb", 16)} Hint · −20 points`;
   s.hintLevel = 0;
 }
 
@@ -107,13 +107,13 @@ function runQuery() {
     result = MiniSQL.run(sql, DB);
   } catch (err) {
     if (!(err instanceof SqlError)) throw err;
-    showFeedback($("feedback"), false, `⚠️ ${escapeHtml(err.message)}`);
+    showFeedback($("feedback"), "warn", escapeHtml(err.message));
     Sfx.play("wrong");
     $("results").innerHTML = "";
     return;
   }
   Sfx.play("click");
-  renderResults(result);
+  renderRows(result);
   const s = STEPS[step];
   if (!s || solved) return;
   const ids = result.rows.map(r => r._id);
@@ -122,22 +122,22 @@ function runQuery() {
     const points = Math.max(40, 100 - s.hintLevel * 20);
     score += points;
     Arcade.hit(12);
-    showFeedback($("feedback"), true, `✅ <b>Clue found! +${points}</b> ${s.done}`);
-    $("log").insertAdjacentHTML("beforeend", `<div class="item"><div class="item__main"><div class="item__title">🔎 Clue ${step + 1}</div><div class="card__sub">${s.done}</div><div class="t-mono mt-1 muted">${escapeHtml(sql)}</div></div></div>`);
+    showFeedback($("feedback"), true, `<b>Clue found: +${points}.</b> ${s.done}`);
+    $("log").insertAdjacentHTML("beforeend", `<div class="item clue"><span class="icon-tile icon-tile--sm icon-tile--num" aria-hidden="true">${String(step + 1).padStart(2, "0")}</span><div class="item__main"><div class="item__title">Clue ${step + 1}</div><div class="clue__text">${s.done}</div><code class="clue__query">${escapeHtml(sql)}</code></div></div>`);
     step++;
     renderStep();
   } else if (result.table === s.table && ids.length) {
-    $("feedback").className = "feedback show good";
-    $("feedback").innerHTML = `Query ran – ${ids.length} row${ids.length === 1 ? "" : "s"}. That's not quite the clue we need yet. Re-read the task.`;
+    showFeedback($("feedback"), "info", `Your query returned ${ids.length} row${ids.length === 1 ? "" : "s"}, but that isn't quite the clue yet. Re-read the task.`);
   }
 }
 
-function renderResults(r) {
+// The query's result table (renderRows, so it doesn't hide common.js renderResults).
+function renderRows(r) {
   if (!r.rows.length) {
-    $("results").innerHTML = `<div class="empty" style="padding:28px"><div class="empty__title">No rows</div><div class="empty__body" style="margin-bottom:0">Nothing in ${r.table} matches that condition. Check spelling and quotes.</div></div>`;
+    $("results").innerHTML = `<div class="empty sql-empty"><div class="empty__title">No rows</div><div class="empty__body">Nothing in ${escapeHtml(r.table)} matches that condition. Check the spelling and the quotes.</div></div>`;
     return;
   }
-  $("results").innerHTML = `<div class="muted t-footnote mb-2">${r.rows.length} row${r.rows.length === 1 ? "" : "s"} from ${r.table}</div>
+  $("results").innerHTML = `<div class="sql-results__meta">${r.rows.length} row${r.rows.length === 1 ? "" : "s"} from ${escapeHtml(r.table)}</div>
     <div class="table-wrap"><table class="table"><thead><tr>${r.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
     <tbody>${r.rows.map(row => `<tr>${row.values.map(v => `<td>${escapeHtml(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
@@ -152,8 +152,8 @@ $("hint-btn").onclick = () => {
   s.hintLevel = Math.min(2, s.hintLevel + 1);
   hintsUsed++;
   $("hint").classList.remove("hidden");
-  $("hint").innerHTML = s.hintLevel === 1 ? `💡 ${s.hint}` : `💡 ${s.hint}<br>Try: <code class="inline">${escapeHtml(s.answer)}</code>`;
-  $("hint-btn").textContent = s.hintLevel === 1 ? "💡 Show the query (−20)" : "💡 Hint shown";
+  $("hint").innerHTML = s.hintLevel === 1 ? s.hint : `${s.hint}<br>Try: <code class="inline">${escapeHtml(s.answer)}</code>`;
+  $("hint-btn").innerHTML = `${icon("lightbulb", 16)} ${s.hintLevel === 1 ? "Show the query · −20 points" : "Hint shown"}`;
   if (s.hintLevel === 2) $("hint-btn").classList.add("hidden");
 };
 $("accuse-form").onsubmit = e => {
@@ -169,14 +169,14 @@ $("accuse-form").onsubmit = e => {
     if (!record) { Sfx.play("win"); confetti(); }
     $("best").textContent = fmtNum(getBest("sql"));
     $("score").textContent = fmtNum(score);
-    showFeedback($("feedback"), true, `🎉 <b>Case closed!</b> Jess Moore was in the Library at 16:31, is in Year 11 and in Coding Club. Jordan Price is in Football club. Final score: <b>${fmtNum(score)}</b>${hintsUsed ? ` (${hintsUsed} hint${hintsUsed === 1 ? "" : "s"} used)` : " – no hints, legendary!"}. Keep exploring the database with your own queries.`);
-    $("story").innerHTML = "✅ Case solved. The database is yours to explore – try ORDER BY, OR and NOT.";
+    showFeedback($("feedback"), true, `<b>Case closed!</b> Jess Moore was in the Library at 16:31, is in Year 11 and is in Coding Club. Jordan Price is in Football club. Final score: <b>${fmtNum(score)}</b>${hintsUsed ? ` (${hintsUsed} hint${hintsUsed === 1 ? "" : "s"} used)` : ", with no hints"}. Keep exploring the database with your own queries.`);
+    $("story").innerHTML = "<b>Case solved.</b> The database is yours to explore: try ORDER BY, OR and NOT.";
     $("task").innerHTML = "";
   } else {
     score = Math.max(0, score - 50);
     $("score").textContent = fmtNum(score);
     Arcade.miss();
-    showFeedback($("feedback"), false, `❌ The evidence doesn't point to "${escapeHtml($("accuse-name").value)}". Who appears in <b>both</b> clue 5 and clue 6?`);
+    showFeedback($("feedback"), false, `The evidence doesn't point to "${escapeHtml($("accuse-name").value)}". Who appears in <b>both</b> clue 5 and clue 6?`);
   }
 };
 

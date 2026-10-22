@@ -1,13 +1,24 @@
 /* Firewall Defender: what this page adds to Shift One and games.css. */
-.net { display: grid; grid-template-columns: 64px minmax(0, 1fr) 96px; gap: 0; min-height: 330px; }
-.net__end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--label-3); text-align: center; padding: 8px; }
-.net__end .big { font-size: 34px; line-height: 1; }
-.net__server { border-left: 2px dashed var(--accent-line); }
-.hp { width: 64px; height: 8px; border-radius: var(--r-pill); background: var(--fill); overflow: hidden; }
+.game-bar__hint { font-size: 13px; color: var(--label-3); }
+
+/* The network: the internet on the left, three lanes, the server on the right. */
+.net { display: grid; grid-template-columns: 76px minmax(0, 1fr) 96px; min-height: 330px; }
+.net__end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center; color: var(--label-3); }
+.net__icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-lg);
+  background: var(--fill); border: 1px solid var(--separator); color: var(--label-2);
+}
+.net__server .net__icon { background: var(--accent-wash); border-color: var(--accent-line); color: var(--accent); }
+.net__label { font-size: 12px; font-weight: 600; }
+.net__hp { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.net__server { border-left: 1px dashed var(--accent-line); }
+.hp { width: 64px; height: 6px; border-radius: var(--r-pill); background: var(--fill-strong); overflow: hidden; }
 .hp > div { height: 100%; background: var(--success); transition: width 300ms var(--ease), background 300ms var(--ease); }
 .lanes { position: relative; overflow: hidden; }
 .lane { position: absolute; left: 0; right: 0; height: 33.33%; border-bottom: 1px solid var(--separator); }
 .lane:nth-child(1) { top: 0; } .lane:nth-child(2) { top: 33.33%; } .lane:nth-child(3) { top: 66.66%; border-bottom: 0; }
+.stage.is-paused .packet { animation-play-state: paused; }
+
 .packet {
   position: absolute; left: 0; width: 230px; padding: 10px 12px; cursor: pointer;
   background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--separator-firm); border-radius: var(--r-lg);
@@ -16,22 +27,58 @@
   will-change: transform;
 }
 .packet.targeted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash), var(--shadow-2); }
-.packet.targeted::before { content: "🎯 target"; position: absolute; top: -9px; right: 10px; padding: 0 6px; font-size: 10px; font-weight: 700; border-radius: var(--r-sm); background: var(--accent-fill); color: #fff; }
+.packet.targeted::before {
+  content: "Target"; position: absolute; top: -9px; right: 10px; padding: 1px 6px; border-radius: var(--r-sm);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--accent-fill); color: #fff;
+}
 .packet.blocked { animation: blocked 420ms var(--ease) forwards; border-color: var(--success); }
 .packet.allowed { border-color: var(--success); }
 .packet.hit { animation: blocked 420ms var(--ease) forwards; border-color: var(--danger); }
 @keyframes blocked { to { opacity: 0; transform: var(--t) scale(0.6); } }
-.defences { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
+
+.stage__text { max-width: 46ch; font-size: 15px; line-height: 1.55; color: var(--label-2); }
+.stage__note { max-width: 46ch; font-size: 13px; color: var(--label-3); }
+.stage__note b { color: var(--label); }
+
+/* The eight defences: 4 × 2 tiles of equal height, then Allow on its own full-width row. */
+.defences { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: 14px; }
 .defence {
-  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; text-align: center;
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px 10px 14px; text-align: left;
   background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator-firm); border-radius: var(--r-lg);
-  font-size: 12.5px; font-weight: 600; color: var(--label); position: relative;
+  box-shadow: var(--surface-edge), var(--shadow-1);
+  font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--label);
   transition: transform 140ms var(--ease), border-color 140ms var(--ease), background 140ms var(--ease);
 }
-.defence:hover { border-color: var(--accent); transform: translateY(-2px); }
-.defence:active { transform: scale(0.96); }
-.defence .emo { font-size: 22px; line-height: 1; }
-.defence .kbd { position: absolute; top: 6px; left: 6px; }
-.defence--allow { border-color: color-mix(in srgb, var(--success) 45%, transparent); }
-.tipbar { min-height: 46px; margin-top: 12px; }
-@media (max-width: 640px) { .packet { width: 170px; font-size: 12px; padding: 8px 10px; } .net { grid-template-columns: 34px minmax(0,1fr) 70px; } .net__end .big { font-size: 26px; } }
+.defence:hover { border-color: var(--accent); transform: translateY(-1px); }
+.defence:active { transform: scale(0.97); }
+.defence__icon {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-md);
+  background: var(--fill); color: var(--label-2);
+}
+.defence:hover .defence__icon { background: var(--accent-wash); color: var(--accent); }
+.defence__name { min-width: 0; }
+.defence .kbd { position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; font-size: 10px; }
+.allow { position: relative; width: 100%; margin-top: 8px; min-height: 46px; border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.allow > svg { color: var(--success); }
+.allow .kbd { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); min-width: 18px; height: 18px; font-size: 10px; }
+.allow:hover { border-color: var(--success); }
+@media (hover: none) and (pointer: coarse) { .defence .kbd, .allow .kbd { display: none; } }
+
+.tipbar { min-height: 46px; margin-top: 4px; }
+
+@media (max-width: 900px) { .defences { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .game-bar__hint { display: none; }
+  .net { grid-template-columns: 44px minmax(0, 1fr) 64px; min-height: 300px; }
+  .net__end { padding: 6px 2px; }
+  .net__label { display: none; }
+  .net__icon { width: 34px; height: 34px; border-radius: var(--r-md); }
+  .net__icon svg { width: 18px; height: 18px; }
+  .hp { width: 48px; }
+  .packet { width: calc(100% - 16px); max-width: 220px; font-size: 12px; padding: 8px 10px; }
+  .defence { min-height: 52px; padding: 8px 10px; gap: 8px; font-size: 13px; }
+  .defence__icon { width: 30px; height: 30px; }
+  /* The overlay sits in the page flow so its panel is never cut off. */
+  .stage > .stage__overlay { position: relative; inset: auto; }
+  .stage:has(> .stage__overlay:not(.hidden)) > .net { position: absolute; inset: 0; }
+}

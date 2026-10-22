@@ -18,7 +18,12 @@ function shuffle(arr) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-function showFeedback(el, ok, html) { el.className = "feedback show " + (ok ? "good" : "bad"); el.innerHTML = html; }
+// Shows a feedback panel. `kind` is true (good), false (bad), or one of "good", "bad", "info", "warn",
+// "neutral". The panel draws its own icon, so a leading emoji in `html` is dropped.
+function showFeedback(el, kind, html) {
+  el.className = "feedback show " + (typeof kind === "string" ? kind : kind ? "good" : "bad");
+  el.innerHTML = String(html).replace(/^\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+\s*/u, "");
+}
 function hideFeedback(el) { el.className = "feedback"; el.innerHTML = ""; }
 const todayKey = (d = new Date()) => d.toLocaleDateString("en-CA");
 const fmtNum = n => Number(n).toLocaleString("en-GB");
@@ -41,7 +46,7 @@ const Profile = (() => {
   function complete(p) {
     const base = fresh();
     return {
-      ...base, ...p, badges: { ...p.badges }, games: { ...p.games }, stats: { ...p.stats },
+      ...base, ...p, avatar: p.avatar || base.avatar, badges: { ...p.badges }, games: { ...p.games }, stats: { ...p.stats },
       streak: { ...base.streak, ...p.streak }, daily: { ...base.daily, ...p.daily },
     };
   }
@@ -68,7 +73,11 @@ const Profile = (() => {
       if (sync) window.CSAccount?.schedule();
     },
     replace(profile, { sync = true } = {}) { data = complete(profile); Profile.save(sync); },
-    reset() { data = fresh(); Profile.save(false); },
+    reset() {
+      data = fresh();
+      Profile.save(false);
+      try { localStorage.removeItem("csgame-recent-games"); } catch {}
+    },
     fresh,
   };
 })();
@@ -94,9 +103,9 @@ const Levels = {
   },
 };
 
+// Today's challenge: one playable game a day, the same one the server picks (catalog.js dailyGameFor).
 function dailyChallenge(date = new Date()) {
-  const day = Math.floor(new Date(todayKey(date) + "T00:00:00Z").getTime() / 86400000);
-  const game = GAMES[(day * 5) % GAMES.length];
+  const game = dailyGameFor(todayKey(date));
   return { game, target: game.daily.target, text: game.daily.text, reward: 150, done: Profile.get().daily.date === todayKey(date) && Profile.get().daily.done };
 }
 
@@ -168,7 +177,19 @@ const Sfx = (() => {
 // ---------------------------------------------------------------------------
 // Toasts and confetti
 // ---------------------------------------------------------------------------
-function toast(message, { emoji, kind = "success", ms = 3600 } = {}) {
+// A toast. Options: icon (an ICONS name), kind ("success", "error", "reward" for XP, badges and
+// bests, or "info"), ms. An old `emoji` option is mapped to a matching icon.
+function toast(message, { icon: iconName, emoji, kind = "success", ms = 3600 } = {}) {
+  const fromEmoji = {
+    "🏆": ["trophy", "reward"], "📅": ["calendar-check", "reward"], "🚀": ["star", "reward"], "🎓": ["school", "reward"],
+    "🎉": ["star", "reward"], "🔥": ["flame", "reward"], "📋": ["copy"], "🔑": ["key"], "💾": ["check"], "🧹": ["reset"],
+    "🌊": ["shield-wall", "info"], "🛡️": ["shield-check"], "✅": ["check"],
+  }[emoji];
+  if (!iconName && fromEmoji) {
+    iconName = fromEmoji[0];
+    if (fromEmoji[1] && kind === "success") kind = fromEmoji[1];
+  }
+  iconName ||= kind === "error" ? "alert" : kind === "info" ? "info" : "check";
   let box = document.querySelector(".toasts");
   if (!box) {
     box = document.createElement("div");
@@ -179,7 +200,7 @@ function toast(message, { emoji, kind = "success", ms = 3600 } = {}) {
   }
   const el = document.createElement("div");
   el.className = `toast toast--${kind}`;
-  el.innerHTML = (emoji ? `<span style="font-size:20px;line-height:1" aria-hidden="true">${emoji}</span>` : icon(kind === "error" ? "alert" : "check")) + `<span>${message}</span>`;
+  el.innerHTML = `<span class="toast__icon" aria-hidden="true">${icon(iconName, 16)}</span><span class="toast__text">${message}</span>`;
   box.append(el);
   setTimeout(() => { el.classList.add("is-leaving"); setTimeout(() => el.remove(), 300); }, ms);
 }
@@ -278,6 +299,8 @@ const Account = (() => {
     }
     profile = { ...profile, owner: data.id };
     if (!profile.name || String(profile.name).startsWith("Player ")) profile.name = data.name;
+    // Keep the avatar saved on the account rather than picking a random one.
+    if (!profile.avatar && data.avatar) profile.avatar = data.avatar;
     Profile.replace(profile, { sync: false });
     writeLessons(lessons);
     return !same(withoutOwner(profile), data.profile) || !same(lessons, data.lessons || {});
@@ -379,7 +402,7 @@ const Arcade = {
     p.badges[id] = Date.now();
     Profile.save();
     Sfx.play("badge");
-    toast(`Badge unlocked: <b>${badge.name}</b>`, { emoji: badge.icon, ms: 4500 });
+    toast(`Badge unlocked: <b>${badge.name}</b>`, { icon: badge.svg, kind: "reward", ms: 4500 });
     return true;
   },
 
@@ -398,7 +421,7 @@ const Arcade = {
       g.plays = 1;
       Profile.save();
       Arcade.unlock("first-steps");
-      if (GAMES.every(x => p.games[x.id]?.plays)) Arcade.unlock("explorer");
+      if (playableGames().every(x => p.games[x.id]?.plays)) Arcade.unlock("explorer");
     }
     saveBest(gameId, score);
     Arcade._checkDaily(gameId, score);
@@ -414,7 +437,7 @@ const Arcade = {
     if (record) g.best = score;
     Profile.save();
     Arcade.unlock("first-steps");
-    if (GAMES.every(x => p.games[x.id]?.plays)) Arcade.unlock("explorer");
+    if (playableGames().every(x => p.games[x.id]?.plays)) Arcade.unlock("explorer");
     const hour = new Date().getHours();
     if (hour >= 21) Arcade.unlock("night-owl");
     if (hour < 8) Arcade.unlock("early-bird");
@@ -422,7 +445,7 @@ const Arcade = {
     if (record && !firstTime) {
       Sfx.play("win");
       confetti();
-      toast(`New personal best: <b>${fmtNum(score)}</b>`, { emoji: "🏆" });
+      toast(`New personal best: <b>${fmtNum(score)}</b>`, { icon: "trophy", kind: "reward" });
     }
     Arcade._checkDaily(gameId, score);
     return { record, best: g.best };
@@ -435,10 +458,23 @@ const Arcade = {
     p.daily = { date: todayKey(), done: true };
     Profile.save();
     Arcade.unlock("daily-1");
-    toast(`Daily challenge complete! <b>+${d.reward} XP</b>`, { emoji: "📅", ms: 5000 });
+    toast(`Today's challenge complete: <b>+${d.reward} XP</b>`, { icon: "calendar-check", kind: "reward", ms: 5000 });
     confetti();
     Arcade.xp(d.reward);
     document.querySelectorAll("[data-daily]").forEach(el => el.dataset.done = "true");
+    Arcade._refreshDaily();
+  },
+
+  // The daily-challenge card in the sidebar.
+  _refreshDaily() {
+    const promo = document.querySelector("[data-daily-promo]");
+    if (!promo) return;
+    const daily = dailyChallenge();
+    promo.href = daily.game.href;
+    promo.dataset.topic = daily.game.topic;
+    promo.dataset.done = String(daily.done);
+    promo.querySelector("[data-daily-icon]").innerHTML = icon(daily.done ? "check" : daily.game.svg, 16);
+    promo.querySelector("[data-daily-text]").textContent = daily.done ? "Today's challenge complete" : `${daily.text} · +${daily.reward} XP`;
   },
 
   _touchStreak() {
@@ -486,50 +522,187 @@ const Arcade = {
     Sfx.play("levelup");
     confetti(220);
     const rank = Levels.rankOf(level);
-    toast(rank !== Levels.rankOf(level - 1) ? `<b>Level ${level}!</b> New rank: <b>${rank}</b>` : `<b>Level ${level}</b> reached – keep going!`, { emoji: "🚀", ms: 5000 });
+    toast(rank !== Levels.rankOf(level - 1) ? `<b>Level ${level}!</b> New rank: <b>${rank}</b>` : `<b>Level ${level}</b> reached`, { icon: "star", kind: "reward", ms: 5000 });
     if (level >= 5) Arcade.unlock("level-5");
     if (level >= 10) Arcade.unlock("level-10");
     if (level >= 20) Arcade.unlock("level-20");
   },
 
+  // Fills in the player's name, avatar, level and XP wherever a page shows them. A signed-in
+  // teacher's sidebar has none of these hooks, so it is left as the server drew it.
   _refreshIdentity() {
     const p = Profile.get();
     const prog = Levels.progress(p.xp);
+    const guest = !Account.signedIn;
+    const rank = `Level ${prog.level} · ${prog.rank}`;
     document.querySelectorAll("[data-identity-level]").forEach(el => el.textContent = prog.level);
-    document.querySelectorAll("[data-identity-rank]").forEach(el => el.textContent = `Level ${prog.level} · ${prog.rank}`);
-    document.querySelectorAll("[data-identity-name]").forEach(el => el.textContent = p.name);
+    document.querySelectorAll("[data-identity-rank]").forEach(el => el.textContent = rank);
+    // The sidebar: a guest who hasn't played or named themselves is just "Guest".
+    document.querySelectorAll("[data-identity-meta]").forEach(el => el.textContent = guest && !p.xp ? "Not signed in" : rank);
+    document.querySelectorAll("[data-identity-name]").forEach(el => el.textContent = guest && /^Player \d+$/.test(p.name) ? "Guest" : p.name);
     document.querySelectorAll("[data-identity-avatar]").forEach(el => el.textContent = p.avatar);
+    document.querySelectorAll("[data-xpwrap]").forEach(el => el.classList.toggle("hidden", !p.xp));
     document.querySelectorAll("[data-xpbar]").forEach(el => el.style.width = prog.pct + "%");
-    document.querySelectorAll("[data-xptext]").forEach(el => el.textContent = `${fmtNum(prog.into)} / ${fmtNum(prog.needed)} XP to level ${prog.level + 1}`);
+    document.querySelectorAll("[data-xptext]").forEach(el => el.textContent = `${fmtNum(prog.needed - prog.into)} XP to level ${prog.level + 1}`);
   },
 };
 
 // ---------------------------------------------------------------------------
-// App shell: the sidebar is rendered by the server; fill in this player's details.
+// Game tiles (views/partials/game-tile.ejs) and the end-of-round results panel
+// ---------------------------------------------------------------------------
+// The same markup as the game-tile partial, for lists drawn in the browser.
+function gameTileHTML(g) {
+  const soon = g.ready === false;
+  return `<a class="game-tile${soon ? " game-tile--soon" : ""}" href="${g.href}" data-topic="${g.topic}" data-game="${g.id}">
+  <span class="icon-tile" aria-hidden="true">${icon(g.svg, 22)}</span>
+  <span class="game-tile__name">${escapeHtml(g.name)}</span>
+  <span class="game-tile__blurb">${escapeHtml(g.blurb)}</span>
+  <span class="game-tile__foot"><span class="spec-tag" title="${escapeHtml(specTitle(g))}">${escapeHtml(specLabel(g))}</span><span class="game-tile__type">${soon ? "Coming soon" : g.cat}</span><span class="game-tile__best" data-best="${g.id}">${bestHTML(g.id)}</span></span>
+</a>`;
+}
+const bestHTML = id => (getBest(id) ? `${icon("trophy", 12)}<span>Best ${fmtNum(getBest(id))}</span>` : "");
+
+// Fills in the best score on every game tile, and wires any game-filter (All · Paper 1 · Paper 2 · Mixed).
+// Runs on every page; call it again after drawing tiles yourself.
+function initGameTiles(root = document) {
+  root.querySelectorAll(".game-tile__best[data-best]").forEach(el => { el.innerHTML = bestHTML(el.dataset.best); });
+  root.querySelectorAll("[data-game-filter]").forEach(bar => {
+    if (bar.dataset.wired) return;
+    bar.dataset.wired = "true";
+    bar.addEventListener("click", e => {
+      const button = e.target.closest("[data-topic-filter]");
+      const grid = document.getElementById(bar.dataset.gameFilter);
+      if (!button || !grid) return;
+      const topic = button.dataset.topicFilter;
+      bar.querySelectorAll("[data-topic-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+      grid.querySelectorAll(".game-tile").forEach(tile => { tile.hidden = topic !== "all" && tile.dataset.topic !== topic; });
+    });
+  });
+}
+
+// The end of a round, the same in every game. Draws into `el` (and shows it):
+//   renderResults(el, {
+//     title: "Round over",                       // no emoji, no exclamation mark unless it's a celebration
+//     summary: "You answered 12 of 15 correctly.", // optional, may contain <b>
+//     stats: [["Score", "1,340", "New best"], ["Accuracy", "80%"], ["Best", "1,340"]], // [label, value, meta?]
+//     actions: [{ label: "Play again", primary: true, onClick }, { label: "All games", href: "/#games" }],
+//   })
+// Returns the panel element. Values are text; labels are escaped.
+function renderResults(el, { title, summary = "", stats = [], actions = [{ label: "All games", href: "/#games" }] } = {}) {
+  el.classList.remove("hidden");
+  el.hidden = false;
+  el.innerHTML = `<div class="results">
+    <h2 class="results__title">${escapeHtml(title)}</h2>
+    ${summary ? `<p class="results__summary">${summary}</p>` : ""}
+    ${stats.length ? `<div class="stat-strip results__stats" style="--cols:${stats.length}">${stats.map(([label, value, meta]) => `
+      <div class="stat-strip__item"><div class="stat-strip__label">${escapeHtml(label)}</div><div class="stat-strip__value">${escapeHtml(value)}</div>${meta ? `<div class="stat-strip__meta">${escapeHtml(meta)}</div>` : ""}</div>`).join("")}
+    </div>` : ""}
+    <div class="results__actions">${actions.map((a, i) => a.href
+      ? `<a class="btn ${a.primary ? "btn--primary" : "btn--secondary"}" href="${a.href}">${escapeHtml(a.label)} ${icon("arrow", 16)}</a>`
+      : `<button type="button" class="btn ${a.primary ? "btn--primary" : "btn--secondary"}" data-result-action="${i}">${a.icon ? icon(a.icon, 16) + " " : ""}${escapeHtml(a.label)}</button>`).join("")}</div>
+  </div>`;
+  el.querySelectorAll("[data-result-action]").forEach(b => { b.onclick = () => actions[Number(b.dataset.resultAction)].onClick?.(); });
+  el.querySelector(".btn--primary")?.focus({ preventScroll: true });
+  return el.firstElementChild;
+}
+
+// ---------------------------------------------------------------------------
+// App shell: the sidebar is rendered by the server; fill in this player's details,
+// and run the mobile menu (at 900px and below the sidebar is a header with a drawer).
 // ---------------------------------------------------------------------------
 function initChrome() {
   const p = Profile.get();
   Arcade._refreshIdentity();
-  const daily = dailyChallenge();
-  const promo = document.querySelector("[data-daily-promo]");
-  if (promo) {
-    promo.href = daily.game.href;
-    promo.dataset.done = String(daily.done);
-    promo.querySelector("[data-daily-text]").innerHTML = daily.done ? "✅ Done for today – come back tomorrow!" : `${daily.text} · <b>+${daily.reward} XP</b>`;
-  }
+
+  Arcade._refreshDaily();
+
   const sound = document.getElementById("sound-toggle");
   if (sound) {
-    const show = on => { sound.setAttribute("aria-pressed", String(on)); sound.innerHTML = icon(on ? "volume" : "mute"); };
+    const show = on => {
+      sound.setAttribute("aria-pressed", String(on));
+      sound.title = on ? "Sound effects on" : "Sound effects off";
+      sound.innerHTML = icon(on ? "volume" : "mute");
+    };
     show(p.sound);
     sound.onclick = () => show(Sfx.toggle());
   }
   const streak = document.querySelector("[data-streak]");
   if (streak && p.streak.count > 1) {
-    streak.innerHTML = `${icon("flame", 12)} ${p.streak.count}-day streak`;
+    streak.innerHTML = `${icon("flame", 14)} ${p.streak.count}-day streak`;
     streak.classList.remove("hidden");
   }
   window.CSTheme?.sync();
   document.querySelectorAll("[data-sign-out]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); Account.signOut(); }));
+
+  // Recently played: the last three games opened in this browser (not the one you're on).
+  const page = document.body.dataset.page;
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem("csgame-recent-games")) || []; } catch {}
+  if (!Array.isArray(recent)) recent = [];
+  if (GAMES.some(g => g.id === page)) {
+    recent = [page, ...recent.filter(id => id !== page)].slice(0, 4);
+    try { localStorage.setItem("csgame-recent-games", JSON.stringify(recent)); } catch {}
+  }
+  const recentNav = document.querySelector("[data-recent-games]");
+  const recentGames = recent.filter(id => id !== page).map(id => GAMES.find(g => g.id === id)).filter(Boolean).slice(0, 3);
+  if (recentNav && recentGames.length) {
+    recentNav.insertAdjacentHTML("beforeend", recentGames.map(g =>
+      `<a class="nav-link nav-link--game" href="${g.href}" data-topic="${g.topic}"><span class="icon-tile icon-tile--nav" aria-hidden="true">${icon(g.svg, 14)}</span><span>${escapeHtml(g.name)}</span></a>`).join(""));
+    recentNav.classList.remove("hidden");
+  }
+
+  // The best-score badge in an old-style page head shows only once there is a best to show.
+  const bestBadge = document.querySelector("[data-best-badge]");
+  const bestValue = bestBadge?.querySelector("#best");
+  if (bestValue) {
+    const sync = () => bestBadge.classList.toggle("hidden", !/[1-9]/.test(bestValue.textContent));
+    new MutationObserver(sync).observe(bestValue, { childList: true, characterData: true, subtree: true });
+    sync();
+  }
+
+  initGameTiles();
+  initNavDrawer();
+}
+
+// The mobile menu: the button in the header opens the rest of the sidebar as a drawer.
+// Escape, the scrim, a link or the button again closes it; focus stays inside while it's open.
+function initNavDrawer() {
+  const sidebar = document.querySelector("[data-sidebar]");
+  const toggle = sidebar?.querySelector("[data-nav-toggle]");
+  const menu = document.getElementById("sidebar-menu");
+  if (!sidebar || !toggle || !menu) return;
+  const scrim = document.querySelector("[data-nav-scrim]");
+  const main = document.getElementById("main");
+  const narrow = matchMedia("(max-width: 900px)");
+  let open = false;
+  const focusables = () => [...sidebar.querySelectorAll("a[href], button:not([disabled]), input, select")].filter(el => el.offsetParent !== null);
+
+  function setOpen(state, { returnFocus = true } = {}) {
+    if (state === open) return;
+    open = state;
+    sidebar.classList.toggle("is-open", state);
+    scrim?.classList.toggle("is-open", state);
+    document.documentElement.classList.toggle("nav-open", state);
+    toggle.setAttribute("aria-expanded", String(state));
+    toggle.setAttribute("aria-label", state ? "Close menu" : "Menu");
+    if (main) main.inert = state;
+    if (state) (menu.querySelector('.nav-link[aria-current="page"]') || menu.querySelector("a[href], button"))?.focus();
+    else if (returnFocus) toggle.focus();
+  }
+
+  toggle.addEventListener("click", () => setOpen(!open));
+  scrim?.addEventListener("click", () => setOpen(false));
+  menu.addEventListener("click", e => { if (e.target.closest("a[href]")) setOpen(false, { returnFocus: false }); });
+  document.addEventListener("keydown", e => {
+    if (!open) return;
+    if (e.key === "Escape") { e.preventDefault(); setOpen(false); return; }
+    if (e.key !== "Tab") return;
+    const items = focusables();
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  narrow.addEventListener("change", () => { if (!narrow.matches) setOpen(false, { returnFocus: false }); });
 }
 
 // Data the server rendered into the page for its script, if any.

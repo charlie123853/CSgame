@@ -43,6 +43,11 @@ const KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "↵ZXCVBNM⌫"];
 
 let mode = "daily", answer, info, guesses, current, over, clueUsed;
 $("best").textContent = fmtNum(getBest("byteword"));
+// The clue line: empty (and hidden) until the clue is revealed or the round is over.
+function showClue(on) {
+  $("clue").innerHTML = on ? `${icon("lightbulb", 16)}<span>${escapeHtml(info.clue)}</span>` : "";
+}
+const DELETE_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 0 0-1.34.52l-6.33 5.74a1 1 0 0 0 0 1.48l6.33 5.74A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6M18 9l-6 6"/></svg>`;
 
 const dayNumber = () => Math.floor(new Date(todayKey() + "T00:00:00Z").getTime() / 86400000);
 const dailyKey = () => "csgame-byteword-" + todayKey();
@@ -60,8 +65,9 @@ function start(newMode = mode) {
       if (saved?.answer === answer) { guesses = saved.guesses; over = saved.over; clueUsed = saved.clueUsed; }
     } catch {}
   }
-  $("topic").textContent = `Topic: ${info.spec} ${typeof TOPICS !== "undefined" ? TOPICS[info.spec] || "" : ""}`;
-  $("clue").textContent = clueUsed || over ? info.clue : "";
+  $("topic-code").textContent = info.spec;
+  $("topic-name").textContent = typeof TOPICS !== "undefined" ? TOPICS[info.spec] || "" : "";
+  showClue(clueUsed || over);
   $("clue-btn").classList.toggle("hidden", clueUsed || over);
   hideFeedback($("feedback"));
   $("again").classList.toggle("hidden", mode === "daily");
@@ -97,12 +103,13 @@ function render(revealRow = -1) {
       }).join("") + "</div>");
   }
   $("board").innerHTML = rows.join("");
+  $("guess").textContent = `${Math.min(guesses.length + (over ? 0 : 1), MAX_GUESSES)}/${MAX_GUESSES}`;
   const keyState = {};
   const rank = { absent: 1, present: 2, correct: 3 };
   guesses.forEach(g => score(g).forEach((m, i) => { if ((rank[m] || 0) > (rank[keyState[g[i]]] || 0)) keyState[g[i]] = m; }));
   $("keyboard").innerHTML = KEY_ROWS.map(row => `<div class="bw-krow">${[...row].map(k => {
     const wide = k === "↵" || k === "⌫";
-    return `<button type="button" class="bw-key ${keyState[k] || ""}${wide ? " wide" : ""}" data-key="${k}" aria-label="${k === "↵" ? "Enter" : k === "⌫" ? "Delete" : k}">${k === "↵" ? "Enter" : k}</button>`;
+    return `<button type="button" class="bw-key ${keyState[k] || ""}${wide ? " wide" : ""}" data-key="${k}" aria-label="${k === "↵" ? "Enter" : k === "⌫" ? "Delete" : k}">${k === "↵" ? "Enter" : k === "⌫" ? DELETE_ICON : k}</button>`;
   }).join("")}</div>`).join("");
 }
 
@@ -138,18 +145,18 @@ function save() {
 }
 
 function showResult(won, restored) {
-  $("clue").textContent = info.clue;
+  showClue(true);
   $("clue-btn").classList.add("hidden");
   const n = guesses.length;
   const points = won ? Math.max(50, (MAX_GUESSES + 1 - n) * 100 - (clueUsed ? 100 : 0)) : 0;
   const pattern = guesses.map(g => score(g).map(m => m === "correct" ? "🟩" : m === "present" ? "🟨" : "⬛").join("")).join("\n");
   showFeedback($("feedback"), won, won
-    ? `🎉 <b>${answer}</b> in ${n} guess${n === 1 ? "" : "es"}! ${restored ? "" : `+${points} points.`}<br><span class="muted">${escapeHtml(info.clue)}.</span>`
-    : `The word was <b>${answer}</b>. <span class="muted">${escapeHtml(info.clue)}.</span>`);
+    ? `Solved: <b>${answer}</b> in ${n} guess${n === 1 ? "" : "es"}.${restored ? "" : ` <b>+${points}</b> points.`}`
+    : `The word was <b>${answer}</b>.`);
   $("share").classList.remove("hidden");
   $("share").onclick = async () => {
     const text = `Byteword ${mode === "daily" ? todayKey() : "practice"} ${won ? n : "X"}/${MAX_GUESSES}\n${pattern}`;
-    try { await navigator.clipboard.writeText(text); toast("Result copied – paste it to your friends!", { emoji: "📋" }); }
+    try { await navigator.clipboard.writeText(text); toast("Result copied. Paste it anywhere to share it.", { icon: "copy" }); }
     catch { toast("Couldn't copy – your browser blocked it.", { kind: "error" }); }
   };
   if (restored) return;
@@ -175,7 +182,7 @@ $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { $("sha
 $("again").onclick = () => { $("share").classList.add("hidden"); start("practice"); };
 $("clue-btn").onclick = () => {
   clueUsed = true;
-  $("clue").textContent = info.clue;
+  showClue(true);
   $("clue-btn").classList.add("hidden");
   save();
 };

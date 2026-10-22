@@ -1,27 +1,45 @@
 <%- include('../partials/top', {"title": "Firewall Defender – CSGame", "styles": ["firewall"]}) %>
-<%- include('../partials/page-head', {"emoji": "🛡️", "eyebrow": "Spec 1.4 · Network security", "heading": "Firewall Defender", "sub": "Threats are heading for the school server. Pick the right defence for each one – and let safe traffic through.", "best": true}) %>
+<%- include('../partials/page-head', {"heading": "Firewall Defender", "sub": "Threats are heading for the school server. Deploy the right defence for each one, and let safe traffic through."}) %>
+
+    <div class="game-bar">
+      <span class="game-bar__hint">Select a threat (or the nearest one is chosen for you), then deploy a defence.</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--secondary btn--sm hidden" id="pause"><%- icon('pause', 16) %><span>Pause</span></button>
+    </div>
 
     <div class="hud">
       <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
       <div class="hud__stat">Wave <b id="wave">1</b></div>
       <div class="hud__stat">Blocked <b id="blocked">0</b></div>
-      <span class="spacer"></span>
-      <button class="btn btn--ghost btn--sm" id="pause" disabled>Pause</button>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
 
-    <div class="stage">
+    <div class="stage" id="stage">
       <div class="net">
-        <div class="net__end"><span class="big">🌐</span><span>Internet</span></div>
+        <div class="net__end">
+          <span class="net__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+          <span class="net__label">Internet</span>
+        </div>
         <div class="lanes" id="lanes"><div class="lane"></div><div class="lane"></div><div class="lane"></div></div>
-        <div class="net__end net__server"><span class="big">🖥️</span><span>Server</span><div class="hp"><div id="hp" style="width:100%"></div></div><span id="hp-text">100%</span></div>
+        <div class="net__end net__server">
+          <span class="net__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></span>
+          <span class="net__label">Server</span>
+          <div class="hp" role="img" aria-label="Server health"><div id="hp" style="width:100%"></div></div>
+          <span class="net__hp" id="hp-text">100%</span>
+        </div>
       </div>
       <div class="stage__overlay" id="overlay">
-        <div class="stage__title" id="ov-title">Firewall Defender</div>
-        <p class="c-2" id="ov-text" style="max-width:540px">Click a threat (or let it auto-target the closest), then deploy the defence that stops it. Wrong defences cost points; anything that reaches the server damages it. Normal traffic? Hit <b>Allow</b>.</p>
-        <button class="btn btn--primary btn--lg" id="start">Start defending</button>
+        <div class="stage__panel" id="ov-intro">
+          <h2 class="t-title-3">How to play</h2>
+          <p class="stage__text">Threats travel from the internet towards the server. Select one, then deploy the defence that stops it. A wrong defence costs points, and anything that reaches the server damages it.</p>
+          <p class="stage__note">Normal, legitimate traffic should get through: use <b>Allow safe traffic</b>.</p>
+          <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> Start defending</button>
+        </div>
+        <div class="stage__panel hidden" id="ov-results"></div>
       </div>
     </div>
 
-    <div class="defences" id="defences"></div>
-    <div class="tipbar"><div class="feedback" id="tip"></div></div>
+    <div class="defences" id="defences" role="group" aria-label="Defences"></div>
+    <button type="button" class="btn btn--secondary allow" id="allow"><span class="kbd">9</span><%- icon('arrow', 16) %> Allow safe traffic</button>
+    <div class="tipbar"><div class="feedback" id="tip" aria-live="polite"></div></div>
 <%- include('../partials/bottom', {"scripts": ["firewall"]}) %>

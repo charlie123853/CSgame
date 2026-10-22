@@ -2,8 +2,8 @@ const $ = id => document.getElementById(id);
 const PAIRS = 6;
 
 $("topic").innerHTML = `<option value="all">All topics</option>
-  <option value="1">Paper 1 – Computer systems</option>
-  <option value="2">Paper 2 – Algorithms and programming</option>` +
+  <option value="1">Paper 1 · Computer systems</option>
+  <option value="2">Paper 2 · Algorithms and programming</option>` +
   Object.entries(TOPICS).map(([c, n]) => `<option value="${c}">${c} ${n}</option>`).join("");
 
 let selected = null, matched, mistakes, seconds, timerId, total = 0, round = 0, pairCount;
@@ -21,14 +21,16 @@ function start() {
   round++; matched = 0; mistakes = 0; seconds = 0; selected = null;
   $("round").textContent = round;
   $("mistakes").textContent = 0;
+  $("mistakes-stat").classList.remove("hud__stat--danger");
   $("time").textContent = 0;
   hideFeedback($("feedback"));
+  $("match-actions").classList.add("hidden");
   clearInterval(timerId);
   timerId = setInterval(() => $("time").textContent = ++seconds, 1000);
   $("terms").innerHTML = shuffle(items).map(it =>
-    `<button data-key="${escapeHtml(it.term)}" data-kind="term"><span style="flex:1">${escapeHtml(it.term)}</span><span class="spec-tag">${it.code}</span></button>`).join("");
+    `<button type="button" data-key="${escapeHtml(it.term)}" data-kind="term"><span class="match-term__name">${escapeHtml(it.term)}</span><span class="spec-tag">${it.code}</span></button>`).join("");
   $("defs").innerHTML = shuffle(items).map(it =>
-    `<button data-key="${escapeHtml(it.term)}" data-kind="def">${escapeHtml(it.def)}</button>`).join("");
+    `<button type="button" data-key="${escapeHtml(it.term)}" data-kind="def">${escapeHtml(it.def)}</button>`).join("");
   document.querySelectorAll(".match-cols button").forEach(b => b.onclick = () => click(b));
 }
 
@@ -49,6 +51,7 @@ function click(b) {
   } else {
     mistakes++;
     $("mistakes").textContent = mistakes;
+    $("mistakes-stat").classList.add("hud__stat--danger");
     const pair = [selected, b];
     pair.forEach(x => { x.classList.remove("sel"); x.classList.add("shake"); });
     setTimeout(() => pair.forEach(x => x.classList.remove("shake")), 400);
@@ -68,12 +71,12 @@ function win() {
   const { record } = Arcade.finish("match", total, { xp: 15 });
   if (!record) Sfx.play("win");
   $("best").textContent = fmtNum(getBest("match"));
-  showFeedback($("feedback"), true, `🎉 Round cleared in <b>${seconds}s</b> with ${mistakes} mistake${mistakes === 1 ? "" : "s"}: <b>+${points}</b> points.` +
-    ` <button class="btn btn--primary btn--sm" id="next-round" style="margin-left:10px">Next round →</button>`);
-  $("next-round").onclick = start;
+  showFeedback($("feedback"), true, `Round cleared in <b>${seconds} s</b> with ${mistakes} mistake${mistakes === 1 ? "" : "s"}: <b>+${points}</b> points.`);
+  $("match-actions").classList.remove("hidden");
   $("next-round").focus();
 }
 
 $("start").onclick = start;
+$("next-round").onclick = start;
 $("topic").onchange = () => { total = 0; round = 0; $("total").textContent = 0; start(); };
 start();

@@ -1,19 +1,28 @@
-<%- include('../partials/top', {"title": "Keyword Match – CSGame"}) %>
-<%- include('../partials/page-head', {"emoji": "🧩", "eyebrow": "All topics · Key terms", "heading": "Keyword Match", "sub": "Click a term, then its definition. Clear the board fast – mistakes cost points.", "actions": "<select id=\"topic\" class=\"select\" style=\"width:auto\" aria-label=\"Topic\"></select> <button class=\"btn btn--primary\" id=\"start\">New round</button>"}) %>
+<%- include('../partials/top', {"title": "Keyword Match – CSGame", "styles": ["match"]}) %>
+<%- include('../partials/page-head', {"heading": "Keyword Match", "sub": "Select a term, then its definition. Clear the board fast: mistakes cost points."}) %>
+
+    <div class="game-bar">
+      <select id="topic" class="select select--auto" aria-label="Topic"></select>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--secondary btn--sm" id="start"><%- icon('refresh', 16) %> New round</button>
+    </div>
 
     <div class="hud">
-      <div class="hud__stat">Round <b id="round">1</b></div>
-      <div class="hud__stat">Time <b id="time">0</b>s</div>
-      <div class="hud__stat hud__stat--danger">Mistakes <b id="mistakes">0</b></div>
+      <div class="hud__stat hud__stat--round">Round <b id="round">1</b></div>
+      <div class="hud__stat">Time <b><span id="time">0</span> s</b></div>
+      <div class="hud__stat" id="mistakes-stat">Mistakes <b id="mistakes">0</b></div>
       <div class="hud__stat hud__stat--accent">Total <b id="total">0</b></div>
-      <div class="hud__stat">Best <b id="best">0</b></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
 
     <div class="card">
       <div class="match-cols">
-        <div id="terms"></div>
-        <div id="defs"></div>
+        <div id="terms" role="group" aria-label="Terms"></div>
+        <div id="defs" role="group" aria-label="Definitions"></div>
       </div>
-      <div class="feedback" id="feedback"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="match-actions hidden" id="match-actions">
+        <button type="button" class="btn btn--primary" id="next-round">Next round <%- icon('arrow', 16) %></button>
+      </div>
     </div>
 <%- include('../partials/bottom', {"scripts": ["questions", "glossary", "pages/match"]}) %>

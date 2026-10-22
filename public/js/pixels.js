@@ -56,16 +56,17 @@ function nextRound() {
   const size = 8;
   grid = Array.from({ length: size }, () => Array(size).fill(0));
   $("round").textContent = `${round}/${ROUNDS}`;
-  $("depth").textContent = current.depth === 1 ? "1 bit · 2 colours" : "2 bits · 4 colours";
+  $("depth").textContent = current.depth === 1 ? "1 bit" : "2 bits";
   $("score").textContent = fmtNum(score);
   hideFeedback($("feedback"));
   $("filesize").classList.add("hidden");
   $("actions").classList.remove("hidden");
+  $("next-row").classList.add("hidden");
   $("clear").classList.toggle("hidden", current.kind !== "decode");
   paintIndex = 1;
 
   if (current.kind === "decode") {
-    $("tag").textContent = "1.2 Decoding a bitmap image";
+    $("tag").textContent = "Decoding a bitmap image";
     $("prompt").innerHTML = current.depth === 1
       ? "Paint the pixels to decode this 8 × 8 image. <b>1</b> = coloured, <b>0</b> = blank."
       : "Decode this 8 × 8 image. Every <b>2 bits</b> is one pixel – pick a colour from the palette, then paint.";
@@ -74,13 +75,13 @@ function nextRound() {
   } else {
     current.row = randInt(0, 7);
     grid = current.img.rows.map(r => [...r].map(Number));
-    $("tag").textContent = "1.2 Encoding a bitmap image";
+    $("tag").textContent = "Encoding a bitmap image";
     $("prompt").innerHTML = `Here's ${current.img.name}. Encode the highlighted row as binary (${current.depth === 1 ? "8 bits" : "16 bits – 2 per pixel"}).`;
     $("encode").classList.remove("hidden");
     $("encode-label").textContent = `Row ${current.row + 1} in binary`;
     $("encode-input").value = "";
     $("encode-input").placeholder = current.depth === 1 ? "e.g. 01100110" : "e.g. 00 10 10 01 …";
-    $("rows").innerHTML = `<p class="muted t-callout">The key:</p>` + legendHtml(current.depth);
+    $("rows").innerHTML = `<p class="rows__title">Key</p>` + legendHtml(current.depth);
   }
   renderPalette();
   renderGrid();
@@ -89,7 +90,7 @@ function nextRound() {
 
 function legendHtml(depth) {
   const items = depth === 1 ? [{ bits: "1", colour: MONO_ON(), name: "coloured" }, { bits: "0", colour: cssVar("--bg-inset"), name: "blank" }] : PALETTE;
-  return items.map(p => `<div><span class="chip" style="display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid var(--separator-firm);background:${p.colour}"></span> <b>${p.bits}</b> = ${p.name}</div>`).join("");
+  return items.map(p => `<div><span class="legend-chip" style="background:${p.colour}"></span><b>${p.bits}</b> = ${p.name}</div>`).join("");
 }
 
 function renderRows(rows, depth, highlight) {
@@ -101,7 +102,7 @@ function renderRows(rows, depth, highlight) {
 
 function renderPalette() {
   if (current.kind !== "decode") { $("palette").innerHTML = ""; return; }
-  if (current.depth === 1) { $("palette").innerHTML = `<span class="muted t-subhead">Click a pixel to switch it on or off. Drag to paint.</span>`; return; }
+  if (current.depth === 1) { $("palette").innerHTML = `<span class="palette__hint">Click a pixel to switch it on or off. Drag to paint.</span>`; return; }
   const items = current.depth === 1
     ? [{ i: 1, bits: "1", colour: MONO_ON() }, { i: 0, bits: "0", colour: cssVar("--bg-inset") }]
     : PALETTE.map((p, i) => ({ i, ...p }));
@@ -127,8 +128,8 @@ function renderGrid(wrong = []) {
   $("grid").classList.toggle("locked", locked);
   $("grid").innerHTML = grid.map((row, r) => row.map((v, c) => {
     const isWrong = wrong.some(([wr, wc]) => wr === r && wc === c);
-    const hl = current.kind === "encode" && r === current.row ? ";box-shadow:0 0 0 2px var(--warning)" : "";
-    return `<div class="px${isWrong ? " wrong" : ""}" data-r="${r}" data-c="${c}" style="background:${colourOf(v)}${hl}"></div>`;
+    const hl = current.kind === "encode" && r === current.row ? " hl" : "";
+    return `<div class="px${isWrong ? " wrong" : ""}${hl}" data-r="${r}" data-c="${c}" style="background:${colourOf(v)}"></div>`;
   }).join("")).join("");
 }
 
@@ -173,14 +174,14 @@ function check() {
       if (Arcade.stat("pixels-decoded") >= 5) Arcade.unlock("pixel-artist");
       Arcade.hit(10);
       Sfx.play("win");
-      showFeedback($("feedback"), true, `🎉 It's <b>${current.img.name}</b>! +${points}`);
+      showFeedback($("feedback"), true, `It's <b>${current.img.name}</b>! <b>+${points}</b> points.`);
       phase = "filesize";
       renderGrid();
       askFileSize();
     } else {
       Arcade.miss();
       score = Math.max(0, score - 10);
-      showFeedback($("feedback"), false, `${wrong.length} pixel${wrong.length === 1 ? " is" : "s are"} wrong – they're outlined in red. Check those rows again.`);
+      showFeedback($("feedback"), false, `${wrong.length} pixel${wrong.length === 1 ? " is" : "s are"} wrong. They're outlined in red: check those rows again.`);
       renderGrid(wrong);
     }
   } else if (phase === "encode") {
@@ -192,10 +193,10 @@ function check() {
     if (answer === expected) {
       score += 60 * current.depth;
       Arcade.hit(8);
-      showFeedback($("feedback"), true, `✅ Correct: <code class="inline">${pretty}</code> +${60 * current.depth}`);
+      showFeedback($("feedback"), true, `Correct: <code class="inline">${pretty}</code>. <b>+${60 * current.depth}</b> points.`);
     } else {
       Arcade.miss();
-      showFeedback($("feedback"), false, `❌ Row ${current.row + 1} is <code class="inline">${pretty}</code>.`);
+      showFeedback($("feedback"), false, `Not quite. Row ${current.row + 1} is <code class="inline">${pretty}</code>.`);
     }
     renderRows(current.img.rows, current.depth, current.row);
     phase = "filesize";
@@ -214,15 +215,16 @@ function askFileSize() {
   const options = [...new Set([correct, inBytes ? bits : bits / 8, 64, bits * 2, inBytes ? 16 : 256].filter(n => n > 0))].slice(0, 4);
   while (options.length < 4) options.push(options[options.length - 1] * 2);
   $("filesize").classList.remove("hidden");
-  $("filesize").innerHTML = `<div class="t-headline">Bonus: this image is 8 × 8 pixels with a colour depth of ${current.depth} bit${current.depth > 1 ? "s" : ""}. What is its file size in ${unit}?</div>
-    <div class="hstack mt-1">${shuffle(options).map(o => `<button class="option option--inline" data-v="${o}">${o} ${unit}</button>`).join("")}</div>`;
+  $("filesize").innerHTML = `<div class="filesize__q"><span class="card__eyebrow">Bonus question</span>This image is 8 × 8 pixels with a colour depth of ${current.depth} bit${current.depth > 1 ? "s" : ""}. What is its file size in ${unit}?</div>
+    <div class="filesize__options">${shuffle(options).map(o => `<button type="button" class="option option--inline" data-v="${o}">${o} ${unit}</button>`).join("")}</div>`;
   $("filesize").querySelectorAll(".option").forEach(b => b.onclick = () => {
     const ok = Number(b.dataset.v) === correct;
     $("filesize").querySelectorAll(".option").forEach(x => { x.disabled = true; if (Number(x.dataset.v) === correct) x.classList.add("correct"); });
     if (ok) { score += 40; Arcade.hit(5, b); } else { b.classList.add("wrong"); Arcade.miss(b); }
     $("score").textContent = fmtNum(score);
-    $("filesize").insertAdjacentHTML("beforeend", `<p class="muted mt-1">8 × 8 × ${current.depth} = ${bits} bits${inBytes ? ` ÷ 8 = ${bits / 8} bytes` : ""}.</p>
-      <button class="btn btn--primary mt-1" id="next">${round < ROUNDS ? "Next image →" : "Finish"}</button>`);
+    $("filesize").insertAdjacentHTML("beforeend", `<p class="filesize__working">8 × 8 × ${current.depth} = ${bits} bits${inBytes ? ` ÷ 8 = ${bits / 8} bytes` : ""}.</p>`);
+    $("next-row").classList.remove("hidden");
+    $("next").innerHTML = `${round < ROUNDS ? "Next image" : "See results"} ${icon("arrow", 16)}`;
     $("next").onclick = () => nextRound();
     $("next").focus();
   });
@@ -230,12 +232,15 @@ function askFileSize() {
 
 function endGame() {
   $("game").classList.add("hidden");
-  $("results").classList.remove("hidden");
   const { record } = Arcade.finish("pixels", score, { xp: 30 });
   $("best").textContent = fmtNum(getBest("pixels"));
-  $("summary").innerHTML = `You scored <b>${fmtNum(score)}</b> and decoded ${decoded} image${decoded === 1 ? "" : "s"}.${record ? " 🏆 New personal best!" : ""}`;
+  const decodeRounds = plan.filter(r => r.kind === "decode").length;
+  renderResults($("results"), {
+    title: "Gallery complete",
+    summary: `You scored <b>${fmtNum(score)}</b> and decoded <b>${decoded} of ${decodeRounds}</b> images.`,
+    stats: [["Score", fmtNum(score), record ? "New best" : ""], ["Decoded", `${decoded} of ${decodeRounds}`], ["Best", fmtNum(getBest("pixels"))]],
+    actions: [{ label: "Play again", primary: true, icon: "reset", onClick: newGame }, { label: "All games", href: "/#games" }],
+  });
 }
-
-$("again").onclick = newGame;
 document.addEventListener("themechange", () => { renderPalette(); renderGrid(); });
 newGame();

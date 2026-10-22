@@ -52,7 +52,7 @@ let prog, ram, reg, groups, groupIndex, remaining, score, mistakes, cycle, cycle
 $("best").textContent = fmtNum(getBest("cpu"));
 $("program").innerHTML = PROGRAMS.map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
 $("program").onchange = () => load(Number($("program").value));
-$("ops").innerHTML = OPS.map(o => `<button class="op" data-op="${o.id}">${o.name}<small>${o.desc}</small></button>`).join("");
+$("ops").innerHTML = OPS.map(o => `<button type="button" class="op${o.id === "halt" ? " op--halt" : ""}" data-op="${o.id}">${o.name}<small>${o.desc}</small></button>`).join("");
 $("ops").onclick = e => { const b = e.target.closest(".op"); if (b) choose(b.dataset.op); };
 $("hint").onclick = () => {
   if (halted) return;
@@ -67,8 +67,13 @@ function load(i) {
   reg = { pc: 0, mar: "", mdr: "", acc: 0, cu: "", alu: "" };
   score = 0; mistakes = 0; cycle = 1; cycleMistakes = 0; halted = false; hintUsed = false;
   $("log").innerHTML = "";
+  $("trace-count").textContent = "";
   hideFeedback($("feedback"));
   $("prompt").textContent = "What should the CPU do next?";
+  $("ops").classList.remove("hidden");
+  $("hint").classList.remove("hidden");
+  $("bonus").classList.add("hidden");
+  $("cpu-actions").classList.add("hidden");
   startCycle();
   render();
 }
@@ -88,7 +93,7 @@ function choose(opId) {
     score = Math.max(0, score - 5);
     Arcade.miss();
     const expected = remaining.map(id => `<b>${OPS.find(o => o.id === id).name}</b>`).join(" or ");
-    showFeedback($("feedback"), false, `❌ Not yet. Next comes ${expected}. ${WHY[remaining[0]]}`);
+    showFeedback($("feedback"), false, `Not yet. Next comes ${expected}. ${WHY[remaining[0]]}`);
     render();
     return;
   }
@@ -126,7 +131,8 @@ function apply(opId) {
   }
   $("log").insertAdjacentHTML("beforeend", `<div>${String(cycle).padStart(2)} · ${escapeHtml(line)}</div>`);
   $("log").scrollTop = $("log").scrollHeight;
-  $("trace-count").textContent = `${$("log").children.length} steps`;
+  const steps = $("log").children.length;
+  $("trace-count").textContent = `${steps} step${steps === 1 ? "" : "s"}`;
   for (const id of ["pc", "mar", "mdr", "acc", "cu", "alu"]) $("r-" + id).classList.remove("flash", "src");
   if (op.from) $("r-" + op.from).classList.add("src");
   for (const id of ["pc", "mar", "mdr", "acc", "cu", "alu"]) if (before[id] !== reg[id] || op.to === id) $("r-" + id).classList.add("flash");
@@ -145,6 +151,7 @@ function render() {
   $("v-alu").textContent = reg.alu;
   $("score").textContent = fmtNum(totalScore + score);
   $("mistakes").textContent = mistakes;
+  $("mistakes-stat").classList.toggle("hud__stat--danger", mistakes > 0);
   $("cycle").textContent = cycle;
   const stage = halted ? "" : groups[groupIndex]?.stage;
   document.querySelectorAll("[data-stage]").forEach(s => s.classList.toggle("on", s.dataset.stage === stage));
@@ -161,12 +168,16 @@ function finishProgram() {
   const correct = ram[addr];
   const options = shuffle([...new Set([correct, prog.ram[addr], reg.acc + 1, Number(prog.ram[prog.question - 1]) || 7, correct - 10])].filter(v => v !== "")).slice(0, 4);
   if (!options.includes(correct)) options[0] = correct;
-  $("prompt").textContent = "Program halted!";
-  showFeedback($("feedback"), true, `🛑 HALT. Bonus question: <b>what value is now stored at address ${addr}?</b>
-    <div class="hstack mt-1">${shuffle(options).map(o => `<button class="option option--inline" data-v="${o}">${o}</button>`).join("")}</div>`);
-  $("feedback").querySelectorAll(".option").forEach(b => b.onclick = () => {
+  $("prompt").textContent = "Program halted";
+  $("ops").classList.add("hidden");
+  $("hint").classList.add("hidden");
+  hideFeedback($("feedback"));
+  $("bonus").classList.remove("hidden");
+  $("bonus").innerHTML = `<div class="bonus__q">Bonus question: what value is now stored at address ${addr}?</div>
+    <div class="hstack">${shuffle(options).map(o => `<button type="button" class="option option--inline" data-v="${o}">${o}</button>`).join("")}</div>`;
+  $("bonus").querySelectorAll(".option").forEach(b => b.onclick = () => {
     const ok = String(b.dataset.v) === String(correct);
-    $("feedback").querySelectorAll(".option").forEach(x => { x.disabled = true; if (String(x.dataset.v) === String(correct)) x.classList.add("correct"); });
+    $("bonus").querySelectorAll(".option").forEach(x => { x.disabled = true; if (String(x.dataset.v) === String(correct)) x.classList.add("correct"); });
     if (ok) { score += 50; Arcade.hit(10, b); } else { b.classList.add("wrong"); Arcade.miss(b); }
     score += 50;
     if (mistakes === 0 && !hintUsed) Arcade.unlock("cpu-whisperer");
@@ -176,8 +187,11 @@ function finishProgram() {
     $("best").textContent = fmtNum(getBest("cpu"));
     render();
     const nextIdx = programIndex + 1 < PROGRAMS.length ? programIndex + 1 : null;
-    $("feedback").insertAdjacentHTML("beforeend", `<p class="mt-1">Program complete with ${mistakes} mistake${mistakes === 1 ? "" : "s"}. Score this program: <b>${score}</b>, total <b>${totalScore}</b>.</p>
-      ${nextIdx !== null ? `<button class="btn btn--primary mt-1" id="next-prog">Next program →</button>` : `<button class="btn btn--primary mt-1" id="next-prog">Play again</button>`}`);
+    showFeedback($("feedback"), ok, `${ok ? "Correct." : "Not quite."} Address ${addr} now holds <b>${correct}</b>. ` +
+      `Program complete with ${mistakes} mistake${mistakes === 1 ? "" : "s"}: <b>${score}</b> points for this program, <b>${totalScore}</b> in total.`);
+    $("cpu-actions").classList.remove("hidden");
+    $("next-prog").innerHTML = nextIdx !== null ? `Next program ${icon("arrow", 16)}` : `${icon("reset", 16)} Play again`;
+    $("next-prog").focus();
     $("next-prog").onclick = () => {
       if (nextIdx === null) totalScore = 0;
       $("program").value = nextIdx ?? 0;

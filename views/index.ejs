@@ -1,45 +1,306 @@
+<%#
+  Home. Three versions of one page, all drawn on the server so nothing jumps when it loads:
+    guest    – a landing page: what CSGame is, today's challenge, the spec index, every game, the teacher pitch.
+    student  – progress first: greeting and level, continue learning, today's challenge, stats, every game.
+    teacher  – their classes at a glance, then what their students can use.
+  home.js then fills in what lives in this browser (XP, bests, the daily challenge's done state,
+  starter-lesson progress) and, for a teacher, their class counts.
+%>
+<%
+  const role = locals.user ? user.role : 'guest';
+  const isStudent = role === 'student', isTeacher = role === 'teacher', isGuest = role === 'guest';
+  const daily = dailyGame();
+  const playable = games.filter(g => g.ready !== false);
+  const soon = games.length - playable.length;
+
+  // The date and time of day in the UK, so the greeting matches what a UK browser shows.
+  const now = new Date();
+  const ukDate = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
+  const ukHour = Number(now.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/London' })) % 24;
+  const partOfDay = ukHour < 12 ? 'Good morning' : ukHour < 18 ? 'Good afternoon' : 'Good evening';
+  // Time left for today's challenge, which changes at midnight in the UK.
+  const ukMinute = Number(now.toLocaleString('en-GB', { minute: '2-digit', timeZone: 'Europe/London' }));
+  const minutesLeft = 1440 - (ukHour * 60 + ukMinute);
+  const timeLeft = minutesLeft >= 60 ? `${Math.floor(minutesLeft / 60)} hr ${minutesLeft % 60} min` : `${minutesLeft} min`;
+  const plural = (n, one, many = one + 's') => `${fmtNum(n)} ${n === 1 ? one : many}`;
+
+  // The spec codes a lesson covers: "2.2", "1.2 / 2.2" or "2.1–2.3".
+  const codesOf = spec => String(spec || '').split('/').flatMap(part => {
+    const [from, to] = part.trim().split(/\s*[–-]\s*/);
+    if (!to) return [from];
+    const [paper, first] = from.split('.').map(Number), last = Number(to.split('.').pop());
+    return Array.from({ length: Math.max(0, last - first) + 1 }, (_, i) => `${paper}.${first + i}`);
+  });
+  const lessonIndex = templates.map(l => ({
+    slug: l.slug, title: l.title, summary: l.summary, spec: l.spec,
+    tasks: l.sections.filter(s => s.type === 'exercise' || s.type === 'question').map(s => s.id),
+  }));
+  const starters = lessonIndex.slice(0, 3);
+
+  // A signed-in student's progress, from their account (home.js refreshes it from this browser).
+  let me = null;
+  if (isStudent) {
+    const profile = (locals.account && account.profile) || {};
+    const xp = Number(profile.xp ?? user.student.xp) || 0;
+    let level = 1;
+    while (xp >= 50 * (level + 1) * level) level++;
+    const from = 50 * level * (level - 1), to = 50 * (level + 1) * level;
+    let rank = ranks[0][1];
+    for (const [min, name] of ranks) if (level >= min) rank = name;
+    const today = now.toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+    const yesterday = new Date(now.getTime() - 86400000).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+    const streak = profile.streak && [today, yesterday].includes(profile.streak.last) ? Number(profile.streak.count) || 0 : 0;
+    const playedToday = Boolean(profile.streak && profile.streak.last === today);
+    const done = (locals.account && account.lessons) || {};
+    const passedOf = l => l.tasks.filter(id => done[l.slug]?.[id]?.passed).length;
+    const finished = l => passedOf(l) === l.tasks.length;
+    const next = lessonIndex.find(l => !finished(l)) || lessonIndex[0];
+    me = {
+      xp, level, rank, pct: Math.round((xp - from) / (to - from) * 100), toGo: to - xp, streak, playedToday,
+      first: String(profile.name && !/^Player \d+$/.test(profile.name) ? profile.name : user.student.name).trim().split(/\s+/)[0],
+      badges: Object.keys(profile.badges || {}).length,
+      tried: playable.filter(g => profile.games?.[g.id]?.plays).length,
+      lessonsDone: lessonIndex.filter(finished).length, next, passedOf, nextTasks: passedOf(next),
+      started: lessonIndex.some(l => done[l.slug] && Object.keys(done[l.slug]).length),
+    };
+  }
+-%>
 <%- include('partials/top', { title, styles: ['home'] }) %>
-    <div class="greeting fade-in">
-      <div>
-        <div class="greeting__date" id="date">&nbsp;</div>
-        <div class="greeting__title" id="hello">Welcome to CSGame 👋</div>
-        <div class="greeting__sub" id="hello-sub"><%= games.length %> games and <%= templates.length %> Python lessons, all built around the OCR J277 spec. Earn XP, level up and unlock badges.</div>
+<% if (isGuest) { -%>
+    <div class="notice home-welcome" data-welcome hidden>
+      <%- icon('star', 18) %>
+      <span class="notice__text" data-welcome-text>Welcome back. Your progress is saved in this browser only.</span>
+      <a class="btn btn--primary btn--sm" href="/signup">Create account</a>
+    </div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__text">
+        <div class="eyebrow">OCR GCSE Computer Science · J277</div>
+        <h1 class="hero__title" id="hero-title">Revise GCSE Computer Science by playing it.</h1>
+        <p class="hero__sub">Arcade games, puzzles and auto-marked Python lessons for every section of the J277 specification. Free for students and teachers, and you don't need an account to start.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="<%= daily.href %>" data-daily-href>Play today's challenge <%- icon('arrow', 16) %></a>
+          <a class="btn btn--secondary btn--lg" href="#games">Browse all games</a>
+        </div>
+        <p class="hero__note">Teacher? <a class="link-more" href="/teacher?mode=register">Set up a class in two minutes <%- icon('arrow', 14) %></a></p>
       </div>
-      <a href="/profile" class="avatar-emoji avatar-emoji--xl" id="hello-avatar" title="Change your avatar" data-identity-avatar>🙂</a>
-    </div>
 
-    <div class="grid grid--4 mb-3" id="stats">
-<% for (const [ic, label, key, meta, cls] of [['star', 'Level', 'level', 'Boot Sequence', ''], ['flame', 'Day streak', 'streak', 'play today to start one', 'stat--warning'], ['trophy', 'Badges', 'badges', 'unlocked', 'stat--success'], ['gamepad', 'Games played', 'played', 'try them all', 'stat--quiet']]) { -%>
-      <div class="stat <%= cls %>"><div class="stat__label"><%- icon(ic) %> <%= label %></div><div class="stat__meta" data-stat-meta="<%= key %>"><%= meta %></div><div class="stat__value" data-stat="<%= key %>"><%= key === 'badges' ? `0/${badgeCount}` : key === 'played' ? `0/${games.length}` : key === 'level' ? 1 : 0 %></div></div>
+      <div class="card hero__preview" data-topic="p1" data-preview aria-labelledby="preview-title">
+        <div class="preview__head">
+          <span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('invader', 16) %></span>
+          <div class="preview__name">
+            <div class="preview__title" id="preview-title">Try it: Binary Invaders</div>
+            <div class="preview__meta">Spec 1.2 · Memory and storage</div>
+          </div>
+          <span class="badge preview__status" data-preview-status aria-live="polite">Your turn</span>
+        </div>
+        <p class="preview__prompt">Switch on the bits that add up to <b class="tabular" data-preview-target>77</b></p>
+        <div class="preview__bits" role="group" aria-label="Eight bits, from 128 down to 1">
+<% for (const value of [128, 64, 32, 16, 8, 4, 2, 1]) { -%>
+          <button class="bit" type="button" aria-pressed="false" data-bit="<%= value %>" aria-label="<%= value %>"><span class="pv"><%= value %></span><span class="v">0</span></button>
 <% } -%>
-    </div>
-
-    <div class="home-split">
-      <div class="card daily" id="daily"></div>
-      <div class="card" id="learn-card"></div>
-    </div>
-
-<% const blurbs = { Arcade: 'Fast and furious – beat your high score.', Puzzles: 'Think it through – logic, data and detective work.', Practice: 'Drill the skills examiners love to test.' }; -%>
-<% for (const cat of ['Arcade', 'Puzzles', 'Practice']) { -%>
-    <div class="pane-head"><div class="pane-head__title"><%= cat %></div><div class="pane-head__actions"><span class="muted t-footnote"><%= blurbs[cat] %></span></div></div>
-    <div class="covers">
-<% for (const g of games.filter(x => x.cat === cat)) { -%>
-      <a class="cover" href="<%= g.href %>" style="--c1:<%= g.c1 %>;--c2:<%= g.c2 %>">
-        <div class="cover__art"></div>
-        <div class="cover__icon cover__emoji" aria-hidden="true"><%= g.icon %></div>
-        <div class="cover__tags"><% if (g.isNew) { %><span class="cover__chip cover__chip--new">NEW</span><% } %><span class="cover__chip"><%= g.spec === 'All' ? 'All topics' : 'Spec ' + g.spec %></span></div>
-        <div class="cover__text"><span class="cover__name"><%= g.name %></span><span class="cover__meta"><span class="cover__best" data-best="<%= g.id %>"></span><%= g.blurb %></span></div>
-        <span class="cover__go" aria-hidden="true"><%- icon('arrow', 16) %></span>
-      </a>
-<% } -%>
-    </div>
-<% } -%>
-
-    <div class="card mt-4">
-      <div class="card__head">
-        <div><div class="card__title">Teaching GCSE Computer Science?</div>
-        <div class="card__sub">Create a free teacher account to make Python lessons with auto-marked tasks, give your class a join code and track their progress and XP.</div></div>
-        <a class="btn btn--primary" href="/teacher"><%= locals.user && user.role === 'teacher' ? 'Your dashboard →' : 'For teachers →' %></a>
+        </div>
+        <div class="preview__sum">
+          <span class="preview__binary" data-preview-binary>0000 0000</span>
+          <span class="preview__equals">= <b class="tabular" data-preview-denary>0</b> in denary</span>
+        </div>
+        <div class="preview__foot">
+          <span class="preview__solved" data-preview-solved>Solve it to get another number.</span>
+          <a class="link-more" href="/invaders">Play the full game <%- icon('arrow', 14) %></a>
+        </div>
       </div>
+    </section>
+
+    <div class="stat-strip home-facts">
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('gamepad', 14) %> Games</div><div class="stat-strip__value"><%= games.length %></div><div class="stat-strip__meta"><%= soon ? `${playable.length} ready to play, ${soon} coming soon` : 'Papers 1 and 2' %></div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('terminal', 14) %> Python lessons</div><div class="stat-strip__value"><%= templates.length %></div><div class="stat-strip__meta">Checked automatically</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('map', 14) %> Spec sections</div><div class="stat-strip__value"><%= Object.keys(specSections).length %></div><div class="stat-strip__meta">Every section of J277</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('award', 14) %> Badges</div><div class="stat-strip__value"><%= badgeCount %></div><div class="stat-strip__meta">Plus XP and levels</div></div>
     </div>
-<%- include('partials/bottom', { scripts: ['lesson-templates', 'pages/home'] }) %>
+<% } else if (isStudent) { -%>
+    <header class="greeting home-greeting fade-in">
+      <div class="home-greeting__text">
+        <div class="greeting__date" data-greeting-date><%= ukDate %></div>
+        <h1 class="greeting__title" data-greeting-title><%= partOfDay %>, <%= me.first %></h1>
+        <div class="home-level">
+          <div class="home-level__text" data-level-text>Level <%= me.level %> · <%= me.rank %> · <%= fmtNum(me.toGo) %> XP to level <%= me.level + 1 %></div>
+          <div class="progress progress--sm home-level__bar"><div data-level-bar style="width:<%= me.pct %>%"></div></div>
+        </div>
+      </div>
+      <a href="/profile" class="avatar-emoji avatar-emoji--lg home-greeting__avatar" title="Change your avatar" aria-label="Your profile" data-identity-avatar><%= user.student.avatar || '🙂' %></a>
+    </header>
+<% } else { -%>
+    <header class="greeting home-greeting fade-in">
+      <div class="home-greeting__text">
+        <div class="greeting__date" data-greeting-date><%= ukDate %></div>
+        <h1 class="greeting__title" data-greeting-title data-name="<%= user.teacher.name %>"><%= partOfDay %>, <%= user.teacher.name %></h1>
+        <p class="greeting__sub">Set Python lessons for your classes and follow their progress from your dashboard.</p>
+      </div>
+      <a class="btn btn--primary home-greeting__action" href="/teacher">My classes &amp; lessons <%- icon('arrow', 16) %></a>
+    </header>
+
+    <div class="stat-strip home-teacher-stats" data-teacher-stats>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('school', 14) %> Classes</div><div class="stat-strip__value" data-count="classes">–</div><div class="stat-strip__meta" data-count-meta="classes">&nbsp;</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('users', 14) %> Students</div><div class="stat-strip__value" data-count="students">–</div><div class="stat-strip__meta" data-count-meta="students">&nbsp;</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('book', 14) %> Your lessons</div><div class="stat-strip__value" data-count="lessons">–</div><div class="stat-strip__meta" data-count-meta="lessons">&nbsp;</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('gamepad', 14) %> Games</div><div class="stat-strip__value"><%= playable.length %></div><div class="stat-strip__meta"><%= soon ? `Ready to play, ${soon} more coming soon` : 'Ready to play' %></div></div>
+    </div>
+<% } -%>
+
+<%
+  // Today's challenge and Python lessons, side by side.
+  const lessonHref = l => `/learn/${l.slug}`;
+-%>
+<% if (isGuest) { -%>
+    <section class="home-section" aria-labelledby="start-title">
+      <%- include('partials/section-head', { heading: 'Start here', sectionId: 'start-title', sub: 'A new challenge every day, and Python lessons that run in your browser.' }) %>
+<% } else { -%>
+    <div class="home-section">
+<% } -%>
+      <div class="home-split">
+<%
+  // The lesson rows under the card: the first three starter lessons, or a student's next two.
+  let rows = starters.map((l, i) => ({ l, n: i + 1, passed: 0 }));
+  if (isStudent) {
+    const at = lessonIndex.indexOf(me.next);
+    rows = lessonIndex.slice(at + 1, at + 3).map((l, i) => ({ l, n: at + 2 + i, passed: me.passedOf(l) }));
+  }
+-%>
+        <article class="card learn-card" data-learn aria-labelledby="learn-title">
+<% if (isStudent) { -%>
+          <div class="card__eyebrow" data-learn-eyebrow><%- icon('book', 14) %> <span><%= me.started ? 'Continue learning' : 'Start learning Python' %></span></div>
+          <h2 class="card__title learn-card__title" id="learn-title"><a href="<%= lessonHref(me.next) %>" data-learn-link><%= me.next.title %></a></h2>
+          <p class="learn-card__sub" data-learn-sub><%= me.next.summary %></p>
+          <div class="learn-card__progress">
+            <div class="learn-card__meta"><span data-learn-meta><%= me.nextTasks ? `${me.nextTasks} of ${me.next.tasks.length} tasks done` : `${plural(me.next.tasks.length, 'task')} · Spec ${me.next.spec}` %></span><span data-learn-total>Lesson <%= lessonIndex.indexOf(me.next) + 1 %> of <%= lessonIndex.length %></span></div>
+            <div class="progress progress--sm"><div data-learn-bar style="width:<%= Math.round(me.nextTasks / me.next.tasks.length * 100) %>%"></div></div>
+          </div>
+          <div class="learn-card__next-label" data-learn-next-label<%= rows.length ? '' : ' hidden' %>>Up next</div>
+<% } else { -%>
+          <div class="card__eyebrow"><%- icon('book', 14) %> Python lessons</div>
+          <h2 class="card__title learn-card__title" id="learn-title" data-learn-title><%= isTeacher ? 'Ready-made lessons to set' : 'Write real Python in your browser' %></h2>
+          <p class="learn-card__sub" data-learn-sub><%= isTeacher ? `${templates.length} lessons from print() to a full project, each with auto-marked tasks. Copy one into your dashboard to set it for a class.` : `${templates.length} lessons from print() to a full quiz project. Nothing to install, and every task is checked automatically.` %></p>
+<% } -%>
+          <ol class="lesson-list" data-learn-list>
+<% for (const { l, n, passed } of rows) { const done = passed === l.tasks.length; -%>
+            <li><a class="lesson-row<%= done ? ' lesson-row--done' : '' %>" href="<%= lessonHref(l) %>" data-topic="<%= topicOf(l) %>"><span class="icon-tile icon-tile--sm icon-tile--num<%= done ? ' icon-tile--success' : '' %>" aria-hidden="true"><% if (done) { %><%- icon('check', 16) %><% } else { %><%= String(n).padStart(2, '0') %><% } %></span><span class="lesson-row__title"><%= l.title %></span><span class="lesson-row__meta"><% if (done) { %><%- icon('check', 14) %> Done<% } else if (passed) { %><%= passed %> of <%= l.tasks.length %> tasks<% } else { %><%= plural(l.tasks.length, 'task') %><% } %></span></a></li>
+<% } -%>
+          </ol>
+          <div class="card__actions">
+<% if (isStudent) { -%>
+            <a class="btn btn--primary" href="<%= lessonHref(me.next) %>" data-learn-go><%- icon('play', 16) %> <span><%= me.nextTasks ? 'Continue' : 'Start lesson' %></span></a>
+            <a class="link-more" href="/learn" data-class-link>All lessons <%- icon('arrow', 14) %></a>
+<% } else if (isTeacher) { -%>
+            <a class="btn btn--secondary" href="/teacher"><%- icon('plus', 16) %> Set a lesson</a>
+            <a class="link-more" href="/learn">See all <%= templates.length %> lessons <%- icon('arrow', 14) %></a>
+<% } else { -%>
+            <a class="btn btn--primary" href="<%= lessonHref(starters[0]) %>" data-learn-go><%- icon('play', 16) %> <span>Start lesson 1</span></a>
+            <a class="link-more" href="/learn">See all <%= templates.length %> lessons <%- icon('arrow', 14) %></a>
+<% } -%>
+          </div>
+        </article>
+
+        <article class="card daily daily-card" data-daily data-daily-card data-game="<%= daily.id %>" aria-labelledby="daily-title">
+          <div class="card__eyebrow"><%- icon('calendar', 14) %> Today's challenge</div>
+          <div class="daily-card__game">
+            <span class="icon-tile icon-tile--lg" data-topic="<%= daily.topic %>" aria-hidden="true" data-daily-tile><%- icon(daily.svg, 26) %></span>
+            <div class="daily-card__text">
+              <h2 class="card__title daily-card__title" id="daily-title"><a href="<%= daily.href %>" data-daily-href data-daily-link><%= daily.name %></a></h2>
+              <p class="daily-card__target" data-daily-target><%= daily.daily.text %></p>
+            </div>
+          </div>
+          <p class="daily-card__blurb" data-daily-blurb><%= daily.blurb %></p>
+          <dl class="daily-card__facts">
+            <div><dt>Reward</dt><dd data-daily-reward><span class="badge badge--accent">+150 XP</span></dd></div>
+            <div><dt>Topic</dt><dd data-daily-topic title="<%= specTitle(daily) %>"><%= daily.spec === 'All' ? 'All topics' : `Spec ${daily.spec}` %></dd></div>
+            <div><dt data-daily-left-label>Time left</dt><dd class="tabular" data-daily-left><%= timeLeft %></dd></div>
+          </dl>
+          <div class="card__actions">
+            <a class="btn <%= isTeacher ? 'btn--secondary' : 'btn--primary' %>" href="<%= daily.href %>" data-daily-href data-daily-go><span><%= isTeacher ? 'Try it yourself' : 'Play now' %></span> <%- icon('arrow', 16) %></a>
+<% if (isTeacher) { -%>
+            <span class="daily-card__note">Every student gets the same challenge today.</span>
+<% } -%>
+          </div>
+        </article>
+      </div>
+    <%- isGuest ? '</section>' : '</div>' %>
+
+<% if (isStudent) { -%>
+    <section class="home-section" aria-labelledby="progress-title">
+      <%- include('partials/section-head', { heading: 'Your progress', sectionId: 'progress-title', actions: `<a class="link-more" href="/profile">Profile &amp; badges ${icon('arrow', 14)}</a>` }) %>
+      <div class="stat-strip">
+        <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('zap', 14) %> XP</div><div class="stat-strip__value" data-stat="xp"><%= fmtNum(me.xp) %></div><div class="stat-strip__meta" data-stat-meta="xp">Level <%= me.level %> · <%= me.rank %></div></div>
+        <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('flame', 14) %> Day streak</div><div class="stat-strip__value" data-stat="streak"><%= me.streak %> <small><%= me.streak === 1 ? 'day' : 'days' %></small></div><div class="stat-strip__meta" data-stat-meta="streak"><%= !me.streak ? 'Play today to start one' : me.playedToday ? 'You played today' : 'Play today to keep it going' %></div></div>
+        <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('award', 14) %> Badges</div><div class="stat-strip__value" data-stat="badges"><%= me.badges %> <small>of <%= badgeCount %></small></div><div class="stat-strip__meta" data-stat-meta="badges"><%= me.badges ? 'Earned so far' : 'Finish a game to earn one' %></div></div>
+        <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('gamepad', 14) %> Games tried</div><div class="stat-strip__value" data-stat="tried"><%= me.tried %> <small>of <%= playable.length %></small></div><div class="stat-strip__meta" data-stat-meta="tried"><%= me.tried === playable.length ? 'Every game played' : `Play all ${playable.length} for Explorer` %></div></div>
+      </div>
+    </section>
+
+    <section class="home-section" data-recent hidden aria-labelledby="recent-title">
+      <%- include('partials/section-head', { heading: 'Jump back in', sectionId: 'recent-title', sub: 'The games you played most recently on this computer.' }) %>
+      <div class="game-grid" id="recent-grid"></div>
+    </section>
+<% } -%>
+
+<% if (!isStudent) { -%>
+    <section class="home-section" aria-labelledby="spec-title">
+      <%- include('partials/section-head', { heading: 'Every section of the specification', sectionId: 'spec-title', sub: isTeacher ? 'The games and lessons for each J277 section, ready to use as a starter or for homework.' : 'Revising a topic? Jump straight to the games and lessons for it.', actions: `<a class="link-more" href="/spec">Open the specification map ${icon('arrow', 14)}</a>` }) %>
+      <div class="spec-index">
+<% for (const [topic, prefix] of [['p1', '1'], ['p2', '2']]) { -%>
+        <div class="card" data-topic="<%= topic %>">
+          <h3 class="card__eyebrow"><%= papers[topic].name %></h3>
+<% for (const [code, name] of Object.entries(specSections).filter(([c]) => c[0] === prefix)) {
+     const sectionGames = gamesBySpec.filter(g => g.spec === code);
+     const sectionLessons = templates.filter(l => codesOf(l.spec).includes(code)); -%>
+          <div class="spec-row">
+            <span class="spec-row__code"><%= code %></span>
+            <span class="spec-row__title"><%= name %></span>
+            <span class="spec-row__links">
+<% for (const g of sectionGames) { -%>
+              <a class="game-chip<%= g.ready === false ? ' game-chip--soon' : '' %>" href="<%= g.href %>" data-topic="<%= g.topic %>"<% if (g.ready === false) { %> title="Coming soon"<% } %>><span class="icon-tile icon-tile--xs" aria-hidden="true"><%- icon(g.svg, 13) %></span><%= g.name %><% if (g.ready === false) { %><span class="game-chip__soon">Soon</span><% } %></a>
+<% } -%>
+<% if (sectionLessons.length) { -%>
+              <a class="game-chip game-chip--lesson" href="/learn" title="<%= sectionLessons.map(l => l.title).join(' · ') %>"><span class="icon-tile icon-tile--xs" aria-hidden="true"><%- icon('terminal', 13) %></span><%= plural(sectionLessons.length, 'Python lesson') %></a>
+<% } -%>
+            </span>
+          </div>
+<% } -%>
+        </div>
+<% } -%>
+      </div>
+      <div class="card spec-mixed" data-topic="mix">
+        <span class="spec-row__code">All</span>
+        <span class="spec-row__title">Mixed practice across both papers</span>
+        <div class="spec-row__links">
+<% for (const g of gamesBySpec.filter(x => x.spec === 'All')) { -%>
+          <a class="game-chip" href="<%= g.href %>" data-topic="<%= g.topic %>"><span class="icon-tile icon-tile--xs" aria-hidden="true"><%- icon(g.svg, 13) %></span><%= g.name %></a>
+<% } -%>
+        </div>
+      </div>
+    </section>
+<% } -%>
+
+    <section class="home-section" aria-labelledby="games">
+      <%- include('partials/section-head', { heading: isTeacher ? 'Games your students can play' : 'All games', sectionId: 'games', sub: 'Every game is mapped to a section of the J277 specification.', count: `${games.length} games`, actions: include('partials/game-filter', {}) }) %>
+      <%- include('partials/game-grid', {}) %>
+    </section>
+
+<% if (isGuest) { -%>
+    <section class="home-section card teacher-pitch" aria-labelledby="teachers-title">
+      <div class="teacher-pitch__intro">
+        <div class="eyebrow"><%- icon('school', 14) %> For teachers</div>
+        <h2 class="teacher-pitch__title" id="teachers-title">Run your GCSE classes on CSGame</h2>
+        <p class="teacher-pitch__sub">A free teacher account lets you set auto-marked Python lessons, give each class a join code and see how every student is getting on.</p>
+      </div>
+      <div class="feature-list">
+        <div class="feature"><span class="icon-tile" aria-hidden="true"><%- icon('users', 22) %></span><div><div class="feature__title">Classes in seconds</div><div class="feature__body">Share a join code and students create their own accounts.</div></div></div>
+        <div class="feature"><span class="icon-tile" aria-hidden="true"><%- icon('code', 22) %></span><div><div class="feature__title">Auto-marked Python</div><div class="feature__body">Set the ready-made lessons, or write your own tasks with tests.</div></div></div>
+        <div class="feature"><span class="icon-tile" aria-hidden="true"><%- icon('clipboard', 22) %></span><div><div class="feature__title">See who's stuck</div><div class="feature__body">Progress on every task, and a class leaderboard for XP.</div></div></div>
+      </div>
+      <div class="teacher-pitch__actions">
+        <a class="btn btn--primary" href="/teacher?mode=register">Create a free teacher account <%- icon('arrow', 16) %></a>
+        <a class="btn btn--secondary" href="/teacher">Log in</a>
+      </div>
+    </section>
+<% } -%>
+<%- include('partials/bottom', { scripts: ['pages/home'], pageData: { lessons: lessonIndex } }) %>

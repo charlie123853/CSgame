@@ -2,6 +2,7 @@
   Opens every page: the head (Shift One first, then what the page adds), the skip link,
   the server-rendered sidebar, and the main column.
   Params: title, description?, styles? (names in /css/pages), wrap? (e.g. "wrap--narrow")
+  <body> carries data-role (teacher, student or guest) and data-page (the `active` id) for scripts.
 %>
 <!doctype html>
 <html lang="en">
@@ -26,14 +27,14 @@
   <script src="/js/theme.js?v=<%= assetVersion %>"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
   <link rel="stylesheet" href="/css/shift-one.css?v=<%= styleVersion %>">
   <link rel="stylesheet" href="/css/games.css?v=<%= styleVersion %>">
 <% for (const sheet of (locals.styles || [])) { -%>
   <link rel="stylesheet" href="/css/pages/<%= sheet %>.css?v=<%= styleVersion %>">
 <% } -%>
 </head>
-<body>
+<body data-role="<%= locals.user ? user.role : 'guest' %>" data-page="<%= locals.active || '' %>">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="app">
 <%- include('sidebar') %>

@@ -1,0 +1,14 @@
+/* Keyword Match: what this page adds to Shift One and games.css. */
+.match-term__name { flex: 1 1 auto; min-width: 0; }
+.match-cols button .spec-tag { flex: none; }
+.match-cols .feedback { margin-top: 8px; }
+.match-actions { margin-top: 16px; }
+#mistakes-stat.hud__stat--danger b { color: var(--danger); }
+
+@media (max-width: 640px) {
+  /* Four stats in two even rows; the round number isn't needed on a phone. */
+  .hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hud__stat--round { display: none; }
+  .match-cols button .spec-tag { display: none; }
+  .game-bar #topic { flex: 1 1 0; }
+}

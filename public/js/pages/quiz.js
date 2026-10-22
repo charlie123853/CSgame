@@ -18,13 +18,18 @@ $("mode").onclick = e => {
     ? "Sudden death: keep answering until you get one wrong. 12 seconds each."
     : "Classic: a fixed number of questions, 20 seconds each.";
 };
-const showBest = () => $("best").textContent = fmtNum(getBest("quiz"));
+// Best shows in the setup card (once there is one) and as the last HUD stat.
+function showBest() {
+  const best = getBest("quiz");
+  document.querySelectorAll(".js-best").forEach(el => { el.textContent = fmtNum(best); });
+  $("setup-best").classList.toggle("hidden", !best);
+}
 showBest();
 
 let deck, idx, score, streak, timeLeft, timerId, log, qTime;
 
 $("start").onclick = start;
-$("again").onclick = () => { $("results").classList.add("hidden"); $("setup").classList.remove("hidden"); showBest(); };
+function showSetup() { $("results").classList.add("hidden"); $("setup").classList.remove("hidden"); showBest(); }
 $("next").onclick = () => { idx++; idx < deck.length ? showQuestion() : finish(); };
 document.addEventListener("keydown", e => {
   if ($("play").classList.contains("hidden")) return;
@@ -38,6 +43,7 @@ function start() {
   const chosen = boxes().filter(b => b.checked).map(b => b.value);
   if (!chosen.length) { toast("Pick at least one topic.", { kind: "error" }); return; }
   const pool = shuffle(QUESTIONS.filter(q => chosen.includes(q.t)));
+  $("results").classList.add("hidden");
   deck = mode === "sudden" ? pool : pool.slice(0, Number($("count").value));
   qTime = mode === "sudden" ? 12 : QUESTION_TIME;
   idx = 0; score = 0; streak = 0; log = [];
@@ -54,7 +60,9 @@ function showQuestion() {
   $("score").textContent = fmtNum(score);
   $("mult").textContent = "×" + multiplier();
   $("bar").style.width = mode === "sudden" ? "100%" : (idx / deck.length * 100) + "%";
-  $("qtag").textContent = `${q.t} ${TOPICS[q.t]}`;
+  $("qtag").textContent = q.t;
+  $("qtag").title = `OCR J277 ${q.t} ${TOPICS[q.t]}`;
+  $("qtopic").textContent = TOPICS[q.t];
   $("qtext").textContent = q.q;
   hideFeedback($("feedback"));
   $("next").classList.add("hidden");
@@ -62,7 +70,7 @@ function showQuestion() {
   shuffle(q.o.map((text, i) => ({ text, correct: i === 0 }))).forEach((opt, i) => {
     const b = document.createElement("button");
     b.className = "option";
-    b.innerHTML = `<span class="kbd" style="margin-right:10px">${i + 1}</span>${escapeHtml(opt.text)}`;
+    b.innerHTML = `<span class="kbd">${i + 1}</span>${escapeHtml(opt.text)}`;
     b.dataset.correct = opt.correct;
     b.onclick = () => answer(b);
     $("options").append(b);
@@ -98,12 +106,12 @@ function answer(btn) {
     const gained = Math.round((100 + timeLeft * 5) * mult);
     score += gained;
     Arcade.hit(8 + Math.min(streak, 10), btn);
-    showFeedback($("feedback"), true, `✅ Correct! <b>+${gained}</b>${mult > 1 ? ` (×${mult} multiplier)` : ""}<br>${escapeHtml(q.e)}`);
+    showFeedback($("feedback"), true, `<b>Correct: +${gained}</b>${mult > 1 ? ` (×${mult} multiplier)` : ""}<br>${escapeHtml(q.e)}`);
   } else {
     streak = 0;
     Arcade.miss();
     if (btn) btn.classList.add("wrong");
-    showFeedback($("feedback"), false, `${btn ? "❌ Not quite." : "⏰ Time's up!"} The answer is <b>${escapeHtml(q.o[0])}</b>.<br>${escapeHtml(q.e)}`);
+    showFeedback($("feedback"), false, `${btn ? "Not quite." : "Time's up."} The answer is <b>${escapeHtml(q.o[0])}</b>.<br>${escapeHtml(q.e)}`);
   }
   log.push({ q, ok });
   $("score").textContent = fmtNum(score);
@@ -111,7 +119,7 @@ function answer(btn) {
   const over = (mode === "sudden" && !ok) || idx + 1 >= deck.length;
   if (mode === "sudden" && !ok) deck = deck.slice(0, idx + 1);
   $("next").classList.remove("hidden");
-  $("next").textContent = over ? "See results" : "Next →";
+  $("next").innerHTML = `${over ? "See results" : "Next question"} ${icon("arrow", 16)}`;
   $("next").focus();
 }
 
@@ -122,13 +130,23 @@ function finish() {
   const pct = Math.round(right / log.length * 100);
   const { record } = Arcade.finish("quiz", score, { xp: 20 });
   if (mode === "classic" && log.length >= 10 && right === log.length) Arcade.unlock("perfect-quiz");
-  $("results-title").textContent = pct >= 80 ? "Outstanding! 🔥" : pct >= 50 ? "Nice work! 👍" : "Keep practising 💪";
-  $("summary").textContent = mode === "sudden" ? `Sudden death: you survived ${right} question${right === 1 ? "" : "s"}.` : `You got ${right} of ${log.length} right.`;
-  $("result-stats").innerHTML = [
-    ["Score", fmtNum(score), record ? "New best!" : `Best ${fmtNum(getBest("quiz"))}`],
-    ["Accuracy", pct + "%", `${right}/${log.length} correct`],
-    ["Best streak", String(Math.max(0, ...streaks())), "in a row"],
-  ].map(([label, value, meta]) => `<div class="stat"><div class="stat__label">${label}</div><div class="stat__meta">${meta}</div><div class="stat__value">${value}</div></div>`).join("");
+  showBest();
+  const bestStreak = Math.max(0, ...streaks());
+  renderResults($("results-summary"), {
+    title: pct >= 80 ? "Outstanding" : pct >= 50 ? "Nice work" : "Keep practising",
+    summary: mode === "sudden"
+      ? `Sudden death: you survived <b>${right} question${right === 1 ? "" : "s"}</b>.`
+      : `You got <b>${right} of ${log.length}</b> right.`,
+    stats: [
+      ["Score", fmtNum(score), record ? "New best" : `Best ${fmtNum(getBest("quiz"))}`],
+      ["Accuracy", pct + "%", `${right} of ${log.length} correct`],
+      ["Best streak", String(bestStreak), "in a row"],
+    ],
+    actions: [
+      { label: "Play again", primary: true, icon: "reset", onClick: start },
+      { label: "Change topics", onClick: showSetup },
+    ],
+  });
   if (pct >= 80) confetti();
   const byTopic = {};
   log.forEach(({ q, ok }) => {
@@ -139,15 +157,14 @@ function finish() {
   $("breakdown").innerHTML = "<thead><tr><th>Spec</th><th>Topic</th><th>Correct</th></tr></thead><tbody>" +
     Object.keys(byTopic).sort().map(t => {
       const [r, n] = byTopic[t];
-      const cls = r / n >= 0.7 ? "badge--success" : r / n >= 0.4 ? "badge--warning" : "badge--danger";
-      const glyph = r / n >= 0.7 ? "✓" : r / n >= 0.4 ? "~" : "!";
-      return `<tr><td>${t}</td><td>${TOPICS[t]}</td><td><span class="badge ${cls}">${glyph} ${r}/${n}</span></td></tr>`;
+      const [cls, mark] = r / n >= 0.7 ? ["badge--success", "check"] : r / n >= 0.4 ? ["badge--warning", "circle-half"] : ["badge--danger", "alert"];
+      return `<tr><td><span class="spec-tag">${t}</span></td><td>${TOPICS[t]}</td><td><span class="badge ${cls}">${icon(mark, 14)} ${r} of ${n}</span></td></tr>`;
     }).join("") + "</tbody>";
   const wrong = log.filter(l => !l.ok);
-  $("review-title").classList.toggle("hidden", !wrong.length);
+  $("review-card").classList.toggle("hidden", !wrong.length);
   $("review").innerHTML = wrong.map(({ q }) =>
     `<div class="item"><div class="item__main"><div class="item__title"><span class="spec-tag">${q.t}</span> ${escapeHtml(q.q)}</div>
-     <div class="mt-1">✔ <b>${escapeHtml(q.o[0])}</b></div><div class="item__meta">${escapeHtml(q.e)}</div></div></div>`).join("");
+     <div class="review__answer">${icon("check", 16)}<b>${escapeHtml(q.o[0])}</b></div><div class="item__meta">${escapeHtml(q.e)}</div></div></div>`).join("");
 }
 
 function streaks() {

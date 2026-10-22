@@ -10,15 +10,26 @@ const SPRITE_W = INVADER[0][0].length * PX, SPRITE_H = INVADER[0].length * PX;
 
 const canvas = $("canvas");
 const ctx = canvas.getContext("2d");
-let colours = {};
+// The stage is always a dark "screen" (games.css), so its colours are read from the stage itself,
+// which keeps the dark tokens in the light theme too.
+let colours = {}, fonts = {};
 function readColours() {
+  const style = getComputedStyle($("stage"));
+  const v = name => style.getPropertyValue(name).trim();
   colours = {
-    bg: cssVar("--bg-inset"), label: cssVar("--label"), dim: cssVar("--label-4"), accent: cssVar("--accent"),
-    success: cssVar("--success"), warning: cssVar("--warning"), danger: cssVar("--danger"), bright: cssVar("--accent-bright"),
+    bg: v("--bg-inset"), label: v("--label"), dim: v("--label-4"), accent: v("--accent"),
+    success: v("--success"), warning: v("--warning"), danger: v("--danger"), bright: v("--accent-bright"),
   };
+  fonts = { text: v("--font") || "system-ui, sans-serif", mono: v("--font-mono") || "ui-monospace, monospace" };
 }
 readColours();
-document.addEventListener("themechange", readColours);
+// Redraw the idle (or paused) scene when the theme or the window changes; a running game redraws itself.
+document.addEventListener("themechange", () => { readColours(); if (!running || paused) draw(); });
+addEventListener("resize", () => { if (!running || paused) draw(); });
+// The canvas is scaled to fit the page. On a phone it shows at about a third of its size, so text is
+// drawn bigger to stay readable on screen: at least `min` CSS pixels tall.
+const screenScale = () => W / (canvas.clientWidth || W);
+const readable = (size, min) => Math.round(Math.max(size, min * screenScale()));
 
 let state = null, bits = 0, difficulty = "rookie", last = 0, running = false, paused = false;
 const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.6 + 0.4, v: Math.random() * 12 + 4 }));
@@ -41,6 +52,7 @@ function renderBits() {
   });
   $("readout").textContent = difficulty === "rookie" ? bits : "?";
 }
+
 $("clear").onclick = () => { bits = 0; renderBits(); };
 $("fire").onclick = fire;
 renderBits();
@@ -48,8 +60,9 @@ renderBits();
 $("difficulty").onclick = e => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (running) return;
   difficulty = b.dataset.diff;
-  [...$("difficulty").children].forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  [...$("difficulty").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   renderBits();
 };
 
@@ -72,8 +85,10 @@ function startGame() {
   bits = 0;
   renderBits();
   $("overlay").classList.add("hidden");
-  $("pause").disabled = false;
+  $("ov-results").classList.add("hidden");
+  setPlaying(true);
   running = true; paused = false;
+  renderPause();
   Arcade.combo = 0;
   nextWave();
   updateHud();
@@ -167,22 +182,35 @@ const rowColour = row => [colours.accent, colours.success, colours.bright][row %
 
 function gameOver() {
   running = false;
-  $("pause").disabled = true;
+  setPlaying(false);
   const s = state;
   if (s.wave >= 5) Arcade.unlock("invader-ace");
   const { record } = Arcade.finish("invaders", s.score, { xp: s.wave * 10 });
   if (!record) Sfx.play("lose");
   $("best").textContent = fmtNum(getBest("invaders"));
-  $("ov-title").textContent = "Game over";
-  $("ov-text").innerHTML = `You reached <b>wave ${s.wave}</b> and scored <b>${fmtNum(s.score)}</b>.${record ? " 🏆 New personal best!" : ""}`;
-  $("start").textContent = "Play again";
+  $("ov-intro").classList.add("hidden");
   $("overlay").classList.remove("hidden");
+  renderResults($("ov-results"), {
+    title: "Game over",
+    summary: `You reached <b>wave ${s.wave}</b> and scored <b>${fmtNum(s.score)}</b>.`,
+    stats: [["Score", fmtNum(s.score), record ? "New best" : ""], ["Wave", String(s.wave)], ["Best", fmtNum(getBest("invaders"))]],
+    actions: [{ label: "Play again", primary: true, icon: "reset", onClick: startGame }, { label: "All games", href: "/#games" }],
+  });
+}
+
+// While a game runs: Pause shows, and the difficulty can't change.
+function setPlaying(on) {
+  $("pause").classList.toggle("hidden", !on);
+  $("difficulty").querySelectorAll("button").forEach(b => { b.disabled = on; });
+}
+function renderPause() {
+  $("pause").innerHTML = paused ? `${icon("play", 16)}<span>Resume</span>` : `${icon("pause", 16)}<span>Pause</span>`;
 }
 
 function togglePause() {
   if (!running) return;
   paused = !paused;
-  $("pause").textContent = paused ? "Resume" : "Pause";
+  renderPause();
   if (!paused) { last = performance.now(); requestAnimationFrame(loop); }
   else draw();
 }
@@ -190,7 +218,9 @@ function togglePause() {
 function updateHud() {
   $("score").textContent = fmtNum(state.score);
   $("wave").textContent = state.wave;
-  $("lives").textContent = state.lives > 0 ? "❤️".repeat(state.lives) : "💀";
+  const hearts = $("lives").querySelectorAll("svg");
+  hearts.forEach((h, i) => h.classList.toggle("is-lost", i >= state.lives));
+  $("lives").setAttribute("aria-label", `${Math.max(0, state.lives)} ${state.lives === 1 ? "life" : "lives"}`);
 }
 
 function loop(t) {
@@ -251,18 +281,23 @@ function draw() {
   ctx.setLineDash([]);
 
   ctx.textAlign = "center";
+  const labelSize = readable(17, 13), subSize = readable(11, 9);
   for (const inv of s.invaders) {
     if (!inv.alive) continue;
     const colour = inv.hex ? colours.warning : rowColour(inv.row);
     sprite(INVADER[s.frame], inv.x - SPRITE_W / 2, inv.y, colour);
-    ctx.font = "700 17px ui-monospace, Menlo, monospace";
+    ctx.font = `700 ${labelSize}px ${fonts.mono}`;
     ctx.fillStyle = colours.label;
     const label = inv.hex ? hex(inv.value) : String(inv.value);
-    ctx.fillText(label, inv.x - (inv.hex ? 6 : 0), inv.y + SPRITE_H + 20);
+    const baseline = inv.y + SPRITE_H + 4 + Math.round(labelSize * 0.9);
+    const labelWidth = ctx.measureText(label).width;
+    ctx.fillText(label, inv.x - (inv.hex ? subSize * 0.6 : 0), baseline);
     if (inv.hex) {
-      ctx.font = "700 11px ui-monospace, Menlo, monospace";
+      ctx.font = `700 ${subSize}px ${fonts.mono}`;
       ctx.fillStyle = colours.warning;
-      ctx.fillText("16", inv.x + ctx.measureText(label).width + 4, inv.y + SPRITE_H + 25);
+      ctx.textAlign = "left";
+      ctx.fillText("16", inv.x - subSize * 0.6 + labelWidth / 2 + 2, baseline + subSize * 0.35);
+      ctx.textAlign = "center";
     }
   }
 
@@ -285,7 +320,7 @@ function draw() {
 
   for (const tx of s.texts) {
     ctx.globalAlpha = Math.min(1, tx.life * 2);
-    ctx.font = `800 ${tx.size}px ${cssVar("--font") || "system-ui"}`;
+    ctx.font = `800 ${readable(tx.size, 12)}px ${fonts.text}`;
     ctx.fillStyle = tx.colour;
     ctx.fillText(tx.text, tx.x, tx.y);
   }
@@ -293,11 +328,13 @@ function draw() {
 
   if (paused) {
     ctx.fillStyle = colours.label;
-    ctx.font = "800 40px system-ui";
-    ctx.fillText("PAUSED", W / 2, H / 2);
+    ctx.font = `700 ${readable(40, 18)}px ${fonts.text}`;
+    ctx.fillText("Paused", W / 2, H / 2);
   }
 }
 
 // Draw an idle scene behind the start overlay.
 state = { score: 0, wave: 0, lives: 3, invaders: [0, 1, 2, 3, 4].map(i => ({ x: 200 + i * 140, y: 120, value: [5, 12, 200, 77, 31][i], hex: i === 2, row: i % 3, alive: true })), particles: [], lasers: [], texts: [], cannonX: W / 2, targetX: W / 2, frame: 0 };
 draw();
+// Redraw once the page fonts have loaded, so the idle scene's numbers use them.
+document.fonts?.ready.then(() => { if (!running) { readColours(); draw(); } });

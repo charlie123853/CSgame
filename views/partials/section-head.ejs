@@ -1,0 +1,19 @@
+<%#
+  A section heading inside a page (Shift One's .pane-head, as an h2). Params:
+    heading     – the section title ("All games").
+    sub?        – one plain sentence under it, in label-3 ("Runs in your browser – nothing to install.").
+    sectionId?  – an id for the heading, so a link can land on it (e.g. "games" for /#games).
+    count?      – a short neutral badge after the title ("20 games").
+    actions?    – raw HTML on the right: a filter, a .link-more, a small button.
+%>
+<div class="pane-head">
+  <div class="pane-head__text">
+    <h2 class="pane-head__title"<% if (locals.sectionId) { %> id="<%= sectionId %>"<% } %>><%= heading %><% if (locals.count) { %> <span class="badge"><%= count %></span><% } %></h2>
+<% if (locals.sub) { -%>
+    <p class="pane-head__sub"><%= sub %></p>
+<% } -%>
+  </div>
+<% if (locals.actions) { -%>
+  <div class="pane-head__actions"><%- actions %></div>
+<% } -%>
+</div>

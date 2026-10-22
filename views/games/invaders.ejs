@@ -1,37 +1,49 @@
 <%- include('../partials/top', {"title": "Binary Invaders – CSGame", "styles": ["invaders"]}) %>
-<%- include('../partials/page-head', {"emoji": "👾", "eyebrow": "Spec 1.2 · Binary and hexadecimal", "heading": "Binary Invaders", "sub": "Set your cannon's 8 bits to an invader's number, then fire. Don't let them land!", "best": true}) %>
+<%- include('../partials/page-head', {"heading": "Binary Invaders", "sub": "Set your cannon's 8 bits to an invader's number in binary, then fire before it lands."}) %>
 
-    <div class="hud">
-      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
-      <div class="hud__stat">Wave <b id="wave">1</b></div>
-      <div class="hud__stat">Lives <b id="lives" class="hearts">❤️❤️❤️</b></div>
-      <span class="spacer"></span>
-      <button class="btn btn--ghost btn--sm" id="pause" disabled>Pause</button>
-    </div>
-
-    <div class="stage" id="stage">
-      <canvas id="canvas" width="960" height="540" aria-label="Binary Invaders game area"></canvas>
-      <div class="stage__overlay" id="overlay">
-        <div class="stage__title" id="ov-title">Binary Invaders</div>
-        <p class="c-2" id="ov-text" style="max-width:520px">Each invader carries a number. Set the bits on your cannon to the same value in binary, then <b>fire</b>. From wave 3, hex invaders (marked <b>₁₆</b>) join the attack.</p>
-        <div class="segmented" role="tablist" aria-label="Difficulty" id="difficulty">
-          <button role="tab" aria-selected="true" data-diff="rookie">Rookie · shows value</button>
-          <button role="tab" aria-selected="false" data-diff="pro">Pro · no help, ×2 points</button>
+    <div class="inv-play">
+      <div class="game-bar">
+        <div class="segmented" role="group" aria-label="Difficulty" id="difficulty">
+          <button type="button" aria-pressed="true" data-diff="rookie">Rookie</button>
+          <button type="button" aria-pressed="false" data-diff="pro">Pro · ×2 points</button>
         </div>
-        <button class="btn btn--primary btn--lg" id="start">Start game</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--secondary btn--sm hidden" id="pause"><%- icon('pause', 16) %><span>Pause</span></button>
       </div>
-    </div>
 
-    <div class="cannon-panel">
-      <div class="bits" id="bits"></div>
-      <div class="readout" id="readout" aria-live="polite">0</div>
-      <button class="btn btn--secondary" id="clear">Clear</button>
-      <button class="btn btn--primary btn--lg fire" id="fire">🔥 Fire</button>
-    </div>
-    <div class="controls-help">
-      <span><span class="kbd">1</span>–<span class="kbd">8</span> toggle bits (128 … 1)</span>
-      <span><span class="kbd">Space</span> fire</span>
-      <span><span class="kbd">Backspace</span> clear</span>
-      <span><span class="kbd">P</span> pause</span>
+      <div class="hud">
+        <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+        <div class="hud__stat">Wave <b id="wave">1</b></div>
+        <div class="hud__stat">Lives <span class="hud__lives" id="lives" role="img" aria-label="3 lives"><%- icon('heart', 16, 'icon--fill') %><%- icon('heart', 16, 'icon--fill') %><%- icon('heart', 16, 'icon--fill') %></span></div>
+        <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" width="960" height="540" aria-label="Binary Invaders game area"></canvas>
+        <div class="stage__overlay" id="overlay">
+          <div class="stage__panel" id="ov-intro">
+            <h2 class="t-title-3">How to play</h2>
+            <p class="stage__text">Each invader carries a number. Click the bits on your cannon to make the same value in binary, then fire. From wave 3, hexadecimal invaders (marked <b>₁₆</b>) join in.</p>
+            <p class="stage__note"><b>Rookie</b> shows the denary value of your bits. <b>Pro</b> hides it and doubles your points.</p>
+            <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> Start game</button>
+          </div>
+          <div class="stage__panel hidden" id="ov-results"></div>
+        </div>
+      </div>
+
+      <div class="cannon-panel">
+        <div class="bits" id="bits"></div>
+        <div class="readout" aria-live="polite"><span class="readout__label">Denary</span><span class="readout__value" id="readout">0</span></div>
+        <div class="cannon-panel__actions">
+          <button type="button" class="btn btn--secondary" id="clear"><%- icon('reset', 16) %> Clear</button>
+          <button type="button" class="btn btn--primary fire" id="fire"><%- icon('target', 16) %> Fire</button>
+        </div>
+      </div>
+      <div class="controls-help">
+        <span><span class="kbd">1</span>–<span class="kbd">8</span> toggle bits (128 … 1)</span>
+        <span><span class="kbd">Space</span> fire</span>
+        <span><span class="kbd">Backspace</span> clear</span>
+        <span><span class="kbd">P</span> pause</span>
+      </div>
     </div>
 <%- include('../partials/bottom', {"scripts": ["invaders"]}) %>

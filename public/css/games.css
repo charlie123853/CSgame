@@ -1,24 +1,53 @@
 /* ============================================================
-   CSGame — what the games add to Shift One.
+   CSGame — what the site adds to Shift One.
    Shift One (shift-one.css) is linked first and owns the look; this file
-   only adds pieces the games need, and every colour here is one of its
-   tokens, so both themes work without a rule of their own.
+   adds the shared CSGame components and nothing page-specific. Every
+   colour is a Shift One token or one of the topic tints below, so both
+   themes work. The guide for using these lives with the redesign notes:
+   icon tiles, game tiles, the stat strip, section heads, chips, feedback,
+   toasts, the mobile header and drawer.
    ============================================================ */
+
+/* --- Topic tints -------------------------------------------------------------
+   One tint per spec paper, used only in icon tiles, spec codes and hover
+   borders – never as a card's background. Set data-topic="p1|p2|mix" on the
+   element (or a parent); catalog.js topicOf() gives the value. Each sits at
+   4.5:1 or better on its wash in its theme. */
+:root {
+  --topic-p1: #7dd3fc;  --topic-p1-wash: rgba(56,189,248,0.14);  --topic-p1-line: rgba(56,189,248,0.30);
+  --topic-p2: var(--accent); --topic-p2-wash: var(--accent-wash); --topic-p2-line: var(--accent-line);
+  --topic-mix: #f9a8d4; --topic-mix-wash: rgba(244,114,182,0.14); --topic-mix-line: rgba(244,114,182,0.30);
+}
+:root[data-theme="light"] {
+  --topic-p1: #0369a1;  --topic-p1-wash: rgba(2,132,199,0.10);   --topic-p1-line: rgba(2,132,199,0.28);
+  --topic-mix: #be185d; --topic-mix-wash: rgba(219,39,119,0.09); --topic-mix-line: rgba(219,39,119,0.26);
+}
+[data-topic="p1"]  { --tint: var(--topic-p1);  --tint-wash: var(--topic-p1-wash);  --tint-line: var(--topic-p1-line); }
+[data-topic="p2"]  { --tint: var(--topic-p2);  --tint-wash: var(--topic-p2-wash);  --tint-line: var(--topic-p2-line); }
+[data-topic="mix"] { --tint: var(--topic-mix); --tint-wash: var(--topic-mix-wash); --tint-line: var(--topic-mix-line); }
 
 /* --- Small layout helpers ------------------------------------------------ */
 .hstack { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hstack--center { justify-content: center; }
 .vstack { display: flex; flex-direction: column; gap: 12px; }
 .spacer { flex: 1 1 auto; }
 .mt-1 { margin-top: 8px; } .mt-2 { margin-top: 16px; } .mt-3 { margin-top: 24px; } .mt-4 { margin-top: 32px; }
 .mb-2 { margin-bottom: 16px; } .mb-3 { margin-bottom: 24px; }
 .muted { color: var(--label-3); }
 .hidden { display: none !important; }
+.tabular { font-variant-numeric: tabular-nums; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-row--center { justify-content: center; }
+/* A block of a page. Sections sit 40px apart. */
+.page-section + .page-section { margin-top: 40px; }
+
 .prose p + p, .prose p + ul, .prose ul + p { margin-top: 10px; }
 .prose ul { margin: 8px 0; padding-left: 22px; }
 .prose li { margin: 4px 0; }
 .prose code, code.inline {
   font-family: var(--font-mono); font-size: 0.92em; padding: 1px 6px;
   background: var(--fill); border: 1px solid var(--separator); border-radius: var(--r-sm);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .prose h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.018em; margin: 18px 0 8px; }
 .prose h3 { font-size: 16px; font-weight: 600; margin: 14px 0 6px; }
@@ -29,8 +58,425 @@
   font: 600 11px var(--font-mono); color: var(--label-2);
   background: var(--bg-elevated-2); border: 1px solid var(--separator-firm); border-bottom-width: 2px; border-radius: var(--r-sm);
 }
+/* Keyboard hints mean nothing on a touch screen. */
+@media (hover: none) and (pointer: coarse) { .kbd-hint, .controls-help { display: none !important; } }
 
-/* --- HUD ----------------------------------------------------------------- */
+/* --- Icons ------------------------------------------------------------------
+   icon(name, size) draws a 24px-grid stroke icon. icon(name, size, "icon--fill")
+   fills it too (a heart for a life). */
+svg.icon--fill { fill: currentColor; }
+
+/* An icon tile: the only place a game's colour shows. 44px by default, tinted by
+   the nearest data-topic, or the accent when there is none. */
+.icon-tile {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: var(--r-lg);
+  background: var(--tint-wash, var(--accent-wash)); color: var(--tint, var(--accent));
+  border: 1px solid var(--tint-line, var(--accent-line));
+}
+.icon-tile--xs { width: 20px; height: 20px; border-radius: var(--r-sm); }
+.icon-tile--nav { width: 24px; height: 24px; border-radius: 7px; }
+.icon-tile--sm { width: 28px; height: 28px; border-radius: var(--r-sm); }
+.icon-tile--lg { width: 56px; height: 56px; border-radius: var(--r-xl); }
+.icon-tile--round { border-radius: var(--r-pill); }
+.icon-tile--quiet { background: var(--fill); color: var(--label-3); border-color: transparent; }
+.icon-tile--success { background: var(--success-wash); color: var(--success); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+/* Old pages that still pass an emoji to the page head. */
+.icon-tile--emoji { font-size: 26px; line-height: 1; }
+/* A number in a tile ("01"), for numbered lessons and steps. */
+.icon-tile--num { font: 600 13px var(--font-mono); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.icon-tile--lg.icon-tile--num { font-size: 16px; }
+
+/* --- App shell: the sidebar ------------------------------------------------- */
+.sidebar__bar-end { display: none; }
+.sidebar__menu { display: flex; flex-direction: column; gap: 20px; flex: 1 0 auto; }
+.sidebar__nav { display: flex; flex-direction: column; gap: 18px; }
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 10px; border-radius: var(--r-md); color: var(--label); text-decoration: none; }
+.brand:hover .logo-cursor { animation: logo-blink 1s steps(1) 3; }
+.logo-mark { flex: 0 0 auto; display: block; }
+/* The cursor blinks a few times when the page opens, then stays on. */
+.logo-cursor { animation: logo-blink 1s steps(1) 3; }
+@keyframes logo-blink { 50% { opacity: 0; } }
+.brand__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.brand__name { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; }
+.brand__cs { color: var(--accent); }
+.brand__tag { font-size: 11px; font-weight: 500; color: var(--label-3); }
+.auth__mark { margin: 0 auto 14px; }
+
+/* Who is signed in. Students and guests: their emoji avatar (their choice, so it
+   stays emoji). Teachers: their initials. */
+.identity { border-radius: var(--r-lg); transition: background 200ms var(--ease); }
+.identity:hover { background: var(--fill); }
+.identity__name { display: block; }
+.avatar-emoji {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 40px; height: 40px; border-radius: var(--r-pill); font-size: 22px; line-height: 1;
+  background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--separator-firm);
+}
+.avatar-emoji--sm { width: 32px; height: 32px; font-size: 18px; }
+.avatar-emoji--lg { width: 64px; height: 64px; font-size: 36px; }
+.avatar-emoji--xl { width: 88px; height: 88px; font-size: 50px; }
+.avatar-initials {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 40px; height: 40px; border-radius: var(--r-pill);
+  background: var(--accent-wash); color: var(--accent); border: 1px solid var(--accent-line);
+  font-size: 14px; font-weight: 700; letter-spacing: 0.02em;
+}
+.avatar-initials--sm { width: 32px; height: 32px; font-size: 12px; }
+.avatar-initials--lg { width: 64px; height: 64px; font-size: 22px; }
+
+.xpwrap { margin-top: -12px; }
+.xpbar { height: 6px; margin: 0 10px 5px; background: var(--fill); border-radius: var(--r-pill); overflow: hidden; }
+.xpbar > div { height: 100%; background: linear-gradient(90deg, var(--accent-bright), var(--accent-fill)); border-radius: inherit; transition: width 600ms var(--ease); }
+.xpbar__text { margin: 0 10px; font-size: 11.5px; color: var(--label-3); font-variant-numeric: tabular-nums; }
+
+.account-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 2px; margin-top: -6px; }
+
+/* Recently played: small tinted tiles in place of the nav icon. */
+.nav-link--game { gap: 10px; padding-left: 7px; }
+.nav-link--game .icon-tile--nav svg { opacity: 1; color: inherit; }
+
+/* The footer of the sidebar stays in view however long the menu is. */
+.sidebar__footer {
+  position: sticky; bottom: -16px; z-index: 1;
+  display: flex; flex-direction: column; gap: 10px;
+  margin: auto -12px -16px; padding: 12px 12px 14px;
+  background: var(--bg-base); border-top: 1px solid var(--separator);
+}
+.promo--daily {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--surface-wash), var(--bg-elevated);
+}
+.promo--daily .promo__text { display: flex; flex-direction: column; min-width: 0; }
+.promo--daily .promo__title { font-size: 13px; font-weight: 600; }
+.promo--daily .promo__body { margin-top: 1px; font-size: 12px; line-height: 1.35; color: var(--label-3); }
+.promo--daily[data-done="true"] .icon-tile { background: var(--success-wash); color: var(--success); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+.sidebar__tools { display: flex; align-items: center; gap: 4px; }
+.sidebar__logout { margin-left: auto; }
+.sidebar__logout-label { display: none; }
+.streak-badge { font-size: 11.5px; padding: 3px 8px; }
+.streak-badge svg { color: var(--warning); }
+
+/* --- App shell at 900px and below: a header with a menu button and a drawer ---
+   Shift One turns the sidebar into one scrolling strip here; this puts the brand,
+   the avatar (or Sign up) and a menu button in a header, and the rest in a drawer. */
+.nav-scrim { display: none; }
+@media (max-width: 900px) {
+  .sidebar {
+    display: block; padding: 0; gap: 0; overflow: visible;
+    background: none; border-bottom: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .sidebar__bar {
+    display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 12px 0 16px;
+    background: var(--chrome-strong); border-bottom: 1px solid var(--separator);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  }
+  .brand { padding: 0; }
+  .brand__text { display: flex; }
+  .brand__tag { display: none; }
+  .sidebar__bar-end { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .sidebar__me { display: flex; padding: 3px; border-radius: var(--r-pill); }
+  .nav-toggle { color: var(--label); }
+  .nav-toggle__close { display: none; }
+  .sidebar.is-open .nav-toggle__open { display: none; }
+  .sidebar.is-open .nav-toggle__close { display: block; }
+  .sidebar.is-open .sidebar__signup { visibility: hidden; }
+
+  .sidebar__menu { display: none; }
+  .sidebar.is-open .sidebar__menu {
+    display: flex; position: fixed; top: 60px; right: 0; bottom: 0; z-index: 2;
+    width: min(360px, 100%); padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--bg-base); border-left: 1px solid var(--separator); box-shadow: var(--shadow-3);
+    animation: drawer-in 260ms var(--ease);
+  }
+  .sidebar__menu .identity { padding: 10px; }
+  .sidebar__menu .identity__text { display: flex; }
+  .sidebar__menu .nav { flex-direction: column; align-items: stretch; gap: 2px; }
+  .sidebar__menu .nav__label { display: block; }
+  .sidebar__menu .nav-link { padding: 8px 10px; }
+  .sidebar__menu .nav-link--game { padding-left: 7px; }
+  .sidebar__menu .sidebar__footer { display: flex; position: static; margin: auto 0 0; padding: 14px 0 0; background: none; }
+  /* In the drawer, Log out says so. */
+  .sidebar__menu .sidebar__logout { width: auto; gap: 8px; padding: 0 12px; }
+  .sidebar__menu .sidebar__logout-label { display: inline; font-size: 14px; font-weight: 500; }
+  .nav-scrim.is-open { display: block; position: fixed; inset: 60px 0 0; z-index: 39; background: var(--scrim); animation: fade-in 200ms var(--ease); }
+  html.nav-open, html.nav-open body { overflow: hidden; }
+}
+@media (max-width: 380px) { .brand__text { display: none; } }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* --- Page head ---------------------------------------------------------------- */
+.page-head__tile { flex: none; }
+/* An icon in an eyebrow sits on the line, not above it (Shift One makes every svg a block). */
+.page-head__eyebrow { display: flex; align-items: center; gap: 6px; }
+.page-head__sub { max-width: 62ch; text-wrap: pretty; }
+/* A select in the actions may shrink, so a long option never pushes the page sideways. */
+.page-head__actions > * { min-width: 0; max-width: 100%; }
+.page-head__best svg { color: var(--label-3); }
+.page-head__best #best { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .page-head__lead { align-items: flex-start; }
+  .page-head .icon-tile--lg { width: 48px; height: 48px; border-radius: var(--r-lg); }
+  .page-head__actions > .badge { flex: 0 0 auto; }
+}
+
+/* --- Footer: lined up with the page column ------------------------------------ */
+.main > .legal-footer { max-width: 1120px; margin: 0 auto; padding: 0 40px 36px; border-top: 0; }
+.main > .wrap--column + .legal-footer { max-width: 960px; }
+.main > .wrap--narrow + .legal-footer { max-width: 780px; }
+.legal-footer__inner { padding-top: 22px; border-top: 1px solid var(--separator); }
+.legal-footer__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
+.legal-footer__brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--label); }
+.legal-footer__line { margin: 0; color: var(--label-3); }
+@media (max-width: 900px) { .main > .legal-footer { padding: 0 20px 32px; } }
+@media (max-width: 640px) { .main > .legal-footer { padding: 0 16px 28px; } }
+
+/* --- Buttons ----------------------------------------------------------------
+   One primary per card or section. Hero and start overlays use btn--lg; cards the
+   default size; inline and table actions btn--sm. A navigation button puts
+   icon('arrow', 16) after its label; an action puts its icon before. */
+/* Shift One's .btn:hover would flatten the primary gradient to grey. */
+.btn.btn--primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-fill) 92%, white), var(--accent-fill) 55%, var(--accent-deep)); }
+/* On a phone a long label wraps inside its button rather than pushing the page sideways. */
+@media (max-width: 640px) { .btn { max-width: 100%; white-space: normal; text-align: center; } }
+/* Text that an icon button can drop on a narrow screen (keep an aria-label on the button). */
+@media (max-width: 640px) { .btn--compact-sm .btn__label { display: none; } .btn--compact-sm { padding-inline: 10px; } }
+/* "See all lessons →": a link, not a button. */
+.link-more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.link-more svg { transition: transform 200ms var(--ease); }
+.link-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.link-more:hover svg { transform: translateX(2px); }
+/* An accent text link inside copy. */
+.link { color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+.link:hover { text-decoration-color: currentColor; }
+
+/* --- Section heads and eyebrows ----------------------------------------------
+   Use Shift One's .pane-head: <div class="pane-head"><div><h2 class="pane-head__title">…</h2>
+   <p class="pane-head__sub">…</p></div><div class="pane-head__actions">…</div></div> */
+h2.pane-head__title { font-size: 17px; letter-spacing: -0.016em; }
+.pane-head__text { min-width: 0; }
+.pane-head__sub { margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--label-3); }
+.pane-head .badge { font-variant-numeric: tabular-nums; }
+/* An eyebrow inside a card: small, uppercase, quiet, with a 14px icon. */
+.card__eyebrow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.card__eyebrow svg { flex: none; }
+/* The accent eyebrow, for landing-section intros (page heads have their own). */
+.eyebrow { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.card__head--flush { margin-bottom: 0; }
+
+/* --- Game tiles: the one game card, everywhere -------------------------------
+   <a class="game-tile" href="/invaders" data-topic="p1">
+     <span class="icon-tile"><svg 22/></span>
+     <span class="game-tile__name">Binary Invaders</span>
+     <span class="game-tile__blurb">…</span>
+     <span class="game-tile__foot"><span class="spec-tag">1.2</span><span>Arcade</span><span class="game-tile__best" data-best="invaders"></span></span>
+   </a> */
+.game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1279px) { .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.game-tile {
+  position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 184px; padding: 18px;
+  background: var(--surface-wash), var(--bg-elevated); color: var(--label);
+  border: 1px solid var(--separator); border-radius: var(--r-xl);
+  box-shadow: var(--surface-edge), var(--shadow-card);
+  transition: transform 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+a.game-tile:hover { transform: translateY(-2px); border-color: var(--tint-line, var(--separator-firm)); box-shadow: var(--surface-edge), var(--shadow-2); }
+.game-tile .icon-tile { margin-bottom: 8px; }
+.game-tile__name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.014em; line-height: 1.3; }
+.game-tile__blurb { font-size: 13px; line-height: 1.45; color: var(--label-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.game-tile__foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--label-3); }
+.game-tile__best { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.game-tile__type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-tile__best:empty { display: none; }
+.game-tile__best svg { color: var(--label-3); }
+.game-tile[hidden] { display: none; }
+/* A game that isn't built yet. */
+.game-tile--soon { box-shadow: var(--surface-edge); }
+.game-tile--soon .icon-tile { --tint: var(--label-3); --tint-wash: var(--fill); --tint-line: transparent; }
+@media (max-width: 640px) {
+  /* Compact rows: 20 games take about 1,700px instead of 3,000px. */
+  .game-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .game-tile { min-height: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center; padding: 14px; border-radius: var(--r-lg); }
+  .game-tile .icon-tile { grid-row: span 2; margin: 0; }
+  .game-tile__blurb { -webkit-line-clamp: 1; }
+  .game-tile__foot { grid-column: 3; grid-row: 1 / span 2; flex-direction: column; align-items: flex-end; gap: 4px; margin: 0; padding: 0; }
+  .game-tile__foot > :not(.spec-tag):not(.game-tile__best) { display: none; }
+}
+
+/* Shift One's .segmented marks the current button with aria-selected (tabs). A filter or a
+   toggle group uses aria-pressed, and looks the same. */
+.segmented button[aria-pressed="true"] { background: var(--seg-on); color: var(--label); box-shadow: var(--shadow-1), 0 0 0 1px var(--separator); }
+@media (max-width: 640px) {
+  .pane-head__actions:has(> .game-filter) { width: 100%; }
+  .game-filter { width: 100%; } .game-filter button { flex: 1 1 0; }
+}
+
+/* A small link to a game or lesson, with a 20px tinted tile: "[icon] Binary Invaders". */
+.game-chip {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 5px; border-radius: var(--r-md);
+  background: var(--fill); border: 1px solid transparent;
+  font-size: 12.5px; font-weight: 600; color: var(--label); white-space: nowrap;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+.game-chip:hover { background: var(--fill-strong); border-color: var(--tint-line, var(--separator-firm)); }
+
+/* The spec code ("1.2", "All topics"): neutral, so a page full of them stays calm.
+   Give it title="OCR J277 1.2 Memory and storage" (catalog.js specTitle). */
+.spec-tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: var(--r-sm);
+  background: var(--fill); color: var(--label-2); border: 1px solid var(--separator);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+
+/* A section of the spec with links to its games: the home index and the spec map. */
+.spec-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--separator); }
+.spec-row__code { font: 600 12px var(--font-mono); color: var(--tint, var(--accent)); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.spec-row__title { font-size: 14px; font-weight: 600; }
+.spec-row__links { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+/* The spec index: two cards (Paper 1, Paper 2), each a list of .spec-row. */
+.spec-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.spec-index > .card { padding-bottom: 8px; }
+@media (max-width: 900px) { .spec-index { grid-template-columns: minmax(0, 1fr); } }
+
+/* A short list of features, each with an icon tile: the teacher pitch, "what you get". */
+.feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.feature { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.feature__title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+.feature__body { margin-top: 2px; font-size: 13px; line-height: 1.5; color: var(--label-2); }
+@media (max-width: 900px) { .feature-list { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+
+/* --- Stat strip: one card, hairline-divided cells -----------------------------
+   <div class="stat-strip"><div class="stat-strip__item"><div class="stat-strip__label"><svg 14/> XP</div>
+   <div class="stat-strip__value">1,340</div><div class="stat-strip__meta">Level 5</div></div>…</div> */
+.stat-strip {
+  display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  background: var(--surface-wash), var(--bg-elevated);
+  border: 1px solid var(--separator); border-radius: var(--r-xl);
+  box-shadow: var(--surface-edge), var(--shadow-1); overflow: hidden;
+}
+.stat-strip--3 { --cols: 3; }
+.stat-strip__item { padding: 16px 20px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.stat-strip__item + .stat-strip__item { border-left: 1px solid var(--separator); }
+.stat-strip__label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--label-3); }
+.stat-strip__label svg { flex: none; color: var(--label-3); }
+.stat-strip__value { font-size: 24px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-strip__value small { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--label-3); }
+.stat-strip__meta { font-size: 12px; color: var(--label-3); }
+.stat-strip__item .progress { height: 4px; margin-top: 4px; }
+@media (max-width: 640px) {
+  .stat-strip, .stat-strip--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-strip__item { padding: 14px 16px; }
+  .stat-strip__item:nth-child(odd) { border-left: 0; }
+  .stat-strip__item:nth-child(n+3) { border-top: 1px solid var(--separator); }
+  .stat-strip__value { font-size: 21px; }
+}
+
+/* --- Results: the end of a round (common.js renderResults) ------------------------ */
+.results { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.results__title { font-size: 24px; font-weight: 650; letter-spacing: -0.024em; }
+.results__summary { max-width: 52ch; font-size: 15px; color: var(--label-2); }
+.results__summary b { color: var(--label); }
+.results__stats { align-self: stretch; text-align: left; }
+.results__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+@media (max-width: 640px) {
+  /* Up to three results stay on one row. */
+  .results .stat-strip { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+  .results .stat-strip__item { padding: 12px; border-top: 0; }
+  .results .stat-strip__item + .stat-strip__item { border-left: 1px solid var(--separator); }
+  .results__actions { align-self: stretch; } .results__actions .btn { flex: 1 1 auto; }
+}
+
+/* --- Notices, empty states ------------------------------------------------------ */
+/* A slim strip above content: "Signed in as Ms Lovelace · Go to your classes". */
+.notice {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 16px;
+  background: var(--accent-wash); border: 1px solid var(--accent-line); border-radius: var(--r-lg);
+  font-size: 14px; color: var(--label);
+}
+.notice > svg { flex: none; color: var(--accent); }
+.notice__text { flex: 1 1 auto; min-width: 0; }
+.notice .btn { flex: none; }
+.notice--quiet { background: var(--quiet-fill); border-color: var(--separator); }
+.notice--quiet > svg { color: var(--label-3); }
+@media (max-width: 640px) { .notice { flex-wrap: wrap; } .notice .btn { width: 100%; } }
+
+/* Empty states: Shift One's .empty is a dashed drop zone. In a card use .empty--card;
+   for a whole page (404) use .empty--page. Put icon('search'|'alert'|…, 24) in .empty__icon. */
+.empty--card { border: 0; padding: 36px 20px; }
+.empty--page { border-style: solid; border-color: var(--separator); background: var(--surface-wash), var(--bg-elevated); box-shadow: var(--surface-edge), var(--shadow-card); }
+h1.empty__title, .empty--page .empty__title { font-size: 24px; font-weight: 650; letter-spacing: -0.024em; }
+.empty__eyebrow { margin-bottom: 6px; justify-content: center; }
+.empty__more { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--separator); align-self: stretch; }
+.empty__more-label { margin-bottom: 10px; font-size: 12px; color: var(--label-3); }
+
+/* --- Badges, medals, lesson steps ------------------------------------------------ */
+/* A badge's medal: a round icon tile, accent when earned, quiet when locked.
+   <span class="medal"><svg 22/></span> inside .badge-tile; .badge-tile--locked makes it quiet. */
+.medal {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: var(--r-pill);
+  background: var(--accent-wash); color: var(--accent); border: 1px solid var(--accent-line);
+}
+.badge-tile--locked .medal { background: var(--fill); color: var(--label-4); border-color: transparent; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.badge-tile {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 16px 12px; border-radius: var(--r-lg);
+  background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator);
+}
+.badge-tile__icon { font-size: 34px; line-height: 1; }
+.badge-tile__name { font-size: 13.5px; font-weight: 600; }
+.badge-tile__desc { font-size: 12px; color: var(--label-3); }
+/* Locked: the artwork is muted, the words stay readable. */
+.badge-tile--locked .badge-tile__icon { filter: grayscale(1); opacity: 0.4; }
+.badge-tile--earned { border-color: var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+/* A lesson's place in a list: a 36px circle with its number; doing = accent ring, done = success + check. */
+.lesson-step {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--r-pill);
+  background: var(--bg-elevated-2); border: 1px solid var(--separator-firm); color: var(--label-2);
+  font: 600 13px var(--font-mono); letter-spacing: 0; font-variant-numeric: tabular-nums;
+}
+.lesson-step[data-state="doing"] { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.lesson-step[data-state="done"] { background: var(--success-wash); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); }
+
+.emoji-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
+.emoji-picker button {
+  height: 46px; font-size: 24px; border-radius: var(--r-md);
+  background: var(--fill); border: 1px solid transparent;
+}
+.emoji-picker button:hover { background: var(--fill-strong); }
+.emoji-picker button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+
+/* Retired: Shift One's .covers/.cover picker cards. Use .game-grid and .game-tile instead.
+   Until the last page moves off them they get a calm, neutral look (no colour art).
+   Delete this block once nothing renders .cover. */
+.covers .cover { min-width: 0; width: 100%; background: var(--surface-wash), var(--bg-elevated); border-color: var(--separator); box-shadow: var(--surface-edge), var(--shadow-card); }
+.covers .cover:hover { border-color: var(--separator-firm); box-shadow: var(--surface-edge), var(--shadow-2); }
+.covers .cover::after { display: none; }
+.covers .cover__icon { display: flex; align-items: center; justify-content: center; font-size: 26px; background: var(--fill); border-color: var(--separator); box-shadow: none; }
+.covers .cover__tags { position: absolute; right: 14px; top: 16px; display: flex; gap: 6px; }
+.covers .cover__chip { padding: 2px 7px; border-radius: var(--r-sm); font-size: 11px; font-weight: 600; background: var(--fill); color: var(--label-2); border: 1px solid var(--separator); }
+.covers .cover__chip--new { display: none; }
+.covers .cover__name { color: var(--label); }
+.covers .cover__meta { color: var(--label-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.covers .cover__go { background: var(--fill); color: var(--label-2); border-color: var(--separator); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* The daily-challenge card: the one card allowed a (subtle) accent wash. */
+.daily {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-fill) 12%, transparent), transparent 60%), var(--surface-wash), var(--bg-elevated);
+  border-color: var(--accent-line);
+}
+
+/* --- HUD ----------------------------------------------------------------------
+   Best is always the last stat: <div class="hud__stat"><svg trophy 14/> Best <b id="best">0</b></div> */
 .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
 .hud__stat {
   display: inline-flex; align-items: baseline; gap: 6px;
@@ -39,12 +485,31 @@
   box-shadow: var(--surface-edge), var(--shadow-1);
   font-size: 13px; font-weight: 500; color: var(--label-3);
 }
+.hud__stat > svg { align-self: center; flex: none; color: var(--label-3); }
 .hud__stat b { font-size: 16px; font-weight: 700; color: var(--label); font-variant-numeric: tabular-nums; }
 .hud__stat--accent b { color: var(--accent); }
 .hud__stat--danger b { color: var(--danger); }
 .hearts { letter-spacing: 2px; }
+/* Lives as hearts: icon('heart', 16, 'icon--fill') each; add .is-lost to a spent one. */
+.hud__lives { display: inline-flex; align-items: center; gap: 3px; align-self: center; color: var(--danger); }
+.hud__lives svg.is-lost { color: var(--label-4); fill: none; }
+@media (max-width: 640px) { .hud { gap: 6px; } .hud__stat { padding: 6px 10px; font-size: 12px; } .hud__stat b { font-size: 15px; } }
 
-/* --- Questions and answers ------------------------------------------------ */
+/* A game's settings row, under the page head and above the HUD: mode and selects on the
+   left, secondary actions after a .spacer on the right. */
+.game-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.game-bar .select { width: auto; max-width: 100%; min-width: 0; }
+.select--auto { width: auto; max-width: 100%; min-width: 0; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--label-2); cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent-fill); }
+.log { font: 13px/1.7 var(--font-mono); letter-spacing: 0; color: var(--label-3); }
+/* Long segmented controls scroll rather than break onto two lines. */
+.segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.segmented button { white-space: nowrap; flex: none; }
+/* A game's board, centred inside a full-width page. */
+.game-body { max-width: 760px; margin-inline: auto; }
+
+/* --- Questions, answers and feedback --------------------------------------------- */
 .question { font-size: 18px; font-weight: 600; letter-spacing: -0.016em; margin: 10px 0 16px; }
 .option {
   display: block; width: 100%; margin: 8px 0; padding: 13px 16px; text-align: left;
@@ -56,22 +521,31 @@
 .option:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
 .option:disabled { cursor: default; }
 .option.correct { background: var(--success-wash); border-color: var(--success); }
-.option.correct::after { content: "  ✓"; color: var(--success); font-weight: 700; }
 .option.wrong { background: var(--danger-wash); border-color: var(--danger); }
-.option.wrong::after { content: "  ✗"; color: var(--danger); font-weight: 700; }
+/* A tick or a cross after the answer, drawn as an icon rather than a glyph. */
+.option.correct::after, .option.wrong::after {
+  content: ""; display: inline-block; width: 16px; height: 16px; margin-left: 8px; vertical-align: -3px;
+  -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
+}
+.option.correct::after { background: var(--success); --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
+.option.wrong::after { background: var(--danger); --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E"); }
 .option--inline { display: inline-block; width: auto; min-width: 120px; text-align: center; margin: 4px 8px 4px 0; }
 
-.feedback { display: none; margin-top: 16px; padding: 13px 16px; border-radius: var(--r-lg); font-size: 14px; line-height: 1.55; }
+/* Feedback panels draw their own icon: good (tick), bad (cross), info (i), warn (!).
+   neutral has none ("Testing your code…"). showFeedback(el, kind, html) sets the class. */
+.feedback { display: none; position: relative; margin-top: 16px; padding: 13px 16px; border-radius: var(--r-lg); font-size: 14px; line-height: 1.55; }
 .feedback.show { display: block; animation: fade-up 300ms var(--ease) both; }
-.feedback.good { background: var(--success-wash); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); }
-.feedback.bad { background: var(--danger-wash); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); }
-.feedback pre.code { margin: 8px 0; }
-
-.spec-tag {
-  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--r-sm);
-  background: var(--accent-wash); color: var(--accent); border: 1px solid var(--accent-line);
-  font-size: 11px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+.feedback.good { background: var(--success-wash); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); --fb: var(--success); --fb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
+.feedback.bad { background: var(--danger-wash); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); --fb: var(--danger); --fb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m15 9-6 6M9 9l6 6'/%3E%3C/svg%3E"); }
+.feedback.info { background: var(--accent-wash); border: 1px solid var(--accent-line); --fb: var(--accent); --fb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E"); }
+.feedback.warn { background: var(--warning-wash); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); --fb: var(--warning); --fb-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4M12 16h.01'/%3E%3C/svg%3E"); }
+.feedback.neutral { background: var(--quiet-fill); border: 1px solid var(--separator); color: var(--label-2); }
+.feedback.good, .feedback.bad, .feedback.info, .feedback.warn { padding-left: 44px; }
+.feedback.good::before, .feedback.bad::before, .feedback.info::before, .feedback.warn::before {
+  content: ""; position: absolute; left: 15px; top: 15px; width: 18px; height: 18px; background: var(--fb);
+  -webkit-mask: var(--fb-icon) center / contain no-repeat; mask: var(--fb-icon) center / contain no-repeat;
 }
+.feedback pre.code { margin: 8px 0; }
 
 pre.code, .code {
   font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; letter-spacing: 0;
@@ -122,6 +596,7 @@ table.tt td.toggle.wrongc { color: var(--danger); }
 
 .progress { height: 8px; background: var(--fill); border-radius: var(--r-pill); overflow: hidden; }
 .progress > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-bright), var(--accent-fill)); transition: width 400ms var(--ease); }
+.progress--sm { height: 4px; }
 
 .match-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
 .match-cols button {
@@ -138,36 +613,49 @@ table.tt td.toggle.wrongc { color: var(--danger); }
 @keyframes shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 
 .gate-svg { background: var(--bg-inset); border: 1px solid var(--separator); border-radius: var(--r-lg); max-width: 100%; height: auto; }
+
+/* --- The game stage ---------------------------------------------------------------
+   A board with an overlay for start, pause and game over. A canvas game is a "screen":
+   always dark, in both themes, so its sprites and the overlay on top read the same in light
+   mode. Add .stage--screen to make any stage one (a stage holding a <canvas> is one already).
+   Inside a screen, Shift One's dark tokens apply. */
 .stage { position: relative; background: var(--bg-inset); border: 1px solid var(--separator); border-radius: var(--r-xl); overflow: hidden; }
 .stage canvas { display: block; width: 100%; height: auto; }
 .stage__overlay {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  padding: 24px; text-align: center; background: color-mix(in srgb, var(--bg-base) 72%, transparent);
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
+  padding: 24px; text-align: center; overflow-y: auto;
+  background: color-mix(in srgb, var(--bg-base) 72%, transparent);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .stage__title { font-size: 30px; font-weight: 750; letter-spacing: -0.03em; }
-
-/* --- Player identity, XP and celebrations ------------------------------ */
-.avatar-emoji {
-  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: 40px; height: 40px; border-radius: var(--r-pill); font-size: 22px; line-height: 1;
-  background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--separator-firm);
+.stage--screen, .stage:has(> canvas) { color-scheme: dark; background: #0d0d10; color: #fafafa; }
+:root[data-theme="light"] :is(.stage--screen, .stage:has(> canvas)) {
+  --bg-base: #09090b; --bg-elevated: #131316; --bg-elevated-2: #1b1b20; --bg-inset: #0d0d10; --field: #0d0d10; --seg-on: #26262c;
+  --fill: rgba(255,255,255,0.06); --fill-strong: rgba(255,255,255,0.10);
+  --label: #fafafa; --label-2: #a1a1aa; --label-3: #8d8d98; --label-4: #5b5b66;
+  --separator: rgba(255,255,255,0.08); --separator-firm: rgba(255,255,255,0.14);
+  --accent: #a78bfa; --accent-fill: #7c3aed; --accent-hover: #8b5cf6; --accent-wash: rgba(139,92,246,0.16);
+  --accent-bright: #c4b5fd; --accent-mid: #8b5cf6; --accent-deep: #6d28d9; --accent-press: #5b21b6;
+  --accent-line: color-mix(in srgb, #a78bfa 30%, transparent);
+  --success: #34d399; --success-wash: rgba(52,211,153,0.14); --warning: #fbbf24; --warning-wash: rgba(251,191,36,0.14);
+  --danger: #f87171; --danger-wash: rgba(248,113,113,0.14);
+  --surface-wash: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0) 60%); --surface-edge: inset 0 1px 0 rgba(255,255,255,0.06);
+  --quiet-fill: rgba(255,255,255,0.025); --chrome: rgba(9,9,11,0.72);
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.5); --shadow-2: 0 12px 32px -12px rgba(0,0,0,0.6), 0 2px 6px rgba(0,0,0,0.3);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.5), 0 12px 28px -16px rgba(0,0,0,0.65);
+  border-color: rgba(24,24,27,0.17);
 }
-.avatar-emoji--lg { width: 64px; height: 64px; font-size: 36px; }
-.avatar-emoji--xl { width: 88px; height: 88px; font-size: 50px; }
-.identity__level {
-  position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 5px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: var(--r-pill); border: 2px solid var(--bg-base);
-  background: var(--accent-fill); color: #fff; font-size: 10.5px; font-weight: 700;
+/* On a screen the overlay dims without blurring the sprites into smudges. */
+:is(.stage--screen, .stage:has(> canvas)) > .stage__overlay { background: rgba(9,9,11,0.78); color: #fafafa; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+/* A panel on the overlay for the start and game-over states. */
+.stage__panel {
+  width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px;
+  background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator-firm);
+  border-radius: var(--r-xl); box-shadow: var(--surface-edge), var(--shadow-2);
 }
-.xpbar { height: 6px; margin: 0 10px 4px; background: var(--fill); border-radius: var(--r-pill); overflow: hidden; }
-.xpbar > div { height: 100%; background: linear-gradient(90deg, var(--accent-bright), var(--accent-fill)); border-radius: inherit; transition: width 600ms var(--ease); }
-.xpbar__text { margin: 0 10px; font-size: 11px; color: var(--label-3); font-variant-numeric: tabular-nums; }
-.sidebar__tools { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
-.nav-link .nav-emoji { width: 18px; text-align: center; font-size: 15px; line-height: 1; flex: 0 0 auto; }
-.nav-link .nav-new { margin-left: auto; }
+@media (max-width: 640px) { .stage__overlay { padding: 14px; gap: 10px; } .stage__title { font-size: 22px; } .stage__panel { padding: 16px; gap: 10px; } }
 
+/* --- Celebrations: XP float, combo, confetti, toasts ------------------------------ */
 .xp-float {
   position: fixed; z-index: 70; pointer-events: none;
   font-weight: 800; font-size: 15px; color: var(--accent);
@@ -178,71 +666,35 @@ table.tt td.toggle.wrongc { color: var(--danger); }
 
 .combo {
   position: fixed; top: 18px; right: 22px; z-index: 65;
-  display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--r-pill);
-  background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--warning);
-  color: var(--warning); font-weight: 800; font-size: 16px; box-shadow: var(--shadow-2);
+  display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r-pill);
+  background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--accent-line);
+  color: var(--label); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; box-shadow: var(--shadow-2);
   pointer-events: none;
 }
+.combo svg { color: var(--warning); }
 .combo.pop { animation: combo-pop 380ms var(--ease); }
 @keyframes combo-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
 .confetti { position: fixed; inset: 0; z-index: 80; pointer-events: none; width: 100vw; height: 100vh; }
 
-.levelup { text-align: center; }
-.levelup__burst { font-size: 64px; line-height: 1; animation: combo-pop 600ms var(--ease); }
-.levelup__level {
-  margin-top: 12px; font-size: 44px; font-weight: 800; letter-spacing: -0.04em;
-  background: linear-gradient(180deg, var(--accent-bright), var(--accent-fill)); -webkit-background-clip: text; background-clip: text; color: transparent;
+/* toast(message, { icon, kind }) – kind: success, error, reward (XP, badges, bests), info. */
+.toast__icon {
+  flex: none; width: 28px; height: 28px; border-radius: var(--r-md);
+  display: grid; place-items: center;
+  background: var(--success-wash); color: var(--success);
 }
-
-/* --- Game cover cards --------------------------------------------------- */
-div.cover__art { background: linear-gradient(135deg, var(--c1), var(--c2)); filter: blur(10px) saturate(130%); }
-.cover__icon.cover__emoji { display: flex; align-items: center; justify-content: center; font-size: 30px; background: rgba(0,0,0,0.28); }
-.cover__tags { position: absolute; right: 14px; top: 16px; display: flex; gap: 6px; }
-.cover__chip {
-  padding: 3px 8px; border-radius: var(--r-sm); font-size: 11px; font-weight: 700;
-  background: rgba(0,0,0,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.2);
-}
-.cover__chip--new { background: var(--accent-fill); border-color: rgba(255,255,255,0.3); }
-.cover__best { color: rgba(255,255,255,0.85); }
-
-.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.badge-tile {
-  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
-  padding: 16px 12px; border-radius: var(--r-lg);
-  background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator);
-}
-.badge-tile__icon { font-size: 34px; line-height: 1; }
-.badge-tile__name { font-size: 13.5px; font-weight: 600; }
-.badge-tile__desc { font-size: 12px; color: var(--label-3); }
-.badge-tile--locked { opacity: 0.45; }
-.badge-tile--locked .badge-tile__icon { filter: grayscale(1); }
-.badge-tile--earned { border-color: var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
-
-.emoji-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
-.emoji-picker button {
-  height: 46px; font-size: 24px; border-radius: var(--r-md);
-  background: var(--fill); border: 1px solid transparent;
-}
-.emoji-picker button:hover { background: var(--fill-strong); }
-.emoji-picker button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
-
-.daily {
-  position: relative; overflow: hidden;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-fill) 22%, transparent), transparent 70%), var(--surface-wash), var(--bg-elevated);
-  border-color: var(--accent-line);
-}
-.promo--daily { border-color: var(--accent-line); background: linear-gradient(135deg, var(--accent-wash), transparent 80%), var(--bg-elevated); }
+.toast .toast__icon svg { color: inherit; }
+.toast__text { min-width: 0; }
+.toast--error .toast__icon { background: var(--danger-wash); color: var(--danger); }
+.toast--reward .toast__icon { background: var(--accent-wash); color: var(--accent); }
+.toast--info .toast__icon { background: var(--fill); color: var(--label-2); }
 
 @media (max-width: 640px) {
-  .match-cols { grid-template-columns: minmax(0, 1fr); }
-  .bit { width: calc((100% - 42px) / 8); min-width: 34px; }
-  .bit .v { font-size: 20px; }
-  .combo { top: auto; bottom: 18px; right: 16px; }
+  .toasts { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .toast { max-width: none; }
+  /* Below the 60px header, clear of the toasts. */
+  .combo { top: 72px; right: 16px; padding: 6px 12px; font-size: 14px; }
 }
-
-.page-tile--emoji { font-size: 24px; }
-@media (max-width: 900px) { .xpwrap { display: none; } }
 
 /* --- Python: code editor, console and lessons ---------------------------- */
 .editor {
@@ -274,18 +726,25 @@ div.cover__art { background: linear-gradient(135deg, var(--c1), var(--c2)); filt
 .tk-c { color: var(--label-3); font-style: italic; }
 .tk-b { color: var(--accent-bright); }
 :root[data-theme="light"] .tk-b { color: var(--accent-deep); }
+@media (max-width: 640px) {
+  .editor { font-size: 13px; --lh: 20px; }
+  /* A fade at the right edge says there is more code to scroll to. */
+  .editor__body { -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); }
+}
 
 .console {
   min-height: 110px; max-height: 360px; overflow: auto; margin: 0; padding: 12px 14px;
   background: var(--bg-inset); border: 1px solid var(--separator); border-radius: var(--r-lg);
   font: 13.5px/1.6 var(--font-mono); letter-spacing: 0; white-space: pre-wrap; word-break: break-word; color: var(--label);
 }
-.console__placeholder, .console__note { color: var(--label-3); font-style: italic; }
+.console__placeholder { font-family: var(--font); font-size: 13px; color: var(--label-3); }
+.console__note { color: var(--label-3); font-style: italic; }
 .console__err { color: var(--danger); }
 .console__ok { color: var(--success); }
 .console__typed { color: var(--accent); }
 .console__input { font: inherit; color: var(--accent); background: transparent; border: 0; border-bottom: 1px dashed var(--accent); outline: none; min-width: 160px; width: 50%; padding: 0; }
 .runbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+@media (max-width: 640px) { .runbar .btn--ghost .btn__label { display: none; } .runbar .btn--ghost { padding-inline: 10px; } }
 .py-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--label-3); }
 .py-status .dot { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--label-4); }
 .py-status[data-state="ready"] .dot { background: var(--success); }
@@ -296,6 +755,9 @@ div.cover__art { background: linear-gradient(135deg, var(--c1), var(--c2)); filt
 
 .lesson-section { scroll-margin-top: 20px; }
 .lesson-section + .lesson-section { margin-top: 16px; }
+/* Reading sections sit on the page, not in a card, so read → try → do has a rhythm. */
+.lesson-prose { max-width: 68ch; padding: 8px 2px; }
+.lesson-prose h2 { font-size: 22px; letter-spacing: -0.02em; margin-top: 28px; }
 .task-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .task-head__title { font-size: 17px; font-weight: 600; letter-spacing: -0.016em; }
 .tests { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -303,42 +765,60 @@ div.cover__art { background: linear-gradient(135deg, var(--c1), var(--c2)); filt
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start;
   padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--separator); background: var(--quiet-fill); font-size: 13px;
 }
-.test pre { margin: 2px 0 0; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; }
+.test pre { margin: 2px 0 0; max-height: 14em; overflow: auto; font: 12.5px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; }
 .test__label { font-size: 11px; font-weight: 600; color: var(--label-3); text-transform: uppercase; letter-spacing: 0.04em; }
-.test--pass { border-color: color-mix(in srgb, var(--success) 35%, transparent); }
-.test--fail { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: var(--danger-wash); }
-.lesson-progress { position: sticky; top: 0; z-index: 5; padding: 10px 0; background: var(--chrome); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+/* A test row says pass or fail with a bar on its left edge, not a red slab. */
+.test--pass { box-shadow: inset 3px 0 0 var(--success); }
+.test--fail { box-shadow: inset 3px 0 0 var(--danger); }
+.test__status { width: 20px; height: 20px; border-radius: var(--r-pill); display: grid; place-items: center; background: var(--success-wash); color: var(--success); }
+.test--fail .test__status { background: var(--danger-wash); color: var(--danger); }
+.lesson-progress {
+  position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: 10px 16px;
+  background: color-mix(in srgb, var(--bg-base) 92%, transparent); border-bottom: 1px solid var(--separator);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
 @media (max-width: 640px) { .test { grid-template-columns: auto minmax(0, 1fr); } }
-@media (max-width: 900px) { .lesson-progress { top: 58px; } }
-.cover .cover__meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* A grid item with aspect-ratio doesn't stretch, so Shift One's min-height would make covers
-   330px wide – wider than their track. Fill the track instead. */
-.covers .cover { min-width: 0; width: 100%; }
+@media (max-width: 900px) { .lesson-progress { top: 60px; } .lesson-section { scroll-margin-top: 90px; } }
 
 /* --- Accounts -------------------------------------------------------------- */
-.account-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 10px 0; }
-.account-cta .btn { flex: 1 1 auto; }
-.account-cta__note { flex-basis: 100%; font-size: 11.5px; color: var(--label-3); }
 .auth { max-width: 460px; margin: 0 auto; }
+.auth .page-head { justify-content: center; text-align: center; }
 .auth-links { margin-top: 14px; text-align: center; font-size: 13px; color: var(--label-3); }
 .auth-links a { color: var(--accent); font-weight: 600; }
-@media (max-width: 900px) { .account-cta { padding: 0; flex-wrap: nowrap; } .account-cta__note { display: none; } }
+@media (max-width: 900px) { .auth__mark { display: none; } }
 .class-leave { margin-left: 4px; width: 18px; height: 18px; border-radius: var(--r-pill); color: inherit; font-size: 14px; line-height: 1; opacity: 0.7; }
 .class-leave:hover { opacity: 1; background: var(--fill-strong); }
+/* A class name as a chip (the standard badge size). */
+.class-chip { display: inline-flex; align-items: center; gap: 6px; }
+/* A class-code field: typed in capitals, but the placeholder stays in sentence case. */
+.input--code { font-family: var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.input--code::placeholder, .input[style*="uppercase"]::placeholder { text-transform: none; letter-spacing: 0; font-family: var(--font); }
+.join-row { display: flex; align-items: flex-end; gap: 10px; }
+.join-row .field { flex: 1 1 200px; min-width: 0; }
+@media (max-width: 640px) { .join-row { flex-direction: column; align-items: stretch; } }
 
-/* --- Logo -------------------------------------------------------------------------- */
-.brand { display: flex; align-items: center; gap: 10px; padding: 2px 10px; border-radius: var(--r-md); color: var(--label); text-decoration: none; }
-.brand:hover .logo-cursor { animation: logo-blink 1s steps(1) 3; }
-.logo-mark { flex: 0 0 auto; display: block; }
-/* The cursor blinks a few times when the page opens, then stays on. */
-.logo-cursor { animation: logo-blink 1s steps(1) 3; }
-@keyframes logo-blink { 50% { opacity: 0; } }
-.brand__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.brand__name { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; }
-.brand__cs { color: var(--accent); }
-.brand__tag { font-size: 11px; font-weight: 500; color: var(--label-3); }
-.auth__mark { margin: 0 auto 14px; }
-@media (max-width: 900px) {
-  .brand { padding: 0; }
-  .brand__text { display: none; }
+/* --- Leaderboards: a calm podium (the leaderboard and class pages share it) ------ */
+.podium__place--1 { --medal: color-mix(in srgb, #ffd60a 70%, var(--bg-elevated)); }
+.podium__place--2 { --medal: color-mix(in srgb, #c7c7cc 70%, var(--bg-elevated)); }
+.podium__place--3 { --medal: color-mix(in srgb, #e3935a 70%, var(--bg-elevated)); }
+.podium__block {
+  background: var(--bg-elevated-2); color: var(--label-2); border: 1px solid var(--separator);
+  box-shadow: none; font-size: 18px; font-variant-numeric: tabular-nums;
+}
+.podium__place--1 .podium__block { height: 64px; background: var(--accent-wash); color: var(--accent); border-color: var(--accent-line); }
+.podium__place--2 .podium__block { height: 48px; }
+.podium__place--3 .podium__block { height: 36px; }
+
+/* --- Narrow screens: fixes to Shift One that every page needs -------------------- */
+@media (max-width: 640px) {
+  /* Shift One's mobile .card padding comes after .card--flush and would win. */
+  .card.card--flush { padding: 0; }
+  .match-cols { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; }
+  .match-cols button { font-size: 13px; padding: 8px 10px; min-height: 56px; }
+  .bit { width: calc((100% - 42px) / 8); min-width: 34px; }
+  .bit .v { font-size: 20px; }
+  /* List rows whose actions are wide: opt in with .item--stack-sm so the actions wrap under the text. */
+  .item--stack-sm { flex-wrap: wrap; }
+  .item--stack-sm .item__main { flex: 1 1 calc(100% - 56px); }
+  .item--stack-sm .item__aside { width: 100%; justify-content: flex-end; }
 }

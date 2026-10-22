@@ -1,0 +1,12 @@
+<%#
+  A grid of game tiles: 4 columns on a wide screen, 2 on a tablet, compact rows on a phone.
+  Params:
+    list?   – the games to show, in the order to show them (default: every game in spec order,
+              `gamesBySpec`).
+    gridId? – the grid's id (default "game-grid"). A game-filter partial points at it.
+%>
+<div class="game-grid" id="<%= locals.gridId || 'game-grid' %>">
+<% for (const g of (locals.list || gamesBySpec)) { -%>
+<%- include('game-tile', { g }) %>
+<% } -%>
+</div>

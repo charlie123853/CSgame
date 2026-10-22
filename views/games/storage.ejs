@@ -1,5 +1,5 @@
 <%- include('../partials/top', { title, styles: ['storage'] }) %>
-<%- include('../partials/page-head', { emoji: '💾', eyebrow: 'Spec 1.1 and 1.2 · Primary and secondary storage', heading: 'Storage Shop', sub: 'Customers need storage. Recommend magnetic, optical or solid state – and get the capacity right.', best: true }) %>
+<%- include('../partials/page-head', { eyebrow: 'Spec 1.1 and 1.2 · Primary and secondary storage', heading: 'Storage Shop', sub: 'Customers need storage. Recommend magnetic, optical or solid state – and get the capacity right.', best: true }) %>
 
     <div class="hud ss-hud">
       <div class="hud__stat">Day <b id="day">1</b></div>
@@ -47,9 +47,10 @@
           <div class="stage__title">Storage Shop</div>
           <p class="ss-intro__lead">You run a computer storage shop for the day. Eight customers will tell you what they need: recommend the right storage, or work out the capacity.</p>
           <ul class="ss-rules">
-            <li><span class="ss-rules__icon" data-glyph="check"></span><span><b>Great fit:</b> earn the sale, plus a tip for answering quickly. Good calls in a row add a streak bonus.</span></li>
-            <li><span class="ss-rules__icon" data-glyph="star"></span><span><b>Wrong product or a walkout:</b> lose a star of reputation. Lose all five and the shop closes early.</span></li>
-            <li><span class="ss-rules__icon" data-glyph="calc"></span><span><b>Units:</b> 1 KB = 1,000 bytes, 1 MB = 1,000 KB, and so on up to PB. OCR also accepts 1,024, but this shop uses 1,000.</span></li>
+            <li><span class="ss-rules__icon" data-glyph="check"></span><span><b>Best answer:</b> make the sale, plus a tip for a quick answer and a bonus for a streak.</span></li>
+            <li><span class="ss-rules__icon" data-glyph="minus"></span><span><b>Works, but not the best:</b> a small sale, and your streak starts again.</span></li>
+            <li><span class="ss-rules__icon" data-glyph="star"></span><span><b>Wrong, or too slow:</b> lose a star. Lose all five and the shop closes early.</span></li>
+            <li><span class="ss-rules__icon" data-glyph="calc"></span><span><b>Units:</b> 1 KB = 1,000 bytes, 1 MB = 1,000 KB, and so on up to PB. OCR also accepts 1,024; this shop uses 1,000.</span></li>
           </ul>
           <button class="btn btn--primary btn--lg" id="start" type="button" aria-keyshortcuts="Enter">Open the shop</button>
           <p class="ss-intro__goal muted t-footnote" id="goal"></p>

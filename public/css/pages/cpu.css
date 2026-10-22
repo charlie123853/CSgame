@@ -1,15 +1,14 @@
 /* CPU Simulator: what this page adds to Shift One and games.css. */
-.machine { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-.cpu { border: 2px solid var(--accent-line); border-radius: var(--r-xl); padding: 16px; background: var(--accent-wash); }
-.cpu__title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.machine { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cpu, .ram { padding: 18px; }
 .regs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.reg { padding: 10px 12px; border-radius: var(--r-lg); background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator-firm); transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
-.reg__name { font-size: 11.5px; font-weight: 700; color: var(--label-2); }
-.reg__full { font-size: 10.5px; color: var(--label-3); }
-.reg__val { margin-top: 4px; font: 700 20px var(--font-mono); min-height: 28px; }
-.reg--wide { grid-column: span 2; }
+.reg { padding: 10px 12px; border-radius: var(--r-lg); background: var(--bg-elevated-2); border: 1px solid var(--separator-firm); transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
+.reg__name { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--label); }
+.reg__full { font-size: 11px; color: var(--label-3); }
+.reg__val { margin-top: 4px; font: 700 20px var(--font-mono); min-height: 28px; font-variant-numeric: tabular-nums; }
 .reg.flash { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-wash); animation: combo-pop 380ms var(--ease); }
 .reg.src { border-color: var(--warning); box-shadow: 0 0 0 4px var(--warning-wash); }
+
 .ram table { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-family: var(--font-mono); font-size: 14px; }
 .ram td { padding: 5px 10px; background: var(--bg-elevated-2); }
 .ram td:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); color: var(--label-3); width: 52px; }
@@ -17,13 +16,38 @@
 .ram tr.at td { background: var(--accent-wash); }
 .ram tr.at td:first-child { color: var(--accent); }
 .ram tr.flash td { background: var(--warning-wash); }
-.stage-pill { display: inline-flex; gap: 4px; padding: 3px; border-radius: var(--r-pill); background: var(--fill); }
-.stage-pill span { padding: 4px 12px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; color: var(--label-3); }
+
+.stage-pill { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-md); background: var(--fill); }
+.stage-pill span { padding: 5px 12px; border-radius: var(--r-sm); font-size: 12.5px; font-weight: 600; color: var(--label-3); transition: background 200ms var(--ease), color 200ms var(--ease); }
 .stage-pill span.on { background: var(--accent-fill); color: #fff; }
-.ops { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 14px; }
-.op { padding: 11px 12px; text-align: left; border-radius: var(--r-lg); background: var(--surface-wash), var(--bg-elevated); border: 1px solid var(--separator-firm); font-size: 13.5px; font-weight: 600; color: var(--label); transition: border-color 140ms var(--ease), transform 140ms var(--ease); }
+
+/* The operations: 4 + 4 + 3, with Halt marked as the one that stops everything. */
+.ops-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: 14px; }
+.op {
+  padding: 11px 12px; text-align: left; border-radius: var(--r-lg);
+  background: var(--surface-wash), var(--bg-elevated-2); border: 1px solid var(--separator-firm);
+  font-size: 13.5px; font-weight: 600; color: var(--label);
+  transition: border-color 140ms var(--ease), transform 140ms var(--ease);
+}
 .op:hover { border-color: var(--accent); transform: translateY(-1px); }
-.op small { display: block; font-weight: 500; color: var(--label-3); font-size: 11.5px; margin-top: 2px; }
+.op small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--label-3); }
+.op--halt { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.op--halt:hover { border-color: var(--danger); }
 .op.pulse { border-color: var(--success); box-shadow: 0 0 0 4px var(--success-wash); }
-.cpu-log { max-height: 220px; overflow-y: auto; font: 12.5px/1.8 var(--font-mono); color: var(--label-2); }
-@media (max-width: 760px) { .machine { grid-template-columns: minmax(0, 1fr); } }
+.bonus { margin-top: 14px; }
+.bonus__q { margin-bottom: 4px; font-size: 15px; font-weight: 600; }
+.cpu-actions { margin-top: 16px; }
+
+.cpu-log { max-height: 220px; overflow-y: auto; font: 12.5px/1.8 var(--font-mono); color: var(--label-2); white-space: pre-wrap; }
+.cpu-log:empty::before { content: "Steps you take will appear here."; font-family: var(--font); color: var(--label-3); white-space: normal; }
+
+@media (max-width: 760px) {
+  .machine { grid-template-columns: minmax(0, 1fr); }
+  .ops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .game-bar #program { flex: 1 1 100%; }
+  .game-bar .spacer { display: none; }
+  .op { padding: 10px; font-size: 13px; }
+}

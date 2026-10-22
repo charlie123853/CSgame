@@ -36,7 +36,19 @@ app.locals.assetVersion = stamp(path.join(PUBLIC_DIR, "js"));
 app.locals.imageVersion = stamp(path.join(PUBLIC_DIR, "img"));
 app.locals.icon = catalog.icon;
 app.locals.nav = catalog.NAV;
+app.locals.navFor = catalog.navFor;
 app.locals.games = catalog.GAMES;
+// Catalogue helpers for views: games in spec order, a game's topic tint ("p1", "p2", "mix"),
+// its spec-tag text and tooltip, its page eyebrow, and today's daily-challenge game (UK date).
+app.locals.gamesBySpec = catalog.GAMES_BY_SPEC;
+app.locals.topicOf = catalog.topicOf;
+app.locals.specLabel = catalog.specLabel;
+app.locals.specTitle = catalog.specTitle;
+app.locals.gameEyebrow = catalog.gameEyebrow;
+app.locals.specSections = catalog.SPEC_SECTIONS;
+app.locals.papers = catalog.PAPERS;
+app.locals.ranks = catalog.RANKS;
+app.locals.dailyGame = () => catalog.dailyGameFor(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }));
 app.locals.fmtNum = n => Number(n).toLocaleString("en-GB");
 app.locals.timeAgo = ms => {
   const s = Math.round((Date.now() - ms) / 1000);
@@ -87,13 +99,13 @@ app.use((req, res, next) => {
 // so the browser can reconcile it before any page script runs.
 app.use((req, res, next) => {
   const s = req.user?.role === "student" ? req.user.student : null;
-  res.locals.account = s ? { id: s.id, username: s.username, name: s.name, profile: s.profile || null, lessons: s.lessons || null } : null;
+  res.locals.account = s ? { id: s.id, username: s.username, name: s.name, avatar: s.avatar || null, profile: s.profile || null, lessons: s.lessons || null } : null;
   next();
 });
 app.use("/api", require("./routes/api"));
 app.use(require("./routes/pages"));
 
-app.use((req, res) => res.status(404).render("error", { title: "Page not found – CSGame", status: 404, message: "We couldn't find that page." }));
+app.use((req, res) => res.status(404).render("error", { title: "Page not found – CSGame", status: 404, message: "The link may be out of date or mistyped." }));
 
 app.use((err, req, res, next) => {
   if (!(err instanceof HttpError)) console.error(err);

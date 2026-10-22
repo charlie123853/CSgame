@@ -1,40 +1,90 @@
-<%# The Shift One sidebar. The player's name, level, XP and daily challenge live in their
-    browser, so common.js fills those in after the page loads. %>
-  <aside class="sidebar" aria-label="Main menu">
-    <a class="brand" href="/" aria-label="CSGame home"><%- include('logo-mark', { size: 32 }) %><span class="brand__text"><span class="brand__name"><span class="brand__cs">CS</span>Game</span><span class="brand__tag">GCSE Computer Science</span></span></a>
-    <a class="identity" href="/profile" title="Your profile">
-      <span class="identity__avatar"><span class="avatar-emoji" data-identity-avatar>🙂</span><span class="identity__level" data-identity-level>1</span></span>
-      <span class="identity__text"><span class="identity__name" data-identity-name><%= locals.user && user.role === 'student' ? user.student.name : 'Player' %></span><span class="identity__meta" data-identity-rank>Level 1</span><% if (locals.user && user.role === 'student') { %><span class="identity__meta">@<%= user.student.username %></span><% } %></span>
-    </a>
-    <div class="xpwrap"><div class="xpbar"><div data-xpbar style="width:0%"></div></div><div class="xpbar__text" data-xptext>&nbsp;</div></div>
-<% if (!locals.user) { -%>
-    <div class="account-cta">
-      <a class="btn btn--primary btn--sm" href="/signup">Sign up</a>
-      <a class="btn btn--secondary btn--sm" href="/login">Log in</a>
-      <span class="account-cta__note">Save your progress on any computer</span>
+<%# The sidebar: brand, who is signed in, the navigation and the settings.
+    At 900px and below the top row (brand, avatar or Sign up, menu button) is a sticky header,
+    and everything else opens as a drawer from the menu button (common.js initNav).
+    A guest's or student's level, XP and daily challenge live in their browser, so common.js
+    fills those in after the page loads. Teachers are shown from their account, with no XP. %>
+<%
+  const role = locals.user ? user.role : 'guest';
+  const isTeacher = role === 'teacher', isStudent = role === 'student';
+  const initials = isTeacher ? (user.teacher.name.split(/\s+/).map(w => w.charAt(0)).filter(c => /\p{L}/u.test(c)).slice(0, 2).join('').toUpperCase() || 'T') : '';
+  // A signed-in student's level, from their account, so nothing jumps when the page loads.
+  let level = 1, pct = 0, toGo = 100, rank = ranks[0][1];
+  if (isStudent) {
+    const xp = user.student.xp || 0;
+    while (xp >= 50 * (level + 1) * level) level++;
+    const from = 50 * level * (level - 1), to = 50 * (level + 1) * level;
+    pct = Math.round((xp - from) / (to - from) * 100); toGo = to - xp;
+    for (const [min, name] of ranks) if (level >= min) rank = name;
+  }
+  const authPage = !locals.user && (locals.active === 'login' || locals.active === 'teacher');
+  const daily = isTeacher ? null : dailyGame();
+-%>
+  <aside class="sidebar" aria-label="Site menu" data-sidebar>
+    <div class="sidebar__bar">
+      <a class="brand" href="/" aria-label="CSGame home"><%- include('logo-mark', { size: 32 }) %><span class="brand__text"><span class="brand__name"><span class="brand__cs">CS</span>Game</span><span class="brand__tag">GCSE Computer Science</span></span></a>
+      <div class="sidebar__bar-end">
+<% if (isTeacher) { -%>
+        <a class="sidebar__me" href="/teacher" title="<%= user.teacher.name %> · My classes & lessons"><span class="avatar-initials avatar-initials--sm" aria-hidden="true"><%= initials %></span><span class="sr-only">My classes & lessons</span></a>
+<% } else if (isStudent) { -%>
+        <a class="sidebar__me" href="/profile" title="Your profile"><span class="avatar-emoji avatar-emoji--sm" data-identity-avatar aria-hidden="true"><%= user.student.avatar || '🙂' %></span><span class="sr-only">Your profile</span></a>
+<% } else if (!authPage) { -%>
+        <a class="btn btn--primary btn--sm sidebar__signup" href="/signup">Sign up</a>
+<% } -%>
+        <button class="icon-btn nav-toggle" type="button" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Menu" data-nav-toggle><span class="nav-toggle__open"><%- icon('menu', 20) %></span><span class="nav-toggle__close"><%- icon('x', 20) %></span></button>
+      </div>
     </div>
-<% } -%>
-<% for (const group of nav) { -%>
-    <nav class="nav" aria-label="<%= group.label %>"><div class="nav__label"><%= group.label %></div>
-<% for (const link of group.links) { -%>
-      <a class="nav-link" href="<%= link.href %>"<% if (link.id === locals.active) { %> aria-current="page"<% } %>>
-        <% if (link.svg) { %><%- icon(link.svg) %><% } else { %><span class="nav-emoji" aria-hidden="true"><%= link.emoji %></span><% } %><span><%= link.id === 'teacher' && locals.user && user.role === 'teacher' ? 'My classes & lessons' : link.name %></span><% if (link.isNew) { %><span class="badge badge--accent nav-new">New</span><% } %>
+
+    <div class="sidebar__menu" id="sidebar-menu">
+<% if (isTeacher) { -%>
+      <a class="identity" href="/teacher" title="My classes & lessons">
+        <span class="identity__avatar"><span class="avatar-initials" aria-hidden="true"><%= initials %></span></span>
+        <span class="identity__text"><span class="identity__name"><%= user.teacher.name %></span><span class="identity__meta">Teacher</span></span>
       </a>
-<% } -%>
-    </nav>
-<% } -%>
-    <div class="sidebar__footer">
-      <a class="promo promo--daily" href="/" data-daily-promo>
-        <div class="promo__title"><%- icon('calendar', 16) %> Daily challenge</div>
-        <div class="promo__body" data-daily-text>&nbsp;</div>
+<% } else { -%>
+      <a class="identity" href="/profile" title="Your profile">
+        <span class="identity__avatar"><span class="avatar-emoji" data-identity-avatar aria-hidden="true"><%= isStudent ? (user.student.avatar || '🙂') : '🙂' %></span></span>
+        <span class="identity__text"><span class="identity__name" data-identity-name><%= isStudent ? user.student.name : 'Guest' %></span><span class="identity__meta" data-identity-meta><%= isStudent ? `Level ${level} · ${rank}` : 'Not signed in' %></span></span>
       </a>
-      <div class="sidebar__tools">
-        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><span class="theme-toggle__sun"><%- icon('sun') %></span><span class="theme-toggle__moon"><%- icon('moon') %></span></button>
-        <button class="icon-btn" type="button" id="sound-toggle" aria-label="Sound effects"><%- icon('volume') %></button>
-        <span class="badge badge--warning hidden" data-streak title="Days in a row"></span>
+      <div class="xpwrap<%= isStudent && user.student.xp ? '' : ' hidden' %>" data-xpwrap><div class="xpbar"><div data-xpbar style="width:<%= pct %>%"></div></div><div class="xpbar__text" data-xptext><%= isStudent ? `${fmtNum(toGo)} XP to level ${level + 1}` : '' %></div></div>
+<% } -%>
+<% if (!locals.user && !authPage) { -%>
+      <div class="account-cta">
+        <a class="btn btn--primary btn--sm" href="/signup">Sign up</a>
+        <a class="btn btn--secondary btn--sm" href="/login">Log in</a>
+      </div>
+<% } -%>
+
+      <nav class="sidebar__nav" aria-label="Main">
+<% navFor(role).forEach((group, i) => { -%>
+        <div class="nav" role="group" aria-labelledby="nav-group-<%= i %>"><div class="nav__label" id="nav-group-<%= i %>"><%= group.label %></div>
+<% for (const link of group.links) { const current = link.id === locals.active || (link.match || []).includes(locals.active); -%>
+          <a class="nav-link" href="<%= link.href %>"<% if (current) { %> aria-current="page"<% } %>><%- icon(link.svg) %><span><%= link.name %></span></a>
+<% } -%>
+        </div>
+<% if (i === 0 && !isTeacher) { -%>
+        <div class="nav hidden" role="group" aria-labelledby="nav-group-recent" data-recent-games><div class="nav__label" id="nav-group-recent">Recently played</div></div>
+<% } -%>
+<% }) -%>
+      </nav>
+
+      <div class="sidebar__footer">
+<% if (daily && locals.active !== 'home') { -%>
+        <a class="promo promo--daily" href="<%= daily.href %>" data-daily-promo data-topic="<%= daily.topic %>">
+          <span class="icon-tile icon-tile--sm" aria-hidden="true" data-daily-icon><%- icon(daily.svg, 16) %></span>
+          <span class="promo__text"><span class="promo__title">Daily challenge</span><span class="promo__body" data-daily-text><%= daily.daily.text %> · +150 XP</span></span>
+        </a>
+<% } -%>
+        <div class="sidebar__tools">
+          <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"><span class="theme-toggle__sun"><%- icon('sun') %></span><span class="theme-toggle__moon"><%- icon('moon') %></span></button>
+          <button class="icon-btn" type="button" id="sound-toggle" aria-label="Sound effects" title="Sound effects"><%- icon('volume') %></button>
+<% if (!isTeacher) { -%>
+          <span class="badge streak-badge hidden" data-streak title="Days in a row you've played"></span>
+<% } -%>
 <% if (locals.user) { -%>
-        <button class="icon-btn" type="button" data-sign-out title="Sign out<%= user.role === 'student' ? ' ' + user.student.username : '' %>" aria-label="Sign out"><%- icon('logout') %></button>
+          <button class="icon-btn sidebar__logout" type="button" data-sign-out title="Log out<%= isStudent ? ' @' + user.student.username : '' %>" aria-label="Log out"><%- icon('logout') %><span class="sidebar__logout-label" aria-hidden="true">Log out</span></button>
 <% } -%>
+        </div>
       </div>
     </div>
   </aside>
+  <div class="nav-scrim" data-nav-scrim></div>

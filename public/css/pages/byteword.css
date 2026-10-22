@@ -1,5 +1,13 @@
 /* Byteword: what this page adds to Shift One and games.css. */
-.bw { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.bw { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.bw-topic { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--label-2); }
+/* The clue appears only once it's revealed (or the round is over). */
+.bw-clue { display: flex; align-items: flex-start; gap: 8px; max-width: 46ch; padding: 9px 14px; border-radius: var(--r-md); background: var(--fill); color: var(--label); font-size: 14px; line-height: 1.45; }
+.bw-clue svg { flex: none; margin-top: 1px; color: var(--label-3); }
+.bw-clue:empty { display: none; }
+.bw-feedback { align-self: stretch; margin-top: 0; }
+.bw-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.bw-actions:not(:has(.btn:not(.hidden))) { display: none; }
 .bw-board { display: grid; gap: 6px; }
 .bw-row { display: grid; grid-template-columns: repeat(5, 58px); gap: 6px; }
 .bw-tile {
@@ -17,10 +25,10 @@
 .bw-keyboard { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 520px; }
 .bw-krow { display: flex; justify-content: center; gap: 5px; }
 .bw-key { flex: 1 1 0; max-width: 46px; height: 52px; border-radius: var(--r-md); background: var(--fill-strong); color: var(--label); font-weight: 700; font-size: 15px; }
+.bw-key { display: inline-flex; align-items: center; justify-content: center; }
 .bw-key.wide { max-width: 72px; flex-grow: 1.6; font-size: 12px; }
 .bw-key:active { transform: scale(0.94); }
 .bw-key.correct { background: var(--success-solid); color: #fff; }
 .bw-key.present { background: var(--warning-wash); box-shadow: inset 0 0 0 2px var(--warning); }
 .bw-key.absent { background: var(--fill); color: var(--label-4); }
-.bw-clue { min-height: 22px; text-align: center; color: var(--label-2); font-size: 14px; }
 @media (max-width: 420px) { .bw-row { grid-template-columns: repeat(5, 50px); } .bw-tile { width: 50px; height: 50px; font-size: 22px; } .bw-key { height: 46px; } }

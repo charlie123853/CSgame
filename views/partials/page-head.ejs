@@ -1,9 +1,37 @@
-<%# A page heading with its emoji tile. Params: emoji, eyebrow, heading, sub?, best? (show a best-score badge), actions? (raw HTML) %>
+<%#
+  A page heading with an icon tile.
+  Params:
+    heading            – the H1.
+    eyebrow?           – the small line above it ("Spec 1.2 · Memory and storage").
+    sub?               – one sentence under it.
+    svg?               – an ICONS name for the tile. On a game page (the route passes `game`) the
+                         game's own icon, tint and eyebrow are used when these are left out.
+    topic?             – "p1", "p2" or "mix": tints the tile. Leave out for site pages (accent).
+    emoji?             – old pages only: shown in the tile when there is no svg. Don't use in new code.
+    tile?              – raw HTML for the tile instead (e.g. an avatar).
+    actions?           – raw HTML for page-level controls on the right (a select, a button).
+    best?              – old game pages only: a neutral "Best 1,340" badge (#best). New code puts
+                         Best in the game's HUD instead.
+%>
+<%
+  const g = locals.game || null;
+  const svgName = locals.svg || (g && g.svg) || '';
+  const tint = locals.topic || (g && !locals.svg ? g.topic : '');
+  const eyebrowText = locals.eyebrow || (g ? gameEyebrow(g) : '');
+-%>
     <header class="page-head">
       <div class="page-head__lead">
-        <div class="page-tile page-tile--emoji" aria-hidden="true"><%= emoji %></div>
+<% if (locals.tile) { -%>
+        <div class="page-head__tile" aria-hidden="true"><%- tile %></div>
+<% } else if (svgName) { -%>
+        <div class="icon-tile icon-tile--lg page-head__tile"<% if (tint) { %> data-topic="<%= tint %>"<% } %> aria-hidden="true"><%- icon(svgName, 26) %></div>
+<% } else if (locals.emoji) { -%>
+        <div class="icon-tile icon-tile--lg icon-tile--emoji page-head__tile" aria-hidden="true"><%= emoji %></div>
+<% } -%>
         <div class="page-head__text">
-          <div class="page-head__eyebrow"><%= eyebrow %></div>
+<% if (eyebrowText) { -%>
+          <div class="page-head__eyebrow"><%= eyebrowText %></div>
+<% } -%>
           <h1 class="t-large-title"><%= heading %></h1>
 <% if (locals.sub) { -%>
           <p class="page-head__sub"><%= sub %></p>
@@ -11,6 +39,6 @@
         </div>
       </div>
 <% if (locals.best || locals.actions) { -%>
-      <div class="page-head__actions"><%- locals.actions || '' %><% if (locals.best) { %><span class="badge badge--warning">🏆 Best <span id="best">0</span></span><% } %></div>
+      <div class="page-head__actions"><%- locals.actions || '' %><% if (locals.best) { %><span class="badge page-head__best hidden" data-best-badge><%- icon('trophy', 14) %> Best <span id="best">0</span></span><% } %></div>
 <% } -%>
     </header>

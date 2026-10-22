@@ -1,6 +1,36 @@
 /* Binary Invaders: what this page adds to Shift One and games.css. */
-.cannon-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
-.cannon-panel .bits { margin: 0; }
-.readout { min-width: 92px; text-align: center; font: 700 22px var(--font-mono); color: var(--accent); }
+
+/* The play area (settings, HUD, stage, cannon) is sized so that the stage and the cannon fit on one
+   laptop screen together: the 16:9 stage is never taller than the window minus the controls. */
+.inv-play { max-width: max(600px, calc((100vh - 260px) * 16 / 9)); margin-inline: auto; }
+
+/* The difficulty is fixed while a game runs. */
+#difficulty button:disabled { cursor: default; }
+#difficulty button:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
+
+.stage__text { max-width: 46ch; font-size: 15px; line-height: 1.55; color: var(--label-2); }
+.stage__text b, .stage__note b { color: var(--label); }
+.stage__note { max-width: 46ch; font-size: 13px; color: var(--label-3); }
+
+/* The cannon: bits, their denary value, then Clear and Fire on the right. */
+.cannon-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 14px; }
+.cannon-panel .bits { margin: 0; flex-wrap: nowrap; }
+.readout { display: flex; flex-direction: column; align-items: center; min-width: 76px; padding: 2px 0 2px 18px; border-left: 1px solid var(--separator); }
+.readout__label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.readout__value { font: 700 24px/1.2 var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.cannon-panel__actions { display: flex; gap: 10px; margin-left: auto; }
 .fire { min-width: 120px; }
-.controls-help { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12.5px; color: var(--label-3); }
+.controls-help { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 12.5px; color: var(--label-3); }
+
+@media (max-width: 640px) {
+  /* On a phone the canvas is only about 200px tall, so the start and results panels sit in the
+     page flow and the idle scene fills the stage behind them. */
+  .stage > .stage__overlay { position: relative; inset: auto; min-height: 220px; }
+  .stage:has(> .stage__overlay:not(.hidden)) > canvas { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+
+  .cannon-panel { gap: 12px; }
+  .cannon-panel .bits { flex: 1 1 100%; }
+  .readout { flex-direction: row; align-items: baseline; gap: 8px; min-width: 0; padding: 0; border: 0; }
+  .cannon-panel__actions { flex: 1 1 auto; justify-content: flex-end; }
+  .fire { min-width: 0; flex: 1 1 0; max-width: 160px; }
+}

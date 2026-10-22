@@ -11,7 +11,7 @@
 
 /* --- Stage ------------------------------------------------------------------- */
 .ss-stage { scroll-margin-top: 16px; }
-.ss-scene { display: flex; flex-direction: column; gap: 18px; min-height: 520px; padding: 20px; }
+.ss-scene { container: ss-scene / inline-size; display: flex; flex-direction: column; gap: 18px; min-height: 520px; padding: 20px; }
 
 /* Today's queue: one dot per customer, filled in as they are served. */
 .ss-queue { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -124,6 +124,11 @@
 .ss-option.is-wrong .ss-option__glyph, .ss-option.is-wrong .ss-option__mark { color: var(--danger); }
 .ss-options.is-done .ss-option__key { visibility: hidden; }
 
+/* "Which type of storage?" has three answers: with room, show them as tiles. */
+@container ss-scene (min-width: 600px) {
+  .ss-options--three .ss-option { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 34px 14px 14px; }
+}
+
 /* --- Feedback -------------------------------------------------------------------- */
 .ss-feedback { margin-top: 14px; }
 /* The verdict row carries its own icon, so the shared feedback icon steps aside. */
@@ -166,6 +171,9 @@
   flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; border-radius: var(--r-md); background: var(--accent-wash); color: var(--accent);
 }
+.ss-rules__icon[data-glyph="check"] { background: var(--success-wash); color: var(--success); }
+.ss-rules__icon[data-glyph="minus"] { background: var(--warning-wash); color: var(--warning); }
+.ss-rules__icon[data-glyph="star"] { background: var(--danger-wash); color: var(--danger); }
 .ss-intro__goal b { color: var(--label); }
 .ss-keys { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
 
@@ -191,6 +199,7 @@
 .ss-call--warning { border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
 .ss-call--danger { border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 .ss-call__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--label-3); }
+.ss-call__label .badge { text-transform: none; letter-spacing: 0; }
 .ss-call__who { font-size: 15px; font-weight: 600; }
 .ss-call__who span { font-weight: 400; color: var(--label-3); }
 .ss-call__need { font-size: 14px; color: var(--label-2); }
@@ -241,8 +250,11 @@
 .ss-units span { color: var(--label-3); font-variant-numeric: tabular-nums; }
 
 /* --- Smaller screens -------------------------------------------------------------- */
-@media (max-width: 800px) {
+/* The counter stacks when the stage itself is narrow, whatever the sidebar is doing. */
+@container ss-scene (max-width: 859px) {
   .ss-counter { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 800px) {
   .ss-tech { grid-template-columns: minmax(0, 1fr); }
   .ss-units { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
