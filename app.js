@@ -30,6 +30,21 @@ app.disable("x-powered-by");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
+// Templates are compiled once, here, so they always match the code that is running. Without this, a
+// `git pull` on a live server mixes new templates with the old app.js until the server is restarted.
+// Set NODE_ENV=development to have template edits show up without a restart.
+if (process.env.NODE_ENV !== "development") {
+  const ejs = require("ejs");
+  app.set("view cache", true);
+  (function compileAll(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) compileAll(file);
+      else if (entry.name.endsWith(".ejs")) ejs.cache.set(file, ejs.compile(fs.readFileSync(file, "utf8"), { filename: file, cache: true }));
+    }
+  })(app.get("views"));
+}
+
 // Shift One links its stylesheet with a stamp taken from the file's bytes.
 app.locals.styleVersion = stamp(path.join(PUBLIC_DIR, "css"));
 app.locals.assetVersion = stamp(path.join(PUBLIC_DIR, "js"));
