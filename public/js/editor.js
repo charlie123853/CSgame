@@ -123,11 +123,12 @@ function createEditor(container, { value = "", onRun, onChange, minLines = 5, la
 }
 
 // The output panel. write() streams text; ask() shows an inline box for input().
-function createConsole(el) {
+// `empty` is HTML shown while there is no output (default: the element's data-placeholder).
+function createConsole(el, { empty } = {}) {
   el.classList.add("console");
   el.setAttribute("role", "log");
   el.setAttribute("aria-live", "polite");
-  const placeholder = el.dataset.placeholder || "Output appears here.";
+  const placeholder = empty ?? escapeCode(el.dataset.placeholder || "Output will appear here.");
   function clear() { el.innerHTML = `<span class="console__placeholder">${placeholder}</span>`; }
   function write(text, cls = "") {
     el.querySelector(".console__placeholder")?.remove();
@@ -169,18 +170,22 @@ function createConsole(el) {
   };
 }
 
-// Markdown subset: # headings, paragraphs, - and 1. lists, `code`, **bold**, *italic*,
-// [links](https://…) and ``` code blocks. Everything is escaped first, so it's safe.
-function renderMarkdown(src) {
+// One line of Markdown: `code`, **bold**, *italic* and [links](https://…). Escaped first, so it's safe.
+function renderInline(s) {
+  const codes = [];
+  let out = escapeHtml(String(s ?? "")).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return out.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+
+// Markdown subset: # headings, paragraphs, - and 1. lists, inline marks (above) and ``` code
+// blocks. Everything is escaped first, so it's safe. A heading with n #s becomes h(n + headingShift),
+// never h1: a lesson page passes { headingShift: 0 } so its "## Loops" sections are h2s.
+function renderMarkdown(src, { headingShift = 1 } = {}) {
   const lines = String(src || "").replace(/\r\n/g, "\n").split("\n");
-  const inline = s => {
-    const codes = [];
-    let out = escapeHtml(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
-    out = out.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-      .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<i>$2</i>")
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    return out.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
-  };
+  const inline = renderInline;
   let html = "";
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
@@ -191,7 +196,7 @@ function renderMarkdown(src) {
       i++;
       html += `<pre class="code">${highlightPython(code.join("\n"))}</pre>`;
     } else if (/^#{1,3}\s/.test(line)) {
-      const level = line.match(/^#+/)[0].length + 1;
+      const level = Math.min(6, Math.max(2, line.match(/^#+/)[0].length + headingShift));
       html += `<h${level}>${inline(line.replace(/^#+\s*/, ""))}</h${level}>`;
       i++;
     } else if (/^\s*[-*]\s+/.test(line)) {

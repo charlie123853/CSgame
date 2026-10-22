@@ -114,7 +114,8 @@ function gateShape(op, x, y) {
 
 // ---------- Game ----------
 let mode = "table", expr, vars, solved, score = 0, streak = 0, extra;
-$("best").textContent = getBest("logic");
+const MODE_NAMES = { table: "Truth table", expr: "Match the expression", output: "Predict the output" };
+$("best").textContent = fmtNum(getBest("logic"));
 
 $("modes").onclick = ev => {
   const btn = ev.target.closest("button");
@@ -136,7 +137,10 @@ function newRound() {
   extra = null;
   hideFeedback($("feedback"));
   $("check").classList.remove("hidden");
+  // Before an answer, a new circuit is the secondary choice (skip); afterwards it's the way on.
+  $("next").className = "btn btn--secondary";
   $("next").textContent = "New circuit";
+  $("tag").textContent = `${MODE_NAMES[mode]} · Level ${level}`;
 
   if (mode === "table") {
     $("prompt").textContent = "Click the Q cells to complete the truth table for this circuit.";
@@ -164,7 +168,7 @@ function newRound() {
       if (options.length < 4 && !seen.has(t)) { seen.add(t); options.push(d); }
     }
     $("work").innerHTML = shuffle(options).map(o =>
-      `<button class="option" data-correct="${o === expr}" style="font-family:var(--font-mono)">Q = ${format(o)}</button>`).join("");
+      `<button type="button" class="option option--mono" data-correct="${o === expr}">Q = ${format(o)}</button>`).join("");
     $("check").classList.add("hidden");
     $("work").querySelectorAll(".option").forEach(b => b.onclick = () => answerExpr(b));
   } else {
@@ -172,9 +176,9 @@ function newRound() {
     extra = { env };
     $("prompt").textContent = "With these inputs, what is the output Q?";
     drawCircuit(expr, $("labels").checked, env);
-    $("work").innerHTML = `<div class="hstack mt-2">
-      <button class="option option--inline" data-v="0">Q = 0</button>
-      <button class="option option--inline" data-v="1">Q = 1</button></div>`;
+    $("work").innerHTML = `<div class="logic-choices">
+      <button type="button" class="option option--inline option--mono" data-v="0">Q = 0</button>
+      <button type="button" class="option option--inline option--mono" data-v="1">Q = 1</button></div>`;
     $("check").classList.add("hidden");
     $("work").querySelectorAll(".option").forEach(b => b.onclick = () => answerOutput(b));
   }
@@ -192,18 +196,20 @@ function award(ok, points) {
     streak = 0;
     Arcade.miss();
   }
-  $("score").textContent = score;
+  $("score").textContent = fmtNum(score);
   $("streak").textContent = streak;
-  $("best").textContent = getBest("logic");
+  $("best").textContent = fmtNum(getBest("logic"));
   $("check").classList.add("hidden");
-  $("next").textContent = "Next circuit →";
+  $("next").className = "btn btn--primary";
+  $("next").innerHTML = `Next circuit ${icon("arrow", 16)}`;
+  $("next").focus({ preventScroll: true });
 }
 
 function check() {
   if (solved) return;
   const cells = [...$("work").querySelectorAll(".toggle")];
   if (cells.some(c => c.textContent === "?")) {
-    showFeedback($("feedback"), false, "Fill in every Q cell first (click to toggle 0/1).");
+    showFeedback($("feedback"), "warn", "Fill in every Q cell first. Click a cell to switch it between 0 and 1.");
     return;
   }
   const rows = rowsFor(vars);
@@ -213,13 +219,14 @@ function check() {
     const ok = Number(c.textContent) === expected;
     if (ok) right++;
     c.classList.add(ok ? "right" : "wrongc");
-    if (!ok) c.textContent = `${c.textContent}→${expected}`;
+    // A wrong cell keeps the player's answer, struck through, beside the right one.
+    if (!ok) c.innerHTML = `<s class="tt-was">${c.textContent}</s> ${expected}`;
   });
   const ok = right === cells.length;
   award(ok, 10 * Number($("level").value) + 10);
   showFeedback($("feedback"), ok, ok
-    ? `✅ Perfect truth table! Q = ${format(expr)}`
-    : `❌ ${right}/${cells.length} rows correct. The circuit is Q = <b>${format(expr)}</b>. Corrections are shown in red.`);
+    ? `Every row is correct. Q = <b>${format(expr)}</b>`
+    : `${right} of ${cells.length} rows correct. The circuit is Q = <b>${format(expr)}</b>. Corrections are shown in red.`);
 }
 
 function answerExpr(btn) {
@@ -231,7 +238,7 @@ function answerExpr(btn) {
   });
   if (!ok) btn.classList.add("wrong");
   award(ok, 10 * Number($("level").value));
-  showFeedback($("feedback"), ok, ok ? "✅ Correct!" : `❌ The circuit is Q = <b>${format(expr)}</b>. Trace from the inputs on the left to Q on the right.`);
+  showFeedback($("feedback"), ok, ok ? `Correct. The circuit is Q = <b>${format(expr)}</b>.` : `Not quite. The circuit is Q = <b>${format(expr)}</b>. Trace from the inputs on the left to Q on the right.`);
 }
 
 function answerOutput(btn) {
@@ -244,7 +251,7 @@ function answerOutput(btn) {
   });
   if (!ok) btn.classList.add("wrong");
   award(ok, 5 * Number($("level").value));
-  showFeedback($("feedback"), ok, `${ok ? "✅ Correct!" : "❌ Not this time."} Q = ${format(expr)} = <b>${expected}</b> when ${vars.map(v => `${v} = ${extra.env[v]}`).join(", ")}.`);
+  showFeedback($("feedback"), ok, `${ok ? "Correct." : "Not quite."} Q = ${format(expr)} = <b>${expected}</b> when ${vars.map(v => `${v} = ${extra.env[v]}`).join(", ")}.`);
 }
 
 newRound();

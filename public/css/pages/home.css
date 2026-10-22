@@ -59,6 +59,9 @@
 .learn-card__sub { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--label-2); }
 .learn-card__progress { margin-top: 18px; }
 .learn-card__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; font-size: 12.5px; color: var(--label-3); font-variant-numeric: tabular-nums; }
+/* "Up next" / "Also set for your class": a quiet label over the rows, like a card eyebrow. */
+.learn-card__next-label { margin-top: 22px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.learn-card__next-label + .lesson-list { margin-top: 8px; }
 
 /* Numbered starter lessons: "01 Hello, Python!   4 tasks". */
 .lesson-list { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--separator); }
@@ -97,7 +100,9 @@
 .teacher-pitch__intro { max-width: 62ch; margin-bottom: 26px; }
 .teacher-pitch__title { font-size: 24px; font-weight: 650; letter-spacing: -0.024em; line-height: 1.2; }
 .teacher-pitch__sub { margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--label-2); }
-.teacher-pitch__actions { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--separator); display: flex; flex-wrap: wrap; gap: 10px; }
+.teacher-pitch__actions { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--separator); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.teacher-pitch__note { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 13px; color: var(--label-3); }
+.teacher-pitch__note svg { color: var(--success); }
 
 /* --- Narrower screens ------------------------------------------------------------- */
 /* Below this the preview's bits would be too small to tap: the hero becomes one column. */
@@ -105,12 +110,18 @@
   .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
   .hero__preview { display: none; }
 }
+/* With the sidebar beside it the page column is under 760px here: two cards side by side
+   would squeeze the daily card's facts and wrap every chip in the spec index onto its own line. */
+@media (max-width: 1100px) {
+  .home-split, .home-section .spec-index { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 900px) {
-  .home-split { grid-template-columns: minmax(0, 1fr); }
   .spec-mixed { grid-template-columns: 40px minmax(0, 1fr); }
   .spec-mixed .spec-row__links { grid-column: 2; }
   /* Clear the sticky mobile header when a link jumps to a section (/#games). */
   .home-section h2[id] { scroll-margin-top: 84px; }
+  /* The mobile header already shows the student's avatar. */
+  .home-greeting__avatar { display: none; }
 }
 @media (max-width: 640px) {
   .home-section { margin-top: 36px; }
@@ -120,10 +131,20 @@
   .hero__actions { margin-top: 22px; }
   .hero__actions .btn { flex: 1 1 100%; }
   .home-greeting { flex-wrap: wrap; }
-  .home-greeting__avatar { width: 48px; height: 48px; font-size: 26px; }
   .home-greeting__action { width: 100%; }
   .card__actions .btn { flex: 1 1 auto; }
   .spec-mixed { padding: 16px 18px; }
+  /* Spec index: each section's games and lessons on one line that scrolls sideways (with a fade
+     at the edge), instead of up to four wrapped lines per section. */
+  .spec-index .spec-row__links, .spec-mixed .spec-row__links {
+    grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+    margin: 6px -18px 0; padding: 0 18px 2px; scroll-padding-inline: 18px; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 28px), transparent);
+  }
+  .spec-index .spec-row__links::-webkit-scrollbar, .spec-mixed .spec-row__links::-webkit-scrollbar { display: none; }
+  .spec-row__links .game-chip { flex: none; }
+  .teacher-pitch__note { margin-left: 0; width: 100%; justify-content: center; }
   .teacher-pitch { padding: 20px; }
   .teacher-pitch__title { font-size: 21px; }
   .teacher-pitch__actions .btn { flex: 1 1 100%; }

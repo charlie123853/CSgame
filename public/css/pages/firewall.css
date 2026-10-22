@@ -82,3 +82,5 @@
   .stage > .stage__overlay { position: relative; inset: auto; }
   .stage:has(> .stage__overlay:not(.hidden)) > .net { position: absolute; inset: 0; }
 }
+/* Before a game starts the bar has nothing to show on a phone (the hint is hidden), so it goes. */
+@media (max-width: 640px) { .game-bar:not(:has(> .btn:not(.hidden))) { display: none; } }

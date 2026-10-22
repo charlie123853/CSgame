@@ -1,0 +1,31 @@
+/* Binary Blaster: what this page adds to Shift One and games.css. */
+
+/* The question-type select in the game bar, with its label beside it. */
+.bar-field { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+.bar-field__label { font-size: 13px; font-weight: 500; color: var(--label-3); white-space: nowrap; }
+
+/* Intro: the mode, then the two ways to play. */
+.intro-best { flex: none; font-variant-numeric: tabular-nums; }
+.intro-best svg { color: var(--label-3); }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.intro-note { margin-top: 14px; font-size: 13px; color: var(--label-3); }
+
+/* The answer: an input (or the bits) with the overflow box, Check and Skip in one row. */
+.answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.answer-row .input.hidden + .check { margin-left: 0; }
+.bits__value { align-self: center; margin-left: 8px; font-size: 15px; color: var(--label-3); font-variant-numeric: tabular-nums; }
+.bits__value b { font: 700 18px var(--font-mono); color: var(--label); }
+
+.results-card { padding-block: 28px; }
+
+@media (max-width: 640px) {
+  .game-bar .bar-field { flex: 1 1 100%; }
+  .game-bar .bar-field .select { flex: 1 1 auto; }
+  .game-bar .spacer { display: none; }
+  .game-bar #stop { margin-left: auto; }
+  .intro-actions .btn { flex: 1 1 100%; }
+  .answer-row .input { flex: 1 1 100%; max-width: none; }
+  .answer-row .btn { flex: 1 1 0; }
+  .answer-row .check { flex: 1 1 100%; }
+  .bits__value { flex: 1 1 100%; margin: 4px 0 0; }
+}

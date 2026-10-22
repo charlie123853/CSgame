@@ -1,17 +1,55 @@
 /* Pixel Decoder: what this page adds to Shift One and games.css. */
-.px-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+/* "Colour depth" in the HUD becomes "Depth" on a phone so the four stats fit. */
+.hud-label--short { display: none; }
+
+/* The palette (or the 1-bit hint) sits above both columns, so the grid and the rows line up. */
+.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.palette:empty { display: none; }
+.palette__hint { font-size: 14px; color: var(--label-2); }
+.swatch-btn { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: var(--r-md); border: 1px solid var(--separator-firm); background: var(--bg-elevated-2); font: 600 13px var(--font-mono); color: var(--label); }
+.swatch-btn span.chip { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--separator-firm); }
+.swatch-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+
+/* The grid on the left; the binary rows, the encode box and the bonus question on the right. */
+.px-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
 .px-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: 100%; max-width: 340px; aspect-ratio: 1; touch-action: none; user-select: none; }
 .px { border-radius: 4px; border: 1px solid var(--separator-firm); background: var(--bg-inset); cursor: pointer; }
 .px:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
 .px.wrong { outline: 3px solid var(--danger); outline-offset: -3px; }
+/* The row to encode. */
+.px.hl { box-shadow: inset 0 0 0 2px var(--warning); }
 .px-grid.locked .px { cursor: default; }
 .px-grid.locked .px:hover { outline: none; }
+.px-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
 .rows { font: 600 15px/1.9 var(--font-mono); letter-spacing: 0.06em; }
 .rows div { display: flex; gap: 10px; align-items: center; padding: 0 8px; border-radius: var(--r-sm); }
 .rows div.hl { background: var(--warning-wash); box-shadow: inset 3px 0 0 var(--warning); }
 .rows .rn { color: var(--label-4); font-size: 12px; width: 18px; }
-.palette { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.swatch-btn { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: var(--r-md); border: 1px solid var(--separator-firm); background: var(--bg-elevated-2); font: 600 13px var(--font-mono); color: var(--label); }
-.swatch-btn span.chip { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--separator-firm); }
-.swatch-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
-@media (max-width: 760px) { .px-layout { grid-template-columns: minmax(0, 1fr); } }
+/* The key for an encode round: each colour and its bits. */
+.rows__title { margin-bottom: 4px; font: 600 11px var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.legend-chip { flex: none; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--separator-firm); }
+#encode .answer { max-width: 100%; }
+
+/* The bonus question about the file size. */
+.filesize { padding-top: 16px; border-top: 1px solid var(--separator); }
+.filesize__q { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.filesize__q .card__eyebrow { display: flex; }
+.filesize__options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.filesize__options .option--inline { margin: 0; }
+.filesize__working { margin-top: 10px; font: 13px/1.6 var(--font-mono); color: var(--label-3); }
+
+.px-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+#results { padding-block: 28px; }
+
+@media (max-width: 760px) {
+  .px-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .px-grid { margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .hud-label--full { display: none; }
+  .hud-label--short { display: inline; }
+  .rows { font-size: 14px; }
+  .filesize__options .option--inline { flex: 1 1 calc(50% - 4px); min-width: 0; }
+}

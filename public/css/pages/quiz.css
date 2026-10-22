@@ -27,8 +27,11 @@
 .timer-ring { --p: 100%; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums;
   background: radial-gradient(closest-side, var(--bg-elevated) 76%, transparent 78%), conic-gradient(var(--accent) var(--p), var(--fill) 0); }
 .timer-ring.low { background: radial-gradient(closest-side, var(--bg-elevated) 76%, transparent 78%), conic-gradient(var(--danger) var(--p), var(--fill) 0); color: var(--danger); }
-.q-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--label-3); }
-.option .kbd { margin-right: 10px; }
+/* The answers: one column, or two on a wide screen so short options don't stretch 1,000px. */
+#options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#options .option { display: flex; align-items: center; margin: 0; }
+@media (min-width: 1200px) { #options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.option .kbd { flex: none; margin-right: 10px; }
 @media (hover: none) and (pointer: coarse) { .option .kbd { display: none; } }
 .q-actions { margin-top: 16px; }
 .q-actions:not(:has(.btn:not(.hidden))) { display: none; }

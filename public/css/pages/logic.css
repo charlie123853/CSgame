@@ -1,0 +1,30 @@
+/* Logic Lab: what this page adds to Shift One and games.css. */
+
+/* The circuit and the answer side by side on a wide screen, stacked on smaller ones. */
+.logic-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.logic-board__circuit { min-width: 0; }
+.logic-board__circuit .gate-svg { display: block; }
+.logic-board__work { min-width: 0; }
+.logic-board__work .tt { margin: 0; }
+.logic-board__work .option:first-child { margin-top: 0; }
+@media (min-width: 1200px) {
+  .logic-board { grid-template-columns: max-content minmax(0, 1fr); gap: 40px; }
+  .logic-board__work { max-width: 460px; }
+}
+
+/* Expressions and outputs are Boolean notation, so they're set in the mono face. */
+.option--mono { font-family: var(--font-mono); font-size: 14.5px; letter-spacing: 0; }
+.logic-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.logic-choices .option--inline { margin: 0; }
+
+.logic-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+
+@media (max-width: 640px) {
+  .game-bar .segmented { flex: 1 1 100%; }
+  .game-bar .segmented button { flex: 1 1 0; }
+  .game-bar #level { flex: 1 1 auto; }
+  .logic-board__work .tt { width: 100%; }
+}
+
+/* A corrected truth-table cell: the player's answer struck through, then the right value. */
+.tt-was { color: var(--label-3); font-weight: 500; text-decoration-thickness: 1.5px; }

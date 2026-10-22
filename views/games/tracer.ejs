@@ -1,45 +1,53 @@
-<%- include('../partials/top', {"title": "Code Tracer – CSGame", "styles": ["tracer"], "wrap": "wrap--narrow"}) %>
-<%- include('../partials/page-head', {"emoji": "🧾", "eyebrow": "Spec 2.2 and 2.3 · Programming", "heading": "Code Tracer", "sub": "Dry-run OCR Exam Reference Language in your head and predict the output – or hunt the bug."}) %>
+<%- include('../partials/top', { title: 'Code Tracer – CSGame', styles: ['tracer'] }) %>
+<%- include('../partials/page-head', { heading: 'Code Tracer', sub: 'Dry-run Exam Reference Language programs: predict the output, or find the error.' }) %>
 
-    <div class="hstack mb-2">
+    <div class="game-bar">
       <div class="segmented" role="tablist" aria-label="Mode" id="modes">
-        <button role="tab" aria-selected="true" data-mode="output">Predict the output</button>
-        <button role="tab" aria-selected="false" data-mode="bug">Find the bug</button>
+        <button type="button" role="tab" aria-selected="true" data-mode="output">Predict the output</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="bug">Find the bug</button>
       </div>
     </div>
 
     <div class="hud">
       <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
       <div class="hud__stat">Streak <b id="streak">0</b></div>
-      <div class="hud__stat">Best <b id="best">0</b></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
 
     <div class="card">
-      <span class="spec-tag" id="tag"></span>
+      <div class="card__eyebrow"><span class="spec-tag" id="tag-code"></span><span id="tag"></span></div>
       <div class="question" id="prompt"></div>
-      <pre class="code" id="code"></pre>
+      <div class="tracer-board">
+        <pre class="code" id="code"></pre>
+        <div class="tracer-board__answer">
+          <form id="answer-form" autocomplete="off">
+            <label class="field">
+              <span class="field__label">Output</span>
+              <textarea id="answer" class="textarea" rows="4" placeholder="Type each printed line on its own line" spellcheck="false"></textarea>
+            </label>
+            <div class="tracer-actions">
+              <button type="submit" class="btn btn--primary">Check</button>
+              <button type="button" class="btn btn--secondary" id="reveal">Show answer</button>
+              <span class="kbd-hint muted t-footnote"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to check</span>
+            </div>
+          </form>
 
-      <form id="answer-form" autocomplete="off" class="mt-2">
-        <textarea id="answer" class="textarea" rows="3" placeholder="Type the output here – one printed line per line" spellcheck="false" aria-label="Program output"></textarea>
-        <div class="hstack mt-1">
-          <button type="submit" class="btn btn--primary">Check</button>
-          <button type="button" class="btn btn--ghost" id="reveal">Show answer</button>
-          <span class="muted t-footnote"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to check</span>
+          <div id="bug-ui" class="bug-ui hidden">
+            <p class="bug-ui__help">Click the line with the error in the program, or choose it here.</p>
+            <div class="bug-ui__row">
+              <select id="bug-line" class="select select--auto" aria-label="Line with the error"></select>
+              <select id="bug-type" class="select select--auto" aria-label="Type of error">
+                <option value="syntax">Syntax error</option>
+                <option value="logic">Logic error</option>
+              </select>
+              <button type="button" id="bug-check" class="btn btn--primary">Check</button>
+            </div>
+          </div>
+
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="tracer-next"><button type="button" id="next" class="btn btn--primary hidden">Next program <%- icon('arrow', 16) %></button></div>
         </div>
-      </form>
-
-      <div id="bug-ui" class="hstack mt-2 hidden">
-        <span class="muted t-subhead">Click the line with the bug, or pick it:</span>
-        <select id="bug-line" class="select" style="width:auto" aria-label="Line number"></select>
-        <select id="bug-type" class="select" style="width:auto" aria-label="Error type">
-          <option value="syntax">Syntax error</option>
-          <option value="logic">Logic error</option>
-        </select>
-        <button id="bug-check" class="btn btn--primary">Check</button>
       </div>
-
-      <div class="feedback" id="feedback"></div>
-      <div class="mt-2"><button id="next" class="btn btn--primary hidden">Next program →</button></div>
     </div>
 
     <details class="disclosure mt-3">
@@ -67,4 +75,4 @@ procedure p(x) … endprocedure
 random(1, 6)              // random integer 1 to 6</pre>
       </div>
     </details>
-<%- include('../partials/bottom', {"scripts": ["tracer"]}) %>
+<%- include('../partials/bottom', { scripts: ['tracer'] }) %>

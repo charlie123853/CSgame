@@ -1,50 +1,48 @@
-<%- include('../partials/top', {"title": "Pixel Decoder – CSGame", "styles": ["pixels"]}) %>
-<%- include('../partials/page-head', {"heading": "Pixel Decoder", "sub": "Turn binary into pictures and pictures into binary, then work out the file size. 8 images per game."}) %>
+<%- include('../partials/top', { title: 'Pixel Decoder – CSGame', styles: ['pixels'] }) %>
+<%- include('../partials/page-head', { heading: 'Pixel Decoder', sub: 'Turn binary into pictures and pictures into binary, then work out the file size.' }) %>
 
-    <div class="game-body">
-      <div class="hud">
-        <div class="hud__stat">Image <b id="round">1/8</b></div>
-        <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
-        <div class="hud__stat">Colour depth <b id="depth">1 bit</b></div>
-        <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
-      </div>
-
-      <div class="card" id="game">
-        <div class="q-meta"><span class="spec-tag" title="OCR J277 1.2 Memory and storage">1.2</span><span id="tag"></span></div>
-        <div class="question" id="prompt"></div>
-        <div class="palette" id="palette"></div>
-        <div class="px-layout">
-          <div class="px-grid" id="grid"></div>
-          <div class="px-side">
-            <div class="rows" id="rows"></div>
-            <form id="encode" class="hidden" autocomplete="off">
-              <label class="field"><span class="field__label" id="encode-label"></span>
-                <input class="input answer" id="encode-input" placeholder="e.g. 01100110" spellcheck="false"></label>
-            </form>
-            <div id="filesize" class="filesize hidden"></div>
-          </div>
-        </div>
-        <div class="feedback" id="feedback" aria-live="polite"></div>
-        <div class="px-actions" id="actions">
-          <button type="button" class="btn btn--primary" id="check">Check</button>
-          <button type="button" class="btn btn--secondary" id="clear"><%- icon('reset', 16) %> Clear grid</button>
-        </div>
-        <div class="px-actions hidden" id="next-row"><button type="button" class="btn btn--primary" id="next"></button></div>
-      </div>
-
-      <div class="card hidden" id="results"></div>
-
-      <details class="disclosure mt-3">
-        <summary>How bitmap images work</summary>
-        <div class="disclosure__body prose">
-          <ul>
-            <li>A bitmap image is a grid of <b>pixels</b>. Each pixel's colour is stored as a binary number.</li>
-            <li><b>Colour depth</b> is the number of bits per pixel. 1 bit gives 2 colours, 2 bits give 4 colours, n bits give 2ⁿ colours.</li>
-            <li><b>Resolution</b> is the number of pixels (width × height). More pixels or a bigger colour depth means better quality but a bigger file.</li>
-            <li>File size in bits = width × height × colour depth. Divide by 8 for bytes.</li>
-            <li><b>Metadata</b> (width, height, colour depth…) is stored with the image so it can be displayed correctly.</li>
-          </ul>
-        </div>
-      </details>
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Image <b id="round">1/8</b></div>
+      <div class="hud__stat"><span class="hud-label--full">Colour depth</span><span class="hud-label--short">Depth</span> <b id="depth">1 bit</b></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
     </div>
+
+    <div class="card" id="game">
+      <div class="card__eyebrow"><span class="spec-tag" title="OCR J277 1.2 Memory and storage">1.2</span><span id="tag"></span></div>
+      <div class="question" id="prompt"></div>
+      <div class="palette" id="palette"></div>
+      <div class="px-layout">
+        <div class="px-grid" id="grid"></div>
+        <div class="px-side">
+          <div class="rows" id="rows"></div>
+          <form id="encode" class="hidden" autocomplete="off">
+            <label class="field"><span class="field__label" id="encode-label"></span>
+              <input class="input answer" id="encode-input" placeholder="e.g. 01100110" spellcheck="false"></label>
+          </form>
+          <div id="filesize" class="filesize hidden"></div>
+        </div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="px-actions" id="actions">
+        <button type="button" class="btn btn--primary" id="check">Check</button>
+        <button type="button" class="btn btn--secondary" id="clear"><%- icon('reset', 16) %> Clear grid</button>
+      </div>
+      <div class="px-actions hidden" id="next-row"><button type="button" class="btn btn--primary" id="next"></button></div>
+    </div>
+
+    <div class="card hidden" id="results"></div>
+
+    <details class="disclosure mt-3">
+      <summary>How bitmap images work</summary>
+      <div class="disclosure__body prose">
+        <ul>
+          <li>A bitmap image is a grid of <b>pixels</b>. Each pixel's colour is stored as a binary number.</li>
+          <li><b>Colour depth</b> is the number of bits per pixel. 1 bit gives 2 colours, 2 bits give 4 colours, n bits give 2ⁿ colours.</li>
+          <li><b>Resolution</b> is the number of pixels (width × height). More pixels or a bigger colour depth means better quality but a bigger file.</li>
+          <li>File size in bits = width × height × colour depth. Divide by 8 for bytes.</li>
+          <li><b>Metadata</b> (width, height, colour depth…) is stored with the image so it can be displayed correctly.</li>
+        </ul>
+      </div>
+    </details>
 <%- include('../partials/bottom', {"scripts": ["pixels"]}) %>

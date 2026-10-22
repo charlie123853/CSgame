@@ -1,0 +1,42 @@
+/* Algorithm Arena: what this page adds to Shift One and games.css. */
+
+/* Two mode groups, Sort and Search, each a short segmented control with a quiet label. */
+.algo-group { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.algo-group__label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+
+.algo-help { max-width: 68ch; margin-top: -6px; font-size: 14px; line-height: 1.55; color: var(--label-2); }
+.algo-help code { font: 500 13px var(--font-mono); color: var(--label); }
+.algo-help:empty { display: none; }
+#extra:empty { display: none; }
+#extra pre.code { margin-top: 14px; }
+
+/* The two choices in bubble sort carry equal weight: neither is the "right" button. */
+.algo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.algo-controls:empty { display: none; }
+.algo-controls .btn { min-width: 120px; }
+.algo-actions { margin-top: 16px; }
+
+/* Merge sort: the lists still waiting, the pair being merged, then the merged list so far. */
+.merge { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.merge__queue { font-size: 13px; }
+.merge__queue b { color: var(--label-2); font-weight: 600; }
+.merge__pair { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.merge__label { margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.merge .array { margin: 0; }
+/* An empty list is an empty slot, not the word "(empty)". */
+.cell--empty { min-width: 52px; min-height: 45px; background: transparent; border: 1px dashed var(--separator-firm); cursor: default; }
+.cell--empty:hover { transform: none; }
+
+/* The trace: every decision so far, under a hairline. Hidden until there is one. */
+.algo-log { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--separator); }
+.algo-log:has(#log:empty) { display: none; }
+.algo-log__label { margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--label-3); }
+.algo-log .log { white-space: pre-wrap; }
+
+@media (max-width: 640px) {
+  .game-bar .spacer { display: none; }
+  .algo-group__label { min-width: 52px; }
+  .algo-controls .btn { flex: 1 1 0; min-width: 0; }
+  .cell { min-width: 44px; padding: 8px 6px; font-size: 16px; }
+  #extra pre.code { font-size: 12px; padding: 12px; }
+}

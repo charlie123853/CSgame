@@ -70,7 +70,10 @@ function start(newMode = mode) {
   showClue(clueUsed || over);
   $("clue-btn").classList.toggle("hidden", clueUsed || over);
   hideFeedback($("feedback"));
-  $("again").classList.toggle("hidden", mode === "daily");
+  // While a practice word is in play, "New word" (in the game bar) skips it. Once a word is over,
+  // the primary button under the result offers the next one.
+  $("again").classList.add("hidden");
+  $("new-word").classList.toggle("hidden", mode === "daily" || over);
   render();
   if (over) showResult(guesses[guesses.length - 1] === answer, true);
 }
@@ -147,6 +150,9 @@ function save() {
 function showResult(won, restored) {
   showClue(true);
   $("clue-btn").classList.add("hidden");
+  $("new-word").classList.add("hidden");
+  $("again").innerHTML = `${mode === "daily" ? "Practise another word" : "Next word"} ${icon("arrow", 16)}`;
+  $("again").classList.remove("hidden");
   const n = guesses.length;
   const points = won ? Math.max(50, (MAX_GUESSES + 1 - n) * 100 - (clueUsed ? 100 : 0)) : 0;
   const pattern = guesses.map(g => score(g).map(m => m === "correct" ? "🟩" : m === "present" ? "🟨" : "⬛").join("")).join("\n");
@@ -180,6 +186,7 @@ document.addEventListener("keydown", e => {
 });
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { $("share").classList.add("hidden"); start(b.dataset.mode); } };
 $("again").onclick = () => { $("share").classList.add("hidden"); start("practice"); };
+$("new-word").onclick = () => { $("share").classList.add("hidden"); start("practice"); };
 $("clue-btn").onclick = () => {
   clueUsed = true;
   showClue(true);

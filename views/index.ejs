@@ -23,6 +23,11 @@
   const minutesLeft = 1440 - (ukHour * 60 + ukMinute);
   const timeLeft = minutesLeft >= 60 ? `${Math.floor(minutesLeft / 60)} hr ${minutesLeft % 60} min` : `${minutesLeft} min`;
   const plural = (n, one, many = one + 's') => `${fmtNum(n)} ${n === 1 ? one : many}`;
+  // Today's goal without repeating the game's name, which is the card's title: "Score 400 or more in one round".
+  // home.js has the same rule (dailyGoal) for a browser that is already on another day.
+  const dailyGoal = g => { const t = g.daily.text.replace(` in ${g.name}`, ''); return /^Score \d/.test(t) ? `${t} or more in one round` : t; };
+  // The two cards are h3 under the guest's "Start here" heading, and h2 on a signed-in home.
+  const cardHeading = isGuest ? 'h3' : 'h2';
 
   // The spec codes a lesson covers: "2.2", "1.2 / 2.2" or "2.1–2.3".
   const codesOf = spec => String(spec || '').split('/').flatMap(part => {
@@ -90,7 +95,7 @@
           <span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('invader', 16) %></span>
           <div class="preview__name">
             <div class="preview__title" id="preview-title">Try it: Binary Invaders</div>
-            <div class="preview__meta">Spec 1.2 · Memory and storage</div>
+            <div class="preview__meta"><%= gameEyebrow(games.find(g => g.id === 'invaders')) %></div>
           </div>
           <span class="badge preview__status" data-preview-status aria-live="polite">Your turn</span>
         </div>
@@ -169,16 +174,16 @@
         <article class="card learn-card" data-learn aria-labelledby="learn-title">
 <% if (isStudent) { -%>
           <div class="card__eyebrow" data-learn-eyebrow><%- icon('book', 14) %> <span><%= me.started ? 'Continue learning' : 'Start learning Python' %></span></div>
-          <h2 class="card__title learn-card__title" id="learn-title"><a href="<%= lessonHref(me.next) %>" data-learn-link><%= me.next.title %></a></h2>
+          <<%= cardHeading %> class="card__title learn-card__title" id="learn-title"><a href="<%= lessonHref(me.next) %>" data-learn-link><%= me.next.title %></a></<%= cardHeading %>>
           <p class="learn-card__sub" data-learn-sub><%= me.next.summary %></p>
           <div class="learn-card__progress">
-            <div class="learn-card__meta"><span data-learn-meta><%= me.nextTasks ? `${me.nextTasks} of ${me.next.tasks.length} tasks done` : `${plural(me.next.tasks.length, 'task')} · Spec ${me.next.spec}` %></span><span data-learn-total>Lesson <%= lessonIndex.indexOf(me.next) + 1 %> of <%= lessonIndex.length %></span></div>
-            <div class="progress progress--sm"><div data-learn-bar style="width:<%= Math.round(me.nextTasks / me.next.tasks.length * 100) %>%"></div></div>
+            <div class="learn-card__meta"><span data-learn-meta><%= me.nextTasks ? `${me.nextTasks} of ${me.next.tasks.length} tasks done` : `${plural(me.next.tasks.length, 'task')} · Spec ${me.next.spec}` %></span><span data-learn-total><%= me.lessonsDone %> of <%= lessonIndex.length %> lessons complete</span></div>
+            <div class="progress progress--sm"><div data-learn-bar style="width:<%= me.next.tasks.length ? Math.round(me.nextTasks / me.next.tasks.length * 100) : 0 %>%"></div></div>
           </div>
           <div class="learn-card__next-label" data-learn-next-label<%= rows.length ? '' : ' hidden' %>>Up next</div>
 <% } else { -%>
           <div class="card__eyebrow"><%- icon('book', 14) %> Python lessons</div>
-          <h2 class="card__title learn-card__title" id="learn-title" data-learn-title><%= isTeacher ? 'Ready-made lessons to set' : 'Write real Python in your browser' %></h2>
+          <<%= cardHeading %> class="card__title learn-card__title" id="learn-title" data-learn-title><%= isTeacher ? 'Ready-made lessons to set' : 'Write real Python in your browser' %></<%= cardHeading %>>
           <p class="learn-card__sub" data-learn-sub><%= isTeacher ? `${templates.length} lessons from print() to a full project, each with auto-marked tasks. Copy one into your dashboard to set it for a class.` : `${templates.length} lessons from print() to a full quiz project. Nothing to install, and every task is checked automatically.` %></p>
 <% } -%>
           <ol class="lesson-list" data-learn-list>
@@ -205,8 +210,8 @@
           <div class="daily-card__game">
             <span class="icon-tile icon-tile--lg" data-topic="<%= daily.topic %>" aria-hidden="true" data-daily-tile><%- icon(daily.svg, 26) %></span>
             <div class="daily-card__text">
-              <h2 class="card__title daily-card__title" id="daily-title"><a href="<%= daily.href %>" data-daily-href data-daily-link><%= daily.name %></a></h2>
-              <p class="daily-card__target" data-daily-target><%= daily.daily.text %></p>
+              <<%= cardHeading %> class="card__title daily-card__title" id="daily-title"><a href="<%= daily.href %>" data-daily-href data-daily-link><%= daily.name %></a></<%= cardHeading %>>
+              <p class="daily-card__target" data-daily-target><%= dailyGoal(daily) %></p>
             </div>
           </div>
           <p class="daily-card__blurb" data-daily-blurb><%= daily.blurb %></p>
@@ -300,6 +305,7 @@
       <div class="teacher-pitch__actions">
         <a class="btn btn--primary" href="/teacher?mode=register">Create a free teacher account <%- icon('arrow', 16) %></a>
         <a class="btn btn--secondary" href="/teacher">Log in</a>
+        <span class="teacher-pitch__note"><%- icon('check', 14) %> No school code or approval needed.</span>
       </div>
     </section>
 <% } -%>

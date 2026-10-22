@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 
 let mode = "bubble", state, score = 0, mistakes = 0;
-$("best").textContent = getBest("algorithms");
+$("best").textContent = fmtNum(getBest("algorithms"));
 
 function distinctList(n, max = 99) {
   return shuffle(Array.from({ length: max }, (_, i) => i + 1)).slice(0, n);
@@ -24,9 +24,10 @@ function bad(msg) {
 }
 
 function updateHud() {
-  $("score").textContent = score;
+  $("score").textContent = fmtNum(score);
   $("mistakes").textContent = mistakes;
-  $("best").textContent = getBest("algorithms");
+  $("mistakes-stat").classList.toggle("hud__stat--danger", mistakes > 0);
+  $("best").textContent = fmtNum(getBest("algorithms"));
 }
 
 function finish(msg) {
@@ -36,14 +37,17 @@ function finish(msg) {
   Arcade.xp(20);
   Sfx.play("win");
   updateHud();
-  showFeedback($("feedback"), true, "🎉 " + msg + " <b>+30 bonus</b>");
+  showFeedback($("feedback"), true, `${msg} <b>+30 bonus</b>`);
   if (["bubble", "insertion", "merge"].includes(mode)) {
     Arcade.stat("sorted-" + mode);
     const st = Profile.get().stats;
     if (st["sorted-bubble"] && st["sorted-insertion"] && st["sorted-merge"]) Arcade.unlock("sort-sensei");
   }
-  $("controls").innerHTML = `<button class="btn btn--primary" id="again">Try another list →</button>`;
-  $("again").onclick = start;
+  // The decision buttons and instructions go; a separate action row under the feedback offers the next list.
+  $("controls").innerHTML = "";
+  $("help").textContent = "";
+  $("done-actions").classList.remove("hidden");
+  $("again").focus({ preventScroll: true });
 }
 
 function cellsHtml(arr, cls = () => "", showIndex = false) {
@@ -51,16 +55,16 @@ function cellsHtml(arr, cls = () => "", showIndex = false) {
 }
 
 function addLog(html) {
-  $("log").insertAdjacentHTML("beforeend", `<div style="font-family:var(--font-mono);color:var(--label-3)">${html}</div>`);
+  $("log").insertAdjacentHTML("beforeend", `<div>${html}</div>`);
 }
 
 // ---------- Bubble sort ----------
 const bubble = {
-  tag: "2.1 Bubble sort",
+  tag: "Bubble sort",
   init() {
     state = { arr: distinctList(6), j: 0, end: 5, swaps: 0, pass: 1 };
     $("help").textContent = "Compare the two highlighted items. Should they be swapped so the list ends up in ascending order?";
-    $("controls").innerHTML = `<button class="btn btn--primary btn--lg" id="swap">⇄ Swap</button><button class="btn btn--secondary btn--lg" id="keep">✓ No swap</button>`;
+    $("controls").innerHTML = `<button type="button" class="btn btn--secondary" id="swap">Swap</button><button type="button" class="btn btn--secondary" id="keep">No swap</button>`;
     $("swap").onclick = () => bubble.decide(true);
     $("keep").onclick = () => bubble.decide(false);
     addLog("Start:  " + state.arr.join(", "));
@@ -68,7 +72,7 @@ const bubble = {
   },
   render() {
     const s = state;
-    $("prompt").textContent = s.done ? "Sorted!" : `Pass ${s.pass}: compare ${s.arr[s.j]} and ${s.arr[s.j + 1]}`;
+    $("prompt").textContent = s.done ? "List sorted" : `Pass ${s.pass}: compare ${s.arr[s.j]} and ${s.arr[s.j + 1]}`;
     $("array").innerHTML = cellsHtml(s.arr, i => i > s.end || s.done ? "done" : (i === s.j || i === s.j + 1) ? "sel" : "");
   },
   decide(swap) {
@@ -105,7 +109,7 @@ const bubble = {
 
 // ---------- Insertion sort ----------
 const insertion = {
-  tag: "2.1 Insertion sort",
+  tag: "Insertion sort",
   init() {
     state = { arr: distinctList(7), i: 1 };
     $("help").textContent = "The green items are sorted. Click the sorted item that the highlighted item should be inserted in front of – or click the highlighted item itself if it is already in the right place.";
@@ -115,7 +119,7 @@ const insertion = {
   },
   render() {
     const s = state;
-    $("prompt").textContent = s.done ? "Sorted!" : `Where should ${s.arr[s.i]} go?`;
+    $("prompt").textContent = s.done ? "List sorted" : `Where should ${s.arr[s.i]} go?`;
     $("array").innerHTML = cellsHtml(s.arr, i => s.done || i < s.i ? "done" : i === s.i ? "sel" : "out");
     if (s.done) return;
     $("array").querySelectorAll(".cell").forEach(c => {
@@ -151,7 +155,7 @@ const insertion = {
 
 // ---------- Merge sort ----------
 const merge = {
-  tag: "2.1 Merge sort",
+  tag: "Merge sort",
   init() {
     const arr = distinctList(8);
     state = { lists: arr.map(v => [v]), merged: [], width: 1 };
@@ -184,18 +188,19 @@ const merge = {
   render() {
     const s = state;
     if (s.done) {
-      $("prompt").textContent = "Sorted!";
+      $("prompt").textContent = "List sorted";
       $("array").innerHTML = cellsHtml(s.lists[0], () => "done");
       return;
     }
     $("prompt").textContent = s.left.length || s.right.length ? "Which item comes next in the merged list?" : "";
-    const listHtml = (l, side) => `<div class="array" style="margin:0 1rem 0 0">${l.map((v, i) =>
-      `<div class="cell ${i === 0 ? "sel" : ""}" data-side="${side}" data-i="${i}">${v}</div>`).join("") || '<span style="color:var(--label-3)">(empty)</span>'}</div>`;
-    const waiting = [...s.merged.map(l => `[${l.join(", ")}]`), "<b>…merging…</b>", ...s.lists.map(l => `[${l.join(", ")}]`)].join(" ");
-    $("array").innerHTML = `<div style="width:100%">
-      <div style="color:var(--label-3);font-family:var(--font-mono);margin-bottom:.5rem">${waiting}</div>
-      <div class="hstack" style="align-items:flex-start"><div><small class="muted">Left</small>${listHtml(s.left, "L")}</div><div><small class="muted">Right</small>${listHtml(s.right, "R")}</div></div>
-      <div style="margin-top:.5rem"><small class="muted">Merged</small><div class="array" style="margin:0">${s.out.map(v => `<div class="cell done">${v}</div>`).join("") || '<span style="color:var(--label-3)">(empty)</span>'}</div></div>
+    const empty = '<div class="cell cell--empty" aria-label="Empty"></div>';
+    const listHtml = (l, side) => `<div class="array">${l.map((v, i) =>
+      `<div class="cell ${i === 0 ? "sel" : ""}" data-side="${side}" data-i="${i}">${v}</div>`).join("") || empty}</div>`;
+    const waiting = [...s.merged.map(l => `[${l.join(", ")}]`), "<b>merging…</b>", ...s.lists.map(l => `[${l.join(", ")}]`)].join(" ");
+    $("array").innerHTML = `<div class="merge">
+      <div class="merge__queue log">${waiting}</div>
+      <div class="merge__pair"><div><div class="merge__label">Left</div>${listHtml(s.left, "L")}</div><div><div class="merge__label">Right</div>${listHtml(s.right, "R")}</div></div>
+      <div><div class="merge__label">Merged</div><div class="array">${s.out.map(v => `<div class="cell done">${v}</div>`).join("") || empty}</div></div>
     </div>`;
     $("array").querySelectorAll("[data-side]").forEach(c => c.onclick = () => merge.choose(c.dataset.side, Number(c.dataset.i)));
   },
@@ -224,7 +229,7 @@ const merge = {
 
 // ---------- Binary search ----------
 const binary = {
-  tag: "2.1 Binary search",
+  tag: "Binary search",
   init() {
     let v = randInt(1, 6);
     const arr = Array.from({ length: 15 }, () => (v += randInt(1, 7)));
@@ -282,7 +287,7 @@ const binary = {
 
 // ---------- Linear search ----------
 const linear = {
-  tag: "2.1 Linear search",
+  tag: "Linear search",
   init() {
     const arr = distinctList(10);
     const present = Math.random() < 0.75;
@@ -306,7 +311,7 @@ const linear = {
       else bad("Every item has been checked. Click 'Not found'.");
       return;
     }
-    if (i !== s.i) { bad(i === -1 ? "You haven't checked every item yet!" : `A linear search checks items in order – next is index ${s.i}.`); return; }
+    if (i !== s.i) { bad(i === -1 ? "You haven't checked every item yet." : `A linear search checks items in order – next is index ${s.i}.`); return; }
     hideFeedback($("feedback"));
     good(3);
     if (s.arr[i] === s.target) {
@@ -328,16 +333,19 @@ function start() {
   $("log").innerHTML = "";
   $("extra").innerHTML = "";
   hideFeedback($("feedback"));
+  $("done-actions").classList.add("hidden");
   $("tag").textContent = MODES[mode].tag;
   MODES[mode].init();
 }
 
+// The modes are two toggle groups (Sort and Search); exactly one button across both is pressed.
 $("modes").onclick = e => {
-  const btn = e.target.closest("button");
+  const btn = e.target.closest("[data-mode]");
   if (!btn) return;
   mode = btn.dataset.mode;
-  [...$("modes").children].forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+  $("modes").querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
   start();
 };
 $("restart").onclick = start;
+$("again").onclick = start;
 start();

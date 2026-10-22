@@ -5,6 +5,16 @@
   const $ = sel => document.querySelector(sel);
   const setText = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
   const plural = (n, one, many = one + "s") => `${fmtNum(n)} ${n === 1 ? one : many}`;
+  // Today's goal without the game's name, which is the card's title (index.ejs has the same rule).
+  const dailyGoal = g => { const t = g.daily.text.replace(` in ${g.name}`, ""); return /^Score \d/.test(t) ? `${t} or more in one round` : t; };
+  // One numbered lesson row, the same markup index.ejs draws: "02  Numbers, operators and casting  4 tasks".
+  const lessonRow = ({ n, title, href, passed, total, topic }) => {
+    const done = total > 0 && passed >= total;
+    const meta = done ? `${icon("check", 14)} Done` : passed ? `${passed} of ${total} tasks` : plural(total, "task");
+    return `<li><a class="lesson-row${done ? " lesson-row--done" : ""}" href="${href}" data-topic="${topic}">`
+      + `<span class="icon-tile icon-tile--sm icon-tile--num${done ? " icon-tile--success" : ""}" aria-hidden="true">${done ? icon("check", 16) : String(n).padStart(2, "0")}</span>`
+      + `<span class="lesson-row__title">${escapeHtml(title)}</span><span class="lesson-row__meta">${meta}</span></a></li>`;
+  };
   const role = document.body.dataset.role;
   const p = Profile.get();
   const prog = Levels.progress(p.xp);
@@ -61,7 +71,7 @@
     tile.dataset.topic = daily.game.topic;
     tile.innerHTML = icon(daily.game.svg, 26);
     setText("[data-daily-link]", daily.game.name);
-    setText("[data-daily-target]", daily.text);
+    setText("[data-daily-target]", dailyGoal(daily.game));
     setText("[data-daily-blurb]", daily.game.blurb);
     setText("[data-daily-topic]", daily.game.spec === "All" ? "All topics" : `Spec ${daily.game.spec}`);
   }
@@ -102,13 +112,9 @@
     const first = Math.min(nextIndex, Math.max(0, lessons.length - 3));
     const list = $("[data-learn-list]");
     if (list) {
-      list.innerHTML = lessons.slice(first, first + 3).map((l, i) => {
-        const n = first + i + 1, done = passedIn(l);
-        const meta = finished(l) ? `${icon("check", 14)} Done` : done ? `${done} of ${l.tasks.length} tasks` : plural(l.tasks.length, "task");
-        return `<li><a class="lesson-row${finished(l) ? " lesson-row--done" : ""}" href="/learn/${encodeURIComponent(l.slug)}" data-topic="${topicOf(l)}">
-          <span class="icon-tile icon-tile--sm icon-tile--num${finished(l) ? " icon-tile--success" : ""}" aria-hidden="true">${finished(l) ? icon("check", 16) : String(n).padStart(2, "0")}</span>
-          <span class="lesson-row__title">${escapeHtml(l.title)}</span><span class="lesson-row__meta">${meta}</span></a></li>`;
-      }).join("");
+      list.innerHTML = lessons.slice(first, first + 3).map((l, i) => lessonRow({
+        n: first + i + 1, title: l.title, href: `/learn/${encodeURIComponent(l.slug)}`, passed: passedIn(l), total: l.tasks.length, topic: topicOf(l),
+      })).join("");
     }
     if (learnGo) {
       learnGo.href = `/learn/${encodeURIComponent(next.slug)}`;
@@ -123,7 +129,8 @@
       showLesson({
         href: `/learn/${encodeURIComponent(next.slug)}`, title: next.title, summary: next.summary,
         meta: done ? `${done} of ${next.tasks.length} tasks done` : `${plural(next.tasks.length, "task")} · Spec ${next.spec}`,
-        total: `${lessonsDone} of ${lessons.length} lessons complete`, pct: lessonsDone / lessons.length, go: started ? "Continue" : "Start lesson",
+        total: `${lessonsDone} of ${lessons.length} lessons complete`, pct: next.tasks.length ? done / next.tasks.length : 0,
+        go: done ? "Continue" : "Start lesson",
       });
     };
     showStarter();
@@ -140,9 +147,22 @@
       showLesson({
         href: `/lessons/${encodeURIComponent(todo.id)}`, title: todo.title, summary: todo.summary || "",
         meta: todo.passed ? `${todo.passed} of ${todo.taskCount} tasks done` : plural(todo.taskCount, "task"),
-        total: `${finishedSet} of ${set.length} class ${set.length === 1 ? "lesson" : "lessons"} complete`, pct: finishedSet / set.length,
+        total: `${finishedSet} of ${set.length} class ${set.length === 1 ? "lesson" : "lessons"} complete`,
+        pct: todo.taskCount ? todo.passed / todo.taskCount : 0,
         go: todo.passed ? "Continue" : "Start lesson",
       });
+      // The rows under it: the class's other unfinished lessons. With none left, the starter
+      // lessons already listed stay, under a label that says what they are.
+      const others = set.filter(l => l !== todo && l.passed < l.taskCount).slice(0, 2);
+      const label = $("[data-learn-next-label]"), list = $("[data-learn-list]");
+      if (others.length && list) {
+        list.innerHTML = others.map(l => lessonRow({
+          n: set.indexOf(l) + 1, title: l.title, href: `/lessons/${encodeURIComponent(l.id)}`, passed: l.passed, total: l.taskCount, topic: topicOf(l),
+        })).join("");
+        if (label) { label.textContent = "Also set for your class"; label.hidden = false; }
+      } else if (label && list?.children.length) {
+        label.textContent = "Starter lessons";
+      }
     }).catch(() => {});
   }
 

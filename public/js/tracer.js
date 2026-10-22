@@ -250,7 +250,15 @@ const BUGS = [
 ];
 
 let mode = "output", current, score = 0, streak = 0, answered;
-$("best").textContent = getBest("tracer");
+$("best").textContent = fmtNum(getBest("tracer"));
+
+// "2.2 String manipulation" → the spec code in its tag, the topic beside it.
+function setTag(tag) {
+  const [code, ...rest] = tag.split(" ");
+  $("tag-code").textContent = code;
+  $("tag-code").title = `OCR J277 ${code} ${SPEC_SECTIONS[code] || ""}`.trim();
+  $("tag").textContent = rest.join(" ");
+}
 
 $("modes").onclick = e => {
   const btn = e.target.closest("button");
@@ -276,6 +284,8 @@ $("answer").onkeydown = e => {
 
 function award(ok, points) {
   answered = true;
+  // Once answered, Check (and Show answer) give way to Next program.
+  document.querySelector(".tracer-board").classList.add("is-answered");
   if (ok) {
     streak++;
     score += points + Math.min(streak - 1, 5) * 3;
@@ -285,11 +295,11 @@ function award(ok, points) {
     streak = 0;
     Arcade.miss();
   }
-  $("score").textContent = score;
+  $("score").textContent = fmtNum(score);
   $("streak").textContent = streak;
-  $("best").textContent = getBest("tracer");
+  $("best").textContent = fmtNum(getBest("tracer"));
   $("next").classList.remove("hidden");
-  $("next").focus();
+  $("next").focus({ preventScroll: true });
 }
 
 function numbered(code) {
@@ -310,13 +320,14 @@ $("bug-line").onchange = highlightLine;
 
 function next() {
   answered = false;
+  document.querySelector(".tracer-board").classList.remove("is-answered");
   $("code").classList.toggle("pickable", mode === "bug");
   hideFeedback($("feedback"));
   $("next").classList.add("hidden");
   if (mode === "output") {
     current = pick(TEMPLATES)();
-    $("tag").textContent = current.tag;
-    $("prompt").textContent = "What does this program output? (Put each printed line on a new line.)";
+    setTag(current.tag);
+    $("prompt").textContent = "What does this program output?";
     $("code").innerHTML = numbered(current.code);
     $("answer-form").classList.remove("hidden");
     $("bug-ui").classList.add("hidden");
@@ -324,26 +335,32 @@ function next() {
     $("answer").focus();
   } else {
     current = pick(BUGS);
-    $("tag").textContent = "2.3 Identifying syntax and logic errors";
+    setTag("2.3 Identifying syntax and logic errors");
     $("prompt").textContent = "This program has one error. Which line is it on, and what type of error is it?";
     $("code").innerHTML = numbered(current.code);
     $("answer-form").classList.add("hidden");
     $("bug-ui").classList.remove("hidden");
     const lines = current.code.split("\n").length;
-    $("bug-line").innerHTML = Array.from({ length: lines }, (_, i) => `<option value="${i + 1}">Line ${i + 1}</option>`).join("");
+    // No line is chosen (or highlighted) until the player picks one.
+    $("bug-line").innerHTML = `<option value="" selected disabled>Choose a line</option>` +
+      Array.from({ length: lines }, (_, i) => `<option value="${i + 1}">Line ${i + 1}</option>`).join("");
     highlightLine();
   }
 }
 
 function finishOutput(ok, revealed) {
   award(ok, 20);
-  const expectedHtml = `<pre class="code" style="margin:.5rem 0">${escapeHtml(current.output)}</pre>`;
-  showFeedback($("feedback"), ok, (ok ? "✅ Correct!" : revealed ? "The output is:" : "❌ Not quite. The output is:") +
-    (ok ? "" : expectedHtml) + `<div style="margin-top:.5rem">${current.explain}</div>`);
+  const expectedHtml = `<pre class="code">${escapeHtml(current.output)}</pre>`;
+  showFeedback($("feedback"), revealed ? "info" : ok, (ok ? "Correct." : revealed ? "The output is:" : "Not quite. The output is:") +
+    (ok ? "" : expectedHtml) + `<p class="feedback__more">${current.explain}</p>`);
 }
 
 $("bug-check").onclick = () => {
   if (answered) return;
+  if (!$("bug-line").value) {
+    showFeedback($("feedback"), "warn", "Choose the line with the error first: click it in the program or pick it from the list.");
+    return;
+  }
   const line = Number($("bug-line").value);
   const type = $("bug-type").value;
   const ok = line === current.line && type === current.type;
@@ -354,7 +371,7 @@ $("bug-check").onclick = () => {
     $("score").textContent = score;
     Arcade.progress("tracer", score);
   }
-  showFeedback($("feedback"), ok, `${ok ? "✅ Correct!" : line === current.line ? "🟡 Right line, wrong error type." : "❌ Not quite."} ` +
+  showFeedback($("feedback"), ok ? true : line === current.line ? "warn" : false, `${ok ? "Correct." : line === current.line ? "Right line, wrong type of error." : "Not quite."} ` +
     `The error is on <b>line ${current.line}</b> and it is a <b>${current.type} error</b>.<br>${escapeHtml(current.explain)}`);
 };
 

@@ -14,7 +14,7 @@ const parseHex = s => /^[0-9a-f]+$/i.test(clean(s)) ? parseInt(clean(s), 16) : N
 // Each generator returns { tag, prompt, input: "bits"|"text", overflow?, check(value, overflowTicked), answer, explain }.
 const MODES = {
   "den2bin": {
-    title: "Denary → Binary",
+    title: "Denary to binary",
     help: "Click the bits to make the denary number shown.",
     gen() {
       const n = randInt(1, 255);
@@ -29,7 +29,7 @@ const MODES = {
     },
   },
   "bin2den": {
-    title: "Binary → Denary",
+    title: "Binary to denary",
     help: "Type the denary value of the 8-bit binary number.",
     gen() {
       const n = randInt(1, 255);
@@ -140,7 +140,7 @@ const MODES = {
   },
   "filesize": {
     title: "File sizes",
-    help: "Calculate image and sound file sizes. Read the unit carefully!",
+    help: "Calculate image and sound file sizes. Read the unit carefully.",
     gen() {
       if (Math.random() < 0.5) {
         const w = pick([8, 10, 16, 20, 25, 32, 40, 50, 64, 100]);
@@ -181,43 +181,51 @@ function placeValueExplain(n) {
   return `${bin8(n)} → ${parts.join(" + ")} = ${n}`;
 }
 
-let mode = "den2bin", current, score, streak, timeLeft, timerId, timed, correctCount;
+let mode = "den2bin", current, score, streak, timeLeft, timerId, timed, correctCount, answeredCount;
 
-$("modes").innerHTML = Object.entries(MODES).map(([k, m]) => `<button role="tab" aria-selected="false" data-mode="${k}">${m.title}</button>`).join("");
-$("modes").onclick = e => {
-  const b = e.target.closest("button");
-  if (!b) return;
+// Eight question types: a select, not a segmented control that would have to wrap.
+$("mode-select").innerHTML = Object.entries(MODES).map(([k, m]) => `<option value="${k}">${m.title}</option>`).join("");
+$("mode-select").onchange = () => {
   if (!$("play").classList.contains("hidden")) stopRound(false);
-  selectMode(b.dataset.mode);
+  selectMode($("mode-select").value);
 };
+
+// Best shows on the intro card (once there is one) and as the last HUD stat.
+function showBest() {
+  const best = getBest("binary");
+  document.querySelectorAll(".js-best").forEach(el => { el.textContent = fmtNum(best); });
+  $("intro-best").classList.toggle("hidden", !best);
+}
 
 function selectMode(m) {
   mode = m;
-  [...$("modes").children].forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === m)));
+  $("mode-select").value = m;
   $("mode-title").textContent = MODES[m].title;
   $("mode-help").textContent = MODES[m].help;
   $("intro").classList.remove("hidden");
   $("results").classList.add("hidden");
-  $("best").textContent = fmtNum(getBest("binary"));
+  showBest();
 }
 selectMode(mode);
 
 $("start").onclick = () => startRound(true);
 $("practice").onclick = () => startRound(false);
-$("stop").onclick = () => stopRound(true);
-$("again").onclick = () => selectMode(mode);
+$("stop").onclick = () => stopRound(true, true);
 $("skip").onclick = () => {
   if ($("feedback").classList.contains("show")) return;
   streak = 0;
+  answeredCount++;
   Arcade.miss();
   reveal(false, "Skipped.");
 };
 
 function startRound(isTimed) {
-  timed = isTimed; score = 0; streak = 0; correctCount = 0;
+  timed = isTimed; score = 0; streak = 0; correctCount = 0; answeredCount = 0;
   $("intro").classList.add("hidden");
   $("results").classList.add("hidden");
   $("play").classList.remove("hidden");
+  $("stop").classList.remove("hidden");
+  showBest();
   $("timer-box").classList.toggle("hidden", !timed);
   clearInterval(timerId);
   if (timed) {
@@ -232,23 +240,42 @@ function startRound(isTimed) {
   nextQuestion();
 }
 
-function stopRound(showResults) {
+// `early` is true when the player pressed End round. Ending a round before answering anything
+// isn't a finished game: it goes back to the intro without results or XP.
+function stopRound(showResults, early = false) {
   clearInterval(timerId);
   $("play").classList.add("hidden");
+  $("stop").classList.add("hidden");
   if (!showResults) return;
-  if (!timed) { selectMode(mode); return; }
-  $("results").classList.remove("hidden");
+  if (!timed || (early && !answeredCount)) { selectMode(mode); return; }
   const { record } = Arcade.finish("binary", score, { xp: 15 });
   if (score >= 300) Arcade.unlock("binary-boss");
-  $("summary").innerHTML = `You scored <b>${score}</b> with ${correctCount} correct answer${correctCount === 1 ? "" : "s"}.` + (record ? " 🏆 New personal best!" : "");
+  showBest();
+  const plural = answeredCount === 1 ? "" : "s";
+  renderResults($("results"), {
+    title: early ? "Round ended" : "Time's up",
+    summary: answeredCount
+      ? `You answered <b>${correctCount} of ${answeredCount}</b> question${plural} correctly${early ? "" : " in 90 seconds"}.`
+      : "The clock ran out before you answered a question.",
+    stats: [
+      ["Score", fmtNum(score), record ? "New best" : ""],
+      ["Accuracy", answeredCount ? `${Math.round(correctCount / answeredCount * 100)}%` : "–", `${correctCount} of ${answeredCount} correct`],
+      ["Best", fmtNum(getBest("binary"))],
+    ],
+    actions: [
+      { label: "Play again", primary: true, icon: "reset", onClick: () => startRound(true) },
+      { label: "All games", href: "/#games" },
+    ],
+  });
 }
 
 function nextQuestion() {
   const genMode = mode === "mixed" ? pick(Object.keys(MODES).filter(k => k !== "mixed")) : mode;
   current = MODES[genMode].gen();
-  $("qtag").textContent = current.tag;
+  // "1.2 Binary shifts": the spec code is already in its tag, so show the topic beside it.
+  $("qtag").textContent = current.tag.replace(/^\d\.\d\s+/, "");
   $("prompt").innerHTML = current.prompt;
-  $("score").textContent = score;
+  $("score").textContent = fmtNum(score);
   $("correct").textContent = correctCount;
   hideFeedback($("feedback"));
   $("answer").value = "";
@@ -263,7 +290,7 @@ function nextQuestion() {
 function renderBits() {
   $("bits").innerHTML = [128, 64, 32, 16, 8, 4, 2, 1].map(pv =>
     `<div class="bit" data-pv="${pv}"><div class="pv">${pv}</div><div class="v">0</div></div>`).join("") +
-    `<div style="align-self:center;margin-left:.5rem;color:var(--label-3)">= <b id="bitval">0</b></div>`;
+    `<div class="bits__value">= <b id="bitval">0</b></div>`;
   $("bits").querySelectorAll(".bit").forEach(el => el.onclick = () => {
     el.classList.toggle("on");
     el.querySelector(".v").textContent = el.classList.contains("on") ? "1" : "0";
@@ -281,6 +308,7 @@ $("answer-form").onsubmit = e => {
   const value = current.input === "bits" ? bitsValue() : $("answer").value;
   if (current.input === "text" && !clean(value)) return;
   const ok = current.check(value, $("overflow").checked);
+  answeredCount++;
   if (ok) {
     streak++;
     correctCount++;
@@ -290,11 +318,11 @@ $("answer-form").onsubmit = e => {
     streak = 0;
     Arcade.miss();
   }
-  reveal(ok, ok ? "✅ Correct!" : "❌ Not quite.");
+  reveal(ok, ok ? "Correct." : "Not quite.");
 };
 
 function reveal(ok, heading) {
-  $("score").textContent = score;
+  $("score").textContent = fmtNum(score);
   $("correct").textContent = correctCount;
   showFeedback($("feedback"), ok, `${heading} Answer: <b>${escapeHtml(current.answer)}</b><br>${escapeHtml(current.explain)}`);
   const delay = ok ? 900 : 2600;

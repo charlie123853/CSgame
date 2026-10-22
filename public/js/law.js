@@ -10,6 +10,20 @@ const RECENT_KEY = "csgame-law-recent";
 const $ = id => document.getElementById(id);
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+// Scrolls the window so an element's top is in view when it's above the viewport or hidden under
+// the sticky mobile header (its scroll-margin-top, set in law.css, is the gap to leave), or so its
+// bottom is in view. scrollIntoView isn't used: the stage clips its overflow, which makes it a
+// scroll container, and Chrome then lines up the stage rather than the element.
+const scrollPage = by => scrollBy({ top: by, behavior: reducedMotion() ? "auto" : "smooth" });
+function revealTop(el) {
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const top = el.getBoundingClientRect().top;
+  if (top < margin) scrollPage(top - margin);
+}
+function revealBottom(el, gap = 16) {
+  const bottom = el.getBoundingClientRect().bottom;
+  if (bottom > innerHeight - gap) scrollPage(bottom - innerHeight + gap);
+}
 
 // Icons the shared set doesn't have, drawn in the same style.
 const LAW_ICONS = {
@@ -40,7 +54,6 @@ const SETTINGS = {
   sport: { label: "Sport", icon: "trophy" },
   software: { label: "Software", icon: "code" },
   online: { label: "Online", icon: "globe" },
-  planet: { label: "The planet", icon: "leaf" },
 };
 
 // ---------------------------------------------------------------------------
@@ -354,15 +367,15 @@ const CASES = [
     follow: { kind: "issue", answer: "cultural", why: "It's a cultural issue: the digital divide. People without bank cards or smartphones, or who aren't confident with them, can be shut out as society goes cashless." } },
 
   // --- No law broken: environmental ---------------------------------------------------------------
-  { id: "yearly-phone", group: "issue", setting: "planet", title: "New phone, again", party: "Charlie, aged 16",
+  { id: "yearly-phone", group: "issue", setting: "home", title: "New phone, again", party: "Charlie, aged 16",
     facts: "Charlie upgrades to the newest phone every year, even though the old one still works. The old phones end up in a drawer or the bin.",
     law: "none", why: "Buying a new phone isn't against the law.",
     follow: { kind: "issue", answer: "environmental", why: "It's an environmental issue: e-waste. Devices contain toxic materials and are hard to recycle, and a lot of e-waste ends up in landfill. Keeping devices longer, or recycling them properly, helps." } },
-  { id: "data-centre", group: "issue", setting: "planet", title: "Power hungry", party: "StreamFlix, a video streaming company",
+  { id: "data-centre", group: "issue", setting: "online", title: "Power hungry", party: "StreamFlix, a video streaming company",
     facts: "StreamFlix builds a huge new data centre to store and stream its films. It uses as much electricity as a small town and needs constant cooling.",
     law: "none", why: "Building a data centre isn't against any of these laws.",
     follow: { kind: "issue", answer: "environmental", why: "It's an environmental issue: data centres use huge amounts of energy to run and cool their servers. If that electricity comes from fossil fuels, it adds to carbon emissions." } },
-  { id: "rare-metals", group: "issue", setting: "planet", title: "What's inside", party: "A phone manufacturer",
+  { id: "rare-metals", group: "issue", setting: "work", title: "What's inside", party: "A phone manufacturer",
     facts: "To make its phones, a company buys metals such as cobalt and lithium. They're dug out of mines that damage the land and pollute rivers nearby.",
     law: "none", why: "Buying metals from mines isn't covered by any of these laws.",
     follow: { kind: "issue", answer: "environmental", why: "It's an environmental issue: devices need metals that have to be mined, which destroys habitats and pollutes water. Using devices for longer and recycling them reduces the need for new mining." } },
@@ -370,7 +383,7 @@ const CASES = [
     facts: "Eastbrook School leaves its 200 computers switched on every night and all weekend, so they're ready on Monday morning.",
     law: "none", why: "Leaving computers on isn't against the law.",
     follow: { kind: "issue", answer: "environmental", why: "It's an environmental issue: energy use. Leaving computers on wastes electricity. Switching them off, or using power-saving settings, saves energy and money." } },
-  { id: "crypto-mining", group: "issue", setting: "planet", title: "Mining money", party: "A cryptocurrency mining company",
+  { id: "crypto-mining", group: "issue", setting: "money", title: "Mining money", party: "A cryptocurrency mining company",
     facts: "The company runs a warehouse full of computers non-stop to mine cryptocurrency. It uses as much electricity as thousands of homes.",
     law: "none", why: "Mining cryptocurrency is legal in the UK, and none of these laws covers it.",
     follow: { kind: "issue", answer: "environmental", why: "It's an environmental issue: running and cooling thousands of computers non-stop uses an enormous amount of energy." } },
@@ -409,6 +422,11 @@ const CASES = [
     facts: "The school needs a word processor, spreadsheets and presentation software for 1,000 students. The budget is tight, and staff are happy to get help from online forums.",
     licence: "open", why: "Open source office software is usually free, so it costs nothing for 1,000 users, and community forums can provide the help." },
 ];
+
+// Case numbers: fixed for each case, but shuffled, so a number never hints at which law applies
+// (the bank above is grouped by law).
+const hashId = id => [...id].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+const CASE_NO = new Map(CASES.slice().sort((a, b) => hashId(a.id) - hashId(b.id)).map((c, i) => [c.id, i + 1]));
 
 // ---------------------------------------------------------------------------
 // Drawing a session: a balanced mix, avoiding cases seen recently
@@ -496,7 +514,7 @@ function showCase() {
   s.steps = stepsFor(c);
   s.step = 0;
   const setting = SETTINGS[c.setting] || SETTINGS.online;
-  $("case-no").textContent = `Case no. ${String(CASES.indexOf(c) + 1).padStart(3, "0")}`;
+  $("case-no").textContent = `Case no. ${String(CASE_NO.get(c.id)).padStart(3, "0")}`;
   $("case-setting").innerHTML = `${lawIcon(setting.icon, 13)}<span>${escapeHtml(setting.label)}</span>`;
   $("case-title").textContent = c.title;
   $("party-label").textContent = c.partyLabel || (c.licence ? "The client" : "The accused");
@@ -512,7 +530,7 @@ function showCase() {
   renderDocket();
   $("case-title").focus({ preventScroll: true });
   // On a phone the new case starts above the fold: bring the case file into view.
-  if ($("case").getBoundingClientRect().top < 0) $("case").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  revealTop($("case"));
 }
 
 function renderStep() {
@@ -593,8 +611,7 @@ function answer(id) {
   if (lastStep) renderDocket();
   $("next").focus({ preventScroll: true });
   // Keep the judgement and the button on screen (a phone, or a short window).
-  const r = $("next-row").getBoundingClientRect();
-  if (r.bottom > innerHeight) $("next-row").scrollIntoView({ block: "end", behavior: reducedMotion() ? "auto" : "smooth" });
+  revealBottom($("next-row"));
 }
 
 // The gavel moment: a strike and a stamp on the case file.
@@ -687,8 +704,7 @@ function finishSession() {
   // renderResults shows the element it draws into; the panel around it is what we toggle.
   $("results-main").classList.remove("hidden");
   renderReview();
-  if (!reducedMotion() && $("stage").getBoundingClientRect().top < 0) $("stage").scrollIntoView({ block: "start", behavior: "smooth" });
-  else if ($("stage").getBoundingClientRect().top < 0) $("stage").scrollIntoView({ block: "start" });
+  revealTop($("stage"));
 }
 
 function renderReview() {
