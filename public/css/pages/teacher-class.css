@@ -7,3 +7,51 @@
 .progress-table td, .progress-table th { white-space: nowrap; }
 .progress-table td:first-child { position: sticky; left: 0; background: var(--bg-elevated); z-index: 1; }
 .modal__box.wide { max-width: 760px; }
+
+/* --- Scores: exam practice heat map, game scores and each student's report ------------------- */
+.scores { margin-bottom: 28px; }
+.scores__weak { margin-bottom: 12px; }
+.scores__weak .notice__text { line-height: 1.9; }
+.scores__weak-item { white-space: nowrap; }
+.scores__pct--lo { color: var(--danger); } .scores__pct--mid { color: var(--warning); } .scores__pct--hi { color: var(--success); }
+.scores-table th, .scores-table td { white-space: nowrap; padding: 10px 12px; }
+.scores-table th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--bg-elevated); text-align: left; font-weight: 500; }
+.scores-table .num { text-align: center; font-variant-numeric: tabular-nums; }
+.scores-table tfoot th, .scores-table tfoot td { border-top: 1px solid var(--separator-firm); font-weight: 650; }
+.scores__name { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; margin: -2px -4px; border-radius: var(--r-sm); font: inherit; font-weight: 600; color: var(--label); text-align: left; }
+.scores__name:hover { color: var(--accent); }
+.scores__pick { display: inline-flex; align-items: center; gap: 8px; }
+.scores__stars { display: inline-flex; gap: 1px; color: var(--warning); vertical-align: -2px; }
+.scores__star { display: inline-flex; color: var(--warning); vertical-align: -1px; }
+.scores__stars svg:not(.icon--fill) { opacity: .35; }
+.scores__legend { margin: 8px 2px 0; font-size: 12.5px; color: var(--label-3); line-height: 1.9; }
+.heat { display: inline-block; min-width: 38px; padding: 2px 7px; border-radius: var(--r-pill); font-weight: 650; font-size: 12.5px; text-align: center; }
+.heat--hi { background: var(--success-wash); color: var(--success); }
+.heat--mid { background: var(--warning-wash); color: var(--warning); }
+.heat--lo { background: var(--danger-wash); color: var(--danger); }
+.heat--none { color: var(--label-4); }
+
+.report__meta { margin: -6px 0 14px; font-size: 13.5px; color: var(--label-3); }
+.report__stats { margin-bottom: 18px; }
+.report__title { margin: 18px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 650; }
+.report__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.report__row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 110px minmax(0, 1.2fr); align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--separator); font-size: 13.5px; }
+.report__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report__bar > div.heat--hi { background: var(--success); } .report__bar > div.heat--mid { background: var(--warning); } .report__bar > div.heat--lo { background: var(--danger); }
+.report__marks { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12.5px; }
+.report__marks .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report__levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.report__level { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border-radius: var(--r-md); background: var(--bg-elevated-2); }
+.report__level-name { font-size: 13px; font-weight: 650; }
+.report__games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.report__game { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 10px; border-radius: var(--r-md); background: var(--bg-elevated-2); font-size: 13.5px; }
+.report__game .icon-tile { grid-row: span 2; }
+.report__game-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.report__game-best { font-weight: 650; font-variant-numeric: tabular-nums; }
+.report__game .t-footnote { grid-column: 2 / -1; }
+@media (max-width: 640px) {
+  .report__row { grid-template-columns: 40px minmax(0, 1fr); }
+  .report__bar, .report__marks { grid-column: 1 / -1; }
+  .report__games { grid-template-columns: minmax(0, 1fr); }
+  .report__stats { --cols: 2 !important; }
+}

@@ -171,6 +171,21 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   assert.match(r.body, /class="podium"/);
   assert.match(r.body, /Sam \(you\)/);
 
+  // The teacher sees the student's exam practice and game scores, escaped, and nobody else's.
+  await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam", xp: 120, badges: { "first-steps": 1 },
+    games: { invaders: { best: 1600, plays: 2 } }, exam: { "1.1-fetch": 6, "1.2-units": 1, "<img src=x>": 3 }, stats: { "exam-mock-best": 64 } } });
+  r = await teacher("GET", `/teacher/classes/${cls.id}`);
+  assert.match(r.body, /Exam practice scores/);
+  assert.match(r.body, /Topics to revisit/);
+  assert.match(r.body, /data-report="/);
+  assert.doesNotMatch(r.body, /<img src=x>/);
+  const sam = pageData(r.body).students.find(s => s.username === "sam");
+  assert.equal(sam.report.exam.questions, 2);
+  assert.equal(sam.report.exam.sections["1.1"].pct, 100);
+  assert.equal(sam.report.exam.mockBest, 64);
+  assert.equal(sam.report.games.invaders.stars, 2);
+  assert.equal(sam.report.badges, 1);
+
   // Another teacher can't see this class.
   const other = client();
   await other("POST", "/api/teacher/register", { name: "Other", email: "other@school.test", password: "password123" });

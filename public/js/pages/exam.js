@@ -24,7 +24,8 @@ const bestFor = q => Math.min(examMarks(q), Number(bests()[q.id]) || 0);
 function saveBest(q, got) {
   const p = Profile.get();
   p.exam = p.exam || {};
-  if (got > (Number(p.exam[q.id]) || 0)) { p.exam[q.id] = got; Profile.save(); }
+  // Kept even at 0 marks, so a teacher can see the question was tried.
+  if (!(q.id in p.exam) || got > (Number(p.exam[q.id]) || 0)) { p.exam[q.id] = got; Profile.save(); }
 }
 
 function drawProgress() {

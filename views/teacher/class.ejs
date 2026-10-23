@@ -1,5 +1,6 @@
 <%- include('../partials/top', { title, styles: ['teacher-class'] }) %>
 <% const cls = locals.class; const podium = [[byXp[1], 2], [byXp[0], 1], [byXp[2], 3]].filter(([s]) => s); -%>
+<% const heat = v => v === null ? 'heat--none' : v >= 70 ? 'heat--hi' : v >= 40 ? 'heat--mid' : 'heat--lo'; const codes = Object.keys(sections); -%>
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span><%= cls.name %></span></nav>
 <%- include('../partials/page-head', { svg: 'school', eyebrow: 'Class', heading: cls.name, sub: `${students.length} student${students.length === 1 ? '' : 's'} · ${lessons.length} lesson${lessons.length === 1 ? '' : 's'} set`, actions: `<button class="btn btn--secondary" id="rename">${icon('edit', 15)} Rename</button><button class="btn btn--danger" id="delete">${icon('trash', 15)} Delete class</button>` }) %>
 
@@ -11,11 +12,81 @@
       </div>
     </div>
 
-    <div class="grid grid--3 mb-3">
+    <div class="grid grid--4 mb-3">
       <div class="stat"><div class="stat__label"><%- icon('users') %> Students</div><div class="stat__meta">joined with the code</div><div class="stat__value"><%= students.length %></div></div>
       <div class="stat"><div class="stat__label"><%- icon('book') %> Lessons set</div><div class="stat__meta">assigned to this class</div><div class="stat__value"><%= lessons.length %></div></div>
       <div class="stat stat--success"><div class="stat__label"><%- icon('check') %> Average completion</div><div class="stat__meta">of all set tasks</div><div class="stat__value"><%= average %>%</div></div>
+      <div class="stat"><div class="stat__label"><%- icon('clipboard') %> Exam practice</div><div class="stat__meta"><%= exam.students ? `average score · ${exam.students} student${exam.students === 1 ? '' : 's'} practising` : 'no one has practised yet' %></div><div class="stat__value"><%= exam.average === null ? '–' : exam.average + '%' %></div></div>
     </div>
+
+<% if (students.length) { -%>
+    <section class="scores" aria-labelledby="exam-title">
+      <div class="pane-head">
+        <div class="pane-head__text"><h2 class="pane-head__title" id="exam-title">Exam practice scores</h2><p class="pane-head__sub">Each student's best marks on the exam questions they've tried, by section of the specification.</p></div>
+        <div class="pane-head__actions"><button class="btn btn--secondary btn--sm" id="download"><%- icon('download', 14) %> Download scores (CSV)</button></div>
+      </div>
+<% if (exam.weakest.length) { -%>
+      <div class="notice notice--quiet scores__weak"><%- icon('target', 18) %><span class="notice__text"><b>Topics to revisit:</b>
+        <% exam.weakest.forEach((code, i) => { %><span class="scores__weak-item"><span class="spec-tag"><%= code %></span> <%= sections[code] %> <b class="<%= heat(exam.sections[code].pct).replace('heat', 'scores__pct') %>"><%= exam.sections[code].pct %>%</b></span><%= i < exam.weakest.length - 1 ? ' · ' : '' %><% }) %>
+      </span></div>
+<% } -%>
+      <div class="card card--flush"><div class="table-scroll"><table class="table scores-table">
+        <thead><tr>
+          <th scope="col">Student</th><th scope="col" class="num">Overall</th>
+<% for (const code of codes) { -%>
+          <th scope="col" class="num" title="<%= code %> <%= sections[code] %>"><%= code %></th>
+<% } -%>
+          <th scope="col" class="num" title="Questions tried, out of <%= examTotal.questions %>">Tried</th><th scope="col" class="num">Best mock</th>
+        </tr></thead>
+        <tbody>
+<% for (const s of byName) { const e = s.report.exam; -%>
+          <tr>
+            <th scope="row"><button class="scores__name" data-report="<%= s.id %>"><span aria-hidden="true"><%= s.avatar %></span> <%= s.name %></button></th>
+            <td class="num"><span class="heat <%= heat(e.pct) %>" title="<%= e.questions ? `${e.earned} of ${e.attempted} marks` : 'Not started' %>"><%= e.pct === null ? '–' : e.pct + '%' %></span></td>
+<% for (const code of codes) { const x = e.sections[code]; -%>
+            <td class="num"><span class="heat <%= heat(x.pct) %>" title="<%= sections[code] %>: <%= x.questions ? `${x.earned} of ${x.attempted} marks on ${x.questions} of ${sectionTotals[code].questions} questions` : 'not tried' %>"><%= x.pct === null ? '–' : x.pct %></span></td>
+<% } -%>
+            <td class="num"><%= e.questions %></td><td class="num"><%= e.mockBest === null ? '–' : e.mockBest + '%' %></td>
+          </tr>
+<% } -%>
+        </tbody>
+        <tfoot><tr>
+          <th scope="row">Class average</th><td class="num"><span class="heat <%= heat(exam.average) %>"><%= exam.average === null ? '–' : exam.average + '%' %></span></td>
+<% for (const code of codes) { const x = exam.sections[code]; -%>
+          <td class="num"><span class="heat <%= heat(x.pct) %>" title="<%= x.students %> student<%= x.students === 1 ? '' : 's' %> tried <%= sections[code] %>"><%= x.pct === null ? '–' : x.pct %></span></td>
+<% } -%>
+          <td></td><td></td>
+        </tr></tfoot>
+      </table></div></div>
+      <p class="scores__legend"><span class="heat heat--hi">70+</span> <span class="heat heat--mid">40–69</span> <span class="heat heat--lo">under 40</span> <span class="heat heat--none">–</span> not tried · Scores are the percentage of marks earned on the questions a student has tried. Hover a score for the details.</p>
+    </section>
+
+    <section class="scores" aria-labelledby="games-title">
+      <div class="pane-head">
+        <div class="pane-head__text"><h2 class="pane-head__title" id="games-title">Game scores</h2><p class="pane-head__sub">Games played, stars earned and best scores.</p></div>
+        <div class="pane-head__actions"><label class="scores__pick"><span class="muted t-footnote">Best score in</span>
+          <select class="select select--auto" id="game-pick" aria-label="Show best scores in one game">
+<% for (const g of games) { -%>
+            <option value="<%= g.id %>"><%= g.name %></option>
+<% } -%>
+          </select></label></div>
+      </div>
+      <div class="card card--flush"><div class="table-scroll"><table class="table scores-table">
+        <thead><tr><th scope="col">Student</th><th scope="col" class="num">Games played</th><th scope="col" class="num">Stars</th><th scope="col" class="num">Badges</th><th scope="col" class="num">Best combo</th><th scope="col" class="num" id="game-head">Best score</th></tr></thead>
+        <tbody>
+<% for (const s of byName.slice().sort((a, b) => b.report.stars - a.report.stars || a.name.localeCompare(b.name))) { const r = s.report; -%>
+          <tr>
+            <th scope="row"><button class="scores__name" data-report="<%= s.id %>"><span aria-hidden="true"><%= s.avatar %></span> <%= s.name %></button></th>
+            <td class="num"><%= r.played %> / <%= games.length %></td>
+            <td class="num"><span class="scores__star" aria-hidden="true"><%- icon('star', 13, 'icon--fill') %></span> <b><%= r.stars %></b> <span class="muted">/ <%= starTotal %></span></td>
+            <td class="num"><%= r.badges %></td><td class="num"><%= r.bestCombo %></td>
+            <td class="num" data-game-cell="<%= s.id %>"></td>
+          </tr>
+<% } -%>
+        </tbody>
+      </table></div></div>
+    </section>
+<% } -%>
 
 <% if (students.length) { -%>
     <div class="grid grid--2" style="align-items:start">
@@ -36,12 +107,12 @@
         </div>
       </div>
       <div class="card card--flush">
-        <div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Students</div><div class="card__sub">Click a lesson score below to see their code</div></div></div>
+        <div class="card__head" style="padding:20px 20px 0"><div><div class="card__title">Students</div><div class="card__sub">Click a name for their scores, or a lesson score below to see their code</div></div></div>
         <div class="rows rows--actions">
 <% for (const s of byName) { -%>
           <div class="row">
             <span class="avatar-emoji" aria-hidden="true"><%= s.avatar %></span>
-            <div class="row__main"><div class="row__title"><%= s.name %> <span class="muted t-footnote" style="font-weight:500">@<%= s.username %></span></div><div class="row__meta"><span>Lv <%= s.level %></span><span class="sep">·</span><span><%= pct(s) %>% done</span><span class="sep">·</span><span>seen <%= timeAgo(s.lastSeen) %></span></div></div>
+            <div class="row__main"><div class="row__title"><button class="scores__name" data-report="<%= s.id %>" title="See <%= s.name %>'s scores"><%= s.name %></button> <span class="muted t-footnote" style="font-weight:500">@<%= s.username %></span></div><div class="row__meta"><span>Lv <%= s.level %></span><span class="sep">·</span><span><%= pct(s) %>% done</span><span class="sep">·</span><span>seen <%= timeAgo(s.lastSeen) %></span></div></div>
             <div class="row__aside"><button class="btn btn--ghost btn--sm" data-password="<%= s.id %>" data-name="<%= s.name %>" data-username="<%= s.username %>"><%- icon('key', 14) %> Reset password</button><button class="icon-btn icon-btn--danger" data-remove="<%= s.id %>" data-name="<%= s.name %>" aria-label="Remove <%= s.name %> from the class" title="Remove from class"><%- icon('trash') %></button></div>
           </div>
 <% } -%>

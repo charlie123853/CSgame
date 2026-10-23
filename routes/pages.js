@@ -11,6 +11,7 @@ const { TOPICS, QUESTIONS } = require("../public/js/questions.js");
 const { GLOSSARY } = require("../public/js/glossary.js");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
 const SPEC = require("../lib/spec");
+const { classExamSummary, SECTION_TOTALS, EXAM_TOTAL, LEVEL_NAMES, STAR_TOTAL } = require("../lib/reports");
 const { teacherCode } = require("../lib/teacher-code");
 
 const router = express.Router();
@@ -145,13 +146,22 @@ router.get("/teacher/classes/:id", teacherOnly, page(async (req, res) => {
   const detail = await m.classDetail(teacher, await m.ownClass(teacher, req.params.id));
   const total = detail.lessons.reduce((n, l) => n + l.taskCount, 0);
   const pct = s => total ? Math.round(detail.lessons.reduce((n, l) => n + (s.progress[l.id] || 0), 0) / total * 100) : 0;
+  const byName = detail.students.slice().sort((a, b) => a.name.localeCompare(b.name));
   res.render("teacher/class", {
     title: `${detail.class.name} – CSGame`, active: "teacher", ...detail, pct,
+    sections: SPEC_SECTIONS, sectionTotals: SECTION_TOTALS, examTotal: EXAM_TOTAL, starTotal: STAR_TOTAL,
+    exam: classExamSummary(detail.students.map(s => s.report)),
     average: detail.students.length ? Math.round(detail.students.reduce((n, s) => n + pct(s), 0) / detail.students.length) : 0,
     signupUrl: `${req.protocol}://${req.get("host")}/signup?class=${detail.class.code}`,
-    byName: detail.students.slice().sort((a, b) => a.name.localeCompare(b.name)),
+    byName,
     byXp: detail.students.slice().sort((a, b) => b.xp - a.xp),
-    pageData: { classId: detail.class.id, code: detail.class.code, name: detail.class.name, origin: `${req.protocol}://${req.get("host")}` },
+    pageData: {
+      classId: detail.class.id, code: detail.class.code, name: detail.class.name, origin: `${req.protocol}://${req.get("host")}`,
+      // For the student reports and the CSV download.
+      students: byName.map(s => ({ id: s.id, name: s.name, username: s.username, avatar: s.avatar, xp: s.xp, level: s.level, lastSeen: s.lastSeen, report: s.report })),
+      sections: SPEC_SECTIONS, sectionTotals: SECTION_TOTALS, levels: LEVEL_NAMES, starTotal: STAR_TOTAL,
+      games: GAMES.map(g => ({ id: g.id, name: g.name, href: g.href, svg: g.svg, topic: g.topic })),
+    },
   });
 }));
 

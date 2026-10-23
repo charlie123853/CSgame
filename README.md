@@ -70,7 +70,11 @@ class code (at sign-up, or later from **Learn** or **Profile**) and can leave a 
 
 **Teachers** create classes with join codes, build lessons from text, runnable examples, auto-marked
 exercises and quick questions (or copy a starter lesson), publish them to classes, see every student's progress
-and code, reset a student's password and remove students from a class. Anyone can create a teacher account at
+and code, reset a student's password and remove students from a class. Each class page also shows students'
+scores: an exam practice heat map (each student's score in every section of the specification, with class
+averages and the three weakest topics to revisit), game scores (games played, stars, badges and best score in any
+game), a full report for each student (by topic, by difficulty level and game by game), and a CSV download of
+everything for a spreadsheet or mark book. Anyone can create a teacher account at
 `/teacher`, and a teacher only ever sees their own classes and lessons. To limit who can, set `TEACHER_SIGNUP_CODE`
 (see below): teachers then need that code to sign up, and any teacher can see it on their dashboard to pass on.
 
@@ -228,6 +232,7 @@ routes/pages.js           page routes (rendered with EJS); old *.html addresses 
 routes/api.js             JSON API under /api
 lib/db.js                 MySQL connection pool, tables and connection advice
 lib/legacy-import.js      the one-off import of data/db.json
+lib/reports.js            students' exam and game scores for their teachers, worked out from saved progress
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
