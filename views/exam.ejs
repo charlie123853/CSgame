@@ -13,12 +13,20 @@
 
         <div id="topic-panel">
           <div class="xmodes__bar">
-            <span class="muted t-footnote" id="overall"></span>
+            <div class="xlevel-pick">
+              <span class="xlevel-pick__label" id="start-level-label">Start at</span>
+              <div class="segmented" role="group" aria-labelledby="start-level-label" id="start-level">
+                <button type="button" aria-pressed="true" data-level="1">Core</button>
+                <button type="button" aria-pressed="false" data-level="2">Higher</button>
+                <button type="button" aria-pressed="false" data-level="3">Challenge</button>
+              </div>
+            </div>
             <span class="spacer"></span>
             <button type="button" class="btn btn--secondary btn--sm" data-preset="1">All of Paper 1</button>
             <button type="button" class="btn btn--secondary btn--sm" data-preset="2">All of Paper 2</button>
             <button type="button" class="btn btn--secondary btn--sm" data-preset="all">Everything</button>
           </div>
+          <p class="xmodes__note"><span id="overall"></span> · Questions get harder as you go: <span class="xlevel" data-level="1"><span class="xlevel__bars" aria-hidden="true"><i></i><i></i><i></i></span>Core</span>, then <span class="xlevel" data-level="2"><span class="xlevel__bars" aria-hidden="true"><i></i><i></i><i></i></span>Higher</span>, then <span class="xlevel" data-level="3"><span class="xlevel__bars" aria-hidden="true"><i></i><i></i><i></i></span>Challenge</span>.</p>
           <div class="xsections">
 <% for (const paper of ['1', '2']) { -%>
             <div class="xsections__group" data-topic="p<%= paper %>">
@@ -51,7 +59,7 @@
               <span class="icon-tile" aria-hidden="true"><%- icon(paper === '1' ? 'cpu' : 'code', 22) %></span>
               <div class="xmock__text">
                 <h3 class="xmock__title">Paper <%= paper %> mini mock</h3>
-                <p class="xmock__sub"><%= papers['p' + paper].name.split(' · ')[1] %>. Questions from across the paper, against the clock.</p>
+                <p class="xmock__sub"><%= papers['p' + paper].name.split(' · ')[1] %>. Questions from across the paper, against the clock, getting harder towards the end.</p>
                 <p class="xmock__meta" data-mock-time>About 30 marks · 34 minutes</p>
               </div>
               <button type="button" class="btn btn--primary" data-mock="<%= paper %>"><%- icon('play', 16) %> Start</button>
@@ -66,6 +74,7 @@
         <div class="disclosure__body prose">
           <p>Answers with one right answer (multiple choice, conversions, calculations, truth tables) are marked for you. If a calculation is wrong, you can still claim the method marks for the steps you got right, just like in the real exam.</p>
           <p>For written answers and code, you see the mark scheme and tick each point your answer makes. Points marked <b>mentioned</b> use words from your answer, but be honest: the examiner wants the point made, not just the word.</p>
+          <p>Every question has a level. <b>Core</b> questions test recall and short answers, <b>Higher</b> questions ask you to explain, apply and calculate, and <b>Challenge</b> questions are like the hardest on the paper: 6 and 8-mark extended answers, longer programs and multi-step problems. Extended answers are marked by level, as OCR marks them: the more points you make, explain and apply to the scenario, the higher the level.</p>
           <p>Every mark earns <%= xpPerMark %> XP, and your best mark on each question is saved.</p>
         </div>
       </details>

@@ -5,11 +5,18 @@ const $ = id => document.getElementById(id);
 const XP_PER_MARK = 4;
 const MOCK_BADGE_PCT = 80;
 const LABELS = "abcdefghij";
+// Difficulty: practice runs from Core up to Challenge, and mocks get harder towards the end, like a real paper.
+const LEVELS = {
+  1: { name: "Core", hint: "Recall and short answers" },
+  2: { name: "Higher", hint: "Explain, apply and calculate" },
+  3: { name: "Challenge", hint: "Extended answers, longer code and multi-step problems" },
+};
+const levelChip = level => `<span class="xlevel" data-level="${level}" title="${LEVELS[level].hint}"><span class="xlevel__bars" aria-hidden="true"><i></i><i></i><i></i></span>${LEVELS[level].name}</span>`;
 const byId = Object.fromEntries(EXAM_QUESTIONS.map(q => [q.id, q]));
 const sections = code => EXAM_QUESTIONS.filter(q => q.spec === code);
 
 let session = null, timerId = 0;
-let mockLength = 30;
+let mockLength = 30, startLevel = 1;
 
 // --- Progress ------------------------------------------------------------------------------
 const bests = () => Profile.get().exam || {};
@@ -48,6 +55,12 @@ $("mode").onclick = e => {
   $("topic-panel").classList.toggle("hidden", b.dataset.mode !== "topic");
   $("mock-panel").classList.toggle("hidden", b.dataset.mode !== "mock");
 };
+$("start-level").onclick = e => {
+  const b = e.target.closest("[data-level]");
+  if (!b) return;
+  startLevel = Number(b.dataset.level);
+  [...$("start-level").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+};
 $("mock-length").onclick = e => {
   const b = e.target.closest("[data-length]");
   if (!b) return;
@@ -58,30 +71,41 @@ $("mock-length").onclick = e => {
 // OCR papers give 90 minutes for 80 marks.
 const minutesFor = marks => Math.round(marks * 90 / 80);
 
-// Questions not yet answered come first, then the ones with the lowest best mark.
+// Easiest level first, so the questions get harder as you go. Within a level, questions not yet
+// answered come first, then the ones with the lowest best mark.
 function order(qs) {
-  return shuffle(qs.slice()).sort((a, b) => bestFor(a) / examMarks(a) - bestFor(b) / examMarks(b));
+  return shuffle(qs.slice()).sort((a, b) => a.level - b.level || bestFor(a) / examMarks(a) - bestFor(b) / examMarks(b));
 }
 
 function startTopic(codes) {
-  const qs = order(EXAM_QUESTIONS.filter(q => codes.includes(q.spec)));
+  let pool = EXAM_QUESTIONS.filter(q => codes.includes(q.spec));
+  if (pool.some(q => q.level >= startLevel)) pool = pool.filter(q => q.level >= startLevel);
+  const qs = order(pool);
   const label = codes.length === 1 ? `${codes[0]} ${SPEC_SECTIONS[codes[0]]}` : codes.length === Object.keys(SPEC_SECTIONS).length ? "All topics" : codes[0].startsWith("1") ? "Paper 1 topics" : "Paper 2 topics";
   begin({ mode: "topic", label, questions: qs });
 }
 
-// A mock takes one question from as many sections as it can, until it has about the right number of marks.
+// A mock mixes the levels (roughly 40% Core, 40% Higher, 20% Challenge by marks), spreads its
+// questions across the sections, and runs from the easiest to the hardest, like a real paper.
+const MOCK_SHARE = { 1: 0.4, 2: 0.4, 3: 0.2 };
 function startMock(paper) {
   const pool = EXAM_QUESTIONS.filter(q => q.spec.startsWith(paper));
   const picked = [];
   let marks = 0;
-  for (let round = 0; round < 3 && marks < mockLength - 4; round++) {
-    for (const code of shuffle([...new Set(pool.map(q => q.spec))])) {
-      const options = shuffle(pool.filter(q => q.spec === code && !picked.includes(q)));
-      const q = options.find(x => marks + examMarks(x) <= mockLength + 3);
-      if (q && marks < mockLength - 4) { picked.push(q); marks += examMarks(q); }
+  const fits = q => !picked.includes(q) && marks + examMarks(q) <= mockLength + 3;
+  const newSection = q => !picked.some(x => x.spec === q.spec);
+  for (const level of [3, 1, 2]) {
+    let got = 0;
+    for (const q of shuffle(pool.filter(x => x.level === level)).sort((a, b) => newSection(b) - newSection(a))) {
+      if (got >= mockLength * MOCK_SHARE[level] - 2) break;
+      if (fits(q)) { picked.push(q); marks += examMarks(q); got += examMarks(q); }
     }
   }
-  picked.sort((a, b) => a.spec.localeCompare(b.spec));
+  for (const q of shuffle(pool.slice()).sort((a, b) => newSection(b) - newSection(a))) {
+    if (marks >= mockLength - 3) break;
+    if (fits(q)) { picked.push(q); marks += examMarks(q); }
+  }
+  picked.sort((a, b) => a.level - b.level || a.spec.localeCompare(b.spec));
   begin({ mode: "mock", label: `Paper ${paper} mini mock`, questions: picked, minutes: minutesFor(marks) });
 }
 
@@ -114,15 +138,19 @@ function showQuestion() {
   const q = session.questions[session.index];
   session.results[q.id] ??= { parts: q.parts.map(() => ({ done: false, got: 0 })) };
   const total = session.questions.length;
+  const prev = session.questions[session.index - 1];
+  const levelUp = prev && q.level > prev.level;
   $("bar-count").textContent = `Question ${session.index + 1} of ${total}`;
   drawTally();
   const table = q.table ? `<div class="table-wrap xq__table"><table class="table"><thead><tr>${q.table.head.map(h => `<th>${h}</th>`).join("")}</tr></thead>
     <tbody>${q.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
   $("question").innerHTML = `
+    ${levelUp ? `<div class="xq__levelup" data-level="${q.level}">${icon("bars", 16)}<span><b>Level up: ${LEVELS[q.level].name} questions.</b> ${q.level === 3 ? "Extended answers, longer code and multi-step problems. Plan before you write." : "These need fuller answers: explain, apply and calculate."}</span></div>` : ""}
     <div class="xq__head">
       <h2 class="xq__title">Question ${session.index + 1}</h2>
       <span class="spec-tag" title="OCR J277 ${q.spec} ${escapeHtml(SPEC_SECTIONS[q.spec])}">${q.spec}</span>
       <span class="xq__topic">${escapeHtml(SPEC_SECTIONS[q.spec])}</span>
+      ${levelChip(q.level)}
       <span class="spacer"></span><span class="xq__total" id="q-total">${examMarks(q)} marks</span>
     </div>
     ${q.context ? `<p class="xq__context">${q.context}</p>` : ""}${table}
@@ -130,6 +158,7 @@ function showQuestion() {
     <ol class="xq__parts">${q.parts.map((p, i) => partHTML(p, i)).join("")}</ol>`;
   q.parts.forEach((p, i) => wirePart(q, p, i));
   $("next").classList.add("hidden");
+  if (levelUp) Sfx.play("combo");
   $("question").querySelector("input, textarea, .option")?.focus({ preventScroll: true });
 }
 
@@ -178,7 +207,7 @@ function wirePart(q, p, i) {
 }
 
 // --- Marking ----------------------------------------------------------------------------------------
-const norm = s => String(s).toUpperCase().replace(/\s+/g, "").replace(/\.$/, "");
+const norm = s => String(s).toUpperCase().replace(/\s+/g, "").replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").replace(/\.$/, "");
 const numbersIn = s => (String(s).match(/-?\d+(\.\d+)?/g) || []).join(",");
 
 function autoMark(p, el) {
@@ -194,7 +223,8 @@ function autoMark(p, el) {
   }
   const value = el.querySelector("[data-input]").value;
   if (p.type === "number") {
-    const x = parseFloat(value.replace(/,/g, "").replace(/\s/g, ""));
+    const found = value.replace(/,/g, "").replace(/(\d)\s+(?=\d)/g, "$1").match(/-?\d+(\.\d+)?/);
+    const x = found ? parseFloat(found[0]) : NaN;
     const tol = p.tol ?? 0.001;
     return [p.answer, ...(p.alt || [])].some(a => Math.abs(x - a) <= tol) ? p.marks : 0;
   }
@@ -227,6 +257,8 @@ function showScheme(q, p, i, el) {
   box.innerHTML = `<div class="xscheme__title">${icon("clipboard", 15)} Mark scheme <span class="muted">· ${rule}</span></div>
     <p class="xscheme__hint">Tick each point your answer makes. Points marked <span class="xscheme__seen-chip">${icon("eye", 12)} mentioned</span> use words from your answer, but only tick them if you really made the point.</p>
     ${checklist(p.points, answer)}
+    ${p.bands ? `<div class="xscheme__bands"><div class="xscheme__label">Extended answers are marked by level. Use the points above to judge which level your answer reaches.</div>
+      <dl>${p.bands.map(([band, text]) => `<div><dt>${band}</dt><dd>${text}</dd></div>`).join("")}</dl></div>` : ""}
     ${p.model ? `<div class="xscheme__model"><div class="xscheme__label">A model answer</div><pre class="code">${escapeHtml(p.model)}</pre></div>` : ""}
     ${p.tip ? `<p class="xscheme__tip">${icon("lightbulb", 14)} <span>${p.tip}</span></p>` : ""}
     <div class="xpart__actions"><button type="button" class="btn btn--primary btn--sm" data-save>Save marks</button><span class="muted t-footnote" data-claim>0 / ${p.marks} marks</span></div>`;
@@ -293,6 +325,7 @@ function questionDone(q, sum) {
   const max = examMarks(q);
   $("q-total").innerHTML = `<b>${sum}</b> / ${max} marks`;
   if (sum === max && max >= 4) Arcade.unlock("full-marks");
+  if (sum === max && q.level === 3) Arcade.unlock("challenger");
   const last = session.index === session.questions.length - 1;
   $("next").innerHTML = last ? `See your results ${icon("arrow", 16)}` : `Next question ${icon("arrow", 16)}`;
   $("next").classList.remove("hidden");
@@ -341,6 +374,7 @@ function showResults() {
   const pct = max ? Math.round((got / max) * 100) : 0;
   const answered = session.questions.filter(q => session.results[q.id]?.parts.some(x => x.done)).length;
   const minutes = Math.max(1, Math.round((Date.now() - session.started) / 60000));
+  const top = Math.max(0, ...session.questions.filter(q => session.results[q.id]?.parts.some(x => x.done)).map(q => q.level));
   if (session.mode === "mock" && max) {
     const p = Profile.get();
     p.stats["exam-mock-best"] = Math.max(p.stats["exam-mock-best"] || 0, pct);
@@ -365,7 +399,7 @@ function showResults() {
   const panel = renderResults($("results"), {
     title: !max ? "No answers yet" : pct >= 80 ? "Excellent work" : pct >= 50 ? "Good progress" : "Keep practising",
     summary: max ? `You scored <b>${got} out of ${max} marks</b> on ${answered} question${answered === 1 ? "" : "s"} of ${escapeHtml(session.label)}.` : "Answer a question to see how you're doing.",
-    stats: [["Marks", `${got} / ${max}`], ["Score", `${pct}%`], ["Time", `${minutes} min`]],
+    stats: [["Marks", `${got} / ${max}`], ["Score", `${pct}%`], ["Hardest level", top ? LEVELS[top].name : "–"], ["Time", `${minutes} min`]],
     actions: [
       { label: "Practise again", primary: true, icon: "reset", onClick: () => (session.mode === "mock" ? startMock(session.label.match(/Paper (\d)/)[1]) : startTopic([...new Set(session.questions.map(q => q.spec))])) },
       { label: "Choose another topic", onClick: goHome },

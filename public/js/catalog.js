@@ -147,6 +147,7 @@ const BADGES = [
   { id: "star-30", svg: "star", icon: "⭐", name: "Star collector", desc: "Earn 30 stars across the games" },
   { id: "star-60", svg: "award", icon: "🌟", name: "All-star", desc: "Earn all three stars in every game" },
   { id: "full-marks", svg: "check-circle", icon: "✅", name: "Full marks", desc: "Get full marks on an exam question worth 4 marks or more" },
+  { id: "challenger", svg: "flame", icon: "🔥", name: "Challenger", desc: "Get full marks on a Challenge exam question" },
   { id: "mock-ace", svg: "clipboard", icon: "📝", name: "Mock ace", desc: "Score 80% or more on a mini mock paper" },
   { id: "quest-master", svg: "target", icon: "🎯", name: "Quest master", desc: "Finish all three daily quests in one day" },
 ];

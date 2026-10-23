@@ -31,14 +31,17 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Byteword | All | Wordle-style daily word from 64 spec terms, with a daily streak, statistics and practice mode |
 | Keyword Match | All | Match key terms to definitions over five rounds that grow from 4 to 8 pairs |
 
-**Engagement:** XP, levels and ranks, 41 badges, up to three stars per game, three daily quests, combos, a
+**Engagement:** XP, levels and ranks, 42 badges, up to three stars per game, three daily quests, combos, a
 daily challenge, day streaks, a results screen with your next goal and class rank, sound effects, confetti,
 avatars and class leaderboards (overall or per game). Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.
 
-**Exam practice:** 40 original exam-style questions (141 parts, 267 marks) in the style of OCR J277 papers, covering
-every section of both papers, at `/exam`. Students practise by topic or sit a timed mini mock paper (about 15 or 30
-marks, with OCR's 90-minutes-for-80-marks timing). Multiple-choice, conversions, calculations and truth tables are
+**Exam practice:** 83 original exam-style questions (271 parts, 559 marks) in the style of OCR J277 papers, covering
+every section of both papers, at `/exam`. Every question has a level: Core (recall and short answers), Higher
+(explain, apply and calculate) or Challenge (6 and 8-mark extended answers marked by level, longer programs and
+multi-step problems). Students practise by topic, with the questions getting harder as they go (or starting at
+Higher or Challenge), or sit a timed mini mock paper (about 15 or 30 marks, with OCR's 90-minutes-for-80-marks
+timing) that mixes the levels and gets harder towards the end. Multiple-choice, conversions, calculations and truth tables are
 marked automatically, with method marks for working on a wrong calculation; written answers and code are
 self-marked against the mark scheme, with model answers and examiner tips. The results show marks by topic and
 suggest games for weak topics. Each question's best mark is saved to the student's profile, and there's a guide to
