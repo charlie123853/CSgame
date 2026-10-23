@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const express = require("express");
 const db = require("../lib/db");
 const { HttpError, hashSecret, verifySecret, rateLimit, str, text } = require("../lib/security");
-const { startSession, endSession, endStudentSessions, requireTeacher, requireStudent } = require("../lib/sessions");
+const { startSession, endSession, endStudentSessions, requireTeacher, requireStudent, classesOf } = require("../lib/sessions");
 const { TEACHER_COLUMNS, STUDENT_COLUMNS, teacherRow, studentRow, classRow, progressRow } = require("../lib/rows");
 const m = require("../lib/model");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
@@ -13,6 +13,8 @@ const { AVATARS, GAMES } = require("../public/js/catalog.js");
 const { mergeProfiles, mergeLessons } = require("../public/js/progress-merge.js");
 const { isTeacherCode } = require("../lib/teacher-code");
 const hw = require("../lib/homework");
+const mail = require("../lib/mailer");
+const emails = require("../lib/account-email");
 const router = express.Router();
 const clientIp = req => req.socket.remoteAddress || "unknown";
 
@@ -61,7 +63,7 @@ router.post("/teacher/register", handle(async (req, res) => {
   if (typeof b.password !== "string" || b.password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.");
   if (b.password.length > 200) throw new HttpError(400, "Password is too long.");
   const taken = "An account with that email already exists. Try logging in.";
-  if (await db.one("SELECT 1 FROM teachers WHERE email = ?", [email])) throw new HttpError(409, taken);
+  if (await db.one("SELECT 1 FROM teachers WHERE email = ?", [email]) || await db.one("SELECT 1 FROM students WHERE email = ?", [email])) throw new HttpError(409, taken);
   const teacher = { id: m.newId(), name, email, passwordHash: await hashSecret(b.password), createdAt: Date.now() };
   await db.query("INSERT INTO teachers (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
     [teacher.id, teacher.name, teacher.email, teacher.passwordHash, teacher.createdAt]).catch(duplicateIs409(taken));
@@ -115,43 +117,151 @@ async function joinClass(student, cls) {
   return result.affectedRows > 0;
 }
 
-router.post("/account/register", handle(async (req, res) => {
+// Students sign up with an email address and confirm it from a link we email them (with Resend).
+// They can't log in until they have; the link signs them in.
+router.post("/account/register", handle(async req => {
   rateLimit("account-register:" + clientIp(req), 20, 60 * 60 * 1000);
   const b = req.body;
   const name = str(b.name, { min: 1, max: 30, field: "Name" }).replace(/\s+/g, " ");
   const username = str(b.username, { min: 3, max: 20, field: "Username" }).toLowerCase();
   if (!USERNAME_RE.test(username)) throw new HttpError(400, "Usernames are 3–20 letters or numbers (you can also use . _ and -), starting with a letter or number.");
+  const email = emails.cleanEmail(b.email);
   checkPassword(b.password);
+  // Sign-ups nobody confirmed within a week give their username and email back.
+  await db.query("DELETE FROM students WHERE email_verified = 0 AND created_at < ?", [Date.now() - UNCONFIRMED_MS]);
   const taken = "That username is taken – try adding a number.";
   if (await db.one("SELECT 1 FROM students WHERE username = ?", [username])) throw new HttpError(409, taken);
+  await checkNewEmail(email);
   const cls = b.classCode ? await findClassByCode(b.classCode) : null;
   if (cls) await checkRoom(cls);
   const now = Date.now();
-  const student = { id: m.newId(), username, name, passwordHash: await hashSecret(b.password), xp: 0, level: 1, avatar: "🙂", createdAt: now, lastSeen: now };
+  const student = { id: m.newId(), username, name, email };
   await db.transaction(async tx => {
-    await tx.query("INSERT INTO students (id, username, name, password_hash, xp, level, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [student.id, username, name, student.passwordHash, 0, 1, student.avatar, now, now]);
+    await tx.query("INSERT INTO students (id, username, name, password_hash, xp, level, avatar, created_at, last_seen, email, email_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
+      [student.id, username, name, await hashSecret(b.password), 0, 1, "🙂", now, now, email]);
     if (cls) await tx.query("INSERT INTO class_members (class_id, student_id, joined_at) VALUES (?, ?, ?)", [cls.id, student.id, now]);
-  }).catch(duplicateIs409(taken));
-  await startSession(req, res, "student", student.id);
-  return { role: "student", user: m.studentView(student), classes: cls ? [{ id: cls.id, name: cls.name }] : [] };
+  }).catch(err => duplicateIs409(/email/i.test(err.sqlMessage || "") ? "An account already uses that email address." : taken)(err));
+  try {
+    await sendVerification(req, student);
+  } catch (err) {
+    // If the email can't be sent, don't leave an account nobody can confirm: they can try again.
+    await db.query("DELETE FROM students WHERE id = ?", [student.id]);
+    throw err;
+  }
+  return { pending: true, email: emails.maskEmail(email), username };
 }));
 
-// One login form for everyone: an email address is a teacher, anything else a username.
+const UNCONFIRMED_MS = 7 * 24 * 60 * 60 * 1000;
+
+// An email address for a new student account: not used by anyone else, on a domain that takes email.
+async function checkNewEmail(email, studentId = "") {
+  const taken = "An account already uses that email address. Log in, or reset your password if you've forgotten it.";
+  if (await db.one("SELECT 1 FROM students WHERE email = ? AND id <> ?", [email, studentId]) || await db.one("SELECT 1 FROM teachers WHERE email = ?", [email])) throw new HttpError(409, taken);
+  if (!await emails.domainAcceptsMail(email)) throw new HttpError(400, `Email can't be delivered to ${email.split("@")[1]}. Check the address for typos.`);
+}
+
+async function sendVerification(req, student) {
+  const token = await emails.issueToken({ purpose: "verify", role: "student", userId: student.id, email: student.email });
+  try {
+    await mail.send({ to: student.email, ...emails.verifyEmail({ name: student.name, link: `${emails.siteUrl(req)}/verify-email?token=${token}` }) });
+  } catch (err) {
+    if (err instanceof mail.MailError) throw new HttpError(502, err.message);
+    throw err;
+  }
+}
+
+// A new verification link, for a student who has their username (or email) and password. They can
+// also correct the address first if they mistyped it (only while it's unconfirmed).
+router.post("/account/resend-verification", handle(async req => {
+  const login = str(req.body.login, { min: 1, max: 254, field: "Username or email" }).toLowerCase();
+  rateLimit("resend-ip:" + clientIp(req), 20, 60 * 60 * 1000);
+  rateLimit("resend:" + login, 6, 15 * 60 * 1000);
+  const row = await db.one(`SELECT ${STUDENT_COLUMNS} FROM students WHERE ${login.includes("@") ? "email" : "username"} = ?`, [login]);
+  const student = row && studentRow(row);
+  if (!student || !await verifySecret(String(req.body.password ?? ""), student.passwordHash)) throw new HttpError(401, "Incorrect username or password.");
+  if (student.emailVerified) return { ok: true, verified: true };
+  if (req.body.email !== undefined && req.body.email !== "") {
+    const email = emails.cleanEmail(req.body.email);
+    if (email !== student.email) {
+      await checkNewEmail(email, student.id);
+      await db.query("UPDATE students SET email = ? WHERE id = ?", [email, student.id])
+        .catch(duplicateIs409("An account already uses that email address."));
+      student.email = email;
+    }
+  }
+  await sendVerification(req, student);
+  return { ok: true, email: emails.maskEmail(student.email) };
+}));
+
+// The button on the page a verification link opens. Confirms the address and signs the student in.
+// (Opening the link only shows the button, so an email scanner that follows links can't use it up.)
+router.post("/account/verify-email", handle(async (req, res) => {
+  rateLimit("verify-ip:" + clientIp(req), 30, 60 * 60 * 1000);
+  const token = await emails.findToken(String(req.body.token || ""), "verify");
+  const row = token?.role === "student" ? await db.one(`SELECT ${STUDENT_COLUMNS} FROM students WHERE id = ?`, [token.userId]) : null;
+  const student = row && studentRow(row);
+  if (!student || student.email !== token.email) throw new HttpError(400, "That link has expired. Log in with your username and password and we'll send you a new one.");
+  if (token.usedAt || student.emailVerified || !await emails.claimToken(token.hash)) return { already: true };
+  await db.query("UPDATE students SET email_verified = 1, last_seen = ? WHERE id = ?", [Date.now(), student.id]);
+  await startSession(req, res, "student", student.id);
+  return { role: "student", user: m.studentView(student), classes: (await classesOf(student.id)).map(c => ({ id: c.id, name: c.name })) };
+}));
+
+// Forgotten passwords: a reset link by email, for teachers and for students with a confirmed email.
+// The reply is the same whether or not the address has an account, so it can't be used to find out.
+router.post("/account/forgot-password", handle(async req => {
+  const email = emails.cleanEmail(req.body.email);
+  rateLimit("forgot-ip:" + clientIp(req), 10, 60 * 60 * 1000);
+  rateLimit("forgot:" + email, 3, 60 * 60 * 1000);
+  const teacher = await db.one("SELECT id, name, email FROM teachers WHERE email = ?", [email]);
+  const student = teacher ? null : await db.one("SELECT id, name, email FROM students WHERE email = ? AND email_verified = 1", [email]);
+  const account = teacher || student;
+  if (account) {
+    const token = await emails.issueToken({ purpose: "reset", role: teacher ? "teacher" : "student", userId: account.id, email });
+    try {
+      await mail.send({ to: email, ...emails.resetEmail({ name: account.name, link: `${emails.siteUrl(req)}/reset-password?token=${token}` }) });
+    } catch (err) {
+      if (err instanceof mail.MailError) throw new HttpError(502, err.message);
+      throw err;
+    }
+  }
+  return { ok: true };
+}));
+
+router.post("/account/reset-password", handle(async (req, res) => {
+  rateLimit("reset-ip:" + clientIp(req), 20, 60 * 60 * 1000);
+  const token = await emails.findToken(String(req.body.token || ""), "reset");
+  const used = "That reset link has expired or has already been used. Ask for a new one.";
+  if (!token || token.usedAt) throw new HttpError(400, used);
+  const hash = await hashSecret(checkPassword(req.body.password));
+  if (!await emails.claimToken(token.hash)) throw new HttpError(400, used);
+  const table = token.role === "teacher" ? "teachers" : "students";
+  const { affectedRows } = await db.query(`UPDATE ${table} SET password_hash = ? WHERE id = ?`, [hash, token.userId]);
+  if (!affectedRows) throw new HttpError(400, "That account no longer exists.");
+  // Anyone signed in with the old password is signed out.
+  await db.query("DELETE FROM sessions WHERE role = ? AND user_id = ?", [token.role, token.userId]);
+  await startSession(req, res, token.role, token.userId);
+  return { role: token.role };
+}));
+
+// One login form for everyone: a teacher's email address, or a student's username or email.
 router.post("/account/login", handle(async (req, res) => {
-  const login = str(req.body.login, { min: 1, max: 120, field: "Username or email" }).toLowerCase();
+  const login = str(req.body.login, { min: 1, max: 254, field: "Username or email" }).toLowerCase();
   rateLimit("login-ip:" + clientIp(req), 30, 15 * 60 * 1000);
   rateLimit("login:" + login, 10, 15 * 60 * 1000);
   const password = typeof req.body.password === "string" ? req.body.password : "";
-  if (login.includes("@")) {
-    const teacher = await findTeacher(login);
-    if (!teacher || !await verifySecret(password, teacher.passwordHash)) throw new HttpError(401, "Incorrect email or password.");
+  const teacher = login.includes("@") ? await findTeacher(login) : null;
+  if (teacher) {
+    if (!await verifySecret(password, teacher.passwordHash)) throw new HttpError(401, "Incorrect email or password.");
     await startSession(req, res, "teacher", teacher.id);
     return { role: "teacher", user: m.teacherView(teacher) };
   }
-  const row = await db.one(`SELECT ${STUDENT_COLUMNS} FROM students WHERE username = ?`, [login]);
+  const row = await db.one(`SELECT ${STUDENT_COLUMNS} FROM students WHERE ${login.includes("@") ? "email" : "username"} = ?`, [login]);
   const student = row && studentRow(row);
-  if (!student || !await verifySecret(password, student.passwordHash)) throw new HttpError(401, "Incorrect username or password. If you've forgotten your password, your teacher can reset it.");
+  if (!student || !await verifySecret(password, student.passwordHash)) throw new HttpError(401, `Incorrect ${login.includes("@") ? "email" : "username"} or password. Forgotten it? Reset it by email, or ask your teacher.`);
+  if (!student.emailVerified) {
+    throw new HttpError(403, `Confirm your email first: we sent a link to ${emails.maskEmail(student.email)}. Check your spam folder too.`, { code: "unverified", email: emails.maskEmail(student.email) });
+  }
   await startSession(req, res, "student", student.id);
   await db.query("UPDATE students SET last_seen = ? WHERE id = ?", [Date.now(), student.id]);
   return { role: "student", user: m.studentView(student) };
@@ -495,7 +605,7 @@ router.use((err, req, res, next) => {
     console.error(err);
     err = new HttpError(500, "Something went wrong on the server.");
   }
-  res.status(err.status).set("Cache-Control", "no-store").json({ error: err.message });
+  res.status(err.status).set("Cache-Control", "no-store").json({ ...(err.extra || {}), error: err.message });
 });
 
 module.exports = router;

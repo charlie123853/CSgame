@@ -53,6 +53,7 @@ function start() {
       console.log(require("./lib/teacher-code").teacherCode()
         ? "Teacher accounts: need the code in TEACHER_SIGNUP_CODE."
         : "Teacher accounts: anyone can create one (set TEACHER_SIGNUP_CODE to require a code).");
+      console.log(require("./lib/mailer").describe());
     });
   }).catch(err => {
     if (!(err instanceof db.DatabaseConfigError)) {

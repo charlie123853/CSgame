@@ -4,6 +4,7 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { skip, useTestDatabase } = require("./helpers/database");
+const { signUp } = require("./helpers/email");
 
 if (skip) {
   test("page tests", { skip }, () => {});
@@ -156,7 +157,7 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   assert.doesNotMatch((await teacher("GET", "/teacher")).body, /Invite a colleague/, "no teacher code to share");
 
   // A student signs up with the class code and sees the lesson server-rendered, without solutions.
-  await student("POST", "/api/account/register", { name: "Sam", username: "sam", password: "password123", classCode: cls.code });
+  await signUp(student, { name: "Sam", username: "sam", password: "password123", classCode: cls.code });
   r = await student("GET", "/learn");
   assert.match(r.body, /Loops: iteration/);
   assert.match(r.body, new RegExp(`href="/lessons/${lesson.id}"`));
@@ -202,7 +203,7 @@ test("teachers don't need a code by default", async () => {
 
 test("a signed-in student's saved progress is embedded for the browser; nobody else's is", async () => {
   const kim = client();
-  await kim("POST", "/api/account/register", { name: "Kim", username: "kim", password: "password123" });
+  await signUp(kim, { name: "Kim", username: "kim", password: "password123" });
   await kim("PUT", "/api/account/progress", { profile: { v: 1, name: "Kim", xp: 777, badges: {}, games: {} }, lessons: { loops: { e1: { passed: true } } } });
   const html = (await kim("GET", "/quiz")).body;
   const account = JSON.parse(html.match(/<script type="application\/json" id="account-data">([\s\S]*?)<\/script>/)[1]);
@@ -243,7 +244,7 @@ test("the sidebar knows who is signed in", async () => {
 
   // A student: their name and level from the account, and no teacher dashboard in the menu.
   const s = client();
-  await s("POST", "/api/account/register", { name: "Priya", username: "priya", password: "password123" });
+  await signUp(s, { name: "Priya", username: "priya", password: "password123" });
   await s("PUT", "/api/account/progress", { profile: { v: 1, name: "Priya", xp: 320, badges: {}, games: {} } });
   html = (await s("GET", "/learn")).body;
   assert.match(html, /<span class="identity__name" data-identity-name>Priya<\/span><span class="identity__meta" data-identity-meta>Level 3 · Bit Flipper<\/span>/);

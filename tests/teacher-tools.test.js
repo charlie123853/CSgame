@@ -5,6 +5,7 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { skip, useTestDatabase } = require("./helpers/database");
+const { signUp } = require("./helpers/email");
 
 if (skip) {
   test("teacher tools", { skip }, () => {});
@@ -52,8 +53,8 @@ test("setup: two teachers, a class each, two students", async () => {
   await other("POST", "/api/teacher/register", { name: "Mr Turing", email: "alan@school.test", password: "password123" });
   cls = (await teacher("POST", "/api/classes", { name: "10X" })).body;
   otherCls = (await other("POST", "/api/classes", { name: "11Y" })).body;
-  assert.equal((await amy("POST", "/api/account/register", { name: "Amy", username: "amy", password: "password123", classCode: cls.code })).status, 200);
-  assert.equal((await ben("POST", "/api/account/register", { name: "Ben", username: "ben", password: "password123", classCode: cls.code })).status, 200);
+  assert.equal((await signUp(amy, { name: "Amy", username: "amy", password: "password123", classCode: cls.code })).status, 200);
+  assert.equal((await signUp(ben, { name: "Ben", username: "ben", password: "password123", classCode: cls.code })).status, 200);
 });
 
 test("teachers set homework; students see it and it ticks itself off", async () => {
@@ -84,7 +85,7 @@ test("teachers set homework; students see it and it ticks itself off", async () 
   r = await amy("GET", exam.href);
   assert.deepEqual(pageData(r.body).set.questions, ["1.1-fetch", "1.2-units"]);
   const outsider = client();
-  await outsider("POST", "/api/account/register", { name: "Zed", username: "zed", password: "password123", classCode: otherCls.code });
+  await signUp(outsider, { name: "Zed", username: "zed", password: "password123", classCode: otherCls.code });
   assert.doesNotMatch((await outsider("GET", exam.href)).body, /id="page-data"/);
   assert.doesNotMatch((await outsider("GET", "/homework")).body, /Binary Invaders: score/);
 

@@ -253,6 +253,7 @@ const Api = {
     if (!res.ok || data === null) {
       const err = new Error(data?.error || (res.status === 404 && !data ? "The CSGame server isn't running here." : "Something went wrong. Please try again."));
       err.status = res.status;
+      err.data = data;
       throw err;
     }
     return data;

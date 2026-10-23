@@ -25,6 +25,9 @@
 <% } -%>
           <div class="field__error" id="auth-error" role="alert"></div>
           <button class="btn btn--primary btn--lg btn--block" type="submit"><%= mode === 'login' ? 'Log in' : 'Create account' %></button>
+<% if (mode === 'login') { -%>
+          <a class="auth-forgot" href="/forgot-password">Forgotten your password?</a>
+<% } -%>
         </form>
       </div>
       <p class="auth-links">Students: <a href="/signup">create a student account</a> or <a href="/login">log in</a>.</p>

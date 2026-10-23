@@ -6,15 +6,33 @@
         <h1 class="t-large-title">Create your account</h1>
         <p class="page-head__sub">Save your XP, badges and Python lessons, play on any computer, and join your class.</p>
       </div></div>
-      <div class="card">
+      <div class="card" id="signup-card">
         <form id="signup-form" class="vstack" data-next="<%= next %>" autocomplete="on">
           <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="30" placeholder="e.g. Sam K" autocomplete="nickname" autofocus><span class="field__hint">What your teacher and classmates see. First name and initial is plenty.</span></label>
           <label class="field"><span class="field__label">Username</span><input class="input" name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,19}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. samk2009"><span class="field__hint">3–20 letters or numbers – this is what you log in with.</span></label>
+          <label class="field"><span class="field__label">Email</span><input class="input" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com"><span class="field__hint">We'll email you a link to confirm it's yours. You can log in with it too, and use it if you forget your password.</span></label>
           <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="8" autocomplete="new-password"><span class="field__hint">At least 8 characters. Don't use the same password as anywhere else.</span></label>
           <label class="field"><span class="field__label">Class code <span class="muted" style="font-weight:500">(optional)</span></span><input class="input t-mono" name="classCode" maxlength="12" value="<%= classCode %>" placeholder="e.g. K7M2QX" style="text-transform:uppercase" autocomplete="off"><span class="field__hint">If your teacher gave you one. You can also join a class later.</span></label>
           <div class="field__error" id="form-error" role="alert"></div>
           <button class="btn btn--primary btn--lg btn--block" type="submit">Create account</button>
         </form>
+      </div>
+      <div class="card hidden" id="signup-sent" aria-live="polite">
+        <div class="sent">
+          <span class="icon-tile" aria-hidden="true"><%- icon('mail', 22) %></span>
+          <h2 class="card__title">Check your email</h2>
+          <p class="t-callout c-2">We've sent a link to <b data-sent-email></b>. Open it and press <b>Confirm my email</b> to finish creating your account.</p>
+          <p class="t-footnote muted">It can take a minute or two to arrive. Check your spam or junk folder too. The link works for 48 hours.</p>
+          <div class="field__error" id="sent-error" role="alert"></div>
+          <div class="hstack sent__actions">
+            <button type="button" class="btn btn--secondary" id="resend"><%- icon('refresh', 15) %> Send it again</button>
+            <button type="button" class="btn btn--ghost" id="change-email">Wrong email?</button>
+          </div>
+          <form id="change-form" class="sent__change hidden" autocomplete="on">
+            <label class="field"><span class="field__label">Your email address</span><input class="input" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+            <button class="btn btn--primary" type="submit">Send to this address</button>
+          </form>
+        </div>
       </div>
       <p class="auth-links">Already have an account? <a href="/login<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Log in</a></p>
       <p class="auth-links">Are you a teacher? <a href="/teacher?mode=register">Create a teacher account</a></p>

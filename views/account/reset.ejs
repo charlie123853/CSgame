@@ -1,0 +1,29 @@
+<%- include('../partials/top', { title }) %>
+    <div class="auth">
+      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <%- include('../partials/logo-mark', { size: 56, cls: 'auth__mark' }) %>
+<% if (valid) { -%>
+        <div class="page-head__eyebrow">Reset your password</div>
+        <h1 class="t-large-title">Choose a new password</h1>
+        <p class="page-head__sub">You'll be signed in straight away, and signed out on any other device.</p>
+<% } else { -%>
+        <div class="page-head__eyebrow">Link expired</div>
+        <h1 class="t-large-title">This link doesn't work any more</h1>
+        <p class="page-head__sub">Reset links work for 1 hour and only once. Ask for a new one and use the newest email.</p>
+<% } -%>
+      </div></div>
+      <div class="card">
+<% if (valid) { -%>
+        <form id="reset-form" class="vstack" data-token="<%= token %>" autocomplete="on">
+          <input type="text" name="username" value="<%= email %>" autocomplete="username" hidden>
+          <label class="field"><span class="field__label">New password</span><input class="input" name="password" type="password" required minlength="8" maxlength="200" autocomplete="new-password" autofocus><span class="field__hint">At least 8 characters. Don't use the same password as anywhere else.</span></label>
+          <div class="field__error" id="form-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">Save and log in</button>
+        </form>
+<% } else { -%>
+        <a class="btn btn--primary btn--lg btn--block" href="/forgot-password">Send a new link</a>
+<% } -%>
+      </div>
+      <p class="auth-links"><a href="/login">Back to log in</a></p>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>

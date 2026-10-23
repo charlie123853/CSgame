@@ -1,0 +1,24 @@
+<%- include('../partials/top', { title }) %>
+    <div class="auth">
+      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <%- include('../partials/logo-mark', { size: 56, cls: 'auth__mark' }) %>
+        <div class="page-head__eyebrow">Forgotten your password?</div>
+        <h1 class="t-large-title">Reset your password</h1>
+        <p class="page-head__sub">Enter the email address on your account and we'll send you a link to choose a new password.</p>
+      </div></div>
+      <div class="card">
+        <form id="forgot-form" class="vstack" autocomplete="on">
+          <label class="field"><span class="field__label">Email</span><input class="input" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" autofocus></label>
+          <div class="field__error" id="form-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit"><%- icon('mail', 18) %> Send reset link</button>
+        </form>
+        <div class="sent hidden" id="forgot-sent" aria-live="polite">
+          <span class="icon-tile" aria-hidden="true"><%- icon('mail', 22) %></span>
+          <h2 class="card__title">Check your email</h2>
+          <p class="t-callout c-2">If an account uses <b data-sent-email></b>, we've sent it a link to reset the password. The link works for 1 hour. Check your spam or junk folder if it doesn't arrive in a minute or two.</p>
+        </div>
+      </div>
+      <p class="auth-links">Your teacher made your account, or it has no email? Ask your teacher to reset your password.</p>
+      <p class="auth-links"><a href="/login">Back to log in</a></p>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>

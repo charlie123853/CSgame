@@ -62,8 +62,10 @@ controls and app-style icon tiles. The site follows the device's light or dark s
 with the sun/moon button. There's a real landing page for visitors, a progress-first home for students, a
 dashboard home for teachers, and a proper header and menu on phones.
 
-**Student accounts:** anyone can create a free account at `/signup` with a name, a username and a password
-(no email needed). Their XP, badges, high scores, streaks and lesson progress are saved to the account, so they
+**Student accounts:** anyone can create a free account at `/signup` with a name, a username, an email address
+and a password. CSGame emails them a link (sent with [Resend](https://resend.com)) and they can't log in until
+they've confirmed the address, so every account has a real inbox behind it; the link signs them straight in. They
+can log in with their username or their email, and reset a forgotten password by email. Their XP, badges, high scores, streaks and lesson progress are saved to the account, so they
 can log in on any computer and carry on. Progress made before signing up is kept. Logging out clears the
 browser, so a shared school computer is safe for the next person. Students join one or more classes with a
 class code (at sign-up, or later from **Learn** or **Profile**) and can leave a class without losing anything.
@@ -161,8 +163,36 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `DB_SOCKET` | *(found automatically)* | MySQL's socket file. With `DB_HOST=localhost` CSGame uses the socket, like the `mysql` command does; set this only if it's somewhere unusual. `DB_HOST=127.0.0.1` connects over TCP instead. |
 | `PORT` | `1001` | Port to listen on |
 | `TEACHER_SIGNUP_CODE` | *(unset)* | Optional. If set, teachers need this code to create an account (it isn't case-sensitive). |
+| `RESEND_API_KEY` | *(unset)* | Your Resend API key (`re_…`), for sign-up and password emails. See below. |
+| `EMAIL_FROM` | `CSGame <onboarding@resend.dev>` | Who emails come from: an address on a domain you've verified in Resend, e.g. `"CSGame <noreply@yourschool.org>"` |
+| `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. |
+| `EMAIL_DNS_CHECK` | `on` | Sign-up checks that an email's domain can receive email (catching typos like `gmial.com`). `off` skips it. |
 
 Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
+
+### Sending email with Resend
+
+Students confirm their email address from a link CSGame sends them, and anyone can get a password-reset link by
+email. CSGame sends these with [Resend](https://resend.com) (it has a free plan):
+
+1. Sign up at resend.com, open **Domains**, add your domain (e.g. `yourschool.org`, or a subdomain like
+   `mail.yourschool.org`) and add the DNS records it shows you. Wait until it says **Verified**.
+2. Open **API Keys**, create a key with **Sending access**, and copy it (it starts with `re_`).
+3. Add both to `.env` (older `.env` files don't have these lines yet, so add them), then `pm2 restart CsGame`:
+
+   ```
+   RESEND_API_KEY=re_your_key
+   EMAIL_FROM="CSGame <noreply@yourschool.org>"
+   ```
+
+The server's log says at startup whether email is set up (`pm2 logs CsGame`). Until `RESEND_API_KEY` is set, nothing
+is sent: each email, with its link, is printed in the log instead, so you can still try sign-up out. Without a
+verified domain, Resend only delivers to the address you signed up to Resend with; anything else fails, and the log
+says why. If a confirmation email can't be sent, the student is told to try again and no half-made account is left.
+
+Accounts that existed before emails were needed, and students a teacher creates from the class page (**Add
+students in bulk**), have no email and log in as before. Sign-ups nobody confirms within a week are deleted, which
+frees their username and email again.
 
 ### If it can't connect
 
@@ -215,8 +245,13 @@ the server starts, so restart it after editing anything in `public/`.
 - EJS escapes everything a teacher or student types; page data for scripts is embedded as escaped JSON.
 - Exercise tests run in the student's browser, so a determined student could fake a pass – fine for practice,
   not for formal assessment. Teachers can always open the code a student submitted.
-- There is no password-reset email yet. A teacher can reset a student's password from the class page; a
-  teacher who forgets their own needs someone with access to the server to help.
+- Students must confirm their email before they can log in. Links in emails are random, stored only as SHA-256
+  hashes, work once, and expire (48 hours to confirm an email, 1 hour to reset a password); a new link replaces the
+  old one. Opening a confirmation link only shows a **Confirm my email** button, so a mail scanner that follows
+  links can't use it up or get signed in.
+- "Forgot password" answers the same whether or not an account uses the address, so it can't be used to find out
+  who has one. Resetting a password signs that account out everywhere else. A teacher can also reset a student's
+  password from the class page.
 - Students from before accounts existed (who joined with a name and PIN) are upgraded when `db.json` is imported:
   each gets a username made from their name (e.g. "Jo Bloggs" → `jobloggs`) and their PIN becomes their password.
 - All database queries use placeholders, never text pasted into SQL.
@@ -250,11 +285,13 @@ lib/db.js                 MySQL connection pool, tables and connection advice
 lib/legacy-import.js      the one-off import of data/db.json
 lib/reports.js            students' exam and game scores for their teachers, worked out from saved progress
 lib/homework.js           homework (and how far each student has got), messages and class settings
+lib/mailer.js             sends email with Resend (or prints it in the log until RESEND_API_KEY is set)
+lib/account-email.js      checking email addresses, one-time links (confirm email, reset password), the emails
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, account/ (log in, sign up), learn/, games/, teacher/, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up, confirm email, reset password), learn/, games/, teacher/, playground, leaderboard, profile, spec, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
@@ -284,7 +321,7 @@ embeds their saved progress in each page; `common.js` merges it with the browser
 ### URLs
 
 `/` home · `/quiz`, `/invaders`, … one per game · `/learn` and `/learn/:slug` starter lessons ·
-`/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` ·
+`/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` · `/verify-email` · `/forgot-password` · `/reset-password` ·
 `/teacher` · `/teacher/classes/:id` · `/teacher/lessons/:id` (editor) · `/teacher/lessons/:id/preview`
 
 To add quiz questions, append to `QUESTIONS` in `public/js/questions.js` with the spec section in `t` and the

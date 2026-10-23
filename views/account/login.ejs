@@ -8,13 +8,18 @@
       </div></div>
       <div class="card">
         <form id="login-form" class="vstack" data-next="<%= next %>" autocomplete="on">
-          <label class="field"><span class="field__label">Username</span><input class="input" name="login" required maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus><span class="field__hint">Teachers: use your email address.</span></label>
+          <label class="field"><span class="field__label">Username or email</span><input class="input" name="login" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus><span class="field__hint">Teachers: use your school email address.</span></label>
           <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
           <div class="field__error" id="form-error" role="alert"></div>
+          <div class="unverified hidden" id="unverified">
+            <button type="button" class="btn btn--secondary btn--sm" id="resend"><%- icon('mail', 14) %> Send a new link</button>
+            <span class="t-footnote muted" id="resend-status" aria-live="polite"></span>
+          </div>
           <button class="btn btn--primary btn--lg btn--block" type="submit">Log in</button>
+          <a class="auth-forgot" href="/forgot-password">Forgotten your password?</a>
         </form>
       </div>
-      <p class="auth-links">New here? <a href="/signup<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Create an account</a> · Forgotten your password? Ask your teacher to reset it.</p>
+      <p class="auth-links">New here? <a href="/signup<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Create an account</a></p>
       <p class="auth-links">Teacher without an account? <a href="/teacher?mode=register">Sign up as a teacher</a></p>
     </div>
 <%- include('../partials/bottom', { scripts: ['pages/account'] }) %>

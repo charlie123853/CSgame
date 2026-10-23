@@ -16,7 +16,7 @@
 
 <% if (account) { -%>
 <div class="card mb-3">
-  <div class="card__head"><div><div class="card__title">Your account</div><div class="card__sub">Logged in as <b>@<%= account.username %></b>. Your progress is saved to your account, so it follows you to any computer.</div></div>
+  <div class="card__head"><div><div class="card__title">Your account</div><div class="card__sub">Logged in as <b>@<%= account.username %></b><% if (locals.email) { %> · <%= email %><% } %>. Your progress is saved to your account, so it follows you to any computer.</div></div>
     <button class="btn btn--secondary" data-sign-out><%- icon('logout', 15) %> Sign out</button></div>
   <div class="grid grid--2" style="align-items:start">
     <div>

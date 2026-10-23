@@ -1,0 +1,37 @@
+<%- include('../partials/top', { title }) %>
+    <div class="auth">
+      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <%- include('../partials/logo-mark', { size: 56, cls: 'auth__mark' }) %>
+<% if (state === 'ready') { -%>
+        <div class="page-head__eyebrow" data-verify-eyebrow>One last step</div>
+        <h1 class="t-large-title" data-verify-title>Confirm your email</h1>
+        <p class="page-head__sub" data-verify-sub>Hi <%= name %>. Confirm that <b><%= email %></b> is your email address to finish creating your account.</p>
+<% } else if (state === 'done') { -%>
+        <div class="page-head__eyebrow">All done</div>
+        <h1 class="t-large-title">Your email is confirmed</h1>
+        <p class="page-head__sub"><%= signedIn ? 'You\'re all set.' : 'You can log in with your username or your email address.' %></p>
+<% } else { -%>
+        <div class="page-head__eyebrow">Link expired</div>
+        <h1 class="t-large-title">This link doesn't work any more</h1>
+        <p class="page-head__sub">Confirmation links work for 48 hours, and only the newest one works. Log in with your username and password and we'll send you a new one.</p>
+<% } -%>
+      </div></div>
+      <div class="card">
+<% if (state === 'ready') { -%>
+        <form id="verify-form" class="vstack" data-token="<%= token %>">
+          <div class="field__error" id="form-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit"><%- icon('check-circle', 18) %> Confirm my email</button>
+        </form>
+        <div class="vstack hidden" id="verified">
+          <p class="t-callout c-2" style="text-align:center;margin:0">Thanks, your email is confirmed and you're signed in.</p>
+          <a class="btn btn--primary btn--lg btn--block" href="/"><%- icon('play', 18) %> Start playing</a>
+        </div>
+<% } else if (state === 'done') { -%>
+        <a class="btn btn--primary btn--lg btn--block" href="<%= signedIn ? '/' : '/login' %>"><%= signedIn ? 'Go to CSGame' : 'Log in' %></a>
+<% } else { -%>
+        <a class="btn btn--primary btn--lg btn--block" href="/login">Log in for a new link</a>
+<% } -%>
+      </div>
+      <p class="auth-links">Need help? Your teacher can check your account.</p>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>

@@ -4,6 +4,7 @@
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { skip, useTestDatabase } = require("./helpers/database");
+const { signUp } = require("./helpers/email");
 
 if (skip) {
   test("API tests", { skip }, () => {});
@@ -125,19 +126,19 @@ test("teachers create classes and lessons, isolated from other teachers", async 
 });
 
 test("anyone can create a student account and use it", async () => {
-  let r = await student("POST", "/api/account/register", { name: "Sam", username: "x", password: "password123" });
+  let r = await student("POST", "/api/account/register", { name: "Sam", username: "x", email: "sam@example.com", password: "password123" });
   assert.equal(r.status, 400, "username too short");
-  r = await student("POST", "/api/account/register", { name: "Sam", username: "sam_k", password: "short" });
+  r = await student("POST", "/api/account/register", { name: "Sam", username: "sam_k", email: "sam@example.com", password: "short" });
   assert.equal(r.status, 400, "password too short");
-  r = await student("POST", "/api/account/register", { name: "Sam", username: "sam_k", password: "password123", classCode: "NOPE00" });
+  r = await student("POST", "/api/account/register", { name: "Sam", username: "sam_k", email: "sam@example.com", password: "password123", classCode: "NOPE00" });
   assert.equal(r.status, 404, "unknown class code");
-  r = await student("POST", "/api/account/register", { name: " Sam ", username: "Sam_K", password: "password123", classCode: classInfo.code.toLowerCase() });
+  r = await signUp(student, { name: " Sam ", username: "Sam_K", password: "password123", classCode: classInfo.code.toLowerCase() });
   assert.equal(r.status, 200);
   assert.equal(r.data.user.username, "sam_k");
   assert.equal(r.data.user.name, "Sam");
   assert.deepEqual(r.data.classes.map(c => c.name), ["11X/Cs1"]);
 
-  r = await client()("POST", "/api/account/register", { name: "Other Sam", username: "SAM_K", password: "password123" });
+  r = await client()("POST", "/api/account/register", { name: "Other Sam", username: "SAM_K", email: "other@example.com", password: "password123" });
   assert.equal(r.status, 409, "usernames are unique, ignoring case");
 
   // Log in from another device.
@@ -160,7 +161,7 @@ test("signed-in students join and leave classes by code", async () => {
   const kai = client();
   let r = await kai("POST", "/api/student/join", { code: classInfo.code });
   assert.equal(r.status, 401, "must be signed in");
-  await kai("POST", "/api/account/register", { name: "Kai", username: "kai", password: "password123" });
+  await signUp(kai, { name: "Kai", username: "kai", password: "password123" });
   r = await kai("POST", "/api/student/join", { code: "ZZZZZZ" });
   assert.equal(r.status, 404);
   r = await kai("POST", "/api/student/join", { code: classInfo.code });

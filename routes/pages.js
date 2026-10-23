@@ -16,6 +16,8 @@ const hw = require("../lib/homework");
 const { STAR_TARGETS } = require("../public/js/catalog.js");
 const DAY = 24 * 60 * 60 * 1000;
 const { teacherCode } = require("../lib/teacher-code");
+const db = require("../lib/db");
+const emails = require("../lib/account-email");
 
 const router = express.Router();
 const isTeacher = req => req.user?.role === "teacher";
@@ -122,6 +124,7 @@ router.get("/playground", (req, res) => res.render("playground", { title: "Pytho
 router.get("/profile", (req, res) => (isTeacher(req) ? res.redirect("/teacher") : res.render("profile", {
   title: "Profile – CSGame", active: "profile",
   account: isStudent(req) ? m.studentView(req.user.student) : null,
+  email: isStudent(req) ? req.user.student.email : null,
   classes: isStudent(req) ? req.user.classes : [],
 })));
 
@@ -135,6 +138,29 @@ router.get("/signup", (req, res) => {
   if (req.user) return res.redirect(safeNext(req.query.next));
   res.render("account/signup", { title: "Create an account – CSGame", active: "login", next: safeNext(req.query.next), classCode: String(req.query.class || "").slice(0, 12) });
 });
+
+// The page a verification email links to. It checks the link and shows a button; pressing it
+// (POST /api/account/verify-email) confirms the address and signs the student in.
+router.get("/verify-email", page(async (req, res) => {
+  const token = String(req.query.token || "");
+  const found = await emails.findToken(token, "verify");
+  const row = found?.role === "student" ? await db.one("SELECT name, email, email_verified FROM students WHERE id = ?", [found.userId]) : null;
+  let state = "ready";
+  if (!row || row.email !== found.email) state = "invalid";
+  else if (found.usedAt || row.email_verified) state = "done";
+  res.render("account/verify", {
+    title: "Confirm your email – CSGame", active: "login", state, token,
+    name: row?.name || "", email: row ? emails.maskEmail(row.email) : "", signedIn: Boolean(req.user),
+  });
+}));
+
+router.get("/forgot-password", (req, res) => res.render("account/forgot", { title: "Reset your password – CSGame", active: "login" }));
+
+router.get("/reset-password", page(async (req, res) => {
+  const token = String(req.query.token || "");
+  const found = await emails.findToken(token, "reset");
+  res.render("account/reset", { title: "Choose a new password – CSGame", active: "login", token, valid: Boolean(found && !found.usedAt), email: found ? found.email : "" });
+}));
 
 router.get("/leaderboard", page(async (req, res) => {
   let board = null, classes = null;
