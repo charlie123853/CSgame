@@ -979,6 +979,7 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
   html.is-printing, html.is-printing body { background: #fff !important; color: #000 !important; }
   html.is-printing .print-sheet { display: block; }
   @page { size: A4; margin: 14mm; }
+  @page mark-scheme { size: A4 landscape; margin: 12mm; }
 }
 .print-sheet { font: 11pt/1.45 Arial, "Helvetica Neue", Helvetica, sans-serif; color: #000; background: #fff; letter-spacing: 0; }
 .print-sheet h1 { margin: 0 0 4pt; font-size: 18pt; }
@@ -1043,8 +1044,28 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ps-answer-line { display: inline-block; min-width: 160pt; margin-top: 8pt; border-bottom: 1px solid #000; }
 .ps-total { margin-top: 18pt; font-weight: 700; text-align: center; }
 .ps-break { break-before: page; }
-.ps-ms__part { margin: 4pt 0 8pt 22pt; }
-.ps-ms__part ul { margin: 2pt 0; padding-left: 16pt; }
-.ps-ms__note { font-size: 9.5pt; color: #333; font-style: italic; }
+/* Mark schemes: OCR's table, landscape. The thead (component · Mark Scheme · title, then the column
+   titles) repeats at the top of every page, and a row is never split across pages. */
+.ps-ms { page: mark-scheme; }
+.ms-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.5pt; line-height: 1.35; }
+.ms-c-q { width: 8mm; } .ms-c-part { width: 10mm; } .ms-c-sub { width: 8mm; }
+.ms-c-answer { width: 52%; } .ms-c-mark { width: 13mm; }
+.ms-table > * > tr > th, .ms-table > * > tr > td { border: 1px solid #000; padding: 1pt 5pt 5pt; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.ms-table > tbody > tr { break-inside: avoid; }
+.ms-running > th { border: 0 !important; padding: 0 0 9pt !important; font-size: 10.5pt; }
+.ms-running div { display: flex; justify-content: space-between; gap: 20pt; }
+.ms-head > th { text-align: center !important; padding-bottom: 1pt !important; }
+.ms-table .ms-q { font-weight: 700; padding-right: 0; }
+.ms-table .ms-mark { text-align: center; }
+.ms-table p { margin: 0 0 5pt; } .ms-table p:last-child { margin-bottom: 0; }
+.ms-table ul { margin: 0 0 5pt; padding-left: 12pt; } .ms-table ul:last-child { margin-bottom: 0; }
+.ms-table pre { margin: 2pt 0 0; font: 8.5pt/1.35 "Courier New", monospace; white-space: pre-wrap; }
+.ms-mono { font-family: "Courier New", monospace; }
+.ms-topic { font-size: 8.5pt; color: #444; }
+.ms-truth { border-collapse: collapse; margin: 3pt 0 0; }
+.ms-truth th, .ms-truth td { border: 1px solid #000; padding: 1pt 10pt; text-align: center; }
+.ms-total > td { font-weight: 700; }
+.ms-total > td:first-child { text-align: right; }
+.ms-after { margin: 8pt 0 0; font-size: 9pt; color: #333; }
 .print-sheet code { font-family: "Courier New", monospace; font-size: 0.95em; }
 .ps-note { font-size: 9.5pt; color: #333; margin-top: 2pt; }

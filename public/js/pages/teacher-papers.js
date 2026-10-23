@@ -164,30 +164,90 @@ function paperHTML() {
   </div>`;
 }
 
-function schemeHTML() {
-  const qs = selectedQuestions();
-  const part = (p, label) => {
-    let body;
-    if (p.type === "mc") body = `<b>${p.options[p.answer]}</b>`;
-    else if (p.type === "multi") body = `<b>${p.answers.map(j => p.options[j]).join("; ")}</b> <span class="ps-ms__note">1 mark for each correct box. No marks if more boxes are ticked than asked.</span>`;
-    else if (p.type === "exact") body = `<b>${p.answers.map(escapeHtml).join(" or ")}</b>${p.norm === "rows" ? ' <span class="ps-ms__note">Marks shared across the rows.</span>' : ""}`;
-    else if (p.type === "number") {
-      body = `<b>${fmtNum(p.answer)}${p.unit ? " " + p.unit : ""}</b>${p.alt?.length ? ` (accept ${p.alt.map(fmtNum).join(" or ")}, using 1024)` : ""}
-        ${p.working?.length ? `<ul>${p.working.map(w => `<li>${w} (1 mark)</li>`).join("")}<li>Correct final answer (1 mark)</li></ul>` : ""}`;
-    } else {
-      body = `<span class="ps-ms__note">${p.points.length > p.marks ? `1 mark for each point, up to ${p.marks}.` : "1 mark for each point."}</span>
-        <ul>${p.points.map(([t]) => `<li>${t}</li>`).join("")}</ul>
-        ${p.bands ? `<div class="ps-ms__note">Marked by level: ${p.bands.map(([b, d]) => `<b>${b}</b>: ${d}`).join(" ")}</div>` : ""}
-        ${p.model ? `<pre>${escapeHtml(p.model)}</pre>` : ""}`;
-    }
-    return `<div class="ps-ms__part"><b>(${label})</b> [${p.marks}] ${body}${p.why ? `<div class="ps-ms__note">${p.why}</div>` : ""}</div>`;
+// --- Mark scheme: a table like OCR's (Question, Answer, Mark, Guidance), printed landscape, with the
+// component, "Mark Scheme" and the paper's title above the column titles on every page.
+const markWord = n => `${n} mark${n === 1 ? "" : "s"}`;
+const answerText = (p, value) => p.mono ? `<span class="ms-mono">${escapeHtml(value)}</span>` : escapeHtml(value);
+const amount = (p, x) => `${fmtNum(x)}${p.unit ? ` ${p.unit}` : ""}`;
+
+// The completed truth table, with the input and output names from the question
+// ("…truth table for Q… for A B = 00, 01, 10, 11").
+function truthTable(p) {
+  const text = plainText(p.q), out = p.answers[0], bits = Math.log2(out.length);
+  const inputs = (text.match(/for ([A-Z](?: [A-Z])+) =/) || [])[1]?.split(" ") || [];
+  if (inputs.length !== bits) return `<span class="ms-mono">${out}</span>`;
+  const output = (text.match(/truth table for ([A-Z])\b/) || [])[1] || "Output";
+  return `<table class="ms-truth"><thead><tr>${[...inputs, output].map(h => `<th>${h}</th>`).join("")}</tr></thead>
+    <tbody>${[...out].map((o, r) => `<tr>${[...r.toString(2).padStart(bits, "0")].map(b => `<td>${b}</td>`).join("")}<td><b>${o}</b></td></tr>`).join("")}</tbody></table>`;
+}
+
+// What goes in the Answer and Guidance columns for one part.
+function markPart(p) {
+  const why = p.why ? `<p>${p.why}</p>` : "";
+  if (p.type === "mc") return { answer: `${markWord(p.marks)} for ${p.options[p.answer]}`, guidance: `<p>Correct answer only</p>${why}` };
+  if (p.type === "multi") {
+    return {
+      answer: `<p>1 mark for each correct answer</p><ul>${p.answers.map(j => `<li>${p.options[j]}</li>`).join("")}</ul>`,
+      guidance: `<p>If more than ${p.answers.length} boxes are ticked, 0 marks.</p>${why}`,
+    };
+  }
+  if (p.type === "exact" && p.norm === "rows") {
+    const per = p.answers[0].length / p.marks;
+    return { answer: `<p>${per === 1 ? "1 mark for each correct row" : `1 mark for every ${per} correct rows`}</p>${truthTable(p)}`, guidance: why };
+  }
+  if (p.type === "exact" && p.norm === "list") {
+    return {
+      answer: escapeHtml(p.answers[0].split(",").join(", ")),
+      guidance: `<p>${p.marks === 1 ? "Correct answer only" : `${markWord(p.marks)} for the whole list correct`}: every value in the right order.</p>${why}`,
+    };
+  }
+  if (p.type === "exact") {
+    const [first, ...others] = p.answers;
+    return { answer: answerText(p, first), guidance: `<p>${others.length ? `Accept ${others.map(a => answerText(p, a)).join(" or ")}` : "Correct answer only"}</p>${why}` };
+  }
+  if (p.type === "number") {
+    const alt = p.alt?.length ? `<p>Accept ${p.alt.map(x => amount(p, x)).join(" or ")} (using 1024)</p>` : "";
+    if (!p.working?.length) return { answer: amount(p, p.answer), guidance: alt || `<p>Correct answer only</p>${why}` };
+    return {
+      answer: `${p.working.map(w => `<p>1 mark for working<br>${w}</p>`).join("")}<p>1 mark for answer<br>${amount(p, p.answer)}</p>`,
+      guidance: `${alt}<p>A correct answer gets all ${p.marks} marks, with or without working. Award the working marks even if the final answer is wrong.</p>`,
+    };
+  }
+  if (p.bands) {
+    // Levels of response, as OCR marks extended answers: the levels in Answer, the indicative content in Guidance.
+    const level = band => band.replace(/ · (.+)$/, " ($1)");
+    return {
+      answer: `${p.bands.map(([band, text]) => `<p><b>${level(band)}</b><br>${text}</p>`).join("")}<p><b>0 marks</b><br>No attempt to answer the question, or nothing worthy of credit.</p>`,
+      guidance: `<p><b>Indicative content</b></p><ul>${p.points.map(([t]) => `<li>${t}</li>`).join("")}</ul><p>Answers don't need to cover every point to reach the top level.</p>`,
+    };
+  }
+  return {
+    answer: `<p>${p.points.length > p.marks ? `1 mark for each point, max ${p.marks}` : "1 mark for each point"}</p><ul>${p.points.map(([t]) => `<li>${t}</li>`).join("")}</ul>
+      ${p.model ? `<p>Example answer:</p><pre>${escapeHtml(p.model)}</pre>` : ""}`,
+    guidance: `${p.code ? "<p>Accept OCR Exam Reference Language, pseudocode or a high-level language such as Python. Do not penalise minor syntax errors.</p>" : ""}${why}`,
   };
-  const component = componentOf(qs);
-  return `<div class="ps-paper"><h1>Mark scheme: ${escapeHtml(title())}</h1>
-    <p class="ps-sub">GCSE (9–1) Computer Science · <b>${component.code}</b> ${component.name}</p>
-    <p class="ps-sub">Total: ${qs.reduce((t, q) => t + examMarks(q), 0)} marks. Accept answers that make the same point in different words.</p>
-    ${qs.map((q, n) => `<div class="ps-q"><div class="ps-q__num">${n + 1} <span class="ps-ms__note">(${q.spec} ${escapeHtml(sections[q.spec])} · ${levels[q.level]})</span></div>
-      ${q.parts.map((p, i) => part(p, LABELS[i])).join("")}</div>`).join("")}
+}
+
+function schemeHTML() {
+  const qs = selectedQuestions(), component = componentOf(qs), total = qs.reduce((t, q) => t + examMarks(q), 0);
+  const rows = qs.flatMap((q, n) => q.parts.map((p, i) => {
+    const { answer, guidance } = markPart(p);
+    const topic = i === 0 ? `<p class="ms-topic">${q.spec} ${escapeHtml(sections[q.spec])} · ${levels[q.level]}</p>` : "";
+    return `<tr><td class="ms-q">${n + 1}</td><td class="ms-q">(${LABELS[i]})</td><td></td>
+      <td>${answer}</td><td class="ms-mark">${p.marks}</td><td>${topic}${guidance}</td></tr>`;
+  }));
+  return `<div class="ps-ms">
+    <table class="ms-table">
+      <colgroup><col class="ms-c-q"><col class="ms-c-part"><col class="ms-c-sub"><col class="ms-c-answer"><col class="ms-c-mark"><col class="ms-c-guidance"></colgroup>
+      <thead>
+        <tr class="ms-running"><th colspan="6"><div><span>${component.code}</span><span>Mark Scheme</span><span>${escapeHtml(title())}</span></div></th></tr>
+        <tr class="ms-head"><th colspan="3">Question</th><th>Answer</th><th>Mark</th><th>Guidance</th></tr>
+      </thead>
+      <tbody>${rows.join("")}
+        <tr class="ms-total"><td colspan="4">Total</td><td class="ms-mark">${total}</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="ms-after">Accept answers that make the same point in different words. ${component.code} ${component.name}.</p>
   </div>`;
 }
 
