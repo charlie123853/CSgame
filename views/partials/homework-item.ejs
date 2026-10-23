@@ -1,0 +1,22 @@
+<%#
+  One piece of homework for a student. Params: a (from lib/homework.js studentHomework).
+%>
+<% const g = a.kind === 'game' ? games.find(x => x.id === a.details.game) : null;
+   const tile = a.kind === 'exam' ? 'clipboard' : g ? g.svg : 'book';
+   const stateText = { done: 'Done', overdue: 'Overdue', started: 'Started', todo: 'To do' }[a.state]; -%>
+<li>
+  <a class="hw-item" href="<%= a.href %>" data-state="<%= a.state %>">
+    <span class="icon-tile icon-tile--sm"<% if (g) { %> data-topic="<%= g.topic %>"<% } %> aria-hidden="true"><%- icon(tile, 16) %></span>
+    <span class="hw-item__text">
+      <span class="hw-item__title"><%= a.title %></span>
+      <span class="hw-item__meta"><%= a.className %> · <%= a.detail %></span>
+<% if (a.notes) { -%>
+      <span class="hw-item__notes"><%= a.notes %></span>
+<% } -%>
+    </span>
+    <span class="hw-item__side">
+      <span class="hw-state hw-state--<%= a.state %>"><%= a.state === 'done' || a.state === 'overdue' ? stateText : a.due %></span>
+      <span class="progress progress--sm hw-item__bar" aria-label="<%= a.progress %>% done"><div style="width:<%= a.progress %>%"></div></span>
+    </span>
+  </a>
+</li>

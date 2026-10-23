@@ -24,7 +24,9 @@
 <% } -%>
 
     <div id="board" class="mb-3">
-<% if (board && board.players.length) { const p = board.players; const podium = [[p[1], 2], [p[0], 1], [p[2], 3]].filter(([s]) => s); -%>
+<% if (board && board.hidden) { -%>
+      <div class="empty empty--page"><div class="empty__icon"><%- icon('eye', 22) %></div><div class="empty__title">The leaderboard is turned off</div><div class="empty__body">Your teacher has turned off the leaderboard for <%= board.class.name %>. Keep playing: your XP and badges still count, and you can see them on your profile.</div><a class="btn btn--primary" href="/profile">Your profile</a></div>
+<% } else if (board && board.players.length) { const p = board.players; const podium = [[p[1], 2], [p[0], 1], [p[2], 3]].filter(([s]) => s); -%>
       <div class="card">
         <div class="card__head"><div><div class="card__title"><%= board.class.name %></div><div class="card__sub"><%= p.length %> player<%= p.length === 1 ? '' : 's' %> · <%= game ? `best scores in ${game.name}` : 'ranked by XP' %></div></div>
           <a class="btn btn--ghost btn--sm" href="">↻ Refresh</a></div>

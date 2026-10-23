@@ -1,0 +1,32 @@
+<%- include('partials/top', { title, styles: [], wrap: 'wrap--column' }) %>
+<%- include('partials/page-head', { svg: 'calendar-check', eyebrow: classes.length ? classes.map(c => c.name).join(' · ') : 'Your classes', heading: 'Homework', sub: 'What your teachers have set, and messages from them. Homework ticks itself off as you do it.' }) %>
+<% const todo = homework.filter(a => a.state !== 'done'), done = homework.filter(a => a.state === 'done'); -%>
+<% if (!classes.length) { -%>
+    <div class="empty empty--page"><div class="empty__icon"><%- icon('users', 22) %></div><div class="empty__title">Join a class to get homework</div><div class="empty__body">Ask your teacher for your class code, then enter it on your profile page.</div><a class="btn btn--primary" href="/profile">Enter a class code</a></div>
+<% } else { -%>
+    <section class="page-section" aria-labelledby="todo-title">
+      <%- include('partials/section-head', { heading: 'To do', sectionId: 'todo-title', count: todo.length ? String(todo.length) : '' }) %>
+<% if (todo.length) { -%>
+      <ul class="hw-list"><% for (const a of todo) { %><%- include('partials/homework-item', { a }) %><% } %></ul>
+<% } else { -%>
+      <div class="empty empty--card card"><div class="empty__icon"><%- icon('check', 22) %></div><div class="empty__title">All done</div><div class="empty__body">You have no homework waiting. Why not try some exam practice?</div><a class="btn btn--primary" href="/exam">Exam practice</a></div>
+<% } -%>
+    </section>
+
+    <section class="page-section" aria-labelledby="msg-title">
+      <%- include('partials/section-head', { heading: 'Messages from your teachers', sectionId: 'msg-title' }) %>
+<% if (messages.length) { -%>
+      <ul class="msg-list card"><% for (const msg of messages) { %><%- include('partials/message', { msg }) %><% } %></ul>
+<% } else { -%>
+      <p class="muted">No messages yet.</p>
+<% } -%>
+    </section>
+
+<% if (done.length) { -%>
+    <section class="page-section" aria-labelledby="done-title">
+      <%- include('partials/section-head', { heading: 'Done', sectionId: 'done-title', count: String(done.length) }) %>
+      <ul class="hw-list hw-list--done"><% for (const a of done) { %><%- include('partials/homework-item', { a }) %><% } %></ul>
+    </section>
+<% } -%>
+<% } -%>
+<%- include('partials/bottom', { scripts: [] }) %>

@@ -272,6 +272,8 @@ const NAV_LINKS = {
   home: { id: "home", href: "/", name: "Home", svg: "home" },
   games: { id: "games", href: "/#games", name: "Games", svg: "gamepad", match: GAMES.map(g => g.id) },
   exam: { id: "exam", href: "/exam", name: "Exam practice", svg: "clipboard" },
+  homework: { id: "homework", href: "/homework", name: "Homework", svg: "calendar-check" },
+  papers: { id: "papers", href: "/teacher/papers", name: "Exam papers", svg: "file-text" },
   learn: { id: "learn", href: "/learn", name: "Python lessons", svg: "book" },
   playground: { id: "playground", href: "/playground", name: "Python playground", svg: "terminal" },
   spec: { id: "spec", href: "/spec", name: "Spec map", svg: "map" },
@@ -283,11 +285,12 @@ const NAV_LINKS = {
 function navFor(role) {
   const L = NAV_LINKS;
   if (role === "teacher") return [
-    { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, { ...L.leaderboard, name: "Class leaderboards" }, L.spec] },
+    { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, L.papers, { ...L.leaderboard, name: "Class leaderboards" }, L.spec] },
     { label: "For students", links: [L.home, L.games, L.exam, L.learn, L.playground] },
   ];
   const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
-  return role === "student" ? [menu] : [menu, { label: "Teachers", links: [L.teacher] }];
+  if (role === "student") return [{ ...menu, links: [L.home, L.homework, ...menu.links.slice(1)] }];
+  return [menu, { label: "Teachers", links: [L.teacher] }];
 }
 // Kept for older code: the guest navigation.
 const NAV = navFor(null);

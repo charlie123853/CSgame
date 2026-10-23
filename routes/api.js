@@ -12,6 +12,7 @@ const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
 const { AVATARS, GAMES } = require("../public/js/catalog.js");
 const { mergeProfiles, mergeLessons } = require("../public/js/progress-merge.js");
 const { isTeacherCode } = require("../lib/teacher-code");
+const hw = require("../lib/homework");
 const router = express.Router();
 const clientIp = req => req.socket.remoteAddress || "unknown";
 
@@ -285,6 +286,75 @@ router.get("/classes/:id/students/:sid/lessons/:lid", handle(async req => {
   };
 }));
 
+// --- Homework, messages and class settings (teacher) --------------------------------
+router.post("/classes/:id/assignments", handle(async req => {
+  const teacher = requireTeacher(req);
+  const cls = await m.ownClass(teacher, req.params.id);
+  const a = await hw.createAssignment(teacher, cls, req.body);
+  return { ...a, href: hw.hrefOf(a), due: hw.dueText(a.dueAt) };
+}));
+
+router.delete("/classes/:id/assignments/:aid", handle(async req => {
+  const cls = await m.ownClass(requireTeacher(req), req.params.id);
+  const { affectedRows } = await db.query("DELETE FROM assignments WHERE id = ? AND class_id = ?", [req.params.aid, cls.id]);
+  if (!affectedRows) throw new HttpError(404, "Homework not found.");
+  return { ok: true };
+}));
+
+router.post("/classes/:id/messages", handle(async req => {
+  const teacher = requireTeacher(req);
+  rateLimit("message:" + teacher.id, 60, 60 * 60 * 1000);
+  return hw.postMessage(teacher, await m.ownClass(teacher, req.params.id), req.body);
+}));
+
+router.delete("/classes/:id/messages/:mid", handle(async req => {
+  const cls = await m.ownClass(requireTeacher(req), req.params.id);
+  const { affectedRows } = await db.query("DELETE FROM messages WHERE id = ? AND class_id = ?", [req.params.mid, cls.id]);
+  if (!affectedRows) throw new HttpError(404, "Message not found.");
+  return { ok: true };
+}));
+
+router.patch("/classes/:id/settings", handle(async req => {
+  const cls = await m.ownClass(requireTeacher(req), req.params.id);
+  return hw.saveClassSettings(cls.id, req.body);
+}));
+
+// Creates accounts for a list of students and puts them in the class. The passwords are shown to
+// the teacher once, to print on login cards; students can change them on their profile page.
+const PASSWORD_WORDS = ["tiger", "river", "pixel", "rocket", "maple", "comet", "lemon", "otter", "cloud", "piano", "cactus", "falcon", "mango", "nova", "pebble", "quartz", "violet", "sunny", "panda", "orbit"];
+router.post("/classes/:id/students/bulk", handle(async req => {
+  const teacher = requireTeacher(req);
+  const cls = await m.ownClass(teacher, req.params.id);
+  rateLimit("bulk-students:" + teacher.id, 10, 60 * 60 * 1000);
+  const names = (Array.isArray(req.body.names) ? req.body.names : []).map(n => String(n).replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!names.length) throw new HttpError(400, "Add at least one name, one per line.");
+  if (names.length > 60) throw new HttpError(400, "Add up to 60 students at a time.");
+  for (const n of names) if (n.length > 30) throw new HttpError(400, `"${n.slice(0, 30)}…" is longer than 30 characters.`);
+  const { n: members } = await db.one("SELECT COUNT(*) AS n FROM class_members WHERE class_id = ?", [cls.id]);
+  if (members + names.length > CLASS_SIZE) throw new HttpError(400, `A class can have up to ${CLASS_SIZE} students.`);
+  const created = [];
+  for (const name of names) {
+    // amaraok42: first name and the start of the surname, then a number.
+    const parts = name.toLowerCase().normalize("NFKD").replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);
+    const stem = ((parts[0] || "student").slice(0, 10) + (parts[1] || "").slice(0, 2)).replace(/^[^a-z0-9]+/, "") || "student";
+    let username = null;
+    for (let attempt = 0; attempt < 20 && !username; attempt++) {
+      const candidate = `${stem}${crypto.randomInt(attempt < 10 ? 10 : 100, attempt < 10 ? 100 : 1000)}`.slice(0, 20);
+      if (USERNAME_RE.test(candidate) && !(await db.one("SELECT 1 FROM students WHERE username = ?", [candidate]))) username = candidate;
+    }
+    if (!username) throw new HttpError(500, `Couldn't find a free username for ${name}.`);
+    const password = `${PASSWORD_WORDS[crypto.randomInt(PASSWORD_WORDS.length)]}-${PASSWORD_WORDS[crypto.randomInt(PASSWORD_WORDS.length)]}-${crypto.randomInt(10, 100)}`;
+    const now = Date.now(), id = m.newId();
+    await db.transaction(async tx => {
+      await tx.query("INSERT INTO students (id, username, name, password_hash, xp, level, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?)",
+        [id, username, name, await hashSecret(password), "🙂", now, now]);
+      await tx.query("INSERT INTO class_members (class_id, student_id, joined_at) VALUES (?, ?, ?)", [cls.id, id, now]);
+    });
+    created.push({ id, name, username, password });
+  }
+  return { class: { id: cls.id, name: cls.name, code: cls.code }, students: created };
+}));
+
 // --- Lessons (teacher) -------------------------------------------------------
 router.get("/lessons", handle(req => m.teacherLessons(requireTeacher(req))));
 
@@ -396,6 +466,7 @@ router.get("/class-scores", handle(async req => {
   if (!GAMES.some(g => g.id === gameId)) throw new HttpError(404, "Unknown game.");
   const classId = student.classIds.includes(String(req.query.classId || "")) ? String(req.query.classId) : student.classIds[0];
   if (!classId) return { class: null, players: [] };
+  if (!(await hw.classSettings(classId)).leaderboard) return { class: null, players: [] };
   const cls = req.user.classes.find(c => c.id === classId);
   const players = (await m.gameScores(classId, gameId)).map(p => ({ name: p.name, avatar: p.avatar, best: p.best, me: p.id === student.id }));
   return { class: { id: cls.id, name: cls.name }, players };
@@ -406,7 +477,9 @@ router.get("/leaderboard", handle(async req => {
   if (req.user?.role === "student") {
     const ids = req.user.student.classIds;
     if (!ids.length) throw new HttpError(404, "Join a class to see its leaderboard.");
-    return m.leaderboard(ids.includes(classId) ? classId : ids[0]);
+    const chosen = ids.includes(classId) ? classId : ids[0];
+    if (!(await hw.classSettings(chosen)).leaderboard) throw new HttpError(403, "Your teacher has turned off the leaderboard for this class.");
+    return m.leaderboard(chosen);
   }
   if (req.user?.role === "teacher") return m.leaderboard((await m.ownClass(req.user.teacher, classId)).id);
   throw new HttpError(401, "Log in and join a class to see its leaderboard.");

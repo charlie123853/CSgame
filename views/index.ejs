@@ -230,6 +230,20 @@
       </div>
     <%- isGuest ? '</section>' : '</div>' %>
 
+<% if (isStudent && (homework.length || messages.length)) { -%>
+    <section class="home-section home-homework" aria-labelledby="hw-title">
+      <%- include('partials/section-head', { heading: 'Homework', sectionId: 'hw-title', sub: homework.length ? 'Set by your teachers. It ticks itself off as you do it.' : 'Nothing waiting. Nice work.', actions: `<a class="link-more" href="/homework">All homework ${icon('arrow', 14)}</a>` }) %>
+      <div class="home-hw">
+<% if (homework.length) { -%>
+        <ul class="hw-list"><% for (const a of homework) { %><%- include('partials/homework-item', { a }) %><% } %></ul>
+<% } -%>
+<% if (messages.length) { -%>
+        <ul class="msg-list card"><% for (const msg of messages) { %><%- include('partials/message', { msg }) %><% } %></ul>
+<% } -%>
+      </div>
+    </section>
+<% } -%>
+
 <% if (!isTeacher) { -%>
     <section class="home-section" aria-labelledby="quests-title">
       <%- include('partials/section-head', { heading: "Today's quests", sectionId: 'quests-title', sub: 'Three new quests every day, the same for everyone. Finish all three for a bonus.' }) %>

@@ -12,6 +12,9 @@ const { GLOSSARY } = require("../public/js/glossary.js");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
 const SPEC = require("../lib/spec");
 const { classExamSummary, SECTION_TOTALS, EXAM_TOTAL, LEVEL_NAMES, STAR_TOTAL } = require("../lib/reports");
+const hw = require("../lib/homework");
+const { STAR_TARGETS } = require("../public/js/catalog.js");
+const DAY = 24 * 60 * 60 * 1000;
 const { teacherCode } = require("../lib/teacher-code");
 
 const router = express.Router();
@@ -26,8 +29,16 @@ const safeNext = value => (typeof value === "string" && /^\/(?!\/)[\w\-./?=&%]*$
 // Pages that depend on who's signed in must never be cached.
 router.use((req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
 
-router.get("/", (req, res) => res.render("index", {
-  title: "CSGame – GCSE Computer Science Games", active: "home", templates: LESSON_TEMPLATES, badgeCount: BADGES.length,
+router.get("/", page(async (req, res) => {
+  let homework = [], messages = [];
+  if (isStudent(req)) {
+    const { student, classes } = req.user;
+    homework = (await hw.studentHomework(student, classes)).filter(a => a.state !== "done").slice(0, 4);
+    messages = await hw.studentMessages(student, classes, { limit: 3, since: Date.now() - 14 * DAY });
+  }
+  res.render("index", {
+    title: "CSGame – GCSE Computer Science Games", active: "home", templates: LESSON_TEMPLATES, badgeCount: BADGES.length, homework, messages,
+  });
 }));
 
 for (const game of GAMES) {
@@ -39,13 +50,34 @@ for (const game of GAMES) {
 }
 
 // --- Exam practice --------------------------------------------------------------
-router.get("/exam", (req, res) => res.render("exam", {
-  title: "Exam Practice – CSGame", active: "exam", commandWords: COMMAND_WORDS, xpPerMark: 4,
+router.get("/exam", page(async (req, res) => {
+  // ?set=<homework id>: a student doing exam questions their teacher set.
+  let set = null;
+  if (isStudent(req) && req.query.set) {
+    const a = (await hw.studentHomework(req.user.student, req.user.classes)).find(x => x.id === String(req.query.set) && x.kind === "exam");
+    if (a) set = { id: a.id, title: a.title, questions: a.details.questions, due: a.due, className: a.className };
+  }
+  res.render("exam", {
+  title: "Exam Practice – CSGame", active: "exam", commandWords: COMMAND_WORDS, xpPerMark: 4, set,
+  pageData: set ? { set } : undefined,
   description: "OCR GCSE Computer Science (J277) exam-style questions with mark schemes, by topic or as mini mock papers.",
   sections: Object.entries(SPEC_SECTIONS).map(([code, name]) => {
     const qs = EXAM_QUESTIONS.filter(q => q.spec === code);
     return { code, name, questions: qs.length, marks: qs.reduce((t, q) => t + examMarks(q), 0) };
   }),
+  });
+}));
+
+// --- Homework (students) --------------------------------------------------------
+router.get("/homework", page(async (req, res) => {
+  if (isTeacher(req)) return res.redirect("/teacher");
+  if (!isStudent(req)) return res.redirect("/login?next=/homework");
+  const { student, classes } = req.user;
+  res.render("homework", {
+    title: "Homework – CSGame", active: "homework", classes,
+    homework: await hw.studentHomework(student, classes),
+    messages: await hw.studentMessages(student, classes, { limit: 30 }),
+  });
 }));
 
 // --- Python ------------------------------------------------------------------
@@ -110,7 +142,7 @@ router.get("/leaderboard", page(async (req, res) => {
   else if (isTeacher(req)) classes = await m.teacherClasses(req.user.teacher);
   const chosen = classes && (classes.find(c => c.id === req.query.class) || classes[0]);
   const game = GAMES.find(g => g.id === req.query.game && g.ready !== false) || null;
-  if (chosen) board = await m.leaderboard(chosen.id, game?.id);
+  if (chosen) board = isStudent(req) && !(await hw.classSettings(chosen.id)).leaderboard ? { hidden: true, class: { id: chosen.id, name: chosen.name } } : await m.leaderboard(chosen.id, game?.id);
   res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, game, meId: isStudent(req) ? req.user.student.id : null });
 }));
 
@@ -147,7 +179,22 @@ router.get("/teacher/classes/:id", teacherOnly, page(async (req, res) => {
   const total = detail.lessons.reduce((n, l) => n + l.taskCount, 0);
   const pct = s => total ? Math.round(detail.lessons.reduce((n, l) => n + (s.progress[l.id] || 0), 0) / total * 100) : 0;
   const byName = detail.students.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const progress = await hw.classProgress(detail.class.id);
+  const homework = await hw.classHomework(detail.class.id, progress);
+  const now = Date.now();
+  // Students to check in with: not seen for two weeks, struggling in exam practice, or overdue homework.
+  const checkIn = byName.map(s => {
+    const reasons = [];
+    if (now - s.lastSeen > 14 * DAY) reasons.push(`not seen for ${Math.round((now - s.lastSeen) / DAY)} days`);
+    if (s.report.exam.questions >= 3 && s.report.exam.pct < 40) reasons.push(`exam practice average ${s.report.exam.pct}%`);
+    const overdue = homework.filter(a => a.statuses[s.id]?.state === "overdue").length;
+    if (overdue) reasons.push(`${overdue} overdue homework`);
+    return { id: s.id, name: s.name, reasons };
+  }).filter(x => x.reasons.length);
+  const ownLessons = await m.teacherLessons(teacher);
   res.render("teacher/class", {
+    homework, checkIn, settings: await hw.classSettings(detail.class.id), messages: await hw.classMessages(detail.class.id),
+    activeWeek: detail.students.filter(s => now - s.lastSeen <= 7 * DAY).length,
     title: `${detail.class.name} – CSGame`, active: "teacher", ...detail, pct,
     sections: SPEC_SECTIONS, sectionTotals: SECTION_TOTALS, examTotal: EXAM_TOTAL, starTotal: STAR_TOTAL,
     exam: classExamSummary(detail.students.map(s => s.report)),
@@ -160,8 +207,21 @@ router.get("/teacher/classes/:id", teacherOnly, page(async (req, res) => {
       // For the student reports and the CSV download.
       students: byName.map(s => ({ id: s.id, name: s.name, username: s.username, avatar: s.avatar, xp: s.xp, level: s.level, lastSeen: s.lastSeen, report: s.report })),
       sections: SPEC_SECTIONS, sectionTotals: SECTION_TOTALS, levels: LEVEL_NAMES, starTotal: STAR_TOTAL,
-      games: GAMES.map(g => ({ id: g.id, name: g.name, href: g.href, svg: g.svg, topic: g.topic })),
+      games: GAMES.map(g => ({ id: g.id, name: g.name, href: g.href, svg: g.svg, topic: g.topic, target: STAR_TARGETS[g.id]?.[1] || 100 })),
+      // For setting homework.
+      lessons: ownLessons.map(l => ({ id: l.id, title: l.title, published: l.published })),
+      templates: LESSON_TEMPLATES.map(t => ({ slug: t.slug, title: t.title })),
+      homework: homework.map(a => ({ id: a.id, title: a.title, kind: a.kind, due: a.due, statuses: a.statuses })),
     },
+  });
+}));
+
+// A printable exam paper (and mark scheme) built from the question bank.
+router.get("/teacher/papers", teacherOnly, page(async (req, res) => {
+  const classes = await m.teacherClasses(req.user.teacher);
+  res.render("teacher/papers", {
+    title: "Exam Papers – CSGame", active: "papers", sections: SPEC_SECTIONS, levels: LEVEL_NAMES,
+    pageData: { classes: classes.map(c => ({ id: c.id, name: c.name })), sections: SPEC_SECTIONS, levels: LEVEL_NAMES },
   });
 }));
 

@@ -74,7 +74,7 @@ document.querySelectorAll("[data-student]").forEach(b => b.onclick = async () =>
 });
 
 // --- Scores: each student's exam practice marks and game scores -----------------------------
-const { students = [], sections = {}, sectionTotals = {}, levels = {}, starTotal = 0, games = [] } = pageData();
+const { students = [], sections = {}, sectionTotals = {}, levels = {}, starTotal = 0, games = [], lessons = [], templates = [], homework = [] } = pageData();
 const studentById = Object.fromEntries(students.map(s => [s.id, s]));
 const pctText = v => (v === null || v === undefined ? "–" : `${v}%`);
 const heatClass = v => (v === null || v === undefined ? "heat--none" : v >= 70 ? "heat--hi" : v >= 40 ? "heat--mid" : "heat--lo");
@@ -143,8 +143,16 @@ document.querySelectorAll("[data-report]").forEach(b => b.onclick = () => {
   if (!s) return;
   openModal({
     title: `${escapeHtml(s.avatar)} ${escapeHtml(s.name)}`,
-    body: reportHTML(s),
-    actions: [{ label: "Close", primary: true, value: true }],
+    body: reportHTML(s) + `<label class="field report__message"><span class="field__label">Send ${escapeHtml(s.name)} a message</span>
+      <textarea class="textarea" name="message" rows="2" maxlength="1000" placeholder="Only ${escapeHtml(s.name)} will see it, on their home page."></textarea></label>`,
+    actions: [
+      { label: "Close", value: true },
+      { label: "Send message", primary: true, onClick: async f => {
+        if (!f.message.value.trim()) { f.message.focus(); return false; }
+        await Api.call("POST", `${base}/messages`, { body: f.message.value, studentId: s.id });
+        toast(`Message sent to ${escapeHtml(s.name)}`, { icon: "check" });
+      } },
+    ],
     onOpen: f => f.classList.add("wide"),
   });
 });
@@ -173,3 +181,153 @@ if (downloadBtn) downloadBtn.onclick = () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+// --- Homework ----------------------------------------------------------------------------------
+const nextWeek = () => { const d = new Date(Date.now() + 7 * 864e5); return d.toLocaleDateString("en-CA"); };
+const option = (value, label, selected = false) => `<option value="${escapeHtml(value)}"${selected ? " selected" : ""}>${escapeHtml(label)}</option>`;
+
+function homeworkForm() {
+  const sectionBoxes = Object.entries(sections).map(([code, title]) =>
+    `<label class="check hw-form__section"><input type="checkbox" name="section" value="${code}"><span><b>${code}</b> ${escapeHtml(title)}</span></label>`).join("");
+  return `
+    <div class="segmented hw-form__kinds" role="radiogroup" aria-label="Type of homework">
+      <label><input type="radio" name="kind" value="exam" checked> Exam questions</label>
+      <label><input type="radio" name="kind" value="game"> A game</label>
+      <label><input type="radio" name="kind" value="lesson"> A Python lesson</label>
+    </div>
+    <div data-kind-panel="exam" class="hw-form__panel">
+      <fieldset class="field"><legend class="field__label">Topics <span class="muted">(none ticked means any topic)</span></legend><div class="hw-form__sections">${sectionBoxes}</div></fieldset>
+      <div class="hw-form__row">
+        <fieldset class="field"><legend class="field__label">Levels</legend><div class="hstack">
+          ${Object.entries(levels).map(([lv, n]) => `<label class="check"><input type="checkbox" name="level" value="${lv}"${lv !== "3" ? " checked" : ""}> ${n}</label>`).join("")}</div></fieldset>
+        <label class="field"><span class="field__label">Questions</span><select class="select" name="count">${[3, 5, 8, 10, 15].map(n => option(n, `${n} questions`, n === 5)).join("")}</select></label>
+      </div>
+    </div>
+    <div data-kind-panel="game" class="hw-form__panel" hidden>
+      <div class="hw-form__row">
+        <label class="field"><span class="field__label">Game</span><select class="select" name="game">${games.map(g => option(g.id, g.name)).join("")}</select></label>
+        <label class="field"><span class="field__label">Target score</span><input class="input" name="target" type="number" min="1" step="1" value="${games[0]?.target || 100}"></label>
+      </div>
+      <p class="field__hint">The target starts at the game's two-star score. Students who already beat it are done straight away.</p>
+    </div>
+    <div data-kind-panel="lesson" class="hw-form__panel" hidden>
+      <label class="field"><span class="field__label">Lesson</span><select class="select" name="lesson">
+        ${lessons.length ? `<optgroup label="Your lessons">${lessons.map(l => option("own:" + l.id, l.title + (l.published ? "" : " (draft)"))).join("")}</optgroup>` : ""}
+        <optgroup label="Starter lessons">${templates.map(t => option("starter:" + t.slug, t.title)).join("")}</optgroup></select></label>
+      <p class="field__hint">Setting one of your lessons as homework sets it for this class and publishes it.</p>
+    </div>
+    <div class="hw-form__row">
+      <label class="field"><span class="field__label">Due date</span><input class="input" type="date" name="due" value="${nextWeek()}" min="${new Date().toLocaleDateString("en-CA")}"></label>
+      <label class="field"><span class="field__label">Title <span class="muted">(optional)</span></span><input class="input" name="title" maxlength="120" placeholder="Made from your choices"></label>
+    </div>
+    <label class="field"><span class="field__label">Instructions <span class="muted">(optional)</span></span><textarea class="textarea" name="notes" rows="2" maxlength="500" placeholder="E.g. Aim for at least 70%. Use the mark scheme honestly."></textarea></label>`;
+}
+
+document.getElementById("set-homework")?.addEventListener("click", async () => {
+  const made = await openModal({
+    title: "Set homework",
+    sub: "It appears on your students' home pages, and ticks itself off as they do it.",
+    body: homeworkForm(),
+    actions: [{ label: "Cancel", value: null }, { label: "Set homework", primary: true, onClick: async f => {
+      const kind = f.kind.value, details = {};
+      if (kind === "exam") {
+        details.sections = [...f.querySelectorAll("[name=section]:checked")].map(x => x.value);
+        details.levels = [...f.querySelectorAll("[name=level]:checked")].map(x => Number(x.value));
+        details.count = Number(f.count.value);
+      } else if (kind === "game") { details.game = f.game.value; details.target = Number(f.target.value); }
+      else { const [type, id] = f.lesson.value.split(/:(.*)/); details[type === "own" ? "lesson" : "slug"] = id; }
+      // Due at the end of the chosen day.
+      const dueAt = f.due.value ? new Date(`${f.due.value}T23:59:00`).getTime() : null;
+      return Api.call("POST", `${base}/assignments`, { kind, details, dueAt, title: f.elements.title.value, notes: f.elements.notes.value });
+    } }],
+    onOpen: f => {
+      f.classList.add("wide");
+      const show = () => f.querySelectorAll("[data-kind-panel]").forEach(p => { p.hidden = p.dataset.kindPanel !== f.kind.value; });
+      f.querySelectorAll("[name=kind]").forEach(r => r.addEventListener("change", show));
+      f.game.addEventListener("change", () => { f.target.value = games.find(g => g.id === f.game.value)?.target || 100; });
+    },
+  });
+  if (made) { toast(`Homework set: <b>${escapeHtml(made.title)}</b>`, { icon: "calendar-check" }); location.reload(); }
+});
+
+const STATE_TEXT = { done: "Done", started: "Started", todo: "Not started", overdue: "Overdue" };
+document.querySelectorAll("[data-hw-results]").forEach(b => b.onclick = () => {
+  const a = homework.find(x => x.id === b.dataset.hwResults);
+  if (!a) return;
+  const order = { overdue: 0, todo: 1, started: 2, done: 3 };
+  const rows = students.slice().sort((x, y) => order[a.statuses[x.id]?.state] - order[a.statuses[y.id]?.state] || x.name.localeCompare(y.name)).map(s => {
+    const st = a.statuses[s.id] || { state: "todo", detail: "", progress: 0 };
+    return `<tr><th scope="row">${escapeHtml(s.avatar)} ${escapeHtml(s.name)}</th><td><span class="hw-state hw-state--${st.state}">${STATE_TEXT[st.state]}</span></td>
+      <td>${escapeHtml(st.detail)}</td><td class="num">${st.score !== null && st.score !== undefined && a.kind === "exam" ? `${st.score}%` : st.progress + "%"}</td></tr>`;
+  }).join("");
+  openModal({
+    title: escapeHtml(a.title),
+    sub: escapeHtml(a.due),
+    body: `<div class="table-scroll"><table class="table scores-table"><thead><tr><th>Student</th><th>Status</th><th>Progress</th><th class="num">${a.kind === "exam" ? "Score" : "Done"}</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+    actions: [{ label: "Close", primary: true, value: true }],
+    onOpen: f => f.classList.add("wide"),
+  });
+});
+
+document.querySelectorAll("[data-hw-delete]").forEach(b => b.onclick = async () => {
+  if (!await confirmDialog(`Delete “${escapeHtml(b.dataset.title)}”?`, "It disappears from your students' homework. Their marks and scores are kept.", "Delete")) return;
+  try { await Api.call("DELETE", `${base}/assignments/${b.dataset.hwDelete}`); location.reload(); }
+  catch (err) { toast(escapeHtml(err.message), { kind: "error" }); }
+});
+
+// --- Messages and settings ------------------------------------------------------------------------
+document.getElementById("message-form")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = e.target.body.value.trim();
+  if (!body) return e.target.body.focus();
+  try { await Api.call("POST", `${base}/messages`, { body }); location.reload(); }
+  catch (err) { toast(escapeHtml(err.message), { kind: "error" }); }
+});
+document.querySelectorAll("[data-msg-delete]").forEach(b => b.onclick = async () => {
+  try { await Api.call("DELETE", `${base}/messages/${b.dataset.msgDelete}`); b.closest("li").remove(); }
+  catch (err) { toast(escapeHtml(err.message), { kind: "error" }); }
+});
+document.getElementById("leaderboard-toggle")?.addEventListener("change", async e => {
+  try {
+    const r = await Api.call("PATCH", `${base}/settings`, { leaderboard: e.target.checked });
+    toast(r.leaderboard ? "Students can see the class leaderboard" : "The leaderboard is hidden from students", { icon: "trophy", kind: "info" });
+  } catch (err) { e.target.checked = !e.target.checked; toast(escapeHtml(err.message), { kind: "error" }); }
+});
+
+// --- Adding students in bulk, with login cards ----------------------------------------------------
+function loginCards(list, cls) {
+  return `<h1>${escapeHtml(cls.name)}: CSGame logins</h1><p class="ps-sub">Cut along the dashed lines. Students log in at ${escapeHtml(origin)}/login and can change their password on their profile page.</p>
+    <div class="ps-cards">${list.map(s => `<div class="ps-card"><div class="ps-card__site">CSGame · ${escapeHtml(origin.replace(/^https?:\/\//, ""))}/login</div>
+      <div class="ps-card__name">${escapeHtml(s.name)}</div>
+      <dl><dt>Username</dt><dd>${escapeHtml(s.username)}</dd><dt>Password</dt><dd>${escapeHtml(s.password)}</dd></dl>
+      <div class="ps-card__note">Class: ${escapeHtml(cls.name)} · Keep your password secret.</div></div>`).join("")}</div>`;
+}
+document.getElementById("add-students")?.addEventListener("click", async () => {
+  const res = await openModal({
+    title: "Add students",
+    sub: `Create accounts for students who don't have one yet. They're put straight into ${escapeHtml(name)}. Students who already have an account can join with the class code instead.`,
+    body: `<label class="field"><span class="field__label">Names, one per line</span><textarea class="textarea" name="names" rows="8" placeholder="Amara Okafor\nBen Carter\nChloe Singh"></textarea>
+      <span class="field__hint">Up to 60 at a time. Usernames and passwords are made for you, and you can print them as login cards.</span></label>`,
+    actions: [{ label: "Cancel", value: null }, { label: "Create accounts", primary: true, onClick: f => Api.call("POST", `${base}/students/bulk`, { names: f.names.value.split("\n") }) }],
+  });
+  if (!res) return;
+  const rows = res.students.map(s => `<tr><th scope="row">${escapeHtml(s.name)}</th><td class="t-mono">${escapeHtml(s.username)}</td><td class="t-mono">${escapeHtml(s.password)}</td></tr>`).join("");
+  await openModal({
+    title: `${res.students.length} account${res.students.length === 1 ? "" : "s"} created`,
+    sub: "Print the login cards or download the list now: the passwords won't be shown again. You can reset any password later.",
+    body: `<div class="table-scroll"><table class="table scores-table"><thead><tr><th>Name</th><th>Username</th><th>Password</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+    actions: [
+      { label: "Download list (CSV)", onClick: () => {
+        const csv = [["Name", "Username", "Password"], ...res.students.map(s => [s.name, s.username, s.password])].map(r => r.map(csvCell).join(",")).join("\r\n");
+        const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+        const a = Object.assign(document.createElement("a"), { href: url, download: `${name.replace(/[^\w\- ]+/g, "")} logins.csv` });
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return false;
+      } },
+      { label: "Done", value: true },
+      { label: "Print login cards", primary: true, onClick: () => { printSheet(loginCards(res.students, res.class), `${res.class.name} logins`); return false; } },
+    ],
+    onOpen: f => f.classList.add("wide"),
+  });
+  location.reload();
+});

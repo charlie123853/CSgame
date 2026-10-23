@@ -2,7 +2,7 @@
 <% const cls = locals.class; const podium = [[byXp[1], 2], [byXp[0], 1], [byXp[2], 3]].filter(([s]) => s); -%>
 <% const heat = v => v === null ? 'heat--none' : v >= 70 ? 'heat--hi' : v >= 40 ? 'heat--mid' : 'heat--lo'; const codes = Object.keys(sections); -%>
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span><%= cls.name %></span></nav>
-<%- include('../partials/page-head', { svg: 'school', eyebrow: 'Class', heading: cls.name, sub: `${students.length} student${students.length === 1 ? '' : 's'} · ${lessons.length} lesson${lessons.length === 1 ? '' : 's'} set`, actions: `<button class="btn btn--secondary" id="rename">${icon('edit', 15)} Rename</button><button class="btn btn--danger" id="delete">${icon('trash', 15)} Delete class</button>` }) %>
+<%- include('../partials/page-head', { svg: 'school', eyebrow: 'Class', heading: cls.name, sub: `${students.length} student${students.length === 1 ? '' : 's'} · ${lessons.length} lesson${lessons.length === 1 ? '' : 's'} set`, actions: `<button class="btn btn--primary" id="add-students">${icon('users', 15)} Add students</button><button class="btn btn--secondary" id="rename">${icon('edit', 15)} Rename</button><button class="btn btn--danger" id="delete">${icon('trash', 15)} Delete class</button>` }) %>
 
     <div class="card daily mb-3">
       <div class="code-hero">
@@ -13,11 +13,79 @@
     </div>
 
     <div class="grid grid--4 mb-3">
-      <div class="stat"><div class="stat__label"><%- icon('users') %> Students</div><div class="stat__meta">joined with the code</div><div class="stat__value"><%= students.length %></div></div>
+      <div class="stat"><div class="stat__label"><%- icon('users') %> Students</div><div class="stat__meta"><%= students.length ? `${activeWeek} active in the last 7 days` : 'joined with the code' %></div><div class="stat__value"><%= students.length %></div></div>
       <div class="stat"><div class="stat__label"><%- icon('book') %> Lessons set</div><div class="stat__meta">assigned to this class</div><div class="stat__value"><%= lessons.length %></div></div>
       <div class="stat stat--success"><div class="stat__label"><%- icon('check') %> Average completion</div><div class="stat__meta">of all set tasks</div><div class="stat__value"><%= average %>%</div></div>
       <div class="stat"><div class="stat__label"><%- icon('clipboard') %> Exam practice</div><div class="stat__meta"><%= exam.students ? `average score · ${exam.students} student${exam.students === 1 ? '' : 's'} practising` : 'no one has practised yet' %></div><div class="stat__value"><%= exam.average === null ? '–' : exam.average + '%' %></div></div>
     </div>
+
+<% if (checkIn.length) { -%>
+    <div class="notice checkin"><%- icon('alert', 18) %><span class="notice__text"><b>Check in with:</b>
+      <% checkIn.forEach((c, i) => { %><button class="scores__name" data-report="<%= c.id %>"><%= c.name %></button> <span class="muted">(<%= c.reasons.join(', ') %>)</span><%= i < checkIn.length - 1 ? ' · ' : '' %><% }) %>
+    </span></div>
+<% } -%>
+
+    <section class="scores" aria-labelledby="hw-title">
+      <div class="pane-head">
+        <div class="pane-head__text"><h2 class="pane-head__title" id="hw-title">Homework</h2><p class="pane-head__sub">Set exam questions, a game score or a lesson with a due date. It ticks itself off as students do it.</p></div>
+        <div class="pane-head__actions"><button class="btn btn--primary btn--sm" id="set-homework"><%- icon('plus', 14) %> Set homework</button></div>
+      </div>
+<% if (homework.length) { -%>
+      <ul class="hwt-list">
+<% for (const a of homework) { const n = students.length || 1; const tile = a.kind === 'exam' ? 'clipboard' : a.kind === 'game' ? (games.find(g => g.id === a.details.game) || {}).svg || 'gamepad' : 'book'; const past = a.dueAt && Date.now() > a.dueAt; -%>
+        <li class="hwt card">
+          <span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon(tile, 16) %></span>
+          <div class="hwt__main">
+            <div class="hwt__title"><%= a.title %></div>
+            <div class="hwt__meta"><span class="hwt__due<%= past ? ' is-past' : '' %>"><%= a.due %></span><% if (a.average !== null) { %> · class average <b><%= a.average %>%</b><% } %><% if (a.notes) { %> · <span class="hwt__notes"><%= a.notes %></span><% } %></div>
+            <div class="hwt__counts">
+              <span class="hw-state hw-state--done"><%= a.counts.done %> done</span>
+<% if (a.counts.started) { %><span class="hw-state"><%= a.counts.started %> started</span><% } -%>
+<% if (a.counts.todo) { %><span class="hw-state"><%= a.counts.todo %> not started</span><% } -%>
+<% if (a.counts.overdue) { %><span class="hw-state hw-state--overdue"><%= a.counts.overdue %> overdue</span><% } -%>
+            </div>
+            <div class="progress progress--sm hwt__bar"><div style="width:<%= Math.round(a.counts.done / n * 100) %>%"></div></div>
+          </div>
+          <div class="hwt__actions">
+            <button class="btn btn--secondary btn--sm" data-hw-results="<%= a.id %>"><%- icon('table', 14) %> Results</button>
+            <button class="icon-btn icon-btn--danger" data-hw-delete="<%= a.id %>" data-title="<%= a.title %>" aria-label="Delete <%= a.title %>" title="Delete"><%- icon('trash') %></button>
+          </div>
+        </li>
+<% } -%>
+      </ul>
+<% } else { -%>
+      <div class="empty empty--card card"><div class="empty__icon"><%- icon('calendar-check', 22) %></div><div class="empty__title">No homework set</div><div class="empty__body">Set exam questions on any topic, a target score in a game, or a Python lesson. Students see it on their home page.</div></div>
+<% } -%>
+    </section>
+
+<% if (students.length) { -%>
+    <div class="grid grid--2 class-extras">
+      <section class="card" aria-labelledby="msg-title">
+        <div class="card__head"><div><h2 class="card__title" id="msg-title">Messages</h2><div class="card__sub">Students see these on their home page. To message one student, open their scores.</div></div></div>
+        <form id="message-form" class="message-form">
+          <textarea class="textarea" name="body" rows="3" maxlength="1000" placeholder="E.g. Great work on the binary homework! Test on Friday: 1.2 Memory and storage." aria-label="Message to the class"></textarea>
+          <button class="btn btn--primary btn--sm" type="submit"><%- icon('share', 14) %> Post to the class</button>
+        </form>
+<% if (messages.length) { const nameOf = id => (students.find(s => s.id === id) || {}).name || 'a student'; -%>
+        <ul class="sent-list">
+<% for (const msg of messages.slice(0, 8)) { -%>
+          <li class="sent"><div class="sent__main"><div class="sent__head"><%= msg.studentId ? `To ${nameOf(msg.studentId)}` : 'To the class' %> · <%= timeAgo(msg.createdAt) %></div><p class="sent__body"><%= msg.body %></p></div>
+            <button class="icon-btn icon-btn--danger" data-msg-delete="<%= msg.id %>" aria-label="Delete this message" title="Delete"><%- icon('trash', 16) %></button></li>
+<% } -%>
+        </ul>
+<% } -%>
+      </section>
+      <section class="card" aria-labelledby="settings-title">
+        <div class="card__head"><div><h2 class="card__title" id="settings-title">Class settings</h2></div></div>
+        <label class="switch-row"><span class="switch-row__text"><b>Show the class leaderboard to students</b><span class="muted">When it's off, students still earn XP and badges, but can't see each other's rankings or scores. You can always see them.</span></span>
+          <input type="checkbox" class="switch" id="leaderboard-toggle"<%= settings.leaderboard ? ' checked' : '' %>></label>
+        <div class="settings-links">
+          <a class="btn btn--secondary btn--sm" href="/teacher/papers"><%- icon('file-text', 14) %> Make a printable exam paper</a>
+          <a class="btn btn--secondary btn--sm" href="/leaderboard?class=<%= cls.id %>"><%- icon('trophy', 14) %> Open the leaderboard</a>
+        </div>
+      </section>
+    </div>
+<% } -%>
 
 <% if (students.length) { -%>
     <section class="scores" aria-labelledby="exam-title">

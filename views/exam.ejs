@@ -90,6 +90,9 @@
       </details>
     </div>
 
+<% if (locals.set) { -%>
+    <div class="notice xset"><%- icon('calendar-check', 18) %><span class="notice__text"><b>Homework for <%= set.className %>:</b> <%= set.title %> · <%= set.due %>. Your marks are sent to your teacher as you go.</span><a class="btn btn--secondary btn--sm" href="/homework">All homework</a></div>
+<% } -%>
     <section id="play" class="hidden" aria-label="Exam question">
       <div class="xbar">
         <div class="xbar__text"><span class="xbar__label" id="bar-label"></span><span class="xbar__count" id="bar-count"></span></div>

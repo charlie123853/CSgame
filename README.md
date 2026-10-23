@@ -74,7 +74,23 @@ and code, reset a student's password and remove students from a class. Each clas
 scores: an exam practice heat map (each student's score in every section of the specification, with class
 averages and the three weakest topics to revisit), game scores (games played, stars, badges and best score in any
 game), a full report for each student (by topic, by difficulty level and game by game), and a CSV download of
-everything for a spreadsheet or mark book. Anyone can create a teacher account at
+everything for a spreadsheet or mark book.
+
+More for teachers:
+- **Homework with due dates:** set exam questions (by topic and level, or a paper you built), a target score in
+  any game, or a Python lesson (your own or a starter lesson). Students see it on their home page and a Homework
+  page, and it ticks itself off as they do it: no hand-in needed. Each piece shows how many students are done,
+  started, not started or overdue, the class average for exam homework, and every student's result.
+- **Exam papers** (`/teacher/papers`): build a paper from the question bank by topic, level and length (or tick
+  questions yourself), then print it with name and answer lines, print its mark scheme, or set it as homework.
+- **Messages:** post to the whole class, or to one student from their report. Students see them on their home
+  page and Homework page.
+- **Add students in bulk:** paste a list of names to create accounts with usernames and passwords, put them in
+  the class, and print login cards (or download the list).
+- **Class leaderboard switch:** hide rankings and other students' scores from a class. Students keep earning XP
+  and badges, and the teacher still sees everything.
+- **Check in with:** each class page lists students who haven't been seen for two weeks, are averaging under 40%
+  in exam practice, or have overdue homework, and shows how many were active in the last 7 days. Anyone can create a teacher account at
 `/teacher`, and a teacher only ever sees their own classes and lessons. To limit who can, set `TEACHER_SIGNUP_CODE`
 (see below): teachers then need that code to sign up, and any teacher can see it on their dashboard to pass on.
 
@@ -233,6 +249,7 @@ routes/api.js             JSON API under /api
 lib/db.js                 MySQL connection pool, tables and connection advice
 lib/legacy-import.js      the one-off import of data/db.json
 lib/reports.js            students' exam and game scores for their teachers, worked out from saved progress
+lib/homework.js           homework (and how far each student has got), messages and class settings
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/

@@ -341,7 +341,7 @@ function tally() {
     if (!r && session.mode === "topic") continue;
     q.parts.forEach((p, i) => {
       const x = r?.parts[i];
-      if (x?.done || session.mode === "mock") { max += p.marks; got += x?.got || 0; }
+      if (x?.done || session.mode !== "topic") { max += p.marks; got += x?.got || 0; }
     });
   }
   return { got, max };
@@ -389,7 +389,7 @@ function showResults() {
     const r = session.results[q.id];
     q.parts.forEach((p, i) => {
       const x = r?.parts[i];
-      if (!x?.done && session.mode !== "mock") return;
+      if (!x?.done && session.mode === "topic") return;
       by[q.spec] ??= { got: 0, max: 0 };
       by[q.spec].max += p.marks; by[q.spec].got += x?.got || 0;
     });
@@ -401,7 +401,10 @@ function showResults() {
     title: !max ? "No answers yet" : pct >= 80 ? "Excellent work" : pct >= 50 ? "Good progress" : "Keep practising",
     summary: max ? `You scored <b>${got} out of ${max} marks</b> on ${answered} question${answered === 1 ? "" : "s"} of ${escapeHtml(session.label)}.` : "Answer a question to see how you're doing.",
     stats: [["Marks", `${got} / ${max}`], ["Score", `${pct}%`], ["Hardest level", top ? LEVELS[top].name : "–"], ["Time", `${minutes} min`]],
-    actions: [
+    actions: session.mode === "set" ? [
+      { label: "Try again", primary: true, icon: "reset", onClick: startSet },
+      { label: "Back to homework", href: "/homework" },
+    ] : [
       { label: "Practise again", primary: true, icon: "reset", onClick: () => (session.mode === "mock" ? startMock(session.label.match(/Paper (\d)/)[1]) : startTopic([...new Set(session.questions.map(q => q.spec))])) },
       { label: "Choose another topic", onClick: goHome },
     ],
@@ -430,4 +433,11 @@ function goHome() {
   drawProgress();
 }
 
+// Homework: /exam?set=<id> opens exactly the questions the teacher set.
+const SET = pageData()?.set || null;
+function startSet() {
+  begin({ mode: "set", label: SET.title, questions: SET.questions.map(id => byId[id]).filter(Boolean) });
+}
+
 drawProgress();
+if (SET) startSet();

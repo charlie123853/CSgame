@@ -1,0 +1,54 @@
+<%- include('../partials/top', { title, styles: ['teacher-papers'] }) %>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span>Exam papers</span></nav>
+<%- include('../partials/page-head', { svg: 'file-text', eyebrow: 'OCR GCSE Computer Science · J277', heading: 'Exam papers', sub: 'Build a paper from the question bank, then print it with its mark scheme, or set it as homework so students answer it online.' }) %>
+
+    <div class="papers">
+      <section class="card papers__build" aria-labelledby="build-title">
+        <h2 class="card__title" id="build-title">Build a paper</h2>
+        <label class="field mt-2"><span class="field__label">Paper title</span><input class="input" id="paper-title" maxlength="80" value="Computer Science practice paper"></label>
+        <fieldset class="field papers__topics">
+          <legend class="field__label">Topics</legend>
+          <div class="hstack papers__presets">
+            <button type="button" class="btn btn--secondary btn--sm" data-preset="1">Paper 1</button>
+            <button type="button" class="btn btn--secondary btn--sm" data-preset="2">Paper 2</button>
+            <button type="button" class="btn btn--secondary btn--sm" data-preset="all">Everything</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-preset="none">Clear</button>
+          </div>
+<% for (const paper of ['1', '2']) { -%>
+          <div class="papers__group"><div class="papers__group-title"><%= papers['p' + paper].name %></div>
+<% for (const [code, name] of Object.entries(sections).filter(([c]) => c.startsWith(paper + '.'))) { -%>
+            <label class="check papers__topic"><input type="checkbox" name="section" value="<%= code %>"<%= paper === '1' ? ' checked' : '' %>><span><b><%= code %></b> <%= name %></span></label>
+<% } -%>
+          </div>
+<% } -%>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="field__label">Levels</legend>
+          <div class="hstack">
+<% for (const [lv, name] of Object.entries(levels)) { -%>
+            <label class="check"><input type="checkbox" name="level" value="<%= lv %>" checked> <%= name %></label>
+<% } -%>
+          </div>
+        </fieldset>
+        <div class="papers__auto">
+          <label class="field"><span class="field__label">Length</span><select class="select" id="target">
+            <option value="20">About 20 marks (25 min)</option><option value="40" selected>About 40 marks (45 min)</option><option value="60">About 60 marks (70 min)</option><option value="80">About 80 marks (90 min)</option></select></label>
+          <button type="button" class="btn btn--primary" id="auto"><%- icon('zap', 15) %> Pick questions for me</button>
+        </div>
+        <p class="field__hint">Or tick questions yourself in the question bank. Papers run from Core to Challenge, like the real thing.</p>
+      </section>
+
+      <section class="papers__bank" aria-labelledby="bank-title">
+        <div class="papers__bar card">
+          <div class="papers__bar-text"><b id="sel-count">0 questions</b><span class="muted" id="sel-meta">Tick questions, or pick some for you</span></div>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn--secondary btn--sm" id="print-paper" disabled><%- icon('download', 14) %> Print paper</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="print-scheme" disabled><%- icon('clipboard', 14) %> Print mark scheme</button>
+          <button type="button" class="btn btn--primary btn--sm" id="set-homework" disabled><%- icon('calendar-check', 14) %> Set as homework</button>
+        </div>
+        <div class="pane-head"><div class="pane-head__text"><h2 class="pane-head__title" id="bank-title">Question bank</h2><p class="pane-head__sub" id="bank-sub"></p></div>
+          <div class="pane-head__actions"><button type="button" class="btn btn--ghost btn--sm" id="clear-selection">Clear selection</button></div></div>
+        <ul class="papers__list" id="bank"></ul>
+      </section>
+    </div>
+<%- include('../partials/bottom', { scripts: ['exam-questions', 'pages/teacher-papers'], pageData }) %>

@@ -1,0 +1,9 @@
+<%# A message from a teacher. Params: msg (from lib/homework.js studentMessages). %>
+<% const initials = msg.teacherName.split(/\s+/).map(w => w.charAt(0)).filter(c => /\p{L}/u.test(c)).slice(0, 2).join('').toUpperCase() || 'T'; -%>
+<li class="msg">
+  <span class="avatar-initials avatar-initials--sm" aria-hidden="true"><%= initials %></span>
+  <div class="msg__main">
+    <div class="msg__head"><b><%= msg.teacherName %></b><span class="muted"> · <%= msg.className %> · <%= timeAgo(msg.createdAt) %></span><% if (msg.studentId) { %> <span class="badge badge--accent">To you</span><% } %></div>
+    <p class="msg__body"><%= msg.body %></p>
+  </div>
+</li>

@@ -829,6 +829,26 @@ function openModal({ title, sub = "", body = "", actions = [{ label: "OK", value
   });
 }
 
+// Prints a sheet of HTML (login cards, an exam paper) on its own, without the page around it.
+function printSheet(html, title = document.title) {
+  document.querySelector(".print-sheet")?.remove();
+  const sheet = document.createElement("div");
+  sheet.className = "print-sheet";
+  sheet.innerHTML = html;
+  document.body.append(sheet);
+  document.documentElement.classList.add("is-printing");
+  const before = document.title;
+  document.title = title;
+  const done = () => {
+    document.documentElement.classList.remove("is-printing");
+    sheet.remove();
+    document.title = before;
+    window.removeEventListener("afterprint", done);
+  };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
+
 function confirmDialog(title, sub, label = "Delete") {
   return openModal({ title, sub, actions: [{ label: "Cancel", value: false }, { label, value: true, danger: true }] });
 }
