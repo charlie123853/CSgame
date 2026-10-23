@@ -978,7 +978,7 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
   html.is-printing body > :not(.print-sheet) { display: none !important; }
   html.is-printing, html.is-printing body { background: #fff !important; color: #000 !important; }
   html.is-printing .print-sheet { display: block; }
-  @page { margin: 14mm; }
+  @page { size: A4; margin: 14mm; }
 }
 .print-sheet { font: 11pt/1.45 Arial, "Helvetica Neue", Helvetica, sans-serif; color: #000; background: #fff; letter-spacing: 0; }
 .print-sheet h1 { margin: 0 0 4pt; font-size: 18pt; }
@@ -991,10 +991,41 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ps-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3pt 10pt; margin: 0; }
 .ps-card dt { color: #444; } .ps-card dd { margin: 0; font: 700 12pt "Courier New", monospace; }
 .ps-card__note { margin-top: 8pt; font-size: 8.5pt; color: #444; }
-/* Exam papers. */
-.ps-paper__head { display: flex; justify-content: space-between; gap: 20pt; padding-bottom: 8pt; margin-bottom: 14pt; border-bottom: 2px solid #000; }
-.ps-paper__fields { display: grid; grid-template-columns: auto 160pt; gap: 6pt 8pt; font-size: 10pt; align-items: end; }
-.ps-paper__fields span:nth-child(even) { border-bottom: 1px solid #000; height: 14pt; }
+/* Exam papers. The cover is one A4 page (297mm less the 14mm margins), laid out like an OCR GCSE paper's. */
+.ps-cover { display: flex; flex-direction: column; min-height: 265mm; break-after: page; }
+.pc-logo { display: flex; align-items: center; gap: 7pt; margin-bottom: 14pt; }
+.pc-logo__mark { width: 30pt; height: 30pt; }
+.pc-logo__word { font-size: 19pt; font-weight: 700; letter-spacing: -0.02em; }
+.pc-course { font-size: 21pt; font-weight: 700; line-height: 1.15; }
+.pc-component { margin-top: 3pt; font-size: 13pt; }
+.pc-title { margin-top: 22pt; font-size: 19pt; font-weight: 700; line-height: 1.2; }
+.pc-time { margin-top: 3pt; font-size: 12pt; font-weight: 700; }
+.pc-tools { display: flex; align-items: center; gap: 0; margin-top: 18pt; }
+.pc-tools__box { width: 52mm; min-height: 22mm; padding: 5pt 7pt; border: 1px solid #000; font-size: 8.5pt; }
+.pc-tools__box ul { margin: 1pt 0 0; padding-left: 10pt; }
+.pc-calc { width: 46pt; height: 58pt; margin-left: 44mm; }
+.pc-candidate { display: flex; flex-direction: column; gap: 6pt; margin-top: 24pt; font-size: 9.5pt; }
+.pc-row { display: grid; grid-template-columns: 30mm 1fr; min-height: 9mm; border: 1px solid #000; border-radius: 6pt; overflow: hidden; }
+.pc-label { display: flex; align-items: center; padding: 0 6pt; border-right: 1px solid #000; white-space: nowrap; }
+.pc-row--numbers { grid-template-columns: 30mm auto 1fr auto; }
+.pc-row--numbers .pc-label + .pc-digits + .pc-label { justify-self: end; border-left: 1px solid #000; }
+.pc-digits { display: flex; }
+.pc-digits span { width: 9mm; border-right: 1px solid #000; }
+.pc-row > .pc-digits:last-child span:last-child { border-right: 0; }
+.pc-section { margin-top: 14pt; font-size: 10pt; }
+.pc-section:first-of-type { margin-top: 22pt; }
+.pc-section h2 { margin: 0 0 2pt; font-size: 10pt; font-weight: 700; }
+.pc-section ul { margin: 0; padding-left: 12pt; }
+.pc-section li { margin-top: 1pt; }
+.pc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 20pt; margin-top: auto; padding-top: 12pt; font-size: 7.5pt; color: #333; }
+.pc-foot b { font-size: 11pt; color: #000; white-space: nowrap; }
+.ps-extra { break-before: page; }
+.ps-extra h2 { margin: 0 0 4pt; font-size: 11pt; }
+.ps-extra p { margin: 0 0 8pt; font-size: 10pt; }
+/* Ruled lines with a margin for question numbers, like the extra pages at the back of a real paper. */
+.ps-extra__lines { position: relative; }
+.ps-extra__lines::before { content: ""; position: absolute; top: 0; bottom: 0; left: 16mm; border-left: 1px solid #000; }
+.ps-extra__lines div { height: 7.5mm; border-bottom: 1px dotted #555; }
 .ps-q { margin: 0 0 16pt; break-inside: auto; }
 .ps-q__num { font-weight: 700; font-size: 12pt; }
 .ps-q__context { margin: 4pt 0 6pt; }
@@ -1010,7 +1041,7 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ps-box { display: inline-block; width: 11pt; height: 11pt; margin-right: 6pt; border: 1px solid #000; vertical-align: -2pt; }
 .ps-options { list-style: none; margin: 4pt 0 0; padding: 0; display: grid; gap: 3pt; }
 .ps-answer-line { display: inline-block; min-width: 160pt; margin-top: 8pt; border-bottom: 1px solid #000; }
-.ps-total { margin-top: 18pt; font-weight: 700; text-align: right; }
+.ps-total { margin-top: 18pt; font-weight: 700; text-align: center; }
 .ps-break { break-before: page; }
 .ps-ms__part { margin: 4pt 0 8pt 22pt; }
 .ps-ms__part ul { margin: 2pt 0; padding-left: 16pt; }

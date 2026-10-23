@@ -84,7 +84,10 @@ More for teachers:
   page, and it ticks itself off as they do it: no hand-in needed. Each piece shows how many students are done,
   started, not started or overdue, the class average for exam homework, and every student's result.
 - **Exam papers** (`/teacher/papers`): build a paper from the question bank by topic, level and length (or tick
-  questions yourself), then print it with name and answer lines, print its mark scheme, or set it as homework.
+  questions yourself), then print it, print its mark scheme, or set it as homework. The printed paper has a front
+  cover laid out like an OCR GCSE paper's (candidate boxes, time allowed, instructions), named for the component its
+  questions come from: J277/01 Computer systems, J277/02 Computational thinking, algorithms and programming, or both.
+  Saved as a PDF, it's named the same way (e.g. "J277-02 Computer Science practice paper").
 - **Messages:** post to the whole class, or to one student from their report. Students see them on their home
   page and Homework page.
 - **Add students in bulk:** paste a list of names to create accounts with usernames and passwords, put them in
