@@ -18,13 +18,15 @@ const DAY = 24 * 60 * 60 * 1000;
 const { teacherCode } = require("../lib/teacher-code");
 const db = require("../lib/db");
 const emails = require("../lib/account-email");
+const announcements = require("../lib/broadcast");
+const mail = require("../lib/mailer");
 
 const router = express.Router();
 const isTeacher = req => req.user?.role === "teacher";
 const isStudent = req => req.user?.role === "student";
 const taskCount = lesson => lesson.sections.filter(s => s.type === "exercise" || s.type === "question").length;
 // Lets a page handler be async: anything it throws goes to the error page.
-const page = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
+const page = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 // Only allow redirects back to a page on this site.
 const safeNext = value => (typeof value === "string" && /^\/(?!\/)[\w\-./?=&%]*$/.test(value) ? value : "/");
 
@@ -160,6 +162,30 @@ router.get("/reset-password", page(async (req, res) => {
   const token = String(req.query.token || "");
   const found = await emails.findToken(token, "reset");
   res.render("account/reset", { title: "Choose a new password – CSGame", active: "login", token, valid: Boolean(found && !found.usedAt), email: found ? found.email : "" });
+}));
+
+// --- Emailing everyone (the site's owner only) --------------------------------------------------
+router.get("/admin/email", page(async (req, res, next) => {
+  if (!announcements.isAdmin(req.user)) return next();
+  const [summary, sent] = await Promise.all([announcements.summary(), announcements.list()]);
+  res.render("admin/email", {
+    title: "Email everyone – CSGame", active: "announce", teacher: req.user.teacher, summary, configured: mail.configured(),
+    pageData: { email: req.user.teacher.email, configured: mail.configured(), summary, sent },
+  });
+}));
+
+// The page an announcement's unsubscribe link opens. Opening it changes nothing (mail scanners open
+// links); its button does, through POST /api/unsubscribe.
+router.get("/unsubscribe", page(async (req, res) => {
+  const key = String(req.query.k || "");
+  res.render("account/unsubscribe", { title: "Unsubscribe – CSGame", active: "", key, subscriber: await announcements.findByKey(key) });
+}));
+
+// "One-click" unsubscribing from a mail app's own Unsubscribe button (RFC 8058): the app posts
+// List-Unsubscribe=One-Click to the link in the email's List-Unsubscribe header.
+router.post("/unsubscribe", express.urlencoded({ extended: false, limit: "1kb" }), page(async (req, res) => {
+  const ok = await announcements.setOptedOut(String(req.query.k || ""), true);
+  res.status(ok ? 200 : 404).type("text/plain").send(ok ? "Unsubscribed from CSGame announcements." : "Unknown link.");
 }));
 
 router.get("/leaderboard", page(async (req, res) => {

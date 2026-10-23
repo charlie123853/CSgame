@@ -92,7 +92,11 @@ More for teachers:
 - **Class leaderboard switch:** hide rankings and other students' scores from a class. Students keep earning XP
   and badges, and the teacher still sees everything.
 - **Check in with:** each class page lists students who haven't been seen for two weeks, are averaging under 40%
-  in exam practice, or have overdue homework, and shows how many were active in the last 7 days. Anyone can create a teacher account at
+  in exam practice, or have overdue homework, and shows how many were active in the last 7 days.
+- **Email everyone** (`/admin/email`, the site's owner only): email an announcement to every student and teacher,
+  or just one group. See [Emailing everyone](#emailing-everyone).
+
+Anyone can create a teacher account at
 `/teacher`, and a teacher only ever sees their own classes and lessons. To limit who can, set `TEACHER_SIGNUP_CODE`
 (see below): teachers then need that code to sign up, and any teacher can see it on their dashboard to pass on.
 
@@ -166,6 +170,7 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `RESEND_API_KEY` | *(unset)* | Your Resend API key (`re_…`), for sign-up and password emails. See below. |
 | `EMAIL_FROM` | `CSGame <onboarding@resend.dev>` | Who emails come from: an address on a domain you've verified in Resend, e.g. `"CSGame <noreply@yourschool.org>"` |
 | `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. |
+| `ADMIN_EMAIL` | *(unset)* | The email address of your teacher account, to make you the site's owner: you get **Email everyone**. Separate several with commas. Unset, nobody can. |
 | `EMAIL_DNS_CHECK` | `on` | Sign-up checks that an email's domain can receive email (catching typos like `gmial.com`). `off` skips it. |
 
 Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
@@ -193,6 +198,29 @@ says why. If a confirmation email can't be sent, the student is told to try agai
 Accounts that existed before emails were needed, and students a teacher creates from the class page (**Add
 students in bulk**), have no email and log in as before. Sign-ups nobody confirms within a week are deleted, which
 frees their username and email again.
+
+### Emailing everyone
+
+The site's owner can email an announcement to every student and teacher. To make that you, put the email address
+your teacher account logs in with in `.env`, then restart:
+
+```
+ADMIN_EMAIL=you@yourschool.org
+```
+
+Log in as that teacher and **Email everyone** appears in the menu (`/admin/email`). Nobody else sees it: to every
+other account, and to anyone not logged in, the page and its API don't exist. The startup log says who it's set to.
+Create your teacher account before you set `ADMIN_EMAIL`: teachers' addresses aren't confirmed by email, so until an
+account uses that address, whoever signs up with it first would get the page. The log warns you if that's the case.
+
+- Send to everyone, students only or teachers only. Students are emailed only if they've confirmed their address,
+  so accounts made by a teacher or from before emails were needed can't be; the page shows how many.
+- **Send a test to me** first to see exactly what people will get. `{name}` in the message becomes each person's name.
+- Each person gets their own copy, so nobody sees anyone else's address. Replies go to your teacher account's email.
+- Emails go out in batches of 100 (Resend's batch API) and the page shows progress. If Resend refuses part-way
+  (say, the domain isn't verified), it stops and the page says why and how many it reached.
+- Every announcement has an unsubscribe link, plus the header that gives mail apps their own Unsubscribe button.
+  People who unsubscribe still get emails about their account, like password resets.
 
 ### If it can't connect
 
@@ -254,6 +282,8 @@ the server starts, so restart it after editing anything in `public/`.
   password from the class page.
 - Students from before accounts existed (who joined with a name and PIN) are upgraded when `db.json` is imported:
   each gets a username made from their name (e.g. "Jo Bloggs" → `jobloggs`) and their PIN becomes their password.
+- Only the teacher accounts named in `ADMIN_EMAIL` can email everyone; for anyone else those pages and API routes
+  answer "not found". Announcements are rate-limited, and only one is sent at a time.
 - All database queries use placeholders, never text pasted into SQL.
 
 ## How Python runs
@@ -287,11 +317,12 @@ lib/reports.js            students' exam and game scores for their teachers, wor
 lib/homework.js           homework (and how far each student has got), messages and class settings
 lib/mailer.js             sends email with Resend (or prints it in the log until RESEND_API_KEY is set)
 lib/account-email.js      checking email addresses, one-time links (confirm email, reset password), the emails
+lib/broadcast.js          "Email everyone": who the site's owner is, who it reaches, sending, unsubscribing
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, account/ (log in, sign up, confirm email, reset password), learn/, games/, teacher/, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, playground, leaderboard, profile, spec, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
@@ -321,7 +352,7 @@ embeds their saved progress in each page; `common.js` merges it with the browser
 ### URLs
 
 `/` home · `/quiz`, `/invaders`, … one per game · `/learn` and `/learn/:slug` starter lessons ·
-`/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` · `/verify-email` · `/forgot-password` · `/reset-password` ·
+`/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` · `/verify-email` · `/forgot-password` · `/reset-password` · `/unsubscribe` · `/admin/email` (the site's owner) ·
 `/teacher` · `/teacher/classes/:id` · `/teacher/lessons/:id` (editor) · `/teacher/lessons/:id/preview`
 
 To add quiz questions, append to `QUESTIONS` in `public/js/questions.js` with the spec section in `t` and the

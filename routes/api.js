@@ -15,6 +15,7 @@ const { isTeacherCode } = require("../lib/teacher-code");
 const hw = require("../lib/homework");
 const mail = require("../lib/mailer");
 const emails = require("../lib/account-email");
+const announcements = require("../lib/broadcast");
 const router = express.Router();
 const clientIp = req => req.socket.remoteAddress || "unknown";
 
@@ -593,6 +594,37 @@ router.get("/leaderboard", handle(async req => {
   }
   if (req.user?.role === "teacher") return m.leaderboard((await m.ownClass(req.user.teacher, classId)).id);
   throw new HttpError(401, "Log in and join a class to see its leaderboard.");
+}));
+
+// --- Emailing everyone (the site's owner only: ADMIN_EMAIL, see lib/broadcast.js) -----------------
+// To anyone else these don't exist.
+function requireAdmin(req) {
+  if (!announcements.isAdmin(req.user)) throw new HttpError(404, "Not found.");
+  return req.user.teacher;
+}
+
+router.get("/admin/announcements", handle(async req => {
+  requireAdmin(req);
+  return { announcements: await announcements.list(), summary: await announcements.summary() };
+}));
+
+// { audience: "all" | "students" | "teachers", subject, message, test? }. With test, it goes to you only.
+router.post("/admin/announcements", handle(async req => {
+  const teacher = requireAdmin(req);
+  if (req.body.test) {
+    rateLimit("announce-test:" + teacher.id, 20, 60 * 60 * 1000);
+    return { test: true, ...await announcements.sendTest(teacher, req.body, emails.siteUrl(req)) };
+  }
+  rateLimit("announce:" + teacher.id, 20, 60 * 60 * 1000);
+  return { announcement: await announcements.start(teacher, req.body, emails.siteUrl(req)) };
+}));
+
+// The buttons on the page an unsubscribe link opens. { key, subscribe: false | true }
+router.post("/unsubscribe", handle(async req => {
+  rateLimit("unsubscribe-ip:" + clientIp(req), 30, 60 * 60 * 1000);
+  const subscribe = req.body.subscribe === true;
+  if (!await announcements.setOptedOut(req.body.key, !subscribe)) throw new HttpError(404, "That unsubscribe link isn't right. Use the one in your newest email.");
+  return { subscribed: subscribe };
 }));
 
 router.use((req, res, next) => next(new HttpError(404, "Not found.")));

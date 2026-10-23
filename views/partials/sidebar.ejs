@@ -55,7 +55,7 @@
 <% } -%>
 
       <nav class="sidebar__nav" aria-label="Main">
-<% navFor(role).forEach((group, i) => { -%>
+<% navFor(role, { admin: locals.isAdmin }).forEach((group, i) => { -%>
         <div class="nav" role="group" aria-labelledby="nav-group-<%= i %>"><div class="nav__label" id="nav-group-<%= i %>"><%= group.label %></div>
 <% for (const link of group.links) { const current = link.id === locals.active || (link.match || []).includes(locals.active); -%>
           <a class="nav-link" href="<%= link.href %>"<% if (current) { %> aria-current="page"<% } %>><%- icon(link.svg) %><span><%= link.name %></span></a>

@@ -1,0 +1,46 @@
+<%- include('../partials/top', { title, styles: ['admin-email'] }) %>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/teacher">Teacher dashboard</a><span aria-hidden="true">›</span><span>Email everyone</span></nav>
+<%- include('../partials/page-head', { svg: 'mail', eyebrow: 'Site owner only', heading: 'Email everyone', sub: 'Send an announcement to every student and teacher with a CSGame account. Only you can see this page.' }) %>
+
+<% if (!configured) { -%>
+    <div class="notice notice--quiet mb-3"><%- icon('info', 18) %><span class="notice__text"><b>Nothing is actually sent yet:</b> RESEND_API_KEY isn't set in .env, so each email is printed in the server's log instead.</span></div>
+<% } -%>
+
+    <div class="stat-strip stat-strip--3 mb-3">
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('users', 14) %> Students</div><div class="stat-strip__value" data-count-students><%= summary.students %></div><div class="stat-strip__meta">with a confirmed email</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('school', 14) %> Teachers</div><div class="stat-strip__value" data-count-teachers><%= summary.teachers %></div><div class="stat-strip__meta">every teacher account</div></div>
+      <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('x-circle', 14) %> Can't be emailed</div><div class="stat-strip__value" data-count-unreachable><%= summary.noEmail + summary.optedOut %></div><div class="stat-strip__meta" data-unreachable-meta><%= summary.noEmail %> without a confirmed email · <%= summary.optedOut %> unsubscribed</div></div>
+    </div>
+
+    <div class="announce">
+      <section class="card announce__write" aria-labelledby="write-title">
+        <h2 class="card__title" id="write-title">New announcement</h2>
+        <form id="announce-form" class="vstack mt-2" autocomplete="off">
+          <div class="field">
+            <span class="field__label" id="audience-label">Send to</span>
+            <div class="segmented" role="group" aria-labelledby="audience-label" id="audience">
+              <button type="button" aria-pressed="true" data-audience="all">Everyone <span class="announce__count" data-count></span></button>
+              <button type="button" aria-pressed="false" data-audience="students">Students <span class="announce__count" data-count></span></button>
+              <button type="button" aria-pressed="false" data-audience="teachers">Teachers <span class="announce__count" data-count></span></button>
+            </div>
+          </div>
+          <label class="field"><span class="field__label">Subject</span><input class="input" name="subject" required maxlength="150" placeholder="e.g. New on CSGame: exam practice"></label>
+          <label class="field"><span class="field__label">Message</span><textarea class="textarea" name="message" required maxlength="10000" rows="10" placeholder="Hi {name},&#10;&#10;…"></textarea>
+            <span class="field__hint">Plain text. Leave a blank line between paragraphs; web addresses become links. <b>{name}</b> becomes each person's name.</span></label>
+          <p class="t-footnote muted announce__from">Signed <b><%= teacher.name %>, CSGame</b>. Replies go to <b><%= teacher.email %></b>. Every email has an unsubscribe link, and each person only sees their own address.</p>
+          <div class="field__error" id="form-error" role="alert"></div>
+          <div class="hstack announce__actions">
+            <button type="button" class="btn btn--secondary" id="test"><%- icon('mail', 15) %> Send a test to me</button>
+            <span class="spacer"></span>
+            <button type="submit" class="btn btn--primary" id="send"><%- icon('share', 15) %> <span data-send-label>Send</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card announce__sent" aria-labelledby="sent-title">
+        <h2 class="card__title" id="sent-title">Sent</h2>
+        <ul class="announce__list" id="sent" aria-live="polite"></ul>
+        <p class="muted t-callout hidden" id="sent-empty">Nothing yet. Announcements you send appear here.</p>
+      </section>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/admin-email'] }) %>

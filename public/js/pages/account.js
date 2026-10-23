@@ -131,3 +131,12 @@ if (resetForm) {
     location.href = res.role === "teacher" ? "/teacher" : "/";
   });
 }
+
+// --- Unsubscribing from announcements --------------------------------------------------------
+const unsubscribeForm = $("unsubscribe-form");
+if (unsubscribeForm) {
+  wire(unsubscribeForm, async () => {
+    await Api.call("POST", "/api/unsubscribe", { key: unsubscribeForm.dataset.key, subscribe: unsubscribeForm.dataset.subscribe === "true" });
+    location.reload();
+  });
+}

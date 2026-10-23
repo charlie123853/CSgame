@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const express = require("express");
 const { loadUser } = require("./lib/sessions");
 const { HttpError } = require("./lib/security");
+const { isAdmin } = require("./lib/broadcast");
 const catalog = require("./public/js/catalog.js");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -109,6 +110,8 @@ app.use(loadUser);
 // The site's own address, for links that must be absolute (the link-preview image).
 app.use((req, res, next) => {
   res.locals.origin = `${req.get("x-forwarded-proto") === "https" ? "https" : req.protocol}://${req.get("host")}`;
+  // The site's owner (ADMIN_EMAIL) gets "Email everyone" in the menu.
+  res.locals.isAdmin = isAdmin(req.user);
   next();
 });
 // A signed-in student's saved progress goes into every page (see views/partials/bottom.ejs),

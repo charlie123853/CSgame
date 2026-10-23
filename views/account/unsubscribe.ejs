@@ -1,0 +1,29 @@
+<%- include('../partials/top', { title }) %>
+    <div class="auth">
+      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
+        <%- include('../partials/logo-mark', { size: 56, cls: 'auth__mark' }) %>
+<% if (!subscriber) { -%>
+        <div class="page-head__eyebrow">Unsubscribe</div>
+        <h1 class="t-large-title">This link isn't right</h1>
+        <p class="page-head__sub">Use the unsubscribe link at the bottom of your newest CSGame email.</p>
+<% } else if (subscriber.optedOut) { -%>
+        <div class="page-head__eyebrow">Unsubscribed</div>
+        <h1 class="t-large-title">You won't get announcements</h1>
+        <p class="page-head__sub">CSGame won't send announcements to <b><%= subscriber.email %></b>. You'll still get emails about your account, like password resets.</p>
+<% } else { -%>
+        <div class="page-head__eyebrow">Announcements</div>
+        <h1 class="t-large-title">Unsubscribe from announcements?</h1>
+        <p class="page-head__sub">Stop CSGame announcements going to <b><%= subscriber.email %></b>. You'll still get emails about your account, like password resets.</p>
+<% } -%>
+      </div></div>
+<% if (subscriber) { -%>
+      <div class="card">
+        <form id="unsubscribe-form" class="vstack" data-key="<%= key %>" data-subscribe="<%= subscriber.optedOut ? 'true' : 'false' %>">
+          <div class="field__error" id="form-error" role="alert"></div>
+          <button class="btn <%= subscriber.optedOut ? 'btn--secondary' : 'btn--primary' %> btn--lg btn--block" type="submit"><%= subscriber.optedOut ? 'Subscribe again' : 'Unsubscribe' %></button>
+        </form>
+      </div>
+<% } -%>
+      <p class="auth-links"><a href="/">Go to CSGame</a></p>
+    </div>
+<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>
