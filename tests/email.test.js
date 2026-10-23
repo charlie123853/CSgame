@@ -72,6 +72,16 @@ test("Resend's errors become a message for the student and a fix for the site's 
   }
 });
 
+test("if Resend can't be reached, or answers with something odd, the email fails cleanly", async () => {
+  const message = { to: "sam@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi" };
+  await withResend({ body: {} }, async () => {
+    global.fetch = async () => { throw new TypeError("fetch failed"); };
+    await assert.rejects(mail.send(message), err => err instanceof mail.MailError && /try again/.test(err.message) && /Couldn't reach Resend/.test(err.detail));
+    global.fetch = async () => new Response("<html>Bad gateway</html>", { status: 502, statusText: "Bad Gateway" });
+    await assert.rejects(mail.send(message), err => err instanceof mail.MailError && /Bad gateway/.test(err.detail));
+  });
+});
+
 test("without RESEND_API_KEY, emails are kept and logged instead of sent", async () => {
   const before = outbox.length;
   const result = await mail.send({ to: "kai@example.com", subject: "Test", html: "<p>x</p>", text: "x" });
