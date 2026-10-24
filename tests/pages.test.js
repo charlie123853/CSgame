@@ -50,7 +50,7 @@ const student = client();
 const pageData = html => JSON.parse(html.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/)[1]);
 
 test("every public page renders with the Shift One shell", async () => {
-  const pages = ["/", "/exam", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", "/login", "/signup", ...GAMES.map(g => g.href)];
+  const pages = ["/", "/exam", "/papers", "/learn", "/learn/loops", "/playground", "/leaderboard", "/profile", "/spec", "/teacher", "/login", "/signup", ...GAMES.map(g => g.href)];
   for (const url of pages) {
     const r = await anon("GET", url);
     assert.equal(r.status, 200, url);
@@ -61,6 +61,25 @@ test("every public page renders with the Shift One shell", async () => {
     assert.match(r.body, /<a class="nav-link" href="\/exam"[^>]*>.*Exam practice/, `${url} links to exam practice`);
     assert.match(r.body, /<a href="https:\/\/charlielabs\.uk"[^>]*>Designed and coded by Charlie S<\/a>/, `${url} credits Charlie S`);
   }
+});
+
+test("practice papers can be sat online, and an unknown paper opens plain exam practice", async () => {
+  const list = await anon("GET", "/papers");
+  assert.match(list.body, /href="\/exam\?paper=j277-01-a"/);
+  assert.match(list.body, /data-print="scheme"/);
+  assert.match(list.body, /ocr\.org\.uk\/qualifications\/gcse\/computer-science-j277/, "links to OCR's own past papers");
+  assert.doesNotMatch(list.body, /data-homework/, "only teachers can set a paper as homework");
+  const r = await anon("GET", "/exam?paper=j277-02-a");
+  const { paper } = pageData(r.body);
+  assert.equal(paper.code, "J277/02");
+  assert.equal(paper.marks, 80);
+  assert.equal(paper.minutes, 90);
+  assert.deepEqual(paper.sections.map(s => s.title), ["Section A", "Section B"]);
+  assert.ok(paper.questions.every(id => id.startsWith("p02a-")));
+  assert.match(r.body, /<a[^>]+aria-current="page"[^>]*href="\/papers"|href="\/papers"[^>]*aria-current="page"/, "Practice papers is lit in the sidebar");
+  const plain = await anon("GET", "/exam?paper=nope");
+  assert.equal(plain.status, 200);
+  assert.doesNotMatch(plain.body, /id="page-data"/);
 });
 
 test("the logo, favicon and link-preview image are served", async () => {

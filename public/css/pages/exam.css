@@ -6,6 +6,7 @@
 .xmodes__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .xmodes__note { margin: -4px 0 14px; font-size: 12.5px; line-height: 2; color: var(--label-3); }
 .xmodes__note .xlevel { vertical-align: 1px; }
+.xmodes__note--after { margin: 14px 0 0; }
 .xlevel-pick { display: flex; align-items: center; gap: 10px; }
 .xlevel-pick__label { font-size: 13px; font-weight: 600; color: var(--label-2); }
 
@@ -57,6 +58,7 @@
 
 /* --- A question ------------------------------------------------------------------------------ */
 .xbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.xset { margin-bottom: 16px; }
 .xbar__text { display: flex; flex-direction: column; min-width: 0; }
 .xbar__label { font-size: 15px; font-weight: 650; }
 .xbar__count { font-size: 12.5px; color: var(--label-3); }
@@ -78,6 +80,9 @@
 .xpart__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
 .xpart__label { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .xpart__q { font-size: 15.5px; font-weight: 500; line-height: 1.5; }
+.xpart__stem { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; margin-bottom: 12px; font-size: 15.5px; line-height: 1.55; color: var(--label-2); }
+.xq__star { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: 13.5px; color: var(--label-3); }
+.xq__star svg { flex: none; margin-top: 2px; }
 .xpart__marks { font-size: 13px; font-weight: 600; color: var(--label-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xpart__marks b { font-size: 15px; }
 .xpart__marks .is-full { color: var(--success); }

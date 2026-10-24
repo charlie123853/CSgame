@@ -1252,4 +1252,12 @@ const COMMAND_WORDS = [
 
 const examMarks = q => q.parts.reduce((t, p) => t + p.marks, 0);
 
-if (typeof module !== "undefined") module.exports = { EXAM_QUESTIONS, COMMAND_WORDS, examMarks };
+// A part's label: (a), (b)… in order, or its own label such as "b(i)" for a sub-part.
+// Returns { letter, sub, text }, e.g. { letter: "b", sub: "i", text: "(b)(i)" }.
+function partLabel(p, i) {
+  const m = /^([a-z])(?:\(([ivx]+)\))?$/.exec(p.label || "");
+  const letter = m ? m[1] : "abcdefghijklmnop"[i], sub = m?.[2] || "";
+  return { letter, sub, text: `(${letter})${sub ? `(${sub})` : ""}` };
+}
+
+if (typeof module !== "undefined") module.exports = { EXAM_QUESTIONS, COMMAND_WORDS, examMarks, partLabel, BANDS_8, BANDS_6 };

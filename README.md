@@ -47,6 +47,15 @@ self-marked against the mark scheme, with model answers and examiner tips. The r
 suggest games for weak topics. Each question's best mark is saved to the student's profile, and there's a guide to
 command words (state, describe, explain, compare…).
 
+**Practice papers:** full-length papers at `/papers`, one for each component: J277/01 Computer systems and J277/02
+Computational thinking, algorithms and programming. Each is 80 marks in 1 hour 30 minutes and is laid out like an
+OCR paper: scenario questions with sub-parts ((b)(i), (b)(ii)), an 8-mark extended-response question marked with an
+asterisk and marked by levels (Paper 1), and Section A (50 marks) and Section B (30 marks, writing code) on Paper 2.
+They're original papers written for CSGame, not OCR's: OCR's own past papers are copyright, so the page links to
+them on OCR's website instead. Students sit a paper online (`/exam?paper=<id>`: in order, with a 90-minute timer and
+the section shown) or print the paper and its mark scheme, and teachers can set a whole paper as homework. The
+papers' questions are kept out of the question bank, so they stay unseen, but their marks count in teachers' reports.
+
 **Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 21 auto-marked starter
 lessons in nine topics, from `print()` to a capstone quiz-game project. They cover selection, Boolean logic, for
 and while loops, strings and ciphers, lists, 2D lists, records, sub programs and scope, random numbers,
@@ -328,7 +337,7 @@ lib/                      sessions, data model (model.js, rows.js), security hel
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, homework, playground, leaderboard, profile, spec, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
@@ -337,6 +346,8 @@ public/
   img/                    logo, favicon and link-preview image
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser
   js/exam-questions.js    the exam practice questions and mark schemes – shared by the server and browser
+  js/exam-papers.js       the full practice papers – shared by the server and browser
+  js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
   js/progress-merge.js    merges two copies of a player's progress – shared by the server and browser
   js/pages/*.js           the script for each page that needs one

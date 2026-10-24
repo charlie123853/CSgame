@@ -1040,11 +1040,21 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ps-q { margin: 0 0 16pt; break-inside: auto; }
 .ps-q__num { font-weight: 700; font-size: 12pt; }
 .ps-q__context { margin: 4pt 0 6pt; }
+/* A question's number, scenario and table stay on the page with its first part. */
+.ps-q__num, .ps-q__context, .ps-q > table, .ps-q > pre, .ps-section { break-after: avoid; }
 .ps-q pre { margin: 6pt 0; padding: 6pt 8pt; border: 1px solid #999; font: 9.5pt/1.4 "Courier New", monospace; white-space: pre-wrap; }
-.ps-q table { border-collapse: collapse; margin: 6pt 0; font-size: 10pt; }
+.ps-q table { border-collapse: collapse; margin: 6pt 0; font-size: 10pt; break-inside: avoid; }
 .ps-q th, .ps-q td { border: 1px solid #000; padding: 3pt 8pt; text-align: left; }
 .ps-part { display: grid; grid-template-columns: 22pt 1fr auto; gap: 0 4pt; margin: 8pt 0 0; break-inside: avoid; }
 .ps-part__label { font-weight: 700; }
+/* A full paper's sub-parts: "(b)" with its stem, then "(i)", "(ii)" in a second column. */
+.ps-stem { display: grid; grid-template-columns: 22pt 1fr; gap: 0 4pt; margin: 8pt 0 0; break-after: avoid; }
+.ps-part--sub { grid-template-columns: 22pt 22pt 1fr auto; }
+.ps-part--sub > .ps-part__body { grid-column: 3 / -1; }
+.ps-section { margin: 0 0 12pt; }
+.ps-section h2 { margin: 0 0 4pt; font-size: 12pt; font-weight: 700; }
+.ps-section p { margin: 0; font-size: 10pt; }
+.ps-section--break { break-before: page; }
 .ps-part__marks { font-weight: 700; white-space: nowrap; }
 .ps-part__body { grid-column: 2 / -1; }
 .ps-lines { margin-top: 4pt; }
@@ -1093,6 +1103,7 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ms-topic { font-size: 8.5pt; color: #444; }
 .ms-truth { border-collapse: collapse; margin: 3pt 0 0; }
 .ms-truth th, .ms-truth td { border: 1px solid #000; padding: 1pt 10pt; text-align: center; }
+.ms-section > td { font-weight: 700; background: #eee; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .ms-total > td { font-weight: 700; }
 .ms-total > td:first-child { text-align: right; }
 .ms-after { margin: 8pt 0 0; font-size: 9pt; color: #333; }

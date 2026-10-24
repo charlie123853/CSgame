@@ -273,6 +273,7 @@ const NAV_LINKS = {
   home: { id: "home", href: "/", name: "Home", svg: "home" },
   games: { id: "games", href: "/#games", name: "Games", svg: "gamepad", match: GAMES.map(g => g.id) },
   exam: { id: "exam", href: "/exam", name: "Exam practice", svg: "clipboard" },
+  practice: { id: "practice", href: "/papers", name: "Practice papers", svg: "edit" },
   homework: { id: "homework", href: "/homework", name: "Homework", svg: "calendar-check" },
   papers: { id: "papers", href: "/teacher/papers", name: "Exam papers", svg: "file-text" },
   learn: { id: "learn", href: "/learn", name: "Python lessons", svg: "book" },
@@ -288,9 +289,9 @@ function navFor(role, { admin = false } = {}) {
   const L = NAV_LINKS;
   if (role === "teacher") return [
     { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, L.papers, { ...L.leaderboard, name: "Class leaderboards" }, L.spec, ...(admin ? [L.announce] : [])] },
-    { label: "For students", links: [L.home, L.games, L.exam, L.learn, L.playground] },
+    { label: "For students", links: [L.home, L.games, L.exam, L.practice, L.learn, L.playground] },
   ];
-  const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
+  const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.practice, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
   if (role === "student") return [{ ...menu, links: [L.home, L.homework, ...menu.links.slice(1)] }];
   return [menu, { label: "Teachers", links: [L.teacher] }];
 }

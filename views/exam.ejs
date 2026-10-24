@@ -66,6 +66,7 @@
             </div>
 <% } -%>
           </div>
+          <p class="xmodes__note xmodes__note--after">Ready for the real thing? <a class="link" href="/papers">Sit a full practice paper</a>: 80 marks in 1 hour 30 minutes, laid out like the OCR exam, with a mark scheme you can print.</p>
         </div>
       </section>
 
@@ -90,6 +91,9 @@
       </details>
     </div>
 
+<% if (locals.paper) { -%>
+    <div class="notice xset"><%- icon('edit', 18) %><span class="notice__text"><b><%= paper.code %> <%= paper.title %>:</b> <%= paper.marks %> marks in 1 hour 30 minutes. Answer every question, then mark your answers against the mark scheme.</span><a class="btn btn--secondary btn--sm" href="/papers">All practice papers</a></div>
+<% } -%>
 <% if (locals.set) { -%>
     <div class="notice xset"><%- icon('calendar-check', 18) %><span class="notice__text"><b>Homework for <%= set.className %>:</b> <%= set.title %> · <%= set.due %>. Your marks are sent to your teacher as you go.</span><a class="btn btn--secondary btn--sm" href="/homework">All homework</a></div>
 <% } -%>
@@ -107,4 +111,4 @@
     </section>
 
     <section id="results" class="card hidden" aria-live="polite"></section>
-<%- include('partials/bottom', { scripts: ['exam-questions', 'pages/exam'] }) %>
+<%- include('partials/bottom', { scripts: ['exam-questions', 'exam-papers', 'pages/exam'] }) %>

@@ -7,6 +7,7 @@ const { HttpError } = require("../lib/security");
 const m = require("../lib/model");
 const { GAMES, BADGES, SPEC_SECTIONS } = require("../public/js/catalog.js");
 const { EXAM_QUESTIONS, COMMAND_WORDS, examMarks } = require("../public/js/exam-questions.js");
+const { PRACTICE_PAPERS } = require("../public/js/exam-papers.js");
 const { TOPICS, QUESTIONS } = require("../public/js/questions.js");
 const { GLOSSARY } = require("../public/js/glossary.js");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
@@ -61,14 +62,35 @@ router.get("/exam", page(async (req, res) => {
     const a = (await hw.studentHomework(req.user.student, req.user.classes)).find(x => x.id === String(req.query.set) && x.kind === "exam");
     if (a) set = { id: a.id, title: a.title, questions: a.details.questions, due: a.due, className: a.className };
   }
+  // ?paper=<id>: sitting one of the full practice papers, in order and timed.
+  const found = !set && req.query.paper ? PRACTICE_PAPERS.find(p => p.id === String(req.query.paper)) : null;
+  const paper = found && { ...paperSummary(found), questions: found.questions.map(q => q.id) };
   res.render("exam", {
-  title: "Exam Practice – CSGame", active: "exam", commandWords: COMMAND_WORDS, xpPerMark: 4, set,
-  pageData: set ? { set } : undefined,
+  title: paper ? `${paper.code} ${paper.title} – CSGame` : "Exam Practice – CSGame", active: paper ? "practice" : "exam", commandWords: COMMAND_WORDS, xpPerMark: 4, set, paper,
+  pageData: set ? { set } : paper ? { paper } : undefined,
   description: "OCR GCSE Computer Science (J277) exam-style questions with mark schemes, by topic or as mini mock papers.",
   sections: Object.entries(SPEC_SECTIONS).map(([code, name]) => {
     const qs = EXAM_QUESTIONS.filter(q => q.spec === code);
     return { code, name, questions: qs.length, marks: qs.reduce((t, q) => t + examMarks(q), 0) };
   }),
+  });
+}));
+
+// --- Practice papers --------------------------------------------------------------
+// Full-length papers written in the style of OCR's J277 papers, to sit online or print with a mark scheme.
+function paperSummary(p) {
+  return {
+    id: p.id, code: p.code, name: p.name, title: p.title, minutes: p.minutes, sections: p.sections || null,
+    marks: p.questions.reduce((t, q) => t + examMarks(q), 0), count: p.questions.length,
+    topics: [...new Set(p.questions.map(q => q.spec))].sort().map(code => ({ code, name: SPEC_SECTIONS[code] })),
+  };
+}
+router.get("/papers", page(async (req, res) => {
+  const classes = isTeacher(req) ? (await m.teacherClasses(req.user.teacher)).map(c => ({ id: c.id, name: c.name })) : [];
+  res.render("papers", {
+    title: "Practice Papers – CSGame", active: "practice", practicePapers: PRACTICE_PAPERS.map(paperSummary),
+    description: "Full-length GCSE Computer Science practice papers in the style of OCR J277, with mark schemes. Sit them online against the clock or print them.",
+    pageData: { classes },
   });
 }));
 

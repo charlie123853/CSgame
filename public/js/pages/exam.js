@@ -4,7 +4,6 @@
 const $ = id => document.getElementById(id);
 const XP_PER_MARK = 4;
 const MOCK_BADGE_PCT = 80;
-const LABELS = "abcdefghij";
 // Difficulty: practice runs from Core up to Challenge, and mocks get harder towards the end, like a real paper.
 const LEVELS = {
   1: { name: "Core", hint: "Recall and short answers" },
@@ -12,7 +11,8 @@ const LEVELS = {
   3: { name: "Challenge", hint: "Extended answers, longer code and multi-step problems" },
 };
 const levelChip = level => `<span class="xlevel" data-level="${level}" title="${LEVELS[level].hint}"><span class="xlevel__bars" aria-hidden="true"><i></i><i></i><i></i></span>${LEVELS[level].name}</span>`;
-const byId = Object.fromEntries(EXAM_QUESTIONS.map(q => [q.id, q]));
+// Full practice papers' questions are kept out of the bank, but homework can set them and a paper opens them.
+const byId = Object.fromEntries([...EXAM_QUESTIONS, ...(typeof PAPER_QUESTIONS !== "undefined" ? PAPER_QUESTIONS : [])].map(q => [q.id, q]));
 const sections = code => EXAM_QUESTIONS.filter(q => q.spec === code);
 
 let session = null, timerId = 0;
@@ -110,8 +110,8 @@ function startMock(paper) {
   begin({ mode: "mock", label: `Paper ${paper} mini mock`, questions: picked, minutes: minutesFor(marks) });
 }
 
-function begin({ mode, label, questions, minutes = 0 }) {
-  session = { mode, label, questions, index: 0, results: {}, started: Date.now(), deadline: minutes ? Date.now() + minutes * 60000 : 0, timeUp: false };
+function begin({ mode, label, questions, minutes = 0, sections = null }) {
+  session = { mode, label, questions, sections, index: 0, results: {}, started: Date.now(), deadline: minutes ? Date.now() + minutes * 60000 : 0, timeUp: false };
   $("home").classList.add("hidden");
   $("results").classList.add("hidden");
   $("play").classList.remove("hidden");
@@ -140,15 +140,18 @@ function showQuestion() {
   session.results[q.id] ??= { parts: q.parts.map(() => ({ done: false, got: 0 })) };
   const total = session.questions.length;
   const prev = session.questions[session.index - 1];
-  const levelUp = prev && q.level > prev.level;
+  // A full paper keeps its own order, so it doesn't announce each change of level.
+  const levelUp = prev && q.level > prev.level && session.mode !== "paper";
   $("bar-count").textContent = `Question ${session.index + 1} of ${total}`;
+  const section = session.sections?.filter(s => s.start <= session.index).pop();
+  $("bar-label").textContent = section ? `${session.label} · ${section.title}` : session.label;
   drawTally();
   const table = q.table ? `<div class="table-wrap xq__table"><table class="table"><thead><tr>${q.table.head.map(h => `<th>${h}</th>`).join("")}</tr></thead>
     <tbody>${q.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
   $("question").innerHTML = `
     ${levelUp ? `<div class="xq__levelup" data-level="${q.level}">${icon("bars", 16)}<span><b>Level up: ${LEVELS[q.level].name} questions.</b> ${q.level === 3 ? "Extended answers, longer code and multi-step problems. Plan before you write." : "These need fuller answers: explain, apply and calculate."}</span></div>` : ""}
     <div class="xq__head">
-      <h2 class="xq__title">Question ${session.index + 1}</h2>
+      <h2 class="xq__title">Question ${session.index + 1}${q.star ? "*" : ""}</h2>
       <span class="spec-tag" title="OCR J277 ${q.spec} ${escapeHtml(SPEC_SECTIONS[q.spec])}">${q.spec}</span>
       <span class="xq__topic">${escapeHtml(SPEC_SECTIONS[q.spec])}</span>
       ${levelChip(q.level)}
@@ -156,6 +159,7 @@ function showQuestion() {
     </div>
     ${q.context ? `<p class="xq__context">${q.context}</p>` : ""}${table}
     ${q.code ? `<pre class="code xq__code">${escapeHtml(q.code)}</pre>` : ""}
+    ${q.star ? `<p class="xq__star">${icon("info", 15)} <span>The quality of your extended response is assessed in this question.</span></p>` : ""}
     <ol class="xq__parts">${q.parts.map((p, i) => partHTML(p, i)).join("")}</ol>`;
   q.parts.forEach((p, i) => wirePart(q, p, i));
   $("next").classList.add("hidden");
@@ -164,7 +168,10 @@ function showQuestion() {
 }
 
 function partHTML(p, i) {
-  const head = `<div class="xpart__head"><span class="xpart__label">(${LABELS[i]})</span><div class="xpart__q">${p.q}</div>
+  const label = partLabel(p, i).text;
+  // A stem introduces a lettered part that has sub-parts: "(b) The gym stores… (b)(i) State…".
+  const stem = p.stem ? `<div class="xpart__stem"><span class="xpart__label">(${partLabel(p, i).letter})</span><div>${p.stem}</div></div>` : "";
+  const head = `${stem}<div class="xpart__head"><span class="xpart__label">${label}</span><div class="xpart__q">${p.q}</div>
     <span class="xpart__marks" data-marks>[${p.marks} mark${p.marks === 1 ? "" : "s"}]</span></div>`;
   let body = "";
   if (p.type === "mc" || p.type === "multi") {
@@ -173,11 +180,11 @@ function partHTML(p, i) {
       <div class="xpart__actions"><button type="button" class="btn btn--primary btn--sm" data-check disabled>Check answer</button>
       ${p.type === "multi" ? `<span class="muted t-footnote">Tick ${p.answers.length}</span>` : ""}</div>`;
   } else if (p.type === "exact" || p.type === "number") {
-    body = `<div class="xpart__answer"><input class="input${p.mono ? " input--mono" : ""}" data-input autocomplete="off" spellcheck="false" placeholder="${escapeHtml(p.placeholder || "Your answer")}" aria-label="Answer to part (${LABELS[i]})">
+    body = `<div class="xpart__answer"><input class="input${p.mono ? " input--mono" : ""}" data-input autocomplete="off" spellcheck="false" placeholder="${escapeHtml(p.placeholder || "Your answer")}" aria-label="Answer to part ${label}">
       ${p.unit ? `<span class="xpart__unit">${p.unit}</span>` : ""}
       <button type="button" class="btn btn--primary btn--sm" data-check>Check answer</button></div>`;
   } else {
-    body = `<textarea class="textarea${p.code ? " input--mono" : ""}" data-input rows="${p.code ? 6 : Math.min(7, 2 + p.marks)}" spellcheck="${!p.code}" placeholder="${p.code ? "Write your code here (OCR Exam Reference Language or Python)" : "Write your answer"}" aria-label="Answer to part (${LABELS[i]})"></textarea>
+    body = `<textarea class="textarea${p.code ? " input--mono" : ""}" data-input rows="${p.code ? 6 : Math.min(7, 2 + p.marks)}" spellcheck="${!p.code}" placeholder="${p.code ? "Write your code here (OCR Exam Reference Language or Python)" : "Write your answer"}" aria-label="Answer to part ${label}"></textarea>
       <div class="xpart__actions"><button type="button" class="btn btn--primary btn--sm" data-check>Mark my answer</button><span class="muted t-footnote">Then compare it with the mark scheme</span></div>`;
   }
   return `<li class="xpart" data-part="${i}" data-type="${p.type}">${head}${body}<div class="xpart__scheme hidden" data-scheme></div><div class="feedback" data-feedback aria-live="polite"></div></li>`;
@@ -404,6 +411,9 @@ function showResults() {
     actions: session.mode === "set" ? [
       { label: "Try again", primary: true, icon: "reset", onClick: startSet },
       { label: "Back to homework", href: "/homework" },
+    ] : session.mode === "paper" ? [
+      { label: "Try again", primary: true, icon: "reset", onClick: startPaper },
+      { label: "All practice papers", href: "/papers" },
     ] : [
       { label: "Practise again", primary: true, icon: "reset", onClick: () => (session.mode === "mock" ? startMock(session.label.match(/Paper (\d)/)[1]) : startTopic([...new Set(session.questions.map(q => q.spec))])) },
       { label: "Choose another topic", onClick: goHome },
@@ -439,5 +449,12 @@ function startSet() {
   begin({ mode: "set", label: SET.title, questions: SET.questions.map(id => byId[id]).filter(Boolean) });
 }
 
+// A full practice paper: /exam?paper=<id> sits the whole paper in order, timed like the real exam.
+const PAPER = pageData()?.paper || null;
+function startPaper() {
+  begin({ mode: "paper", label: `${PAPER.code} ${PAPER.title}`, questions: PAPER.questions.map(id => byId[id]).filter(Boolean), minutes: PAPER.minutes, sections: PAPER.sections });
+}
+
 drawProgress();
 if (SET) startSet();
+else if (PAPER) startPaper();

@@ -1,0 +1,41 @@
+<%- include('partials/top', { title, styles: ['papers'] }) %>
+<%- include('partials/page-head', { svg: 'edit', eyebrow: 'OCR GCSE Computer Science · J277', heading: 'Practice papers', sub: 'Full-length papers laid out like the real exam: 80 marks in 1 hour 30 minutes. Sit one online against the clock, or print it with its mark scheme.' }) %>
+
+    <div class="ppapers">
+<% for (const p of practicePapers) { -%>
+      <article class="card ppaper" data-paper="<%= p.id %>" data-topic="p<%= p.code.slice(-1) %>">
+        <div class="ppaper__head">
+          <span class="icon-tile" aria-hidden="true"><%- icon(p.code.endsWith('1') ? 'cpu' : 'code', 22) %></span>
+          <div class="ppaper__titles">
+            <div class="ppaper__code"><%= p.code %> · <%= p.name %></div>
+            <h2 class="ppaper__title"><%= p.title %></h2>
+          </div>
+        </div>
+        <ul class="ppaper__facts">
+          <li><%- icon('check-circle', 14) %> <%= p.marks %> marks</li>
+          <li><%- icon('clock', 14) %> <%= Math.floor(p.minutes / 60) %> hour <%= p.minutes % 60 %> minutes</li>
+          <li><%- icon('list', 14) %> <%= p.count %> questions<%= p.sections ? ` in ${p.sections.length} sections` : '' %></li>
+        </ul>
+        <div class="ppaper__topics"><% for (const t of p.topics) { %><span class="spec-tag" title="<%= t.name %>"><%= t.code %></span><% } %></div>
+        <p class="ppaper__best" data-best></p>
+        <div class="ppaper__actions">
+          <a class="btn btn--primary" href="/exam?paper=<%= p.id %>"><%- icon('play', 16) %> Sit online</a>
+          <button type="button" class="btn btn--secondary" data-print="paper"><%- icon('download', 16) %> Print paper</button>
+          <button type="button" class="btn btn--secondary" data-print="scheme"><%- icon('clipboard', 16) %> Print mark scheme</button>
+<% if (locals.user && user.role === 'teacher') { -%>
+          <button type="button" class="btn btn--ghost" data-homework><%- icon('calendar-check', 16) %> Set as homework</button>
+<% } -%>
+        </div>
+      </article>
+<% } -%>
+    </div>
+
+    <section class="card ppapers__about" aria-labelledby="about-title">
+      <h2 class="card__title" id="about-title">About these papers</h2>
+      <div class="prose">
+        <p>These are original papers written for CSGame. They follow the structure of OCR's J277 exams: the same components, a mix of short and longer questions with sub-parts, an extended-response question marked by levels, and on Paper 2 a Section B where you write code. They are not OCR papers, and OCR has not checked them.</p>
+        <p>When you sit a paper online, answers with one right answer are marked for you, and you mark written answers and code against the mark scheme. Your best mark on every question is saved, and if you're in a class your teacher sees it too.</p>
+        <p>For OCR's own past papers and mark schemes, go to the <a class="link" href="https://www.ocr.org.uk/qualifications/gcse/computer-science-j277-from-2020/assessment/" target="_blank" rel="noopener">J277 assessment materials on OCR's website <%- icon('external', 13) %></a>. Recent papers are on OCR's secure site, which your teacher can get to.</p>
+      </div>
+    </section>
+<%- include('partials/bottom', { scripts: ['exam-questions', 'exam-papers', 'paper-print', 'pages/papers'], pageData }) %>
