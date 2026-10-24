@@ -254,7 +254,7 @@ function schemeHTML() {
 // The print title is also the name a saved PDF gets, e.g. "J277-02 Computer Science practice paper".
 const fileTitle = () => `${componentOf(selectedQuestions()).code.replace(/\//g, "-").replace(" and J277-", " and ")} ${title()}`;
 $("print-paper").onclick = () => printSheet(paperHTML(), fileTitle());
-$("print-scheme").onclick = () => printSheet(schemeHTML(), `${fileTitle()} – mark scheme`);
+$("print-scheme").onclick = () => printSheet(schemeHTML(), `${fileTitle()} – mark scheme`, { landscape: true });
 
 // --- Setting the paper as homework ---------------------------------------------------------------
 $("set-homework").onclick = async () => {

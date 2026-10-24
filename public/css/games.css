@@ -979,8 +979,18 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
   html.is-printing, html.is-printing body { background: #fff !important; color: #000 !important; }
   html.is-printing .print-sheet { display: block; }
   @page { size: A4; margin: 14mm; }
-  @page mark-scheme { size: A4 landscape; margin: 12mm; }
+  /* Printouts have no page margins, which stops browsers adding their own header and footer. */
+  @page sheet { size: A4; margin: 0; }
+  @page sheet-landscape { size: A4 landscape; margin: 0; }
 }
+.print-sheet { page: sheet; }
+.print-sheet--landscape { page: sheet-landscape; }
+/* The margins instead: a header and footer row that repeat on every page, and padding at the sides. */
+.ps-frame { width: 100%; border-collapse: collapse; }
+.ps-frame > thead > tr > td, .ps-frame > tfoot > tr > td { height: 14mm; padding: 0; }
+.ps-frame > tbody > tr > td { padding: 0 14mm; vertical-align: top; }
+.print-sheet--landscape .ps-frame > thead > tr > td, .print-sheet--landscape .ps-frame > tfoot > tr > td { height: 12mm; }
+.print-sheet--landscape .ps-frame > tbody > tr > td { padding: 0 12mm; }
 .print-sheet { font: 11pt/1.45 Arial, "Helvetica Neue", Helvetica, sans-serif; color: #000; background: #fff; letter-spacing: 0; }
 .print-sheet h1 { margin: 0 0 4pt; font-size: 18pt; }
 .print-sheet .ps-sub { margin: 0 0 12pt; font-size: 10pt; color: #333; }
@@ -1046,7 +1056,6 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ps-break { break-before: page; }
 /* Mark schemes: OCR's table, landscape. The thead (component · Mark Scheme · title, then the column
    titles) repeats at the top of every page, and a row is never split across pages. */
-.ps-ms { page: mark-scheme; }
 .ms-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.5pt; line-height: 1.35; }
 .ms-c-q { width: 8mm; } .ms-c-part { width: 10mm; } .ms-c-sub { width: 8mm; }
 .ms-c-answer { width: 52%; } .ms-c-mark { width: 13mm; }

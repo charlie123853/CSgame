@@ -831,11 +831,13 @@ function openModal({ title, sub = "", body = "", actions = [{ label: "OK", value
 }
 
 // Prints a sheet of HTML (login cards, an exam paper) on its own, without the page around it.
-function printSheet(html, title = document.title) {
+function printSheet(html, title = document.title, { landscape = false } = {}) {
   document.querySelector(".print-sheet")?.remove();
   const sheet = document.createElement("div");
-  sheet.className = "print-sheet";
-  sheet.innerHTML = html;
+  sheet.className = "print-sheet" + (landscape ? " print-sheet--landscape" : "");
+  // The printed page has no margins, so browsers don't add their own header and footer (the date,
+  // title and web address). The table's header and footer rows repeat on every page as the margins instead.
+  sheet.innerHTML = `<table class="ps-frame"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>${html}</td></tr></tbody></table>`;
   document.body.append(sheet);
   document.documentElement.classList.add("is-printing");
   const before = document.title;
