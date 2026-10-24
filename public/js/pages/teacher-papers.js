@@ -228,6 +228,90 @@ function markPart(p) {
   };
 }
 
+// The mark scheme's first pages, laid out like an OCR GCSE mark scheme's: a front page, a page about
+// the mark scheme, then the marking instructions. Each page after the front repeats the running header.
+function schemeFrontHTML(qs, component, total) {
+  const running = `<div class="msi__running"><span>${component.code}</span><span>Mark Scheme</span><span>${escapeHtml(title())}</span></div>`;
+  const byLevel = [1, 2, 3].map(lv => [levels[lv], qs.filter(q => q.level === lv).length]).filter(([, n]) => n);
+  const code = qs.some(q => q.code || q.parts.some(p => p.code));
+  const banded = qs.some(q => q.parts.some(p => p.bands));
+  return `<section class="msf">
+    <div class="pc-logo">${MARK}<span class="pc-logo__word">CSGame</span></div>
+    <div class="msf__body">
+      <div class="msf__course">GCSE (9–1) Computer Science</div>
+      <div class="msf__component">${component.code}: ${component.name}</div>
+      <div class="msf__qual">General Certificate of Secondary Education</div>
+      <div class="msf__title">Mark Scheme for ${escapeHtml(title())}</div>
+    </div>
+    <div class="msf__foot">CSGame practice paper in the style of OCR GCSE (9–1) Computer Science J277. Not an OCR paper or mark scheme.</div>
+  </section>
+  <section class="msi">${running}
+    <h2>About this mark scheme</h2>
+    <p>This mark scheme goes with <b>${escapeHtml(title())}</b>, a practice paper for GCSE (9–1) Computer Science (${component.code}). The paper has
+      ${qs.length} question${qs.length === 1 ? "" : "s"} worth a total of <b>${total} marks</b>, chosen from the CSGame question bank: ${byLevel.map(([name, n]) => `${n} ${name}`).join(", ")}.
+      Questions get harder through the paper, from Core (recall and short answers) to Challenge (extended answers, longer programs and multi-step problems).</p>
+    <p>Read it alongside the question paper. It shows the answers and marking points that earn credit. It isn't a set of model answers: students may give
+      other answers that deserve credit, and these should be marked on their merits using the guidance here.</p>
+    <p>The question numbers in this mark scheme match the printed paper. Each question's first row also gives its topic in the specification and its level,
+      so you can see which topics a student or class needs to revisit.</p>
+    <h3>Using the mark scheme</h3>
+    <ul>
+      <li><b>Question</b> gives the question number and part. <b>Mark</b> is the maximum for that part.</li>
+      <li><b>Answer</b> gives the marking points. “1 mark for each point, max 3” means award a mark for each point made, up to 3.</li>
+      <li><b>Guidance</b> says what else to accept, and when a part needs one particular answer (“Correct answer only”).</li>
+    </ul>
+  </section>
+  <section class="msi">${running}
+    <h2>Marking instructions</h2>
+    <h3>Preparation for marking</h3>
+    <ol>
+      <li>Read the question paper and this mark scheme before you start. Work through the questions yourself so you know what each one is looking for.</li>
+      <li>If more than one person is marking, mark a few scripts together first and agree how the mark scheme applies, so every student is marked the same way.</li>
+      <li>Mark one question at a time across all the scripts, rather than one script at a time. It keeps your marking consistent.</li>
+    </ol>
+    <h3>Marking</h3>
+    <ol start="4">
+      <li>Mark strictly to the mark scheme. Marks awarded must relate directly to the marking points.</li>
+      <li>Accept answers that make the same point in different words, unless the guidance says a particular word, term or value is needed.</li>
+      <li><b>Crossed-out answers:</b> if a student has crossed out an answer and given a clear alternative, mark only the alternative. If there is no alternative, you may give the benefit of the doubt and mark the crossed-out answer if it can be read.</li>
+      <li><b>Multiple choice:</b> where only one answer is correct and a student ticks more than one box, award no mark, even if one of the ticks is correct. Where the question asks for a set number of boxes, follow that question's guidance: if more boxes are ticked than asked for, award no marks.</li>
+      <li><b>Contradictory answers:</b> when a student gives answers that contradict each other, award no mark, even if one of them is correct.</li>
+      <li><b>Short answers</b> (a list, usually one mark per point): mark only the number of answers asked for, in the order they are written, and ignore any extra ones. Use your judgement on whether a second answer on the same line is a separate answer or a development of the first.</li>
+      <li><b>Longer answers:</b> where a student gives two separate answers to a question that needs one developed answer, mark only the first, unless the second is clearly a continuation of it.</li>
+      <li>Always check the additional answer space at the end of the paper, in case an answer has been continued there.</li>
+      <li>Award <b>0</b> if anything is written in the answer space but none of it is worthy of credit. Record <b>NR</b> (no response) if nothing is written, so you can tell the two apart when you look at the results.</li>
+    </ol>
+  </section>
+  <section class="msi">${running}
+    <h2>Marking instructions (continued)</h2>
+    <ol start="13">
+      <li><b>Calculations:</b> the mark scheme shows which marks are for working and which is for the final answer. A correct final answer gets full marks, with or without working. If the final answer is wrong, award the working marks for the steps shown. Where the guidance says so, accept answers worked out using 1024 instead of 1000. Expect units where the question asks for them.</li>
+      ${code ? `<li><b>Algorithms and programs:</b> accept OCR Exam Reference Language, pseudocode or a high-level language such as Python. Do not penalise minor syntax errors (such as a missing bracket or the wrong capital letter) if the logic is clear and correct. The example answers are one way of answering: credit any working solution that meets the marking points.</li>` : ""}
+      ${banded ? `<li><b>Levels of response</b> (extended answers, marked by level):
+        <ol type="a">
+          <li>To find the level, start at the highest level and work down until you reach the level that best matches the answer.</li>
+          <li>To find the mark within the level, use the table below.</li>
+          <li>The indicative content shows points a student might make. It isn't a checklist: answers don't need to cover all of it to reach the top level, and other valid points should be credited.</li>
+        </ol>
+        <table class="msi__table"><thead><tr><th>Descriptor</th><th>Award mark</th></tr></thead><tbody>
+          <tr><td>On the borderline of this level and the one below</td><td>At the bottom of the level</td></tr>
+          <tr><td>Just enough achievement, on balance, for this level</td><td>Above the bottom, and at or below the middle of the level</td></tr>
+          <tr><td>Meets the criteria, but with some slight inconsistency</td><td>Above the middle, and at or below the top of the level</td></tr>
+          <tr><td>Consistently meets the criteria for this level</td><td>At the top of the level</td></tr>
+        </tbody></table></li>` : ""}
+    </ol>
+    <h3>Annotations</h3>
+    <table class="msi__table msi__table--annotations"><thead><tr><th>Annotation</th><th>Meaning</th><th>Annotation</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td>✓</td><td>Correct point: mark awarded</td><td>REP</td><td>Repeat of a point already credited</td></tr>
+      <tr><td>✗</td><td>Incorrect point</td><td>I</td><td>Ignore: irrelevant material</td></tr>
+      <tr><td>BOD</td><td>Benefit of the doubt given</td><td>SEEN</td><td>Noted, but no credit given</td></tr>
+      <tr><td>NBOD</td><td>Benefit of the doubt not given</td><td>^</td><td>Something is missing</td></tr>
+      <tr><td>CON</td><td>Contradiction</td><td>L1, L2, L3</td><td>Level awarded (levels of response)</td></tr>
+      <tr><td>TV</td><td>Too vague</td><td>NR</td><td>No response</td></tr>
+    </tbody></table>
+  </section>`;
+}
+
 function schemeHTML() {
   const qs = selectedQuestions(), component = componentOf(qs), total = qs.reduce((t, q) => t + examMarks(q), 0);
   const rows = qs.flatMap((q, n) => q.parts.map((p, i) => {
@@ -237,6 +321,7 @@ function schemeHTML() {
       <td>${answer}</td><td class="ms-mark">${p.marks}</td><td>${topic}${guidance}</td></tr>`;
   }));
   return `<div class="ps-ms">
+    ${schemeFrontHTML(qs, component, total)}
     <table class="ms-table">
       <colgroup><col class="ms-c-q"><col class="ms-c-part"><col class="ms-c-sub"><col class="ms-c-answer"><col class="ms-c-mark"><col class="ms-c-guidance"></colgroup>
       <thead>

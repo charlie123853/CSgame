@@ -1056,6 +1056,26 @@ a.hw-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
 .ps-break { break-before: page; }
 /* Mark schemes: OCR's table, landscape. The thead (component · Mark Scheme · title, then the column
    titles) repeats at the top of every page, and a row is never split across pages. */
+/* The mark scheme's front page and marking instructions (one landscape page each), before the table. */
+.msf { display: flex; flex-direction: column; min-height: 183mm; break-after: page; }
+.msf__body { margin-top: 26mm; }
+.msf__course { font-size: 26pt; font-weight: 700; line-height: 1.15; }
+.msf__component { margin-top: 6pt; font-size: 18pt; font-weight: 700; }
+.msf__qual { margin-top: 16pt; font-size: 13pt; }
+.msf__title { margin-top: 20pt; font-size: 18pt; font-weight: 700; }
+.msf__foot { margin-top: auto; font-size: 8pt; color: #333; }
+.msi { break-after: page; font-size: 10pt; line-height: 1.42; }
+.msi__running { display: flex; justify-content: space-between; gap: 20pt; margin-bottom: 12pt; font-size: 10.5pt; font-weight: 700; }
+.msi h2 { margin: 0 0 8pt; font-size: 12pt; text-transform: uppercase; letter-spacing: .02em; }
+.msi h3 { margin: 12pt 0 4pt; font-size: 10.5pt; text-transform: uppercase; }
+.msi p { margin: 0 0 7pt; max-width: 230mm; }
+.msi ol, .msi ul { margin: 0; padding-left: 20pt; }
+.msi li { margin-top: 3pt; }
+.msi ol[type="a"] { margin-top: 3pt; }
+.msi__table { border-collapse: collapse; margin: 6pt 0 2pt; }
+.msi__table th, .msi__table td { border: 1px solid #000; padding: 3pt 8pt; text-align: left; vertical-align: top; }
+.msi__table th { background: #eee; }
+.msi__table--annotations td:nth-child(odd) { font-weight: 700; white-space: nowrap; }
 .ms-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9.5pt; line-height: 1.35; }
 .ms-c-q { width: 8mm; } .ms-c-part { width: 10mm; } .ms-c-sub { width: 8mm; }
 .ms-c-answer { width: 52%; } .ms-c-mark { width: 13mm; }

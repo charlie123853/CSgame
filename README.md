@@ -88,7 +88,8 @@ More for teachers:
   cover laid out like an OCR GCSE paper's (candidate boxes, time allowed, instructions), named for the component its
   questions come from: J277/01 Computer systems, J277/02 Computational thinking, algorithms and programming, or both.
   Saved as a PDF, it's named the same way (e.g. "J277-02 Computer Science practice paper"). The mark scheme prints
-  landscape as OCR's table (Question, Answer, Mark, Guidance), with completed truth tables, method marks for
+  landscape, starting with a front page, a page about the mark scheme and marking instructions (crossed-out and
+  contradictory answers, calculations, code, levels of response, annotations), then OCR's table (Question, Answer, Mark, Guidance), with completed truth tables, method marks for
   calculations, and levels with indicative content for extended answers.
 - **Messages:** post to the whole class, or to one student from their report. Students see them on their home
   page and Homework page.
