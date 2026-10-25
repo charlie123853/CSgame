@@ -55,6 +55,8 @@ function start() {
         : "Teacher accounts: anyone can create one (set TEACHER_SIGNUP_CODE to require a code).");
       console.log(require("./lib/mailer").describe());
       require("./lib/broadcast").describe().then(console.log, err => console.error(err));
+      console.log(require("./lib/status").describe());
+      require("./lib/status").start({ port: server.address().port });
     });
   }).catch(err => {
     if (!(err instanceof db.DatabaseConfigError)) {

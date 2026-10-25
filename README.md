@@ -110,6 +110,9 @@ More for teachers:
   in exam practice, or have overdue homework, and shows how many were active in the last 7 days.
 - **Email everyone** (`/admin/email`, the site's owner only): email an announcement to every student and teacher,
   or just one group. See [Emailing everyone](#emailing-everyone).
+- **Status** (`/status`, for everyone; the server's details for the site's owner only): whether the website, the
+  database, email, every PM2 process and anything else you list is up, with 90 days of uptime. See
+  [The status page](#the-status-page).
 
 Anyone can create a teacher account at
 `/teacher`, and a teacher only ever sees their own classes and lessons. To limit who can, set `TEACHER_SIGNUP_CODE`
@@ -187,6 +190,9 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. |
 | `ADMIN_EMAIL` | *(unset)* | The email address of your teacher account, to make you the site's owner: you get **Email everyone**. Separate several with commas. Unset, nobody can. |
 | `EMAIL_DNS_CHECK` | `on` | Sign-up checks that an email's domain can receive email (catching typos like `gmial.com`). `off` skips it. |
+| `STATUS_CHECKS` | *(unset)* | More services for the status page to check, e.g. `"Main site=https://yourschool.org, Nginx=systemd:nginx"`. See [The status page](#the-status-page). |
+| `STATUS_PM2` | `on` | `off` leaves PM2's processes off the status page. |
+| `STATUS_PUBLIC` | `on` | `off` shows the status page only to the site's owner (`ADMIN_EMAIL`). |
 
 Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
 
@@ -236,6 +242,32 @@ account uses that address, whoever signs up with it first would get the page. Th
   (say, the domain isn't verified), it stops and the page says why and how many it reached.
 - Every announcement has an unsubscribe link, plus the header that gives mail apps their own Unsubscribe button.
   People who unsubscribe still get emails about their account, like password resets.
+
+### The status page
+
+`/status` shows whether each service on the server is up, with its uptime for each of the last 90 days and the
+incidents (each time something went down) from the last 30. It's linked in the footer. Once a minute, CSGame checks:
+
+- **CSGame:** the website (it loads its own home page), the database, and Resend if email is set up (only whether
+  Resend can be reached: no email is sent).
+- **Every process PM2 runs** on the server (from `pm2 jlist`): up while PM2 says it's online. A process you've
+  stopped shows as down, so `pm2 delete` ones you no longer use. `STATUS_PM2=off` leaves PM2 off the page.
+- **Anything else you list** in `STATUS_CHECKS`, as `Name=target` separated by commas: a web address (up if it
+  answers with a status below 400), `tcp://host:port` (up if it accepts a connection) or `systemd:name` (up if
+  `systemctl is-active` says active). For example:
+
+  ```
+  STATUS_CHECKS="Main site=https://yourschool.org, Nginx=systemd:nginx, Redis=tcp://127.0.0.1:6379"
+  ```
+
+Anyone can see the page. Logged in as the site's owner (`ADMIN_EMAIL`), it also shows the server's uptime, load,
+memory and disk, and each PM2 process's restarts, CPU and memory; nobody else sees those. `STATUS_PUBLIC=off` hides
+the whole page from everyone but the owner.
+
+Time CSGame wasn't running (the app was stopped or the server was down) counts as downtime for the website, worked
+out from when it last checked. Because the page runs on the server it watches, it can't tell anyone while the whole
+server is down: for that, point a free outside monitor such as UptimeRobot at `/api/health`, which answers 200 while
+CSGame and its database are working and 503 when the database isn't.
 
 ### If it can't connect
 
@@ -333,11 +365,12 @@ lib/homework.js           homework (and how far each student has got), messages 
 lib/mailer.js             sends email with Resend (or prints it in the log until RESEND_API_KEY is set)
 lib/account-email.js      checking email addresses, one-time links (confirm email, reset password), the emails
 lib/broadcast.js          "Email everyone": who the site's owner is, who it reaches, sending, unsubscribing
+lib/status.js             the status page: checks each service once a minute and keeps 90 days of uptime
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, homework, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, status, homework, playground, leaderboard, profile, spec, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens

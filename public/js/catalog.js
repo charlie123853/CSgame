@@ -283,12 +283,13 @@ const NAV_LINKS = {
   profile: { id: "profile", href: "/profile", name: "Profile & badges", svg: "user" },
   teacher: { id: "teacher", href: "/teacher", name: "Teacher dashboard", svg: "school" },
   announce: { id: "announce", href: "/admin/email", name: "Email everyone", svg: "mail" },
+  status: { id: "status", href: "/status", name: "Server status", svg: "monitor-cog" },
 };
 // role: "teacher", "student", or anything else for a guest. admin: the site's owner (ADMIN_EMAIL).
 function navFor(role, { admin = false } = {}) {
   const L = NAV_LINKS;
   if (role === "teacher") return [
-    { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, L.papers, { ...L.leaderboard, name: "Class leaderboards" }, L.spec, ...(admin ? [L.announce] : [])] },
+    { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, L.papers, { ...L.leaderboard, name: "Class leaderboards" }, L.spec, ...(admin ? [L.announce, L.status] : [])] },
     { label: "For students", links: [L.home, L.games, L.exam, L.practice, L.learn, L.playground] },
   ];
   const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.practice, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };

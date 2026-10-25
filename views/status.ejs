@@ -1,0 +1,31 @@
+<%- include('partials/top', { title, styles: ['status'] }) %>
+<%- include('partials/page-head', { svg: 'monitor-cog', eyebrow: 'CSGame', heading: 'Status', sub: 'Whether each service on the CSGame server is up, checked every minute, with its uptime over the last 90 days.' }) %>
+
+    <div class="st-overall card" id="overall" data-state="unknown" aria-live="polite">
+      <span class="st-overall__icon" aria-hidden="true"></span>
+      <div class="st-overall__text"><div class="st-overall__title" id="overall-title">Checking…</div><div class="st-overall__meta" id="overall-meta"></div></div>
+    </div>
+
+    <div class="st-groups" id="groups"></div>
+
+    <section class="page-section" aria-labelledby="incidents-title">
+      <%- include('partials/section-head', { heading: 'Incidents', sectionId: 'incidents-title', sub: 'Each time a service went down in the last 30 days.' }) %>
+      <ul class="st-incidents card" id="incidents"></ul>
+    </section>
+
+<% if (admin) { -%>
+    <section class="page-section" aria-labelledby="server-title">
+      <%- include('partials/section-head', { heading: 'The server', sectionId: 'server-title', sub: 'Only you can see this part (ADMIN_EMAIL).' }) %>
+      <div id="server"></div>
+      <details class="disclosure mt-3">
+        <summary>Checking more services</summary>
+        <div class="disclosure__body prose">
+          <p>CSGame checks its website, its database, email (when Resend is set up) and every process PM2 runs. To check anything else on the server, list it in <code>STATUS_CHECKS</code> in <code>.env</code>, then restart CSGame:</p>
+          <pre class="code">STATUS_CHECKS="Main site=https://example.org, Nginx=systemd:nginx, Redis=tcp://127.0.0.1:6379"</pre>
+          <p>A web address is up when it answers with a status below 400, <code>tcp://host:port</code> when it accepts a connection, and <code>systemd:name</code> when <code>systemctl is-active</code> says active. Set <code>STATUS_PM2=off</code> to leave PM2's processes off the page, or <code>STATUS_PUBLIC=off</code> so only you can see the page.</p>
+          <p>The page runs on this server, so if the whole server goes down it goes down too. For that, point a free outside monitor such as UptimeRobot at <code>/api/health</code>.</p>
+        </div>
+      </details>
+    </section>
+<% } -%>
+<%- include('partials/bottom', { scripts: ['pages/status'], pageData }) %>

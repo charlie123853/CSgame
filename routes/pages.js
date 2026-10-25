@@ -21,6 +21,7 @@ const db = require("../lib/db");
 const emails = require("../lib/account-email");
 const announcements = require("../lib/broadcast");
 const mail = require("../lib/mailer");
+const status = require("../lib/status");
 
 const router = express.Router();
 const isTeacher = req => req.user?.role === "teacher";
@@ -193,6 +194,17 @@ router.get("/admin/email", page(async (req, res, next) => {
   res.render("admin/email", {
     title: "Email everyone – CSGame", active: "announce", teacher: req.user.teacher, summary, configured: mail.configured(),
     pageData: { email: req.user.teacher.email, configured: mail.configured(), summary, sent },
+  });
+}));
+
+// The status page: public unless STATUS_PUBLIC=off. The server's own details are for the site's owner only.
+router.get("/status", page(async (req, res, next) => {
+  const admin = announcements.isAdmin(req.user);
+  if (!status.isPublic() && !admin) return next();
+  res.render("status", {
+    title: "Status – CSGame", active: "status", admin,
+    description: "Whether each CSGame service is up, with uptime over the last 90 days.",
+    pageData: await status.summary({ admin }),
   });
 }));
 

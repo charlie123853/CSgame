@@ -16,6 +16,7 @@ const hw = require("../lib/homework");
 const mail = require("../lib/mailer");
 const emails = require("../lib/account-email");
 const announcements = require("../lib/broadcast");
+const status = require("../lib/status");
 const router = express.Router();
 const clientIp = req => req.socket.remoteAddress || "unknown";
 
@@ -602,6 +603,23 @@ function requireAdmin(req) {
   if (!announcements.isAdmin(req.user)) throw new HttpError(404, "Not found.");
   return req.user.teacher;
 }
+
+// --- Status ---------------------------------------------------------------------------------------
+// For outside monitors (UptimeRobot and the like): 200 while CSGame and its database are working, 503 if not.
+router.get("/health", async (req, res) => {
+  try {
+    await db.query("SELECT 1");
+    res.json({ status: "ok" });
+  } catch {
+    res.status(503).json({ status: "error", error: "The database can't be reached." });
+  }
+});
+
+router.get("/status", handle(async req => {
+  const admin = announcements.isAdmin(req.user);
+  if (!status.isPublic() && !admin) throw new HttpError(404, "Not found.");
+  return status.summary({ admin });
+}));
 
 router.get("/admin/announcements", handle(async req => {
   requireAdmin(req);
