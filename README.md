@@ -276,6 +276,29 @@ stored on the server.
   (server-side fallback); if the key is wrong or Anthropic can't be reached, the log says so once and Bit
   answers from its built-in knowledge. `BIT_AI=off` turns Claude off.
 
+### What's new (the changelog)
+
+The first time someone who has used CSGame before opens a page after an update, a **What's new** window shows
+what changed, with Bit and a "Try it" link for each change. Each browser shows it once. Someone visiting for the
+first time doesn't see it, nor do the log-in, sign-up and email-link pages. Anyone who missed several updates gets
+everything since their last visit (up to three updates), and items marked for teachers only show to teachers.
+`/changelog` lists every update, and the footer links to it.
+
+To announce an update, add an entry at the top of `public/js/changelog.js` and deploy:
+
+```js
+{
+  id: "2026-12-01", date: "2026-12-01", title: "Christmas quiz",
+  items: [
+    { icon: "gamepad", title: "A festive Quiz Blitz", href: "/quiz", text: "Twelve rounds of Christmas-themed questions." },
+    { icon: "school", title: "Set it as homework", href: "/teacher", for: "teachers", text: "…" },
+  ],
+},
+```
+
+The `id` must be later than the one below it (for a second update on the same day, add `-2`). Updates you don't
+add an entry for, like bug fixes, don't show the window.
+
 ### The status page
 
 `/status` shows whether each service on the server is up, with its uptime for each of the last 90 days and the
@@ -411,7 +434,7 @@ lib/                      sessions, data model (model.js, rows.js), security hel
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, status, homework, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, status, changelog, homework, playground, leaderboard, profile, spec, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
@@ -423,6 +446,7 @@ public/
   js/exam-questions.js    the exam practice questions and mark schemes – shared by the server and browser
   js/exam-papers.js       the full practice papers – shared by the server and browser
   js/assistant.js         Bit's chat panel and the Ask Bit button, on every page
+  js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
   js/progress-merge.js    merges two copies of a player's progress – shared by the server and browser

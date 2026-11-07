@@ -1,0 +1,52 @@
+// What's new on CSGame, newest first. Add an entry at the top whenever an update is worth telling people
+// about. Everyone who has used the site before sees it once, in a "What's new" window the next time they
+// open a page (whatsNew() in common.js), and /changelog lists every entry. Shared by the server and browser.
+//   id     – unique; a later update has a later id (the date, then -2, -3 for more on the same day)
+//   date   – the day it went live, "YYYY-MM-DD"
+//   title  – the update in a few words
+//   items  – what changed: { icon (an ICONS name), title, text, href? (a page to try it on),
+//            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
+const CHANGELOG = [
+  {
+    id: "2026-11-07", date: "2026-11-07", title: "Meet Bit",
+    items: [
+      { icon: "lightbulb", title: "Ask Bit anything", bit: true,
+        text: "Press <b>Ask Bit</b> in the corner of any page. Bit explains key terms, tells you which games and lessons cover a topic, and helps you find your way round." },
+      { icon: "gamepad", title: "A fresh look for every game", href: "/#games",
+        text: "All 20 games have new cover art, in their paper's colour, so it's easier to find the one you want." },
+      { icon: "star", title: "Bit, our new mascot",
+        text: "Bit waves hello, cheers when you get three stars, and tells a computer science joke when you press it." },
+    ],
+  },
+  {
+    id: "2026-10-25", date: "2026-10-25", title: "A status page",
+    items: [
+      { icon: "monitor-cog", title: "Is CSGame working?", href: "/status",
+        text: "The status page shows whether every part of CSGame is up, with 90 days of history." },
+    ],
+  },
+  {
+    id: "2026-10-24", date: "2026-10-24", title: "Full practice papers",
+    items: [
+      { icon: "edit", title: "Practice papers", href: "/papers",
+        text: "Two full 80-mark papers, one for each component, laid out like the real OCR exams. Sit one online against the clock, or print it with its mark scheme." },
+      { icon: "calendar-check", title: "Set a whole paper as homework", href: "/papers", for: "teachers",
+        text: "Set either practice paper for a class, and see every student's marks as they go." },
+      { icon: "file-text", title: "Printed papers that look like OCR's", href: "/teacher/papers", for: "teachers",
+        text: "Papers you build print with an OCR-style front cover, and mark schemes print as OCR-style tables with marking instructions." },
+    ],
+  },
+  {
+    id: "2026-10-23", date: "2026-10-23", title: "Exam practice and homework",
+    items: [
+      { icon: "clipboard", title: "Exam practice", href: "/exam",
+        text: "Exam-style questions for every section of the J277 specification, with mark schemes. They get harder as you go, or try a timed mini mock." },
+      { icon: "calendar-check", title: "Homework", href: "/homework", for: "students",
+        text: "Your teachers can set homework here. It ticks itself off as you do it." },
+      { icon: "school", title: "Homework, messages and exam papers", href: "/teacher", for: "teachers",
+        text: "Set homework with due dates, message a class, add students in bulk, and build printable exam papers from the question bank." },
+    ],
+  },
+];
+
+if (typeof module !== "undefined") module.exports = { CHANGELOG };

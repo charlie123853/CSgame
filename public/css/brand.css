@@ -223,3 +223,28 @@ body:has(.bit-launcher:not([hidden])) .toasts { bottom: 84px; }
   .bit-typing i { animation: none; opacity: .6; }
 }
 @media print { .bit-launcher, .bit-panel { display: none !important; } }
+
+/* --- What's new ------------------------------------------------------------------------------------
+   The window the first visit after an update shows (whatsNew() in common.js), and /changelog. */
+.modal__box--news { max-width: 480px; }
+.modal__box--news .modal__title { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.modal__box--news .modal__sub { text-align: center; }
+.modal__box--news .modal__body { max-height: min(60vh, 520px); overflow-y: auto; }
+.news__date { margin: 14px 0 6px; font-size: 12px; font-weight: 650; color: var(--label-3); text-transform: none; }
+.news__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.news__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.news__title { font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+.news__text { margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: var(--label-2); }
+.news__try { display: inline-flex; margin-top: 4px; font-size: 13px; }
+
+.changelog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; max-width: 760px; }
+.changelog__entry { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: start; }
+.changelog__when { position: sticky; top: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 18px; font-size: 13.5px; font-weight: 600; color: var(--label-2); }
+.changelog__latest { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.changelog__card { padding: 20px 22px; }
+.changelog__title { margin: 0 0 14px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.changelog__for { margin-left: 4px; font-size: 11px; vertical-align: 1px; }
+@media (max-width: 640px) {
+  .changelog__entry { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .changelog__when { position: static; flex-direction: row; align-items: center; padding-top: 0; }
+}

@@ -11,6 +11,7 @@ const { isAdmin } = require("./lib/broadcast");
 const status = require("./lib/status");
 const bit = require("./lib/bit");
 const catalog = require("./public/js/catalog.js");
+const { CHANGELOG } = require("./public/js/changelog.js");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PYODIDE_DIR = path.join(__dirname, "node_modules", "pyodide");
@@ -55,6 +56,8 @@ app.locals.imageVersion = stamp(path.join(PUBLIC_DIR, "img"));
 app.locals.icon = catalog.icon;
 app.locals.mascot = catalog.mascot;
 app.locals.coverHue = catalog.coverHue;
+// The newest update in changelog.js: a browser that hasn't seen it shows "What's new" once.
+app.locals.latestUpdate = CHANGELOG[0]?.id || "";
 app.locals.nav = catalog.NAV;
 app.locals.navFor = catalog.navFor;
 app.locals.games = catalog.GAMES;

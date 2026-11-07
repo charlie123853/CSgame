@@ -8,6 +8,7 @@ const m = require("../lib/model");
 const { GAMES, BADGES, SPEC_SECTIONS } = require("../public/js/catalog.js");
 const { EXAM_QUESTIONS, COMMAND_WORDS, examMarks } = require("../public/js/exam-questions.js");
 const { PRACTICE_PAPERS } = require("../public/js/exam-papers.js");
+const { CHANGELOG } = require("../public/js/changelog.js");
 const { TOPICS, QUESTIONS } = require("../public/js/questions.js");
 const { GLOSSARY } = require("../public/js/glossary.js");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
@@ -95,6 +96,12 @@ router.get("/papers", page(async (req, res) => {
     description: "Full-length GCSE Computer Science practice papers in the style of OCR J277, with mark schemes. Sit them online against the clock or print them.",
     pageData: { classes },
   });
+}));
+
+// --- What's new ----------------------------------------------------------------------
+router.get("/changelog", (req, res) => res.render("changelog", {
+  title: "What's new – CSGame", active: "changelog", entries: CHANGELOG,
+  description: "Every update to CSGame, the GCSE Computer Science revision site, newest first.",
 }));
 
 // --- Homework (students) --------------------------------------------------------

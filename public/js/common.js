@@ -33,6 +33,8 @@ const cssVar = name => getComputedStyle(document.documentElement).getPropertyVal
 // Player profile (kept in this browser)
 // ---------------------------------------------------------------------------
 const PROFILE_KEY = "csgame-profile";
+// Whether this browser had been here before this page (the profile is made on someone's first visit).
+const WAS_HERE_BEFORE = (() => { try { return localStorage.getItem(PROFILE_KEY) !== null; } catch { return false; } })();
 const Profile = (() => {
   let data;
   function fresh() {
@@ -912,5 +914,63 @@ function timeAgo(ms) {
 }
 
 // Reconcile before anything else reads the profile, then fill in the sidebar.
+// ---------------------------------------------------------------------------
+// What's new: the first time someone who has used CSGame before opens a page after an update (a new
+// entry at the top of changelog.js), a window shows what changed. Each browser shows it once.
+// ---------------------------------------------------------------------------
+const SEEN_UPDATE_KEY = "csgame-seen-update";
+// Not over a log-in form or an email link's page, and not on the changelog itself.
+const NO_NEWS_PAGES = /^\/(login|signup|verify-email|forgot-password|reset-password|unsubscribe)\b/;
+// Loads another of the site's scripts, stamped like the page's own.
+function loadScript(name) {
+  return new Promise(resolve => {
+    const s = document.createElement("script");
+    const common = document.querySelector('script[src*="/js/common.js"]');
+    s.src = common ? common.src.replace("/js/common.js", `/js/${name}.js`) : `/js/${name}.js`;
+    s.onload = s.onerror = () => resolve();
+    document.head.append(s);
+  });
+}
+function whatsNew() {
+  const latest = document.body.dataset.update;
+  let seen = null;
+  try { seen = localStorage.getItem(SEEN_UPDATE_KEY); } catch { return; }
+  if (!latest || (seen && seen >= latest)) return;
+  const remember = () => { try { localStorage.setItem(SEEN_UPDATE_KEY, latest); } catch {} };
+  // On someone's first visit nothing is new to them; on the changelog they're reading it already.
+  if ((!seen && !WAS_HERE_BEFORE) || location.pathname === "/changelog") return remember();
+  if (NO_NEWS_PAGES.test(location.pathname)) return;
+  setTimeout(async () => {
+    if (document.querySelector(".modal.is-open") || document.documentElement.classList.contains("is-printing")) return;
+    if (typeof CHANGELOG === "undefined") await loadScript("changelog");
+    if (typeof CHANGELOG === "undefined") return;
+    const role = document.body.dataset.role;
+    const forMe = item => !item.for || (item.for === "teachers" ? role === "teacher" : role !== "teacher");
+    // Everything since their last visit (up to three updates); someone from before the changelog gets the latest.
+    const entries = CHANGELOG.filter(e => (seen ? e.id > seen : e.id === CHANGELOG[0].id))
+      .map(e => ({ ...e, items: e.items.filter(forMe) })).filter(e => e.items.length).slice(0, 3);
+    remember();
+    if (entries.length) showWhatsNew(entries);
+  }, 900);
+}
+function showWhatsNew(entries) {
+  const date = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  const item = it => `<li class="news__item"><span class="icon-tile icon-tile--sm" aria-hidden="true">${icon(it.icon, 16)}</span>
+    <div><div class="news__title">${it.title}</div><div class="news__text">${it.text}</div>
+    ${it.href ? `<a class="link-more news__try" href="${it.href}">Try it ${icon("arrow", 13)}</a>` : it.bit ? `<button type="button" class="link-btn news__try" data-open-bit>Ask Bit now</button>` : ""}</div></li>`;
+  openModal({
+    title: `${mascotSVG({ mood: "cheer", size: 60 })}<span>What's new on CSGame</span>`,
+    sub: entries.length === 1 ? `${escapeHtml(entries[0].title)} · ${date(entries[0].date)}` : "Since you were last here",
+    body: entries.map(e => `${entries.length > 1 ? `<div class="news__date">${escapeHtml(e.title)} · ${date(e.date)}</div>` : ""}<ul class="news__list">${e.items.map(item).join("")}</ul>`).join(""),
+    actions: [{ label: "See every update", onClick: () => { location.href = "/changelog"; return false; } }, { label: "Got it", primary: true, value: true }],
+    onOpen: form => {
+      form.classList.add("modal__box--news");
+      // "Ask Bit now" closes this window as Bit opens.
+      form.querySelector("[data-open-bit]")?.addEventListener("click", () => form.requestSubmit());
+    },
+  });
+}
+
 if (Account.reconcile()) Account.push();
 initChrome();
+whatsNew();

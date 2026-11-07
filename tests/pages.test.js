@@ -103,6 +103,18 @@ test("the landing page says how many teachers use CSGame: the real number of tea
   await db.query("DELETE FROM teachers WHERE id = 'count-test'");
 });
 
+test("what's new: every page knows the latest update, and /changelog lists them all", async () => {
+  const { CHANGELOG } = require("../public/js/changelog.js");
+  const home = (await anon("GET", "/")).body;
+  assert.match(home, new RegExp(`<body [^>]*data-update="${CHANGELOG[0].id}"`));
+  assert.match(home, /<a href="\/changelog">What's new<\/a>/, "linked in the footer");
+  const page = await anon("GET", "/changelog");
+  assert.equal(page.status, 200);
+  for (const e of CHANGELOG) assert.match(page.body, new RegExp(`id="update-${e.id}"`));
+  assert.match(page.body, /changelog__latest/);
+  assert.match(page.body, /For teachers/, "teacher-only changes are labelled");
+});
+
 test("the logo, favicon and link-preview image are served", async () => {
   const html = (await anon("GET", "/")).body;
   assert.match(html, /<a class="brand" href="\/"/);

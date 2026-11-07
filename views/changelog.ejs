@@ -1,0 +1,27 @@
+<%- include('partials/top', { title, styles: [] }) %>
+<%- include('partials/page-head', { svg: 'star', eyebrow: 'CSGame', heading: "What's new", sub: 'Every update to CSGame, newest first. The first time you open CSGame after an update, it tells you what changed.' }) %>
+<% const fmtDate = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); -%>
+    <ol class="changelog">
+<% for (const [n, e] of entries.entries()) { -%>
+      <li class="changelog__entry" id="update-<%= e.id %>">
+        <div class="changelog__when"><time datetime="<%= e.date %>"><%= fmtDate(e.date) %></time><% if (n === 0) { %><span class="badge changelog__latest">Latest</span><% } %></div>
+        <section class="card changelog__card" aria-labelledby="update-title-<%= e.id %>">
+          <h2 class="changelog__title" id="update-title-<%= e.id %>"><%= e.title %></h2>
+          <ul class="news__list">
+<% for (const it of e.items) { -%>
+            <li class="news__item"><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon(it.icon, 16) %></span>
+              <div><div class="news__title"><%= it.title %><% if (it.for) { %> <span class="badge changelog__for">For <%= it.for %></span><% } %></div>
+                <div class="news__text"><%- it.text %></div>
+<% if (it.href) { -%>
+                <a class="link-more news__try" href="<%= it.href %>">Try it <%- icon('arrow', 13) %></a>
+<% } else if (it.bit) { -%>
+                <button type="button" class="link-btn news__try" data-open-bit>Ask Bit now</button>
+<% } -%>
+              </div></li>
+<% } -%>
+          </ul>
+        </section>
+      </li>
+<% } -%>
+    </ol>
+<%- include('partials/bottom') %>

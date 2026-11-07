@@ -4,7 +4,8 @@
   the server-rendered sidebar, and the main column.
   Params: title, description?, styles? (names in /css/pages), wrap? (e.g. "wrap--narrow")
   <body> carries data-role (teacher, student or guest), data-page (the `active` id) and data-bit ("ai" when
-  Claude answers this person's questions to Bit, "basic" for Bit's built-in answers) for scripts.
+  Claude answers this person's questions to Bit, "basic" for Bit's built-in answers) and data-update (the newest
+  entry in changelog.js, for "What's new") for scripts.
 %>
 <!doctype html>
 <html lang="en">
@@ -38,7 +39,7 @@
   <link rel="stylesheet" href="/css/pages/<%= sheet %>.css?v=<%= styleVersion %>">
 <% } -%>
 </head>
-<body data-role="<%= locals.user ? user.role : 'guest' %>" data-page="<%= locals.active || '' %>" data-bit="<%= locals.bitAI ? 'ai' : 'basic' %>">
+<body data-role="<%= locals.user ? user.role : 'guest' %>" data-page="<%= locals.active || '' %>" data-bit="<%= locals.bitAI ? 'ai' : 'basic' %>" data-update="<%= latestUpdate %>">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="app">
 <%- include('sidebar') %>
