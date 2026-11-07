@@ -9,6 +9,7 @@ const { loadUser } = require("./lib/sessions");
 const { HttpError } = require("./lib/security");
 const { isAdmin } = require("./lib/broadcast");
 const status = require("./lib/status");
+const bit = require("./lib/bit");
 const catalog = require("./public/js/catalog.js");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -116,6 +117,8 @@ app.use((req, res, next) => {
   // The site's owner (ADMIN_EMAIL) gets "Email everyone" in the menu.
   res.locals.isAdmin = isAdmin(req.user);
   res.locals.showStatus = status.isPublic() || res.locals.isAdmin;
+  // Whether Claude answers this person's questions to Bit, the assistant (or Bit's built-in answers).
+  res.locals.bitAI = bit.mode(req.user).ai;
   next();
 });
 // A signed-in student's saved progress goes into every page (see views/partials/bottom.ejs),

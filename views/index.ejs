@@ -87,6 +87,9 @@
           <a class="btn btn--primary btn--lg" href="<%= daily.href %>" data-daily-href>Play today's challenge <%- icon('arrow', 16) %></a>
           <a class="btn btn--secondary btn--lg" href="#games">Browse all games</a>
         </div>
+<% if (teacherCount > 0) { -%>
+        <p class="hero__proof"><span class="hero__proof-icon" aria-hidden="true"><%- icon('school', 16) %></span><span>Trusted by <b><%= fmtNum(teacherCount) %></b> <%= teacherCount === 1 ? 'teacher' : 'teachers' %></span></p>
+<% } -%>
         <ul class="hero__trust" aria-label="Why CSGame">
           <li><%- icon('check-circle', 15) %> Free, with no adverts</li>
           <li><%- icon('check-circle', 15) %> Every topic in OCR J277</li>
@@ -333,7 +336,7 @@
       <div class="teacher-pitch__actions">
         <a class="btn btn--primary" href="/teacher?mode=register">Create a free teacher account <%- icon('arrow', 16) %></a>
         <a class="btn btn--secondary" href="/teacher">Log in</a>
-        <span class="teacher-pitch__note"><%- icon('check', 14) %> No school code or approval needed.</span>
+        <span class="teacher-pitch__note"><%- icon('check', 14) %> No school code or approval needed.<% if (teacherCount > 0) { %> Join <%= fmtNum(teacherCount) %> <%= teacherCount === 1 ? 'teacher' : 'teachers' %> already using CSGame.<% } %></span>
       </div>
     </section>
 <% } -%>

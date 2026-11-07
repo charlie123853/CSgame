@@ -107,6 +107,11 @@ a.game-tile:hover .game-tile__ghost { transform: rotate(-6deg) scale(1.08); opac
 .hero__preview { position: relative; overflow: visible; }
 /* Bit sits on the top edge of the "Try it" card, waving. */
 .hero__bit { position: absolute; top: -80px; right: 26px; z-index: 2; }
+.hero__proof { display: inline-flex; align-items: center; gap: 10px; margin: 22px 0 0; padding: 6px 14px 6px 6px; border-radius: var(--r-pill);
+  background: var(--bg-elevated); box-shadow: var(--shadow-card), 0 0 0 0.5px var(--separator); font-size: 14px; color: var(--label-2); }
+.hero__proof b { color: var(--label); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hero__proof-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #9b6dff, #5b21b6); }
+.hero__proof + .hero__trust { margin-top: 14px; }
 .hero__trust { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--label-2); }
 .hero__trust li { display: inline-flex; align-items: center; gap: 6px; }
 .hero__trust svg { color: var(--success); flex: none; }
@@ -137,3 +142,84 @@ a.game-tile:hover .game-tile__ghost { transform: rotate(-6deg) scale(1.08); opac
 @media (max-width: 640px) {
   .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
 }
+
+/* --- Bit, the assistant ---------------------------------------------------------------------------
+   The "Ask Bit" button (bottom right of every page) and the chat panel it opens (assistant.js). */
+.bit-launcher {
+  position: fixed; right: 20px; bottom: 20px; z-index: 55; display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px 6px 8px; border: 0; border-radius: var(--r-pill); cursor: pointer;
+  background: var(--bg-elevated); color: var(--label); font: 600 14px/1 var(--font); letter-spacing: -0.01em;
+  box-shadow: var(--shadow-2), 0 0 0 0.5px var(--separator-firm); transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.bit-launcher:hover { transform: translateY(-2px); box-shadow: var(--shadow-3, var(--shadow-2)), 0 0 0 0.5px var(--separator-firm); }
+.bit-launcher .mascot { margin: -10px 0 -6px; }
+.bit-launcher[hidden], .bit-is-open .bit-launcher { display: none; }
+/* Toasts sit above the button rather than on it. */
+body:has(.bit-launcher:not([hidden])) .toasts { bottom: 84px; }
+
+.bit-panel {
+  position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; flex-direction: column;
+  width: min(400px, calc(100vw - 40px)); height: min(620px, calc(100vh - 40px)); height: min(620px, calc(100dvh - 40px));
+  border-radius: 22px; overflow: hidden; background: var(--bg-base); color: var(--label);
+  box-shadow: 0 24px 60px rgba(0,0,0,.22), 0 0 0 0.5px var(--separator-firm);
+  opacity: 0; transform: translateY(12px) scale(.98); transform-origin: bottom right; transition: opacity 180ms var(--ease), transform 220ms var(--ease);
+}
+.bit-panel.is-open { opacity: 1; transform: none; }
+.bit-panel__head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: var(--chrome-strong, var(--bg-elevated)); border-bottom: 1px solid var(--separator); }
+.bit-panel__face { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: color-mix(in srgb, #8b5cf6 12%, transparent); }
+.bit-panel__face .mascot { width: 34px; height: 37px; }
+.bit-panel__title { flex: 1 1 auto; min-width: 0; }
+.bit-panel__title h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+.bit-panel__title p { margin: 1px 0 0; font-size: 12px; color: var(--label-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bit-panel__icon { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--label-2); cursor: pointer; }
+.bit-panel__icon:hover { background: var(--fill); color: var(--label); }
+.bit-panel__log { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+.bit-msg { display: flex; flex-direction: column; gap: 6px; max-width: 88%; }
+.bit-msg--you { align-self: flex-end; align-items: flex-end; }
+.bit-msg__body { padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.bit-msg--bit .bit-msg__body { background: var(--bg-elevated); border-bottom-left-radius: 6px; box-shadow: 0 0 0 0.5px var(--separator); }
+.bit-msg--you .bit-msg__body { background: var(--accent-fill, var(--accent)); color: #fff; border-bottom-right-radius: 6px; }
+.bit-msg__body.prose p { margin: 0 0 8px; } .bit-msg__body.prose p:last-child { margin-bottom: 0; }
+.bit-msg__body.prose ul, .bit-msg__body.prose ol { margin: 4px 0 8px; padding-left: 20px; }
+.bit-msg__body.prose li + li { margin-top: 3px; }
+.bit-msg__body.prose pre { margin: 6px 0; padding: 8px 10px; font-size: 12.5px; border-radius: 10px; overflow-x: auto; white-space: pre; }
+.bit-msg__body.prose code { font-size: 0.92em; }
+.bit-msg__body.prose h2, .bit-msg__body.prose h3, .bit-msg__body.prose h4 { margin: 4px 0 6px; font-size: 14px; }
+.bit-msg__error { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--bg-elevated)) !important; }
+.bit-msg__links { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-link { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: var(--r-pill); font-size: 12.5px; font-weight: 600;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.chip-link:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.bit-panel__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.bit-chip { padding: 7px 12px; border: 1px solid var(--separator-firm); border-radius: var(--r-pill); background: var(--bg-elevated);
+  color: var(--label); font: 500 13px/1.3 var(--font); text-align: left; cursor: pointer; }
+.bit-chip:hover { border-color: var(--accent); color: var(--accent); }
+.bit-typing { display: inline-flex; gap: 4px; padding: 4px 0; }
+.bit-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--label-3); animation: bit-typing 1.2s infinite ease-in-out; }
+.bit-typing i:nth-child(2) { animation-delay: .15s; } .bit-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes bit-typing { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+.bit-panel__form { display: flex; align-items: flex-end; gap: 8px; margin: 6px 12px 0; padding: 6px 6px 6px 14px;
+  border-radius: 22px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--separator-firm); }
+.bit-panel__form:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
+.bit-panel__form textarea { flex: 1 1 auto; min-width: 0; max-height: 120px; margin: 0; padding: 7px 0; border: 0; outline: 0; resize: none;
+  background: transparent; color: var(--label); font: 400 15px/1.4 var(--font); }
+.bit-panel__send { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--accent-fill, var(--accent)); color: #fff; }
+.bit-panel__send svg { transform: rotate(-90deg); }
+.bit-panel__note { margin: 8px 16px 0; font-size: 11.5px; line-height: 1.4; color: var(--label-3); text-align: center; }
+.bit-panel__hide { margin: 4px 0 10px; text-align: center; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bit-panel__hide .link-btn { font-size: 11.5px; color: var(--label-3); }
+@media (max-width: 640px) {
+  .bit-launcher { right: 14px; bottom: 14px; padding: 6px; }
+  .bit-launcher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bit-launcher .mascot { margin: -6px -2px -4px; }
+  body:has(.bit-launcher:not([hidden])) .toasts { bottom: 76px; }
+  .bit-panel { inset: 0; width: auto; height: auto; border-radius: 0; transform-origin: bottom center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bit-panel, .bit-launcher { transition: none; }
+  .bit-typing i { animation: none; opacity: .6; }
+}
+@media print { .bit-launcher, .bit-panel { display: none !important; } }

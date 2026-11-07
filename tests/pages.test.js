@@ -93,6 +93,16 @@ test("Bit and the game covers are on the pages, and the footer links every part 
   assert.match((await anon("GET", "/login")).body, /mascot-btn auth__bit/);
 });
 
+test("the landing page says how many teachers use CSGame: the real number of teacher accounts", async () => {
+  const { n } = await db.one("SELECT COUNT(*) AS n FROM teachers");
+  const home = (await anon("GET", "/")).body;
+  if (Number(n)) assert.match(home, new RegExp(`Trusted by <b>${Number(n).toLocaleString("en-GB")}</b> teachers?<`));
+  else assert.doesNotMatch(home, /Trusted by/, "nothing to boast about yet");
+  await db.query("INSERT INTO teachers (id, name, email, password_hash, created_at) VALUES ('count-test', 'Mr Count', 'count@school.test', 'x', 0)");
+  assert.match((await anon("GET", "/")).body, new RegExp(`Trusted by <b>${(Number(n) + 1).toLocaleString("en-GB")}</b> teachers?<`), "one more account, one more teacher");
+  await db.query("DELETE FROM teachers WHERE id = 'count-test'");
+});
+
 test("the logo, favicon and link-preview image are served", async () => {
   const html = (await anon("GET", "/")).body;
   assert.match(html, /<a class="brand" href="\/"/);

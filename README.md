@@ -69,7 +69,8 @@ the owner's Shift One design system (`public/css/shift-one.css`, unmodified) and
 white cards (black and dark grey in dark mode), frosted-glass bars, capsule buttons, Apple-style segmented
 controls and app-style icon tiles. The site follows the device's light or dark setting until someone picks one
 with the sun/moon button. There's a real landing page for visitors, a progress-first home for students, a
-dashboard home for teachers, and a proper header and menu on phones.
+dashboard home for teachers, and a proper header and menu on phones. The landing page says how many teachers use
+CSGame ("Trusted by 12 teachers"): the real number of teacher accounts in the database, left off until there's one.
 
 **Student accounts:** anyone can create a free account at `/signup` with a name, a username, an email address
 and a password. CSGame emails them a link (sent with [Resend](https://resend.com)) and they can't log in until
@@ -190,6 +191,10 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. |
 | `ADMIN_EMAIL` | *(unset)* | The email address of your teacher account, to make you the site's owner: you get **Email everyone**. Separate several with commas. Unset, nobody can. |
 | `EMAIL_DNS_CHECK` | `on` | Sign-up checks that an email's domain can receive email (catching typos like `gmial.com`). `off` skips it. |
+| `ANTHROPIC_API_KEY` | *(unset)* | An Anthropic API key, so Claude answers signed-in students' and teachers' questions to Bit. See [Bit, the assistant](#bit-the-assistant). |
+| `BIT_MODEL` | `claude-opus-5-5` | The Claude model Bit uses. |
+| `BIT_DAILY_LIMIT` | `300` | The most answers from Claude in a day, across the whole site. |
+| `BIT_AI` | `on` | `off` keeps Bit on its built-in answers. |
 | `STATUS_CHECKS` | *(unset)* | More services for the status page to check, e.g. `"Main site=https://yourschool.org, Nginx=systemd:nginx"`. See [The status page](#the-status-page). |
 | `STATUS_PM2` | `on` | `off` leaves PM2's processes off the status page. |
 | `STATUS_PUBLIC` | `on` | `off` shows the status page only to the site's owner (`ADMIN_EMAIL`). |
@@ -242,6 +247,34 @@ account uses that address, whoever signs up with it first would get the page. Th
   (say, the domain isn't verified), it stops and the page says why and how many it reached.
 - Every announcement has an unsubscribe link, plus the header that gives mail apps their own Unsubscribe button.
   People who unsubscribe still get emails about their account, like password resets.
+
+### Bit, the assistant
+
+The **Ask Bit** button in the corner of every page (and "Ask me a question" in the footer) opens a chat with Bit,
+the mascot. The conversation stays in that browser tab, so it follows you from page to page; nothing anyone asks is
+stored on the server.
+
+- **Built in, with no setup:** Bit answers from CSGame's own content: what a key term means (the 125-term
+  glossary), what's in a section of the specification and which games and lessons cover it, and where things are
+  on the site (homework, practice papers, the playground…), with links straight there.
+- **With Claude:** put an Anthropic API key in `.env` (from console.anthropic.com), run `npm install`, and restart.
+  Signed-in students and teachers then get full answers from Claude, streamed as they're written: explanations,
+  worked examples, quiz questions and exam technique, with links to the right CSGame games and lessons. Bit knows
+  which page you're on. It writes for UK GCSE students, follows OCR J277, helps students learn rather than doing
+  their homework for them, stays on Computer Science, never asks for personal details, and points anyone who says
+  they're unsafe to a trusted adult and Childline. Visitors who aren't signed in keep the built-in answers.
+
+  ```
+  ANTHROPIC_API_KEY=sk-ant-your-key
+  ```
+
+  Each answer is a paid request to Anthropic. To keep the bill in check, Bit uses a cached system prompt and
+  low effort, each person can ask 40 questions an hour, and the whole site gets at most `BIT_DAILY_LIMIT` (300)
+  answers from Claude a day; after that Bit gives its built-in answers until midnight. `BIT_MODEL` picks the
+  model (default `claude-opus-5-5`). Your section of the status page shows how many answers and tokens Bit has
+  used today. If Anthropic declines a question on safety grounds, it retries on its recommended model
+  (server-side fallback); if the key is wrong or Anthropic can't be reached, the log says so once and Bit
+  answers from its built-in knowledge. `BIT_AI=off` turns Claude off.
 
 ### The status page
 
@@ -373,6 +406,7 @@ lib/mailer.js             sends email with Resend (or prints it in the log until
 lib/account-email.js      checking email addresses, one-time links (confirm email, reset password), the emails
 lib/broadcast.js          "Email everyone": who the site's owner is, who it reaches, sending, unsubscribing
 lib/status.js             the status page: checks each service once a minute and keeps 90 days of uptime
+lib/bit.js                Bit, the assistant: built-in answers, and answers from Claude when ANTHROPIC_API_KEY is set
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
@@ -388,6 +422,7 @@ public/
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser
   js/exam-questions.js    the exam practice questions and mark schemes – shared by the server and browser
   js/exam-papers.js       the full practice papers – shared by the server and browser
+  js/assistant.js         Bit's chat panel and the Ask Bit button, on every page
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
   js/progress-merge.js    merges two copies of a player's progress – shared by the server and browser

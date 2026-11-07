@@ -90,6 +90,9 @@ function drawServer() {
     </div>
     <p class="st-host muted t-footnote">${escapeHtml(s.hostname)} · ${escapeHtml(s.platform)} · Node ${escapeHtml(s.node)}</p>
     ${s.pm2Error ? `<div class="notice notice--quiet mt-2">${icon("info", 18)}<span class="notice__text">${escapeHtml(s.pm2Error)}</span></div>` : ""}
+    ${s.bit ? `<div class="notice notice--quiet mt-2">${icon("lightbulb", 18)}<span class="notice__text"><b>Bit today:</b> ${s.bit.ai
+      ? `${s.bit.answers} of ${s.bit.limit} answers from Claude (${escapeHtml(s.bit.model)}): ${fmtNum(s.bit.input + s.bit.cached)} tokens in (${fmtNum(s.bit.cached)} from the cache), ${fmtNum(s.bit.output)} out. ${s.bit.builtIn} built-in answers${s.bit.errors ? `, ${s.bit.errors} failed` : ""}.`
+      : `${s.bit.builtIn} built-in answers. ${s.bit.keySet && !s.bit.sdkInstalled ? "ANTHROPIC_API_KEY is set but the SDK isn't installed: run npm install." : "Set ANTHROPIC_API_KEY for answers from Claude."}`}</span></div>` : ""}
     ${s.invalidChecks.length ? `<div class="notice mt-2">${icon("alert", 18)}<span class="notice__text">Ignored in STATUS_CHECKS: ${s.invalidChecks.map(e => `<code>${escapeHtml(e)}</code>`).join(", ")}. Use Name=https://…, Name=tcp://host:port or Name=systemd:unit.</span></div>` : ""}
     ${s.pm2.length ? `<div class="table-wrap mt-3"><table class="table st-pm2"><thead><tr><th>PM2 process</th><th>Status</th><th>Running for</th><th>Restarts</th><th>CPU</th><th>Memory</th></tr></thead>
       <tbody>${s.pm2.map(p => `<tr><td><b>${escapeHtml(p.name)}</b>${p.instances > 1 ? ` <span class="muted">×${p.instances}</span>` : ""}</td>

@@ -10,7 +10,7 @@
         <div class="site-footer__about">
           <a class="legal-footer__brand" href="/"><%- include('logo-mark', { size: 20 }) %><span><span class="brand__cs">CS</span>Game</span></a>
           <p>Revision games, exam practice and Python lessons for OCR GCSE (9–1) Computer Science J277. Free for students and teachers.</p>
-          <div class="site-footer__hello"><%- mascot({ mood: 'happy', size: 34 }) %><span>Hi, I'm Bit. Press me for a joke.</span></div>
+          <div class="site-footer__hello"><%- mascot({ mood: 'happy', size: 34 }) %><span>Hi, I'm Bit. <button type="button" class="link-btn" data-open-bit>Ask me a question</button></span></div>
         </div>
         <nav class="site-footer__col" aria-labelledby="footer-play"><h2 id="footer-play">Play</h2><ul><li><a href="/#games">Games</a></li><li><a href="/leaderboard">Leaderboard</a></li><li><a href="/profile">Profile &amp; badges</a></li></ul></nav>
         <nav class="site-footer__col" aria-labelledby="footer-revise"><h2 id="footer-revise">Revise</h2><ul><li><a href="/exam">Exam practice</a></li><li><a href="/papers">Practice papers</a></li><li><a href="/spec">Spec map</a></li></ul></nav>
@@ -35,6 +35,7 @@
 <script src="/js/progress-merge.js?v=<%= assetVersion %>"></script>
 <script src="/js/common.js?v=<%= assetVersion %>"></script>
 <script src="/js/engage.js?v=<%= assetVersion %>"></script>
+<script src="/js/assistant.js?v=<%= assetVersion %>"></script>
 <% for (const script of (locals.scripts || [])) { -%>
 <script src="/js/<%= script %>.js?v=<%= assetVersion %>"></script>
 <% } -%>

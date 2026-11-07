@@ -42,8 +42,10 @@ router.get("/", page(async (req, res) => {
     homework = (await hw.studentHomework(student, classes)).filter(a => a.state !== "done").slice(0, 4);
     messages = await hw.studentMessages(student, classes, { limit: 3, since: Date.now() - 14 * DAY });
   }
+  // "Trusted by N teachers" on the landing page: the real number of teacher accounts.
+  const teacherCount = req.user ? 0 : Number((await db.one("SELECT COUNT(*) AS n FROM teachers")).n);
   res.render("index", {
-    title: "CSGame – GCSE Computer Science Games", active: "home", templates: LESSON_TEMPLATES, badgeCount: BADGES.length, homework, messages,
+    title: "CSGame – GCSE Computer Science Games", active: "home", templates: LESSON_TEMPLATES, badgeCount: BADGES.length, homework, messages, teacherCount,
   });
 }));
 

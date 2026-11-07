@@ -56,6 +56,7 @@ function start() {
       console.log(require("./lib/mailer").describe());
       require("./lib/broadcast").describe().then(console.log, err => console.error(err));
       console.log(require("./lib/status").describe());
+      console.log(require("./lib/bit").describe());
       require("./lib/status").start({ port: server.address().port });
     });
   }).catch(err => {

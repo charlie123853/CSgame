@@ -17,6 +17,7 @@ const mail = require("../lib/mailer");
 const emails = require("../lib/account-email");
 const announcements = require("../lib/broadcast");
 const status = require("../lib/status");
+const bit = require("../lib/bit");
 const router = express.Router();
 const clientIp = req => req.socket.remoteAddress || "unknown";
 
@@ -603,6 +604,31 @@ function requireAdmin(req) {
   if (!announcements.isAdmin(req.user)) throw new HttpError(404, "Not found.");
   return req.user.teacher;
 }
+
+// --- Bit, the assistant -----------------------------------------------------------------------------
+// Streams the answer as lines of JSON (see lib/bit.js answer()), so it appears as it's written.
+router.post("/bit", async (req, res, next) => {
+  try {
+    const who = req.user ? `${req.user.role}:${req.user.role === "teacher" ? req.user.teacher.id : req.user.student.id}` : null;
+    rateLimit("bit-ip:" + clientIp(req), 60, 10 * 60 * 1000);
+    if (who) rateLimit("bit:" + who, 40, 60 * 60 * 1000);
+    bit.cleanMessages(req.body.messages); // a bad request gets a plain 400 before anything streams
+  } catch (err) {
+    return next(err.status && !(err instanceof HttpError) ? new HttpError(err.status, err.message) : err);
+  }
+  res.status(200).set({ "Content-Type": "application/x-ndjson; charset=utf-8", "X-Accel-Buffering": "no" });
+  res.flushHeaders();
+  const ac = new AbortController();
+  res.on("close", () => { if (!res.writableEnded) ac.abort(); });
+  const send = ev => { if (!res.writableEnded) res.write(JSON.stringify(ev) + "\n"); };
+  try {
+    await bit.answer({ messages: req.body.messages, user: req.user || null, path: typeof req.body.path === "string" ? req.body.path.slice(0, 200) : "/" }, send, { signal: ac.signal });
+  } catch (err) {
+    console.error(err);
+    send({ t: "error", message: "Bit couldn't answer just now. Try again in a moment." });
+  }
+  res.end();
+});
 
 // --- Status ---------------------------------------------------------------------------------------
 // For outside monitors (UptimeRobot and the like): 200 while CSGame and its database are working, 503 if not.

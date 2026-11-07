@@ -306,6 +306,31 @@ ${arms}<rect x="34" y="102" width="18" height="13" rx="5" fill="#4c1d95"/><rect 
 // tiles differ: the same nudge for a game every time.
 const coverHue = g => [-14, -7, 0, 7, 14][[...g.id].reduce((t, c) => t + c.charCodeAt(0), 0) % 5];
 
+// What Bit says when pressed (and in the assistant, when asked for a joke): jokes, facts and exam tips.
+// Simple HTML: only <b>.
+const BIT_LINES = [
+  "There are <b>10</b> kinds of people: those who understand binary and those who don't.",
+  "Why do programmers prefer dark mode? Because light attracts <b>bugs</b>.",
+  "I'd tell you a UDP joke, but you might not get it.",
+  "How many programmers does it take to change a light bulb? None: that's a <b>hardware</b> problem.",
+  "Fun fact: the first computer \"bug\" was a real moth, found stuck in a relay in <b>1947</b>.",
+  "Why did the programmer quit? They didn't get <b>arrays</b>.",
+  "Fun fact: <b>Ada Lovelace</b> wrote the first published computer program, in 1843.",
+  "An SQL query walks into a bar, goes up to two tables and asks: \"Can I <b>JOIN</b> you?\"",
+  "Fun fact: hexadecimal <b>FF</b> is 255, which is 1111 1111 in binary.",
+  "Why was the computer cold? It left its <b>Windows</b> open.",
+  "Fun fact: <b>Grace Hopper</b> made one of the first compilers, in 1952.",
+  "Debugging is being the detective in a crime film where you're also the culprit.",
+  "Exam tip: an <b>explain</b> question wants a reason. Try adding \"because…\" to your answer.",
+  "Why do Python programmers wear glasses? Because they can't <b>C</b>.",
+  "Fun fact: <b>Alan Turing</b> described a general-purpose computer in 1936, before anyone had built one.",
+  "Fun fact: <b>Boolean</b> logic is named after George Boole, who wrote about it in 1854.",
+  "Why did the function stop calling? It had too many <b>arguments</b>.",
+  "Exam tip: in a trace table, write down <b>every</b> change to a variable, in order.",
+  "A byte walks into a bar. The barman says: \"You look a <b>bit</b> off.\"",
+  "Every mark you earn in exam practice is worth <b>4 XP</b>. Keep going!",
+];
+
 // Bit as a button: pressing it gets a joke or a fact in a speech bubble.
 const mascot = (opts = {}) => `<button type="button" class="mascot-btn${opts.wrap ? " " + opts.wrap : ""}" data-mascot aria-label="Bit, the CSGame mascot. Press for a computer science joke or fact.">${mascotSVG(opts)}</button>`;
 
@@ -359,7 +384,7 @@ function starsFor(gameId, score) {
 const STAR_TOTAL = GAMES.filter(g => STAR_TARGETS[g.id]).length * 3;
 
 if (typeof module !== "undefined") module.exports = {
-  GAMES, GAMES_BY_SPEC, BADGES, RANKS, AVATARS, ICONS, icon, mascotSVG, mascot, coverHue, NAV, navFor, SPEC_SECTIONS, PAPERS,
+  GAMES, GAMES_BY_SPEC, BADGES, RANKS, AVATARS, ICONS, icon, mascotSVG, mascot, coverHue, BIT_LINES, NAV, navFor, SPEC_SECTIONS, PAPERS,
   topicOf, specLabel, specTitle, gameEyebrow, playableGames, dailyGameFor,
   STAR_TARGETS, starTargets, starsFor, STAR_TOTAL,
 };
