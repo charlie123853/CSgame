@@ -6,12 +6,19 @@
   </div>
   <footer class="legal-footer">
     <div class="legal-footer__inner">
-      <div class="legal-footer__top">
-        <a class="legal-footer__brand" href="/"><%- include('logo-mark', { size: 20 }) %><span><span class="brand__cs">CS</span>Game</span></a>
-        <nav class="legal-footer__links" aria-label="Footer"><a href="/#games">Games</a><a href="/learn">Python lessons</a><a href="/playground">Python playground</a><a href="/spec">Spec map</a><a href="/leaderboard">Leaderboard</a><a href="/teacher">For teachers</a><% if (locals.showStatus) { %><a href="/status">Status</a><% } %></nav>
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="legal-footer__brand" href="/"><%- include('logo-mark', { size: 20 }) %><span><span class="brand__cs">CS</span>Game</span></a>
+          <p>Revision games, exam practice and Python lessons for OCR GCSE (9–1) Computer Science J277. Free for students and teachers.</p>
+          <div class="site-footer__hello"><%- mascot({ mood: 'happy', size: 34 }) %><span>Hi, I'm Bit. Press me for a joke.</span></div>
+        </div>
+        <nav class="site-footer__col" aria-labelledby="footer-play"><h2 id="footer-play">Play</h2><ul><li><a href="/#games">Games</a></li><li><a href="/leaderboard">Leaderboard</a></li><li><a href="/profile">Profile &amp; badges</a></li></ul></nav>
+        <nav class="site-footer__col" aria-labelledby="footer-revise"><h2 id="footer-revise">Revise</h2><ul><li><a href="/exam">Exam practice</a></li><li><a href="/papers">Practice papers</a></li><li><a href="/spec">Spec map</a></li></ul></nav>
+        <nav class="site-footer__col" aria-labelledby="footer-code"><h2 id="footer-code">Code</h2><ul><li><a href="/learn">Python lessons</a></li><li><a href="/playground">Python playground</a></li></ul></nav>
+        <nav class="site-footer__col" aria-labelledby="footer-teach"><h2 id="footer-teach">Teachers</h2><ul><li><a href="/teacher">For teachers</a></li><% if (locals.user && user.role === 'teacher') { %><li><a href="/teacher/papers">Exam papers</a></li><% } else { %><li><a href="/teacher?mode=register">Set up a class</a></li><% } %><% if (locals.showStatus) { %><li><a href="/status">Status</a></li><% } %></ul></nav>
       </div>
       <div class="legal-footer__bottom">
-        <p class="legal-footer__line">Revision games and Python lessons for OCR GCSE (9–1) Computer Science J277. Not affiliated with or endorsed by OCR.</p>
+        <p class="legal-footer__line">© <%= new Date().getFullYear() %> CSGame. Not affiliated with or endorsed by OCR.</p>
         <p class="legal-footer__credit"><a href="https://charlielabs.uk" target="_blank" rel="noopener">Designed and coded by Charlie S</a></p>
       </div>
     </div>

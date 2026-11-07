@@ -267,6 +267,48 @@ function icon(name, size = 18, cls = "") {
 }
 
 
+// Bit, CSGame's mascot: the logo's purple tile as a little computer, with a face on its screen and the
+// logo's green cursor for a mouth. Pressing Bit gets a joke or a fact (common.js). mood: "happy",
+// "wave", "cheer", "think" or "confused". Each drawing gets its own gradient ids, so one hidden copy
+// can't blank out the others.
+let mascotCount = 0;
+function mascotSVG({ mood = "happy", size = 96, cls = "" } = {}) {
+  const id = `bit${++mascotCount}`;
+  const eye = (x, extra = "") => `<rect class="mascot__eye" x="${x}" y="50" width="11" height="16" rx="5.5" fill="#ecfeff"${extra}/>`;
+  const arc = x => `<path d="M${x} 61q5.5-9 11 0" fill="none" stroke="#ecfeff" stroke-width="4.5" stroke-linecap="round"/>`;
+  const armDown = side => `<rect class="mascot__arm mascot__arm--${side}" x="${side === "l" ? 3 : 104}" y="62" width="13" height="24" rx="6.5" fill="#6d28d9"/>`;
+  // A raised arm leans out from the shoulder; the group is what waves.
+  const armUp = side => `<g class="mascot__arm mascot__arm--${side} mascot__arm--up"><rect x="${side === "l" ? 4 : 103}" y="34" width="13" height="30" rx="6.5" fill="#6d28d9" transform="rotate(${side === "l" ? -24 : 24} ${side === "l" ? 12 : 108} 62)"/></g>`;
+  const cursor = '<rect class="mascot__mouth" x="54" y="73" width="12" height="5" rx="2" fill="#34d399"/>';
+  const faces = {
+    happy: eye(41) + eye(68) + cursor,
+    wave: eye(41) + eye(68) + cursor,
+    cheer: arc(41) + arc(68) + '<path d="M50 71q10 11 20 0z" fill="#34d399"/>',
+    think: '<rect class="mascot__eye" x="44" y="47" width="10" height="13" rx="5" fill="#ecfeff"/><rect class="mascot__eye" x="70" y="47" width="10" height="13" rx="5" fill="#ecfeff"/>' +
+      [51, 58, 65].map(x => `<rect x="${x}" y="73" width="5" height="5" rx="1.5" fill="#34d399"/>`).join(""),
+    confused: eye(41) + '<rect class="mascot__eye" x="69" y="54" width="9" height="10" rx="4.5" fill="#ecfeff"/>' +
+      '<path d="M50 76q5-5 10 0t10 0" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>',
+  };
+  const arms = mood === "cheer" ? armUp("l") + armUp("r") : mood === "wave" ? armDown("l") + armUp("r") : armDown("l") + armDown("r");
+  const extra = mood === "confused" ? '<text class="mascot__extra" x="104" y="22" font-size="22" font-weight="800" fill="#8b5cf6" font-family="system-ui, sans-serif">?</text>'
+    : mood === "think" ? '<circle class="mascot__extra" cx="104" cy="22" r="6" fill="#c4b5fd"/><circle class="mascot__extra" cx="112" cy="9" r="3.5" fill="#c4b5fd"/>' : "";
+  return `<svg class="mascot mascot--${mood}${cls ? " " + cls : ""}" viewBox="0 0 120 130" overflow="visible" width="${size}" height="${Math.round(size * 130 / 120)}" aria-hidden="true" focusable="false">
+<defs><linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b6dff"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#2e1065"/></linearGradient></defs>
+<ellipse class="mascot__shadow" cx="60" cy="120" rx="30" ry="4" fill="#000" opacity=".14"/>
+<g class="mascot__bob">${extra}<path d="M60 22V12" stroke="#6d28d9" stroke-width="4" stroke-linecap="round"/><circle class="mascot__signal" cx="60" cy="9" r="5.5" fill="#34d399"/>
+${arms}<rect x="34" y="102" width="18" height="13" rx="5" fill="#4c1d95"/><rect x="68" y="102" width="18" height="13" rx="5" fill="#4c1d95"/>
+<rect x="12" y="20" width="96" height="88" rx="26" fill="url(#${id}b)"/><rect x="12.75" y="20.75" width="94.5" height="86.5" rx="25.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+<ellipse cx="42" cy="27.5" rx="17" ry="3" fill="#fff" opacity=".2"/><rect x="24" y="34" width="72" height="56" rx="16" fill="url(#${id}s)"/>
+<g class="mascot__face"><circle cx="35" cy="73" r="4" fill="#f472b6" opacity=".5"/><circle cx="85" cy="73" r="4" fill="#f472b6" opacity=".5"/>${faces[mood] || faces.happy}</g></g></svg>`;
+}
+// A game's cover art is its topic's colour, nudged a little round the colour wheel so neighbouring
+// tiles differ: the same nudge for a game every time.
+const coverHue = g => [-14, -7, 0, 7, 14][[...g.id].reduce((t, c) => t + c.charCodeAt(0), 0) % 5];
+
+// Bit as a button: pressing it gets a joke or a fact in a speech bubble.
+const mascot = (opts = {}) => `<button type="button" class="mascot-btn${opts.wrap ? " " + opts.wrap : ""}" data-mascot aria-label="Bit, the CSGame mascot. Press for a computer science joke or fact.">${mascotSVG(opts)}</button>`;
+
 // The sidebar navigation, which depends on who is signed in. Each link: id (matched against the
 // page's `active`), href, name, svg, and optionally `match` (more `active` ids that light it up).
 const NAV_LINKS = {
@@ -317,7 +359,7 @@ function starsFor(gameId, score) {
 const STAR_TOTAL = GAMES.filter(g => STAR_TARGETS[g.id]).length * 3;
 
 if (typeof module !== "undefined") module.exports = {
-  GAMES, GAMES_BY_SPEC, BADGES, RANKS, AVATARS, ICONS, icon, NAV, navFor, SPEC_SECTIONS, PAPERS,
+  GAMES, GAMES_BY_SPEC, BADGES, RANKS, AVATARS, ICONS, icon, mascotSVG, mascot, coverHue, NAV, navFor, SPEC_SECTIONS, PAPERS,
   topicOf, specLabel, specTitle, gameEyebrow, playableGames, dailyGameFor,
   STAR_TARGETS, starTargets, starsFor, STAR_TOTAL,
 };

@@ -1,0 +1,139 @@
+/* CSGame's personality, on top of the Apple layer: Bit the mascot, game cover art, the home page's
+   backdrop and trust points, and the site footer. Loaded on every page after apple.css. */
+
+/* --- Bit -----------------------------------------------------------------------------------
+   <button class="mascot-btn" data-mascot><svg class="mascot mascot--wave">…</svg></button> (catalog.js mascot()).
+   Bit bobs, blinks, its cursor mouth blinks, its eyes follow the pointer, and pressing it shows a
+   joke or a fact in a speech bubble (common.js). */
+.mascot-btn { position: relative; display: inline-flex; padding: 0; margin: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; border-radius: 22px; }
+.mascot-btn:focus-visible { outline-offset: 4px; }
+.mascot-btn:active .mascot { transform: scale(0.94); }
+.mascot { display: block; overflow: visible; transition: transform 160ms var(--ease); }
+.mascot-btn:hover .mascot { transform: translateY(-2px) rotate(-2deg); }
+.mascot__bob { animation: bit-bob 3.2s ease-in-out infinite; }
+.mascot__shadow { animation: bit-shadow 3.2s ease-in-out infinite; transform-origin: 60px 120px; }
+.mascot__eye { animation: bit-blink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
+.mascot__mouth { animation: bit-cursor 1.1s steps(1) infinite; }
+.mascot__signal { animation: bit-signal 2.4s ease-in-out infinite; }
+.mascot__face { transition: transform 120ms linear; }
+.mascot--wave .mascot__arm--r { animation: bit-wave 1.6s ease-in-out infinite; transform-origin: 108px 62px; }
+.mascot--cheer .mascot__bob { animation: bit-hop 0.9s ease-in-out infinite; }
+.mascot--cheer .mascot__shadow { animation: bit-hop-shadow 0.9s ease-in-out infinite; }
+.mascot__extra { animation: bit-float 2.4s ease-in-out infinite; }
+/* A press: a quick hop and a wink. */
+.mascot-btn.is-poked .mascot__bob { animation: bit-poke 520ms var(--ease); }
+@keyframes bit-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes bit-shadow { 0%, 100% { transform: scaleX(1); opacity: .14; } 50% { transform: scaleX(.9); opacity: .1; } }
+@keyframes bit-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes bit-cursor { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .25; } }
+@keyframes bit-signal { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes bit-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(14deg); } 75% { transform: rotate(-8deg); } }
+@keyframes bit-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } 60% { transform: translateY(-9px); } }
+@keyframes bit-hop-shadow { 0%, 100% { transform: scaleX(1); opacity: .14; } 50% { transform: scaleX(.75); opacity: .07; } }
+@keyframes bit-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes bit-poke { 0% { transform: translateY(0); } 35% { transform: translateY(-10px) rotate(-4deg); } 70% { transform: translateY(1px); } 100% { transform: translateY(0); } }
+
+/* The speech bubble, above Bit. */
+.mascot-bubble {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 30; width: max-content; max-width: min(260px, 80vw);
+  padding: 10px 14px; border-radius: 16px; transform: translateX(-50%);
+  background: var(--bg-elevated); color: var(--label); box-shadow: var(--shadow-3, 0 10px 30px rgba(0,0,0,.18)), 0 0 0 0.5px var(--separator-firm);
+  font-size: 13.5px; font-weight: 500; line-height: 1.45; text-align: left; letter-spacing: -0.005em; cursor: default;
+  animation: bit-bubble 220ms var(--ease);
+}
+.mascot-bubble::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--bg-elevated); }
+.mascot-bubble--below { bottom: auto; top: calc(100% + 10px); }
+.mascot-bubble--below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--bg-elevated); }
+.mascot-bubble b { color: var(--accent); }
+@keyframes bit-bubble { from { opacity: 0; transform: translate(-50%, 6px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot *, .mascot-bubble { animation: none !important; }
+  .mascot__face { transition: none; }
+}
+
+/* --- Game cover art ------------------------------------------------------------------------
+   Each game tile opens with a band in its topic's colour: the game's icon on glass, a large faint
+   copy of it, and a pattern for its kind of game (arcade pixels, puzzle circuit grid, practice dots). */
+.game-tile { overflow: hidden; }
+.game-tile > .icon-tile { display: none; }
+.game-tile__cover {
+  position: relative; display: block; height: 92px; margin: -18px -18px 10px; overflow: hidden; filter: hue-rotate(var(--cover-hue, 0deg));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 82%, #fff), color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 78%, #000));
+}
+.game-tile__cover::before { content: ""; position: absolute; inset: 0; opacity: .5; }
+.game-tile[data-cat="Arcade"] .game-tile__cover::before {
+  background-image: radial-gradient(rgba(255,255,255,.55) 1.2px, transparent 1.6px), radial-gradient(rgba(255,255,255,.3) 1px, transparent 1.4px);
+  background-size: 22px 22px, 13px 13px; background-position: 0 0, 7px 9px;
+}
+.game-tile[data-cat="Puzzles"] .game-tile__cover::before {
+  background-image: linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.game-tile[data-cat="Practice"] .game-tile__cover::before {
+  background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 6px, transparent 6px 14px);
+}
+.game-tile__cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.25), transparent 55%); }
+.game-tile__art {
+  position: absolute; left: 16px; bottom: 14px; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px;
+  color: #fff; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 6px 16px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform 260ms var(--ease);
+}
+.game-tile__ghost { position: absolute; right: -14px; top: -16px; color: #fff; opacity: .16; transform: rotate(-14deg); transition: transform 400ms var(--ease), opacity 400ms var(--ease); }
+a.game-tile:hover .game-tile__art { transform: translateY(-3px) scale(1.05); }
+a.game-tile:hover .game-tile__ghost { transform: rotate(-6deg) scale(1.08); opacity: .24; }
+.game-tile--soon .game-tile__cover { --tile-fill: #8e8e93; }
+@media (max-width: 640px) {
+  /* Phones keep the compact rows, with the small icon tile instead of the cover. */
+  .game-tile > .icon-tile { display: grid; }
+  .game-tile__cover { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-tile__art, .game-tile__ghost { transition: none; }
+}
+
+/* --- Home: the guest landing page ------------------------------------------------------------ */
+/* Soft colour behind the hero, in the brand's purple and the two papers' colours. */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -48px -12px -12px 30%; pointer-events: none;
+  background:
+    radial-gradient(45% 55% at 62% 38%, color-mix(in srgb, #8b5cf6 20%, transparent), transparent 72%),
+    radial-gradient(32% 40% at 88% 72%, color-mix(in srgb, var(--topic-p1-fill) 13%, transparent), transparent 72%),
+    radial-gradient(30% 36% at 38% 78%, color-mix(in srgb, var(--topic-mix-fill) 9%, transparent), transparent 72%);
+}
+.hero__preview { position: relative; overflow: visible; }
+/* Bit sits on the top edge of the "Try it" card, waving. */
+.hero__bit { position: absolute; top: -80px; right: 26px; z-index: 2; }
+.hero__trust { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--label-2); }
+.hero__trust li { display: inline-flex; align-items: center; gap: 6px; }
+.hero__trust svg { color: var(--success); flex: none; }
+@media (max-width: 900px) {
+  .hero__bit { top: -56px; right: 14px; }
+  .hero__bit .mascot { width: 60px; height: 65px; }
+}
+
+/* --- Mascot spots ------------------------------------------------------------------------------ */
+.auth__bit { margin: 0 auto 6px; }
+.empty__bit { margin: 0 auto 4px; }
+.results__bit { display: flex; justify-content: center; margin-bottom: -6px; }
+
+/* --- Footer ------------------------------------------------------------------------------------ */
+.site-footer__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 28px 24px; margin-bottom: 26px; }
+.site-footer__about { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.site-footer__about p { margin: 0; max-width: 34ch; font-size: 13px; line-height: 1.5; color: var(--label-3); }
+.site-footer__hello { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--label-3); }
+.site-footer__col h2 { margin: 0 0 10px; font-size: 12.5px; font-weight: 650; letter-spacing: 0; color: var(--label); }
+.site-footer__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.site-footer__col a { font-size: 13px; color: var(--label-2); }
+.site-footer__col a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.legal-footer__bottom { padding-top: 16px; border-top: 1px solid var(--separator); }
+@media (max-width: 1100px) {
+  .site-footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .site-footer__about { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}

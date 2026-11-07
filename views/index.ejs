@@ -87,10 +87,16 @@
           <a class="btn btn--primary btn--lg" href="<%= daily.href %>" data-daily-href>Play today's challenge <%- icon('arrow', 16) %></a>
           <a class="btn btn--secondary btn--lg" href="#games">Browse all games</a>
         </div>
+        <ul class="hero__trust" aria-label="Why CSGame">
+          <li><%- icon('check-circle', 15) %> Free, with no adverts</li>
+          <li><%- icon('check-circle', 15) %> Every topic in OCR J277</li>
+          <li><%- icon('check-circle', 15) %> Works on phones, laptops and Chromebooks</li>
+        </ul>
         <p class="hero__note">Teacher? <a class="link-more" href="/teacher?mode=register">Set up a class in two minutes <%- icon('arrow', 14) %></a></p>
       </div>
 
       <div class="card hero__preview" data-topic="p1" data-preview aria-labelledby="preview-title">
+        <div class="hero__bit" data-hero-bit><%- mascot({ mood: 'wave', size: 88 }) %></div>
         <div class="preview__head">
           <span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('invader', 16) %></span>
           <div class="preview__name">

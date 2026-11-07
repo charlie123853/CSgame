@@ -351,6 +351,13 @@ viewer's theme. `logo-mark.svg` is the mark alone, which is also the favicon. `s
 shown when someone shares a link to the site. `apple-touch-icon.png` is the home-screen icon, and
 `public/favicon.ico` is for older browsers. In pages, `views/partials/logo-mark.ejs` draws the mark inline.
 
+**Bit**, the mascot, is the mark as a little computer: the purple tile with a face on its screen and the green
+cursor for a mouth. `mascot()` in `public/js/catalog.js` draws it (in views and in the browser) in five moods:
+happy, wave, cheer, think and confused. Bit waves from the home page's "Try it" game and cheers when you solve it,
+greets you on the log-in and sign-up pages, looks lost on the 404 page, reacts to your stars on every results
+screen and sits in the footer. It bobs, blinks and watches the pointer (still, for anyone who prefers reduced
+motion), and pressing it gets a computer science joke, fact or exam tip.
+
 ## Project layout
 
 ```
@@ -375,6 +382,7 @@ public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
   css/apple.css           the Apple-style look: colours, type, shapes and surfaces for both themes
+  css/brand.css           CSGame's personality: Bit the mascot, game cover art, the home page backdrop, the footer
   css/pages/*.css         what single pages add
   img/                    logo, favicon and link-preview image
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser

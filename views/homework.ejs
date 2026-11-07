@@ -9,7 +9,7 @@
 <% if (todo.length) { -%>
       <ul class="hw-list"><% for (const a of todo) { %><%- include('partials/homework-item', { a }) %><% } %></ul>
 <% } else { -%>
-      <div class="empty empty--card card"><div class="empty__icon"><%- icon('check', 22) %></div><div class="empty__title">All done</div><div class="empty__body">You have no homework waiting. Why not try some exam practice?</div><a class="btn btn--primary" href="/exam">Exam practice</a></div>
+      <div class="empty empty--card card"><%- mascot({ mood: 'cheer', size: 72, wrap: 'empty__bit' }) %><div class="empty__title">All done</div><div class="empty__body">You have no homework waiting. Why not try some exam practice?</div><a class="btn btn--primary" href="/exam">Exam practice</a></div>
 <% } -%>
     </section>
 

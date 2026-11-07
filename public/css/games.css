@@ -229,7 +229,6 @@ svg.icon--fill { fill: currentColor; }
 .main > .wrap--column + .legal-footer { max-width: 960px; }
 .main > .wrap--narrow + .legal-footer { max-width: 780px; }
 .legal-footer__inner { padding-top: 22px; border-top: 1px solid var(--separator); }
-.legal-footer__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
 .legal-footer__brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--label); }
 .legal-footer__line { margin: 0; color: var(--label-3); }
 .legal-footer__bottom { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }

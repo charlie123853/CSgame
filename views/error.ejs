@@ -1,7 +1,7 @@
 <%- include('partials/top', { title, wrap: 'wrap--column' }) %>
 <% const notFound = status === 404; -%>
     <div class="empty empty--page mt-4">
-      <div class="empty__icon"><%- icon(notFound ? 'search' : 'alert', 24) %></div>
+      <%- mascot({ mood: notFound ? 'confused' : 'think', size: 92, wrap: 'empty__bit' }) %>
       <div class="card__eyebrow empty__eyebrow">Error <%= status %></div>
       <h1 class="empty__title"><%= notFound ? 'Page not found' : 'Something went wrong' %></h1>
       <p class="empty__body"><%= message %></p>

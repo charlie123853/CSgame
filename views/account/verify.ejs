@@ -1,7 +1,7 @@
 <%- include('../partials/top', { title }) %>
     <div class="auth">
       <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
-        <%- include('../partials/logo-mark', { size: 56, cls: 'auth__mark' }) %>
+        <%- mascot({ mood: 'happy', size: 72, wrap: 'auth__bit' }) %>
 <% if (state === 'ready') { -%>
         <div class="page-head__eyebrow" data-verify-eyebrow>One last step</div>
         <h1 class="t-large-title" data-verify-title>Confirm your email</h1>

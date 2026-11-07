@@ -82,6 +82,17 @@ test("practice papers can be sat online, and an unknown paper opens plain exam p
   assert.doesNotMatch(plain.body, /id="page-data"/);
 });
 
+test("Bit and the game covers are on the pages, and the footer links every part of the site", async () => {
+  const home = (await anon("GET", "/")).body;
+  assert.equal((home.match(/class="game-tile__cover"/g) || []).length, GAMES.length, "every game tile has cover art");
+  assert.match(home, /data-hero-bit><button type="button" class="mascot-btn" data-mascot/);
+  for (const href of ["/#games", "/exam", "/papers", "/learn", "/playground", "/spec", "/leaderboard", "/teacher"]) {
+    assert.match(home.slice(home.indexOf('<footer class="legal-footer">')), new RegExp(`href="${href.replace("#", "\\#")}"`), `the footer links ${href}`);
+  }
+  assert.match((await anon("GET", "/no-such-page")).body, /mascot--confused/, "a lost Bit on the 404 page");
+  assert.match((await anon("GET", "/login")).body, /mascot-btn auth__bit/);
+});
+
 test("the logo, favicon and link-preview image are served", async () => {
   const html = (await anon("GET", "/")).body;
   assert.match(html, /<a class="brand" href="\/"/);

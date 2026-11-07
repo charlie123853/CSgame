@@ -406,6 +406,7 @@ function showResults() {
   $("play").classList.add("hidden");
   const panel = renderResults($("results"), {
     title: !max ? "No answers yet" : pct >= 80 ? "Excellent work" : pct >= 50 ? "Good progress" : "Keep practising",
+    mood: !max ? "think" : pct >= 80 ? "cheer" : pct >= 50 ? "happy" : "think",
     summary: max ? `You scored <b>${got} out of ${max} marks</b> on ${answered} question${answered === 1 ? "" : "s"} of ${escapeHtml(session.label)}.` : "Answer a question to see how you're doing.",
     stats: [["Marks", `${got} / ${max}`], ["Score", `${pct}%`], ["Hardest level", top ? LEVELS[top].name : "–"], ["Time", `${minutes} min`]],
     actions: session.mode === "set" ? [

@@ -579,7 +579,8 @@ const Arcade = {
 // The same markup as the game-tile partial, for lists drawn in the browser.
 function gameTileHTML(g) {
   const soon = g.ready === false;
-  return `<a class="game-tile${soon ? " game-tile--soon" : ""}" href="${g.href}" data-topic="${g.topic}" data-game="${g.id}">
+  return `<a class="game-tile${soon ? " game-tile--soon" : ""}" href="${g.href}" data-topic="${g.topic}" data-game="${g.id}" data-cat="${g.cat}">
+  <span class="game-tile__cover" style="--cover-hue: ${coverHue(g)}deg" aria-hidden="true"><span class="game-tile__art">${icon(g.svg, 24)}</span><span class="game-tile__ghost">${icon(g.svg, 104)}</span></span>
   <span class="icon-tile" aria-hidden="true">${icon(g.svg, 22)}</span>
   <span class="game-tile__name">${escapeHtml(g.name)}</span>
   <span class="game-tile__blurb">${escapeHtml(g.blurb)}</span>
@@ -650,13 +651,17 @@ function initGameTiles(root = document) {
 //     actions: [{ label: "Play again", primary: true, onClick }, { label: "All games", href: "/#games" }],
 //   })
 // Returns the panel element. Values are text; labels are escaped.
-function renderResults(el, { title, summary = "", stats = [], actions = [{ label: "All games", href: "/#games" }] } = {}) {
+// mood: how Bit looks above the results ("cheer", "happy" or "think"). A game's results pick it from
+// the round's stars; exam practice passes its own.
+function renderResults(el, { title, summary = "", stats = [], actions = [{ label: "All games", href: "/#games" }], mood } = {}) {
   el.classList.remove("hidden");
   el.hidden = false;
   // A game that has just called Arcade.finish gets its stars and next goal here.
   const last = Arcade.last && !Arcade.last.shown && Date.now() - Arcade.last.at < 5000 ? Arcade.last : null;
   if (last) last.shown = true;
+  const face = mood || (last ? (last.roundStars >= 3 ? "cheer" : last.roundStars ? "happy" : "think") : "happy");
   el.innerHTML = `<div class="results">
+    <div class="results__bit">${mascot({ mood: face, size: 64 })}</div>
     ${last ? `<div class="results__stars">${starRowHTML(last.roundStars, { size: 34, animate: true })}</div>` : ""}
     <h2 class="results__title">${escapeHtml(title)}</h2>
     ${summary ? `<p class="results__summary">${summary}</p>` : ""}
@@ -679,6 +684,69 @@ function renderResults(el, { title, summary = "", stats = [], actions = [{ label
   }
   return el.firstElementChild;
 }
+
+// ---------------------------------------------------------------------------
+// Bit, the mascot (drawn by mascot() in catalog.js). Pressing Bit shows a joke or a fact in a
+// speech bubble, a new one each press; its eyes follow the pointer.
+// ---------------------------------------------------------------------------
+const BIT_LINES = [
+  "There are <b>10</b> kinds of people: those who understand binary and those who don't.",
+  "Why do programmers prefer dark mode? Because light attracts <b>bugs</b>.",
+  "I'd tell you a UDP joke, but you might not get it.",
+  "How many programmers does it take to change a light bulb? None: that's a <b>hardware</b> problem.",
+  "Fun fact: the first computer \"bug\" was a real moth, found stuck in a relay in <b>1947</b>.",
+  "Why did the programmer quit? They didn't get <b>arrays</b>.",
+  "Fun fact: <b>Ada Lovelace</b> wrote the first published computer program, in 1843.",
+  "An SQL query walks into a bar, goes up to two tables and asks: \"Can I <b>JOIN</b> you?\"",
+  "Fun fact: hexadecimal <b>FF</b> is 255, which is 1111 1111 in binary.",
+  "Why was the computer cold? It left its <b>Windows</b> open.",
+  "Fun fact: <b>Grace Hopper</b> made one of the first compilers, in 1952.",
+  "Debugging is being the detective in a crime film where you're also the culprit.",
+  "Exam tip: an <b>explain</b> question wants a reason. Try adding \"because…\" to your answer.",
+  "Why do Python programmers wear glasses? Because they can't <b>C</b>.",
+  "Fun fact: <b>Alan Turing</b> described a general-purpose computer in 1936, before anyone had built one.",
+  "Fun fact: <b>Boolean</b> logic is named after George Boole, who wrote about it in 1854.",
+  "Why did the function stop calling? It had too many <b>arguments</b>.",
+  "Exam tip: in a trace table, write down <b>every</b> change to a variable, in order.",
+  "A byte walks into a bar. The barman says: \"You look a <b>bit</b> off.\"",
+  "Every mark you earn in exam practice is worth <b>4 XP</b>. Keep going!",
+];
+let bitLine = randInt(0, BIT_LINES.length - 1);
+document.addEventListener("click", e => {
+  const bit = e.target.closest("[data-mascot]");
+  document.querySelectorAll(".mascot-bubble").forEach(b => { if (!bit || !bit.contains(b)) b.remove(); });
+  if (!bit) return;
+  e.preventDefault();
+  bit.querySelector(".mascot-bubble")?.remove();
+  const bubble = document.createElement("span");
+  bubble.className = "mascot-bubble";
+  bubble.setAttribute("role", "status");
+  bubble.innerHTML = BIT_LINES[bitLine++ % BIT_LINES.length];
+  bit.append(bubble);
+  // Below Bit when there isn't room above.
+  if (bit.getBoundingClientRect().top < bubble.offsetHeight + 24) bubble.classList.add("mascot-bubble--below");
+  bit.classList.remove("is-poked");
+  void bit.offsetWidth;
+  bit.classList.add("is-poked");
+  Sfx.play("click");
+  clearTimeout(bit._bubbleTimer);
+  bit._bubbleTimer = setTimeout(() => bubble.remove(), 7000);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".mascot-bubble").forEach(b => b.remove()); });
+let bitFrame = 0;
+document.addEventListener("pointermove", e => {
+  if (bitFrame || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  bitFrame = requestAnimationFrame(() => {
+    bitFrame = 0;
+    document.querySelectorAll(".mascot__face").forEach(face => {
+      const r = face.ownerSVGElement.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(1, d / 300) * 3.5;
+      face.style.transform = `translate(${((dx / d) * reach).toFixed(2)}px, ${((dy / d) * reach).toFixed(2)}px)`;
+    });
+  });
+}, { passive: true });
 
 // ---------------------------------------------------------------------------
 // App shell: the sidebar is rendered by the server; fill in this player's details,

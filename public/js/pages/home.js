@@ -231,6 +231,12 @@
       waiting = true;
       solved++;
       Sfx.play("correct");
+      // Bit cheers, then goes back to waving.
+      const heroBit = document.querySelector("[data-hero-bit]");
+      if (heroBit) {
+        heroBit.innerHTML = mascot({ mood: "cheer", size: 88 });
+        setTimeout(() => { heroBit.innerHTML = mascot({ mood: "wave", size: 88 }); }, 1600);
+      }
       setStatus("success", `${icon("check", 14)} Correct`);
       setText("[data-preview-solved]", `${plural(solved, "number")} solved. Here comes another.`);
       setTimeout(() => {
