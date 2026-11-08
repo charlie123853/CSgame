@@ -111,6 +111,7 @@ const BADGES = [
   { id: "first-steps", svg: "gamepad", icon: "🎮", name: "First steps", desc: "Finish your first game" },
   { id: "combo-10", svg: "flame", icon: "🔥", name: "On fire", desc: "Get 10 right in a row" },
   { id: "combo-25", svg: "zap", icon: "☄️", name: "Unstoppable", desc: "Get 25 right in a row" },
+  { id: "joker", svg: "lightbulb", icon: "😄", name: "Joker", desc: "Hear 10 of Bit's jokes and facts" },
   { id: "level-5", svg: "star", icon: "⭐", name: "Rising star", desc: "Reach level 5" },
   { id: "level-10", svg: "award", icon: "🌟", name: "Superstar", desc: "Reach level 10" },
   { id: "level-20", svg: "crown", icon: "👑", name: "Legend", desc: "Reach level 20" },

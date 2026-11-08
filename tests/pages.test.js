@@ -103,6 +103,10 @@ test("the landing page says how many teachers use CSGame: the real number of tea
   await db.query("DELETE FROM teachers WHERE id = 'count-test'");
 });
 
+test("every game page loads the arcade layer (Bit's cheers, sparkles, on fire)", async () => {
+  for (const g of GAMES) assert.match((await anon("GET", g.href)).body, /<script src="\/js\/fun\.js\?v=[0-9a-f]{10}"><\/script>/, g.href);
+});
+
 test("what's new: every page knows the latest update, and /changelog lists them all", async () => {
   const { CHANGELOG } = require("../public/js/changelog.js");
   const home = (await anon("GET", "/")).body;

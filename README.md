@@ -31,10 +31,13 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Byteword | All | Wordle-style daily word from 64 spec terms, with a daily streak, statistics and practice mode |
 | Keyword Match | All | Match key terms to definitions over five rounds that grow from 4 to 8 pairs |
 
-**Engagement:** XP, levels and ranks, 42 badges, up to three stars per game, three daily quests, combos, a
+**Engagement:** XP, levels and ranks, 43 badges, up to three stars per game, three daily quests, combos, a
 daily challenge, day streaks, a results screen with your next goal and class rank, sound effects, confetti,
 avatars and class leaderboards (overall or per game). Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.
+In every game Bit cheers from the corner (streaks, misses, stars and new bests), right answers burst with
+sparkles, banners mark combos and the moment you pass your best, and 10 in a row puts you **on fire**: the screen
+glows, the combo counter catches fire, and XP counts double until you miss.
 
 **Exam practice:** 83 original exam-style questions (271 parts, 559 marks) in the style of OCR J277 papers, covering
 every section of both papers, at `/exam`. Every question has a level: Core (recall and short answers), Higher
@@ -446,6 +449,7 @@ public/
   js/exam-questions.js    the exam practice questions and mark schemes – shared by the server and browser
   js/exam-papers.js       the full practice papers – shared by the server and browser
   js/assistant.js         Bit's chat panel and the Ask Bit button, on every page
+  js/fun.js               the arcade layer on every game: Bit's cheers, sparkles, combo banners, "on fire" at 10 in a row
   js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts

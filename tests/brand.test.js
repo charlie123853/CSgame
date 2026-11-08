@@ -3,7 +3,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { mascotSVG, mascot, coverHue, GAMES } = require("../public/js/catalog.js");
+const { mascotSVG, mascot, coverHue, GAMES, BADGES, ICONS } = require("../public/js/catalog.js");
 
 test("Bit has five moods, and every drawing has its own gradient ids", () => {
   const ids = new Set();
@@ -33,4 +33,10 @@ test("each game's cover colour is nudged the same small amount every time", () =
     assert.equal(coverHue(g), coverHue({ id: g.id }));
   }
   assert.ok(new Set(GAMES.map(coverHue)).size >= 3, "neighbouring tiles vary");
+});
+
+test("the Joker badge is there to find, with a real icon", () => {
+  const joker = BADGES.find(b => b.id === "joker");
+  assert.ok(joker && ICONS[joker.svg]);
+  assert.equal(new Set(BADGES.map(b => b.id)).size, BADGES.length, "badge ids are unique");
 });

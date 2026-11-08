@@ -165,6 +165,9 @@ const Sfx = (() => {
     boom: () => { noise(0.35, 0.09); tone(120, 0.3, { type: "sine", vol: 0.12, slide: 40 }); },
     hurt: () => { noise(0.2, 0.07); tone(140, 0.25, { type: "sawtooth", vol: 0.06, slide: 70 }); },
     tick: () => tone(2000, 0.02, { type: "sine", vol: 0.03 }),
+    // "On fire": a rising run; and the fizzle when the streak ends.
+    fever: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.09, { type: "square", vol: 0.04, when: i * 0.05 })),
+    fizzle: () => { tone(600, 0.35, { type: "triangle", vol: 0.05, slide: 150 }); noise(0.25, 0.03); },
   };
   return {
     play(name) { try { sounds[name]?.(); } catch {} },
@@ -385,22 +388,25 @@ const Arcade = {
     Arcade._emit("xp", { amount: Math.round(amount) });
   },
 
-  // A correct answer: sound, XP and the combo counter.
+  // A correct answer: sound, XP and the combo counter. From 10 in a row you're "on fire": XP counts double.
+  FEVER: 10,
   hit(xp = 5, anchor) {
     Arcade.combo++;
     const p = Profile.get();
     if (Arcade.combo > (p.bestCombo || 0)) p.bestCombo = Arcade.combo;
     if (Arcade.combo === 10) Arcade.unlock("combo-10");
     if (Arcade.combo === 25) Arcade.unlock("combo-25");
-    Sfx.play(Arcade.combo >= 5 && Arcade.combo % 5 === 0 ? "combo" : "correct");
-    Arcade.xp(xp, anchor);
+    Sfx.play(Arcade.combo === Arcade.FEVER ? "fever" : Arcade.combo >= 5 && Arcade.combo % 5 === 0 ? "combo" : "correct");
+    Arcade.xp(Arcade.combo >= Arcade.FEVER ? xp * 2 : xp, anchor);
     Arcade._showCombo();
-    Arcade._emit("hit", { combo: Arcade.combo });
+    Arcade._emit("hit", { combo: Arcade.combo, anchor });
   },
 
   miss(el) {
+    const was = Arcade.combo;
     Arcade.combo = 0;
-    Sfx.play("wrong");
+    Sfx.play(was >= Arcade.FEVER ? "fizzle" : "wrong");
+    Arcade._emit("miss", { combo: was });
     Arcade._showCombo();
     const target = el || document.querySelector(".main .card");
     if (target) { target.classList.remove("shake"); void target.offsetWidth; target.classList.add("shake"); }
@@ -441,6 +447,8 @@ const Arcade = {
     if (saveBest(gameId, score)) {
       const prevStars = starsFor(gameId, prevBest), bestStars = starsFor(gameId, score);
       if (bestStars > prevStars) Arcade._emit("stars", { gameId, prevStars, bestStars, score, endless: true });
+      // The moment an endless game passes the old best (once a page).
+      if (prevBest > 0 && !(Arcade._passedBest ??= new Set()).has(gameId)) { Arcade._passedBest.add(gameId); Arcade._emit("best", { gameId, score, prevBest }); }
     }
     Arcade._checkDaily(gameId, score);
   },
@@ -702,6 +710,7 @@ document.addEventListener("click", e => {
   bubble.className = "mascot-bubble";
   bubble.setAttribute("role", "status");
   bubble.innerHTML = BIT_LINES[bitLine++ % BIT_LINES.length];
+  if (Arcade.stat("bit-jokes") >= 10) Arcade.unlock("joker");
   bit.append(bubble);
   // Below Bit when there isn't room above.
   if (bit.getBoundingClientRect().top < bubble.offsetHeight + 24) bubble.classList.add("mascot-bubble--below");

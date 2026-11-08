@@ -8,6 +8,19 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-08", date: "2026-11-08", title: "More fun in every game",
+    items: [
+      { icon: "flame", title: "Get 10 right in a row to go on fire", href: "/#games",
+        text: "The screen glows, your combo catches fire, and every right answer earns <b>double XP</b> until you miss one." },
+      { icon: "star", title: "Bit cheers you on",
+        text: "In every game Bit watches from the corner: cheering your streaks, telling you to shake off a miss, and celebrating new bests and stars." },
+      { icon: "zap", title: "Sparkles, banners and new bests",
+        text: "Right answers burst with sparkles, big banners mark your combos, and you'll know the moment you beat your best." },
+      { icon: "award", title: "A new badge to find", href: "/profile",
+        text: "Hear 10 of Bit's jokes and facts to earn the <b>Joker</b> badge. Press Bit on the home page or in the footer to hear one." },
+    ],
+  },
+  {
     id: "2026-11-07", date: "2026-11-07", title: "Meet Bit",
     items: [
       { icon: "lightbulb", title: "Ask Bit anything", bit: true,
