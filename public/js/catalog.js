@@ -13,6 +13,8 @@ const GAMES = [
     blurb: "Set the 8 bits on your cannon to match each invader's number before it lands.", daily: { target: 1500, text: "Score 1,500 in Binary Invaders" } },
   { id: "firewall", href: "/firewall", name: "Firewall Defender", svg: "shield-wall", icon: "🛡️", spec: "1.4", cat: "Arcade",
     blurb: "Phishing, malware, SQL injection: pick the right defence before each threat reaches the server.", daily: { target: 1200, text: "Score 1,200 in Firewall Defender" } },
+  { id: "hack", href: "/hack", name: "Hack Attack", svg: "shield-alert", icon: "🚨", spec: "1.4", cat: "Puzzles",
+    blurb: "Read the intel, name each threat, then spend your budget on the defences that stop them before the hackers strike.", daily: { target: 2400, text: "Score 2,400 in Hack Attack" } },
   { id: "byteword", href: "/byteword", name: "Byteword", svg: "letter", icon: "🔤", spec: "All", cat: "Arcade",
     blurb: "Guess the five-letter computer science word in six tries. A new word every day.", daily: { target: 1, text: "Solve today's Byteword" } },
   { id: "quiz", href: "/quiz", name: "Quiz Blitz", svg: "zap", icon: "⚡", spec: "All", cat: "Arcade",
@@ -89,7 +91,7 @@ const gameEyebrow = g => (g.spec === "All" ? "All topics · Papers 1 and 2" : `S
 
 // Games in spec order, for grids and lists (GAMES itself stays in the order it was written).
 const GAMES_BY_SPEC = (() => {
-  const order = ["cpu", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "kernel", "law",
+  const order = ["cpu", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "hack", "kernel", "law",
     "algorithms", "trace", "sql", "tracer", "testlab", "logic", "translators", "quiz", "byteword", "match"];
   const rank = g => (order.includes(g.id) ? order.indexOf(g.id) : order.length);
   return GAMES.slice().sort((a, b) => rank(a) - rank(b));
@@ -138,6 +140,7 @@ const BADGES = [
   { id: "wordsmith", svg: "letter", icon: "🔤", name: "Wordsmith", desc: "Solve a Byteword in 3 guesses or fewer" },
   { id: "word-streak", svg: "flame", icon: "🔥", name: "Word streak", desc: "Solve the daily Byteword 5 days in a row" },
   { id: "packet-pro", svg: "network", icon: "📡", name: "Packet pro", desc: "Deliver a packet in Packet Path without a single mistake" },
+  { id: "ciso", svg: "shield-alert", icon: "🚨", name: "Chief security officer", desc: "Block every attack in all five levels of Hack Attack" },
   { id: "network-architect", svg: "topology", icon: "🕸️", name: "Network architect", desc: "Finish a round of Topology Lab without a single mistake" },
   { id: "storage-tycoon", svg: "hard-drive", icon: "💾", name: "Storage tycoon", desc: "Score 1,000 in Storage Shop" },
   { id: "sound-engineer", svg: "audio", icon: "🎧", name: "Sound engineer", desc: "Score 500 in Sound Studio" },
@@ -256,6 +259,7 @@ const ICONS = {
   binary: '<rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6"/>',
   "file-code": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m10 12-2 2.5 2 2.5M14 17l2-2.5-2-2.5"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  "shield-alert": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>',
   topology: '<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="M6.2 6.4l3.8 3.7M17.8 6.4L14 10.1M6.2 17.6l3.8-3.7M17.8 17.6L14 13.9M6.6 5h10.8M6.6 19h10.8"/>',
   network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
   "hard-drive": '<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>',
@@ -380,7 +384,7 @@ const STAR_TARGETS = {
   pixels: [150, 300, 500], logic: [60, 150, 300], algorithms: [60, 150, 300], network: [120, 300, 500],
   sound: [120, 300, 500], trace: [80, 200, 380], binary: [100, 200, 350], tracer: [50, 100, 200],
   match: [500, 1000, 1500], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520],
-  topology: [600, 1200, 1700],
+  topology: [600, 1200, 1700], hack: [1200, 2400, 3200],
 };
 const starTargets = gameId => STAR_TARGETS[gameId] || null;
 function starsFor(gameId, score) {

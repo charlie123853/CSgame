@@ -1,0 +1,74 @@
+<%- include('../partials/top', { title, styles: ['hack'] }) %>
+<%- include('../partials/page-head', { heading: 'Hack Attack', sub: "You're in charge of security. Read the intel, name each threat, then spend your budget on the defences that will stop them." }) %>
+
+    <div class="game-bar">
+      <span class="ha-bar__level" id="level-num">Five organisations</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost btn--sm hidden" id="quit"><%- icon('stop', 14) %><span>End game</span></button>
+    </div>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat"><%- icon('shield-check', 14) %> Blocked <b id="blocked">0</b></div>
+      <div class="hud__stat"><%- icon('alert', 14) %> Breaches <b id="breaches">0</b></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
+    </div>
+
+    <section class="card ha-intro" id="intro" aria-labelledby="intro-title">
+      <span class="icon-tile icon-tile--lg" aria-hidden="true"><%- icon('shield-alert', 26) %></span>
+      <h2 class="t-title-2" id="intro-title">The hackers strike tonight</h2>
+      <p class="ha-intro__lead">Five organisations have hired you to protect their networks. Each has had warning signs, and each has a budget. Spend it on the right defences and the attacks bounce off. Spend it on the wrong ones and they get in.</p>
+      <ol class="ha-steps">
+        <li><b>Read the intel</b><span>Name the threat behind each warning sign</span></li>
+        <li><b>Buy your defences</b><span>Pick what will stop them, within budget</span></li>
+        <li><b>Launch the attack</b><span>See what's blocked, and what gets through</span></li>
+      </ol>
+      <ul class="ha-rules">
+        <li><span class="ha-rules__icon"><%- icon('lightbulb', 16) %></span><span>The threats and most of the defences are the ones in the J277 specification. Staff training and input validation are the usual answers for phishing and SQL injection.</span></li>
+        <li><span class="ha-rules__icon"><%- icon('star', 16) %></span><span>Points for every threat you name and every attack you block, plus a bonus for money left over. Block every attack in all five levels for the <b>Chief security officer</b> badge.</span></li>
+      </ul>
+      <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> Take the job</button>
+      <p class="ha-intro__goal" id="goal"></p>
+    </section>
+
+    <section class="hidden" id="play" aria-labelledby="org-name">
+      <div class="card ha-org">
+        <div class="ha-org__head">
+          <span class="icon-tile" aria-hidden="true" id="org-icon"></span>
+          <div class="ha-org__text"><h2 class="ha-org__name" id="org-name"></h2><p class="ha-org__about" id="org-about"></p></div>
+          <div class="ha-budget" id="budget-box"><span>Budget</span><b id="budget"></b></div>
+        </div>
+        <ol class="ha-phases" aria-label="Steps">
+          <li data-phase="intel">1 · Read the intel</li><li data-phase="shop">2 · Buy defences</li><li data-phase="attack">3 · The attack</li>
+        </ol>
+      </div>
+
+      <section class="ha-phase" id="intel" aria-labelledby="intel-title">
+        <h3 class="ha-phase__title" id="intel-title">Warning signs: what's the threat behind each one?</h3>
+        <ol class="ha-clues" id="clues"></ol>
+        <div class="ha-actions"><button type="button" class="btn btn--primary" id="to-shop" disabled>Buy your defences <%- icon('arrow', 16) %></button></div>
+      </section>
+
+      <section class="ha-phase hidden" id="shop" aria-labelledby="shop-title">
+        <div class="ha-shop__head">
+          <h3 class="ha-phase__title" id="shop-title">Spend your budget on the defences that stop these threats</h3>
+          <div class="ha-wallet"><div class="progress"><div id="spent-bar"></div></div><span id="wallet-text"></span></div>
+        </div>
+        <ul class="ha-threat-list" id="threat-list" aria-label="The threats you found"></ul>
+        <div class="ha-defences" id="defences" role="group" aria-label="Defences to buy"></div>
+        <div class="ha-actions"><button type="button" class="btn btn--primary btn--lg" id="launch"><%- icon('zap', 16) %> Launch the attack</button></div>
+      </section>
+
+      <section class="ha-phase hidden" id="attack" aria-labelledby="attack-title" aria-live="polite">
+        <h3 class="ha-phase__title" id="attack-title">Midnight: the attacks begin</h3>
+        <ol class="ha-hits" id="hits"></ol>
+        <div class="ha-level-sum hidden" id="level-sum"></div>
+        <div class="ha-actions"><button type="button" class="btn btn--primary hidden" id="next-level">Next job <%- icon('arrow', 16) %></button></div>
+      </section>
+    </section>
+
+    <section class="hidden" id="results">
+      <div id="results-main"></div>
+      <ul class="ha-break" id="breakdown" aria-label="Results for each organisation"></ul>
+    </section>
+<%- include('../partials/bottom', { scripts: ['hack'] }) %>

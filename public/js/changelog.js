@@ -8,6 +8,17 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-09-2", date: "2026-11-09", title: "New game: Hack Attack",
+    items: [
+      { icon: "shield-alert", title: "Hack Attack", href: "/hack",
+        text: "A new game for spec 1.4. Five organisations need protecting: read the warning signs, name each threat, then spend the budget on the defences that stop them." },
+      { icon: "zap", title: "Then the hackers strike",
+        text: "Watch every attack hit the network: blocked by a defence you bought, or a breach. Each one explains what would have stopped it." },
+      { icon: "award", title: "Chief security officer badge", href: "/hack",
+        text: "Block every attack in all five levels to earn it." },
+    ],
+  },
+  {
     id: "2026-11-09", date: "2026-11-09", title: "New game: Topology Lab",
     items: [
       { icon: "topology", title: "Topology Lab", href: "/topology",
