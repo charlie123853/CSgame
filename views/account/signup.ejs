@@ -1,23 +1,30 @@
-<%- include('../partials/top', { title }) %>
-    <div class="auth">
-      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
-        <%- mascot({ mood: 'wave', size: 72, wrap: 'auth__bit' }) %>
-        <div class="page-head__eyebrow">It's free</div>
-        <h1 class="t-large-title">Create your account</h1>
-        <p class="page-head__sub">Save your XP, badges and Python lessons, play on any computer, and join your class.</p>
-      </div></div>
-      <div class="card" id="signup-card">
-        <form id="signup-form" class="vstack" data-next="<%= next %>" autocomplete="on">
+<%- include('../partials/top', { title, styles: ['auth'] }) %>
+    <div class="auth-shell">
+<%- include('../partials/auth-aside', { auth, heading: 'Your revision, saved everywhere', sub: 'Create a free account to keep your XP, badges and lessons, play on any computer, and join your class.' }) %>
+      <section class="auth-panel" aria-labelledby="auth-title">
+        <header class="auth-panel__head">
+          <p class="auth-panel__eyebrow">It's free</p>
+          <h1 class="auth-panel__title" id="auth-title">Create your account</h1>
+          <p class="auth-panel__sub">It takes a minute. You'll confirm your email, then you're in.</p>
+        </header>
+      <div id="signup-card">
+        <form id="signup-form" class="auth-form" data-next="<%= next %>" autocomplete="on">
           <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="30" placeholder="e.g. Sam K" autocomplete="nickname" autofocus><span class="field__hint">What your teacher and classmates see. First name and initial is plenty.</span></label>
           <label class="field"><span class="field__label">Username</span><input class="input" name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,19}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. samk2009"><span class="field__hint">3–20 letters or numbers – this is what you log in with.</span></label>
           <label class="field"><span class="field__label">Email</span><input class="input" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com"><span class="field__hint">We'll email you a link to confirm it's yours. You can log in with it too, and use it if you forget your password.</span></label>
-          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="8" autocomplete="new-password"><span class="field__hint">At least 8 characters. Don't use the same password as anywhere else.</span></label>
+          <div class="auth-field">
+            <label class="auth-label" for="password">Password</label>
+            <div class="auth-input auth-input--plain"><input class="input" id="password" name="password" type="password" required minlength="8" maxlength="200" autocomplete="new-password" aria-describedby="password-hint">
+              <button type="button" class="auth-reveal" data-reveal="password" aria-label="Show password" aria-pressed="false"><%- icon('eye', 17) %></button></div>
+            <p class="auth-hint" id="password-hint">At least 8 characters. Don't use the same password as anywhere else.</p>
+            <p class="auth-caps hidden" data-caps role="status"><%- icon('alert', 14) %> Caps Lock is on</p>
+          </div>
           <label class="field"><span class="field__label">Class code <span class="muted" style="font-weight:500">(optional)</span></span><input class="input t-mono" name="classCode" maxlength="12" value="<%= classCode %>" placeholder="e.g. K7M2QX" style="text-transform:uppercase" autocomplete="off"><span class="field__hint">If your teacher gave you one. You can also join a class later.</span></label>
-          <div class="field__error" id="form-error" role="alert"></div>
-          <button class="btn btn--primary btn--lg btn--block" type="submit">Create account</button>
+          <div class="field__error auth-error" id="form-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit"><span class="auth-spinner" aria-hidden="true"></span><span>Create account</span></button>
         </form>
       </div>
-      <div class="card hidden" id="signup-sent" aria-live="polite">
+      <div class="hidden" id="signup-sent" aria-live="polite">
         <div class="sent">
           <span class="icon-tile" aria-hidden="true"><%- icon('mail', 22) %></span>
           <h2 class="card__title">Check your email</h2>
@@ -34,7 +41,11 @@
           </form>
         </div>
       </div>
-      <p class="auth-links">Already have an account? <a href="/login<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Log in</a></p>
-      <p class="auth-links">Are you a teacher? <a href="/teacher?mode=register">Create a teacher account</a></p>
+        <div class="auth-divider"><span>Already have an account?</span></div>
+        <div class="auth-alt">
+          <a class="btn btn--secondary" href="/login<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>"><%- icon('user', 15) %> Log in</a>
+          <a class="btn btn--secondary" href="/teacher?mode=register"><%- icon('school', 15) %> I'm a teacher</a>
+        </div>
+      </section>
     </div>
-<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>
+<%- include('../partials/bottom', { scripts: ['pages/auth', 'pages/account'] }) %>

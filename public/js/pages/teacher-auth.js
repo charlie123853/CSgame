@@ -3,13 +3,14 @@ const form = document.getElementById("auth-form");
 form.onsubmit = async e => {
   e.preventDefault();
   const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
+  document.getElementById("auth-error").textContent = "";
+  busy(button, true);
   try {
     const url = form.dataset.mode === "register" ? "/api/teacher/register" : "/api/teacher/login";
     await Api.call("POST", url, Object.fromEntries(new FormData(form)));
     location.href = "/teacher";
   } catch (err) {
     document.getElementById("auth-error").textContent = err.message;
-    button.disabled = false;
+    busy(button, false);
   }
 };

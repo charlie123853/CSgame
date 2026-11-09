@@ -1,0 +1,25 @@
+<%#
+  The brand panel beside the log-in and sign-up forms. Params: auth ({ games, questions, lessons,
+  teachers }: all real numbers, from routes/pages.js authInfo()), heading, sub.
+%>
+      <aside class="auth-aside" aria-label="About CSGame">
+        <a class="auth-aside__brand" href="/"><%- include('logo-mark', { size: 34 }) %><span>CSGame</span></a>
+        <div>
+          <h2 class="auth-aside__title"><%= heading %></h2>
+          <p class="auth-aside__sub"><%= sub %></p>
+        </div>
+        <ul class="auth-aside__list">
+          <li><span class="auth-aside__icon" aria-hidden="true"><%- icon('gamepad', 18) %></span><span><b><%= auth.games %> revision games</b> covering every section of OCR J277</span></li>
+          <li><span class="auth-aside__icon" aria-hidden="true"><%- icon('clipboard', 18) %></span><span><b><%= auth.questions %> exam-style questions</b> with mark schemes, and full practice papers</span></li>
+          <li><span class="auth-aside__icon" aria-hidden="true"><%- icon('terminal', 18) %></span><span><b><%= auth.lessons %> Python lessons</b> with auto-marked tasks, right in your browser</span></li>
+          <li><span class="auth-aside__icon" aria-hidden="true"><%- icon('school', 18) %></span><span><b>Classes and homework</b>, with every student's progress for their teacher</span></li>
+        </ul>
+        <div class="auth-aside__foot">
+<% if (auth.teachers > 0) { -%>
+          <p class="auth-aside__proof"><%- icon('shield-check', 15) %><span>Trusted by <b><%= fmtNum(auth.teachers) %></b> <%= auth.teachers === 1 ? 'teacher' : 'teachers' %></span></p>
+<% } else { -%>
+          <p class="auth-aside__proof"><%- icon('star', 15) %><span>Free for students and teachers</span></p>
+<% } -%>
+          <%- mascot({ mood: 'wave', size: 76, wrap: 'auth__bit' }) %>
+        </div>
+      </aside>

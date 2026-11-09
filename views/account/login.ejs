@@ -1,25 +1,37 @@
-<%- include('../partials/top', { title }) %>
-    <div class="auth">
-      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
-        <%- mascot({ mood: 'wave', size: 72, wrap: 'auth__bit' }) %>
-        <div class="page-head__eyebrow">Welcome back</div>
-        <h1 class="t-large-title">Log in</h1>
-        <p class="page-head__sub">Pick up where you left off – your XP, badges and lessons are saved to your account.</p>
-      </div></div>
-      <div class="card">
-        <form id="login-form" class="vstack" data-next="<%= next %>" autocomplete="on">
-          <label class="field"><span class="field__label">Username or email</span><input class="input" name="login" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus><span class="field__hint">Teachers: use your school email address.</span></label>
-          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required maxlength="200" autocomplete="current-password"></label>
-          <div class="field__error" id="form-error" role="alert"></div>
+<%- include('../partials/top', { title, styles: ['auth'] }) %>
+    <div class="auth-shell">
+<%- include('../partials/auth-aside', { auth, heading: 'Revise smarter for GCSE Computer Science', sub: 'Games, exam practice and Python lessons for OCR J277, all in one place.' }) %>
+      <section class="auth-panel" aria-labelledby="auth-title">
+        <header class="auth-panel__head">
+          <p class="auth-panel__eyebrow">Welcome back</p>
+          <h1 class="auth-panel__title" id="auth-title">Log in to CSGame</h1>
+          <p class="auth-panel__sub">Your XP, badges and lessons are saved to your account.</p>
+        </header>
+        <form id="login-form" class="auth-form" data-next="<%= next %>" autocomplete="on">
+          <div class="auth-field">
+            <label class="auth-label" for="login">Username or email</label>
+            <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('user', 17) %></span><input class="input" id="login" name="login" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. samk2009" aria-describedby="login-hint" autofocus></div>
+            <p class="auth-hint" id="login-hint">Teachers: use your school email address.</p>
+          </div>
+          <div class="auth-field">
+            <div class="auth-label-row"><label class="auth-label" for="password">Password</label><a class="auth-link" href="/forgot-password">Forgotten it?</a></div>
+            <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('lock', 17) %></span><input class="input" id="password" name="password" type="password" required maxlength="200" autocomplete="current-password">
+              <button type="button" class="auth-reveal" data-reveal="password" aria-label="Show password" aria-pressed="false"><%- icon('eye', 17) %></button></div>
+            <p class="auth-caps hidden" data-caps role="status"><%- icon('alert', 14) %> Caps Lock is on</p>
+          </div>
+          <div class="field__error auth-error" id="form-error" role="alert"></div>
           <div class="unverified hidden" id="unverified">
             <button type="button" class="btn btn--secondary btn--sm" id="resend"><%- icon('mail', 14) %> Send a new link</button>
             <span class="t-footnote muted" id="resend-status" aria-live="polite"></span>
           </div>
-          <button class="btn btn--primary btn--lg btn--block" type="submit">Log in</button>
-          <a class="auth-forgot" href="/forgot-password">Forgotten your password?</a>
+          <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit"><span class="auth-spinner" aria-hidden="true"></span><span>Log in</span></button>
         </form>
-      </div>
-      <p class="auth-links">New here? <a href="/signup<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>">Create an account</a></p>
-      <p class="auth-links">Teacher without an account? <a href="/teacher?mode=register">Sign up as a teacher</a></p>
+        <div class="auth-divider"><span>New to CSGame?</span></div>
+        <div class="auth-alt">
+          <a class="btn btn--secondary" href="/signup<%= next !== '/' ? '?next=' + encodeURIComponent(next) : '' %>"><%- icon('user', 15) %> Create a student account</a>
+          <a class="btn btn--secondary" href="/teacher?mode=register"><%- icon('school', 15) %> Sign up as a teacher</a>
+        </div>
+        <p class="auth-note"><%- icon('lock', 13) %> Passwords are stored securely, and nobody can see yours: not even your teacher.</p>
+      </section>
     </div>
-<%- include('../partials/bottom', { scripts: ['pages/account'] }) %>
+<%- include('../partials/bottom', { scripts: ['pages/auth', 'pages/account'] }) %>

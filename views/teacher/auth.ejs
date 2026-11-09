@@ -1,35 +1,45 @@
-<%- include('../partials/top', { title, styles: ['teacher'] }) %>
-    <div class="auth">
-      <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
-        <%- mascot({ mood: 'wave', size: 72, wrap: 'auth__bit' }) %>
-        <div class="page-head__eyebrow">For teachers</div>
-        <h1 class="t-large-title"><%= mode === 'login' ? 'Welcome back' : 'Create a teacher account' %></h1>
-        <p class="page-head__sub">Create classes, build Python lessons with auto-marked tasks, and follow every student's progress.</p>
-      </div></div>
+<%- include('../partials/top', { title, styles: ['teacher', 'auth'] }) %>
+    <div class="auth-shell">
+<%- include('../partials/auth-aside', { auth, heading: 'Everything your GCSE class needs', sub: 'Set homework, build Python lessons with auto-marked tasks, print exam papers and follow every student\'s progress.' }) %>
+      <section class="auth-panel" aria-labelledby="auth-title">
+        <header class="auth-panel__head">
+          <p class="auth-panel__eyebrow">For teachers</p>
+          <h1 class="auth-panel__title" id="auth-title"><%= mode === 'login' ? 'Log in to your classes' : 'Create a teacher account' %></h1>
+          <p class="auth-panel__sub"><%= mode === 'login' ? 'Use the school email address you signed up with.' : 'Free, with unlimited classes and students.' %></p>
+        </header>
 <% if (locals.user && user.role === 'student') { -%>
-      <div class="feedback show bad mb-2">You're signed in as a student (<%= user.student.name %>) on this device. Logging in as a teacher will sign them out.</div>
+      <div class="feedback show bad">You're signed in as a student (<%= user.student.name %>) on this device. Logging in as a teacher will sign them out.</div>
 <% } -%>
-      <div class="card">
+      <div>
         <div class="segmented mb-3" role="tablist" style="display:flex">
           <a role="tab" class="seg-link" href="/teacher" aria-selected="<%= mode === 'login' %>">Log in</a>
           <a role="tab" class="seg-link" href="/teacher?mode=register" aria-selected="<%= mode === 'register' %>">Create account</a>
         </div>
-        <form id="auth-form" class="vstack" data-mode="<%= mode %>" autocomplete="on">
+        <form id="auth-form" class="auth-form" data-mode="<%= mode %>" autocomplete="on">
 <% if (mode === 'register') { -%>
           <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="60" placeholder="e.g. Ms Lovelace" autocomplete="name" autofocus><span class="field__hint">This is what your students see.</span></label>
 <% } -%>
-          <label class="field"><span class="field__label">School email</span><input class="input" name="email" type="email" required maxlength="120" autocomplete="email"<%= mode === 'login' ? ' autofocus' : '' %>></label>
-          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" maxlength="200" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>"><% if (mode === 'register') { %><span class="field__hint">At least 8 characters.</span><% } %></label>
+          <div class="auth-field">
+            <label class="auth-label" for="email">School email</label>
+            <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('mail', 17) %></span><input class="input" id="email" name="email" type="email" required maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@school.org.uk"<%= mode === 'login' ? ' autofocus' : '' %>></div>
+          </div>
+          <div class="auth-field">
+            <div class="auth-label-row"><label class="auth-label" for="password">Password</label><% if (mode === 'login') { %><a class="auth-link" href="/forgot-password">Forgotten it?</a><% } %></div>
+            <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('lock', 17) %></span><input class="input" id="password" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" maxlength="200" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>">
+              <button type="button" class="auth-reveal" data-reveal="password" aria-label="Show password" aria-pressed="false"><%- icon('eye', 17) %></button></div>
+<% if (mode === 'register') { -%>
+            <p class="auth-hint">At least 8 characters.</p>
+<% } -%>
+            <p class="auth-caps hidden" data-caps role="status"><%- icon('alert', 14) %> Caps Lock is on</p>
+          </div>
 <% if (mode === 'register' && locals.codeRequired) { -%>
           <label class="field"><span class="field__label">Teacher code</span><input class="input t-mono" name="signupCode" required autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase"><span class="field__hint">Only staff can create teacher accounts. Get the code from a colleague who already has one (it's on their dashboard), or from whoever runs this site.</span></label>
 <% } -%>
-          <div class="field__error" id="auth-error" role="alert"></div>
-          <button class="btn btn--primary btn--lg btn--block" type="submit"><%= mode === 'login' ? 'Log in' : 'Create account' %></button>
-<% if (mode === 'login') { -%>
-          <a class="auth-forgot" href="/forgot-password">Forgotten your password?</a>
-<% } -%>
+          <div class="field__error auth-error" id="auth-error" role="alert"></div>
+          <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit"><span class="auth-spinner" aria-hidden="true"></span><span><%= mode === 'login' ? 'Log in' : 'Create account' %></span></button>
         </form>
       </div>
-      <p class="auth-links">Students: <a href="/signup">create a student account</a> or <a href="/login">log in</a>.</p>
+      <p class="auth-note">Students: <a href="/login">log in</a> or <a href="/signup">create a student account</a>.</p>
+      </section>
     </div>
-<%- include('../partials/bottom', { scripts: ['pages/teacher-auth'] }) %>
+<%- include('../partials/bottom', { scripts: ['pages/auth', 'pages/teacher-auth'] }) %>

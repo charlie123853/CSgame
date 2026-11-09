@@ -8,13 +8,13 @@ function wire(form, run, errorEl = $("form-error")) {
     e.preventDefault();
     const button = form.querySelector("button[type=submit]");
     errorEl.textContent = "";
-    button.disabled = true;
+    busy(button, true);
     try {
       await run(Object.fromEntries(new FormData(form)));
     } catch (err) {
       errorEl.textContent = err.message;
     }
-    button.disabled = false;
+    busy(button, false);
   };
 }
 
@@ -31,7 +31,11 @@ function cooldown(button, seconds = 30) {
   tick();
 }
 
-const goNext = (form, role) => { location.href = role === "teacher" && form.dataset.next === "/" ? "/teacher" : form.dataset.next; };
+// Leaves for the next page. The promise never settles, so the button keeps its spinner until it goes.
+const goNext = (form, role) => {
+  location.href = role === "teacher" && form.dataset.next === "/" ? "/teacher" : form.dataset.next;
+  return new Promise(() => {});
+};
 
 // --- Log in ----------------------------------------------------------------------------------
 const loginForm = $("login-form");
@@ -40,7 +44,7 @@ if (loginForm) {
   wire(loginForm, async body => {
     unverified.classList.add("hidden");
     try {
-      goNext(loginForm, (await Api.call("POST", "/api/account/login", body)).role);
+      await goNext(loginForm, (await Api.call("POST", "/api/account/login", body)).role);
     } catch (err) {
       if (err.data?.code === "unverified") { status.textContent = ""; unverified.classList.remove("hidden"); }
       throw err;

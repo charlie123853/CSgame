@@ -163,15 +163,23 @@ router.get("/profile", (req, res) => (isTeacher(req) ? res.redirect("/teacher") 
 })));
 
 // --- Accounts ----------------------------------------------------------------
-router.get("/login", (req, res) => {
-  if (req.user) return res.redirect(safeNext(req.query.next));
-  res.render("account/login", { title: "Log in – CSGame", active: "login", next: safeNext(req.query.next) });
-});
+// The numbers on the brand panel beside the log-in and sign-up forms. All real: the teacher count is
+// the number of teacher accounts (counted at most once a minute).
+let teacherTally = { n: 0, at: 0 };
+async function authInfo() {
+  if (Date.now() - teacherTally.at > 60_000) teacherTally = { n: Number((await db.one("SELECT COUNT(*) AS n FROM teachers")).n), at: Date.now() };
+  return { games: GAMES.filter(g => g.ready !== false).length, questions: EXAM_QUESTIONS.length, lessons: LESSON_TEMPLATES.length, teachers: teacherTally.n };
+}
 
-router.get("/signup", (req, res) => {
+router.get("/login", page(async (req, res) => {
   if (req.user) return res.redirect(safeNext(req.query.next));
-  res.render("account/signup", { title: "Create an account – CSGame", active: "login", next: safeNext(req.query.next), classCode: String(req.query.class || "").slice(0, 12) });
-});
+  res.render("account/login", { title: "Log in – CSGame", active: "login", next: safeNext(req.query.next), auth: await authInfo() });
+}));
+
+router.get("/signup", page(async (req, res) => {
+  if (req.user) return res.redirect(safeNext(req.query.next));
+  res.render("account/signup", { title: "Create an account – CSGame", active: "login", next: safeNext(req.query.next), classCode: String(req.query.class || "").slice(0, 12), auth: await authInfo() });
+}));
 
 // The page a verification email links to. It checks the link and shows a button; pressing it
 // (POST /api/account/verify-email) confirms the address and signs the student in.
@@ -254,7 +262,7 @@ router.get("/teacher", page(async (req, res) => {
   if (!isTeacher(req)) {
     return res.render("teacher/auth", {
       title: "Teacher Login – CSGame", active: "teacher",
-      mode: req.query.mode === "register" ? "register" : "login", codeRequired: Boolean(teacherCode()),
+      mode: req.query.mode === "register" ? "register" : "login", codeRequired: Boolean(teacherCode()), auth: await authInfo(),
     });
   }
   const teacher = req.user.teacher;
