@@ -7,6 +7,8 @@
 const game = GAMES.find(g => g.id === document.body.dataset.page);
 if (!game) return;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// On a game, the Ask Bit button is just Bit's face, so it covers less of the board.
+document.querySelector(".bit-launcher")?.classList.add("bit-launcher--compact");
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 
 // ---------------------------------------------------------------------------

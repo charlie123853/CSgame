@@ -8,6 +8,17 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-09", date: "2026-11-09", title: "New game: Topology Lab",
+    items: [
+      { icon: "topology", title: "Topology Lab", href: "/topology",
+        text: "A new game for spec 1.3. Star or mesh? Cut a cable, crash a PC or break the switch, then tap everyone who can't reach the server any more." },
+      { icon: "help", title: "Count the cables, find the weak spot",
+        text: "Work out how many cables a full mesh needs, and find the single point of failure that would bring a whole network down." },
+      { icon: "award", title: "Network architect badge", href: "/topology",
+        text: "Finish a round of Topology Lab without a single mistake to earn it." },
+    ],
+  },
+  {
     id: "2026-11-08", date: "2026-11-08", title: "More fun in every game",
     items: [
       { icon: "flame", title: "Get 10 right in a row to go on fire", href: "/#games",

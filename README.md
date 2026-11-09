@@ -6,7 +6,7 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 
 ## What's inside
 
-**20 games**, each mapped to a section of the [J277 specification](https://www.ocr.org.uk/images/558027-specification-gcse-computer-science-j277.pdf):
+**21 games**, each mapped to a section of the [J277 specification](https://www.ocr.org.uk/images/558027-specification-gcse-computer-science-j277.pdf):
 
 | Game | Spec | |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Pixel Decoder | 1.2 | Decode and encode 1-bit and 2-bit images, then calculate file sizes |
 | Sound Studio | 1.2 | Sample a sound wave, calculate sound file sizes, and decode ASCII and Unicode |
 | Packet Path | 1.3 | Guide a packet across the internet: protocols, devices, topologies, layers and addressing |
+| Topology Lab | 1.3 | Star and mesh: name the topology, break a cable or device and tap who's cut off, count the cables, find the single point of failure |
 | Firewall Defender | 1.4 | Deploy the right defence (firewall, encryption, validation…) before threats hit the server |
 | Kernel Control | 1.5 | Route each request to the right operating-system function or utility before the queue overflows |
 | Cyber Court | 1.6 | Judge cases under the Data Protection, Computer Misuse and Copyright Acts, ethics and licences |
@@ -31,7 +32,7 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Byteword | All | Wordle-style daily word from 64 spec terms, with a daily streak, statistics and practice mode |
 | Keyword Match | All | Match key terms to definitions over five rounds that grow from 4 to 8 pairs |
 
-**Engagement:** XP, levels and ranks, 43 badges, up to three stars per game, three daily quests, combos, a
+**Engagement:** XP, levels and ranks, 44 badges, up to three stars per game, three daily quests, combos, a
 daily challenge, day streaks, a results screen with your next goal and class rank, sound effects, confetti,
 avatars and class leaderboards (overall or per game). Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.

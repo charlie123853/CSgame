@@ -154,6 +154,9 @@ a.game-tile:hover .game-tile__ghost { transform: rotate(-6deg) scale(1.08); opac
 .bit-launcher:hover { transform: translateY(-2px); box-shadow: var(--shadow-3, var(--shadow-2)), 0 0 0 0.5px var(--separator-firm); }
 .bit-launcher .mascot { margin: -10px 0 -6px; }
 .bit-launcher[hidden], .bit-is-open .bit-launcher { display: none; }
+.bit-launcher--compact { padding: 6px; }
+.bit-launcher--compact span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bit-launcher--compact .mascot { margin: -6px -2px -4px; }
 /* Toasts sit above the button rather than on it. */
 body:has(.bit-launcher:not([hidden])) .toasts { bottom: 84px; }
 
