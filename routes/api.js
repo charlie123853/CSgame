@@ -46,6 +46,27 @@ router.use((req, res, next) => {
 // Wraps async handlers so thrown errors reach the error handler, and sends the result as JSON.
 const handle = fn => (req, res, next) => Promise.resolve(fn(req, res)).then(data => res.json(data)).catch(next);
 
+// What people type into the login forms. Every query takes these through a ? placeholder, so the
+// database only ever treats them as values, never as SQL, and passwords never reach the database at
+// all (they're checked against the stored hash). As a second line of defence, the username or email
+// must look like one: a username only has letters, numbers, dots, dashes and underscores, and an
+// email follows the same rule as sign-up, so input like  admin'--  or  ' OR '1'='1  is turned away
+// before any query runs. Passwords are never changed or stripped (any character is allowed, so
+// strong passwords keep working); they just have to be text, and not absurdly long.
+const LOGIN_NAME_RE = /^[a-z0-9._-]{1,20}$/;
+function loginName(value, { emailOnly = false } = {}) {
+  const login = str(value, { min: 1, max: 254, field: emailOnly ? "Email" : "Username or email" }).toLowerCase();
+  if (login.includes("@") ? emails.isEmail(login) : !emailOnly && LOGIN_NAME_RE.test(login)) return login;
+  throw new HttpError(400, emailOnly ? "That doesn't look like an email address. Check it and try again."
+    : "That isn't a username or an email address. Usernames only use letters, numbers, dots, dashes and underscores.");
+}
+function loginPassword(value) {
+  if (value === undefined || value === null || value === "") throw new HttpError(400, "Enter your password.");
+  if (typeof value !== "string") throw new HttpError(400, "Password must be text.");
+  if (value.length > 200) throw new HttpError(400, "Password is too long.");
+  return value;
+}
+
 router.get("/me", handle(req => {
   const u = req.user;
   if (!u) return { role: null };
@@ -62,7 +83,7 @@ router.post("/teacher/register", handle(async (req, res) => {
   if (!isTeacherCode(b.signupCode)) throw new HttpError(403, "That teacher code isn't right. Ask a colleague who already has a teacher account, or whoever runs this site.");
   const name = str(b.name, { min: 1, max: 60, field: "Name" });
   const email = str(b.email, { min: 3, max: 120, field: "Email" }).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "Enter a valid email address.");
+  if (!emails.isEmail(email)) throw new HttpError(400, "Enter a valid email address.");
   if (typeof b.password !== "string" || b.password.length < 8) throw new HttpError(400, "Password must be at least 8 characters.");
   if (b.password.length > 200) throw new HttpError(400, "Password is too long.");
   const taken = "An account with that email already exists. Try logging in.";
@@ -80,11 +101,12 @@ const findTeacher = async email => {
 };
 
 router.post("/teacher/login", handle(async (req, res) => {
-  const email = str(req.body.email, { max: 120, field: "Email" }).toLowerCase();
   rateLimit("login-ip:" + clientIp(req), 30, 15 * 60 * 1000);
+  const email = loginName(req.body.email, { emailOnly: true });
+  const password = loginPassword(req.body.password);
   rateLimit("login:" + email, 10, 15 * 60 * 1000);
   const teacher = await findTeacher(email);
-  const ok = teacher && typeof req.body.password === "string" && await verifySecret(req.body.password, teacher.passwordHash);
+  const ok = teacher && await verifySecret(password, teacher.passwordHash);
   if (!ok) throw new HttpError(401, "Incorrect email or password.");
   await startSession(req, res, "teacher", teacher.id);
   return { role: "teacher", user: m.teacherView(teacher) };
@@ -176,12 +198,13 @@ async function sendVerification(req, student) {
 // A new verification link, for a student who has their username (or email) and password. They can
 // also correct the address first if they mistyped it (only while it's unconfirmed).
 router.post("/account/resend-verification", handle(async req => {
-  const login = str(req.body.login, { min: 1, max: 254, field: "Username or email" }).toLowerCase();
   rateLimit("resend-ip:" + clientIp(req), 20, 60 * 60 * 1000);
+  const login = loginName(req.body.login);
+  const password = loginPassword(req.body.password);
   rateLimit("resend:" + login, 6, 15 * 60 * 1000);
   const row = await db.one(`SELECT ${STUDENT_COLUMNS} FROM students WHERE ${login.includes("@") ? "email" : "username"} = ?`, [login]);
   const student = row && studentRow(row);
-  if (!student || !await verifySecret(String(req.body.password ?? ""), student.passwordHash)) throw new HttpError(401, "Incorrect username or password.");
+  if (!student || !await verifySecret(password, student.passwordHash)) throw new HttpError(401, "Incorrect username or password.");
   if (student.emailVerified) return { ok: true, verified: true };
   if (req.body.email !== undefined && req.body.email !== "") {
     const email = emails.cleanEmail(req.body.email);
@@ -249,10 +272,10 @@ router.post("/account/reset-password", handle(async (req, res) => {
 
 // One login form for everyone: a teacher's email address, or a student's username or email.
 router.post("/account/login", handle(async (req, res) => {
-  const login = str(req.body.login, { min: 1, max: 254, field: "Username or email" }).toLowerCase();
   rateLimit("login-ip:" + clientIp(req), 30, 15 * 60 * 1000);
+  const login = loginName(req.body.login);
+  const password = loginPassword(req.body.password);
   rateLimit("login:" + login, 10, 15 * 60 * 1000);
-  const password = typeof req.body.password === "string" ? req.body.password : "";
   const teacher = login.includes("@") ? await findTeacher(login) : null;
   if (teacher) {
     if (!await verifySecret(password, teacher.passwordHash)) throw new HttpError(401, "Incorrect email or password.");

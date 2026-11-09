@@ -19,7 +19,7 @@
           <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="60" placeholder="e.g. Ms Lovelace" autocomplete="name" autofocus><span class="field__hint">This is what your students see.</span></label>
 <% } -%>
           <label class="field"><span class="field__label">School email</span><input class="input" name="email" type="email" required maxlength="120" autocomplete="email"<%= mode === 'login' ? ' autofocus' : '' %>></label>
-          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>"><% if (mode === 'register') { %><span class="field__hint">At least 8 characters.</span><% } %></label>
+          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" maxlength="200" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>"><% if (mode === 'register') { %><span class="field__hint">At least 8 characters.</span><% } %></label>
 <% if (mode === 'register' && locals.codeRequired) { -%>
           <label class="field"><span class="field__label">Teacher code</span><input class="input t-mono" name="signupCode" required autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase"><span class="field__hint">Only staff can create teacher accounts. Get the code from a colleague who already has one (it's on their dashboard), or from whoever runs this site.</span></label>
 <% } -%>

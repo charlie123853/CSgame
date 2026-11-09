@@ -9,7 +9,7 @@
       <div class="card">
         <form id="login-form" class="vstack" data-next="<%= next %>" autocomplete="on">
           <label class="field"><span class="field__label">Username or email</span><input class="input" name="login" required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus><span class="field__hint">Teachers: use your school email address.</span></label>
-          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
+          <label class="field"><span class="field__label">Password</span><input class="input" name="password" type="password" required maxlength="200" autocomplete="current-password"></label>
           <div class="field__error" id="form-error" role="alert"></div>
           <div class="unverified hidden" id="unverified">
             <button type="button" class="btn btn--secondary btn--sm" id="resend"><%- icon('mail', 14) %> Send a new link</button>
