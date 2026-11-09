@@ -1,0 +1,9 @@
+<%- include('../partials/top', { title, styles: ['round', 'flowchart', 'ide'] }) %>
+<%- include('../partials/page-head', { heading: 'IDE Detective', sub: 'Reach for the right IDE tool for each problem, and predict what a compiler and an interpreter do with buggy code.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'code-window', introTitle: 'Know your tools', start: 'Open the IDE',
+  lead: 'An IDE (integrated development environment) gives you everything to write, run and debug code in one place: the <b>editor</b>, <b>error diagnostics</b>, the <b>run-time environment</b> and a <b>translator</b>. Find each part, then predict what happens when buggy code meets a compiler or an interpreter.',
+  kinds: [['Spot it', 'Click the part of the IDE that does the job'], ['IDE facilities', 'Editor, error diagnostics, run-time environment or translator?'], ['Compiler or interpreter?', 'What happens to code with an error in it']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Debugger</b> badge.']],
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'ide'] }) %>

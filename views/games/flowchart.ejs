@@ -1,0 +1,9 @@
+<%- include('../partials/top', { title, styles: ['round', 'flowchart'] }) %>
+<%- include('../partials/page-head', { heading: 'Flowchart Factory', sub: 'Abstraction, decomposition and flowcharts: read the symbols, follow the arrows and fix broken algorithms.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'flow', introTitle: 'Think like a computer scientist', start: 'Start the factory',
+  lead: 'Before anyone writes code, they think: <b>abstraction</b>, <b>decomposition</b> and <b>algorithmic thinking</b>. Then they design the algorithm, often as a flowchart. Twelve challenges cover the first half of J277 2.1.',
+  kinds: [['Computational thinking', 'Abstraction, decomposition or algorithmic thinking?'], ['Symbols', 'What each flowchart shape means'], ['Follow the flowchart', 'What does it output?'], ['Find the error', 'Which line breaks the algorithm?']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Flow master</b> badge.']],
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'flowchart'] }) %>

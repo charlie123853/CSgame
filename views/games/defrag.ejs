@@ -1,0 +1,10 @@
+<%- include('../partials/top', { title, styles: ['round', 'defrag'] }) %>
+<%- include('../partials/page-head', { heading: 'Defrag Dash', sub: 'Defragment a hard drive block by block, then match utilities and operating system jobs.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'blocks', introTitle: 'This drive is a mess', start: 'Start tidying',
+  lead: 'Files on a hard disk get split into pieces scattered all over it, so the read head has to jump about. Put them back together, then show you know what the <b>utilities</b> and the <b>operating system</b> do. Twelve challenges cover J277 1.5.',
+  kinds: [['Defragment', 'Move the blocks until every file is in one piece'], ['Utilities', 'Defragmentation, compression or encryption?'], ['Lossy or lossless?', 'Which compression suits the file'], ['The operating system', 'Its five jobs, from drivers to user accounts']],
+  rules: [['heart', 'You have three lives. A wrong answer, or giving up on a disk, costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Tidy drive</b> badge.']],
+  keys: 'On the disk, pick a block and then an empty space · <span class="kbd">1</span>–<span class="kbd">4</span> choose an answer · <span class="kbd">Enter</span> next',
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'defrag'] }) %>

@@ -1,0 +1,10 @@
+<%- include('../partials/top', { title, styles: ['round', 'gates'] }) %>
+<%- include('../partials/page-head', { heading: 'Gate Builder', sub: 'Build AND, OR and NOT circuits to match an expression, with a truth table that lights up as you go.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'circuit', introTitle: 'Wire it up', start: 'Start building',
+  lead: 'Press a gate to switch it between <b>AND</b> and <b>OR</b>, or between <b>NOT</b> and no gate, until the circuit matches the expression. The truth table updates as you go. Then read circuits, fill in truth tables and name gates: everything in J277 2.4.',
+  kinds: [['Build it', 'Change the gates to match the expression'], ['Expressions', 'Which expression is this circuit?'], ['Truth tables', 'Fill in a missing output'], ['Name the gate', 'AND, OR or NOT, from its truth table']],
+  rules: [['heart', 'You have three lives. A wrong answer, or checking a circuit that doesn\'t match, costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Circuit maker</b> badge.']],
+  keys: 'Press a gate (or <span class="kbd">Tab</span> to it and press <span class="kbd">Enter</span>) to change it · <span class="kbd">1</span>–<span class="kbd">4</span> choose an answer',
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'gates'] }) %>

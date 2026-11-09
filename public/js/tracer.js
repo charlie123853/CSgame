@@ -231,6 +231,60 @@ const TEMPLATES = [
       explain: "The while loop keeps asking until the mark is in the range 1 to 100 (a range check). Inputs after the first valid one are never read.",
     };
   },
+  // File handling, in OCR Exam Reference Language: open(), readLine(), writeLine(), endOfFile(), close().
+  function fileRead() {
+    const nums = Array.from({ length: randInt(3, 4) }, () => randInt(2, 20));
+    const total = nums.reduce((a, b) => a + b, 0);
+    return {
+      tag: "2.2 File handling: reading a file",
+      code: `// scores.txt has one number on each line: ${nums.join(", ")}
+total = 0
+myFile = open("scores.txt")
+while NOT myFile.endOfFile()
+    total = total + int(myFile.readLine())
+endwhile
+myFile.close()
+print(total)`,
+      output: String(total),
+      explain: `readLine() reads the next line each time round the loop, until endOfFile() is true. int() casts each line from a string to a number: ${nums.join(" + ")} = ${total}.`,
+    };
+  },
+  function fileCount() {
+    const temps = Array.from({ length: 5 }, () => randInt(8, 30)), limit = pick([15, 18, 20]);
+    const count = temps.filter(t => t > limit).length;
+    return {
+      tag: "2.2 File handling: reading a file",
+      code: `// temps.txt has one temperature on each line: ${temps.join(", ")}
+warm = 0
+f = open("temps.txt")
+while NOT f.endOfFile()
+    t = int(f.readLine())
+    if t > ${limit} then
+        warm = warm + 1
+    endif
+endwhile
+f.close()
+print(warm)`,
+      output: String(count),
+      explain: `Each line is read in turn and counted if it's more than ${limit}: ${temps.filter(t => t > limit).join(", ") || "none of them"}, so ${count}.`,
+    };
+  },
+  function fileWrite() {
+    const [a, b] = shuffle(["Ava", "Ben", "Cal", "Dev", "Eli"]).slice(0, 2);
+    return {
+      tag: "2.2 File handling: writing a file",
+      code: `newFile("names.txt")
+myFile = open("names.txt")
+myFile.writeLine("${a}")
+myFile.writeLine("${b}")
+myFile.close()
+myFile = open("names.txt")
+print(myFile.readLine())
+myFile.close()`,
+      output: a,
+      explain: `newFile() creates the file and writeLine() adds each line to the end of it. Opened again, the first readLine() returns the first line: ${a}.`,
+    };
+  },
 ];
 
 // "Find the bug" items for spec 2.3: line numbers are 1-based.

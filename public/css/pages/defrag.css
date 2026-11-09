@@ -1,0 +1,17 @@
+/* Defrag Dash (spec 1.5): the disk of blocks. */
+.df-stage { padding: 16px; }
+.df-disk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 520px; padding: 12px; border-radius: 18px;
+  background: repeating-radial-gradient(circle at 50% 50%, var(--bg-elevated) 0 14px, var(--bg-inset) 14px 16px); box-shadow: inset 0 0 0 1px var(--separator); }
+.df-block { aspect-ratio: 1.3; display: grid; place-items: center; border: 0; border-radius: 9px; cursor: pointer; color: #fff; font: 800 15px var(--font-mono);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); transition: transform .12s, box-shadow .12s, outline-color .12s; }
+.df-block:hover { transform: translateY(-2px); }
+.df-block:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.df-block.is-picked { transform: translateY(-4px) scale(1.06); box-shadow: 0 8px 18px rgba(0,0,0,.25), 0 0 0 3px #fff, 0 0 0 5px var(--accent); }
+.df-block--free { background: color-mix(in srgb, var(--bg-elevated) 88%, transparent); box-shadow: inset 0 0 0 1.5px var(--separator-firm); }
+.df-block--A { background: #ef4444; } .df-block--B { background: #3b82f6; } .df-block--C { background: #10b981; } .df-block--D { background: #f59e0b; }
+.df-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--label-2); }
+.df-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.df-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.df-status { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 10px 0 0; font-size: 13.5px; color: var(--label-2); }
+.df-status b { color: var(--label); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .df-disk { gap: 4px; padding: 8px; } .df-block { font-size: 12px; border-radius: 7px; } }

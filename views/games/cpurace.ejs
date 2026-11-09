@@ -1,0 +1,9 @@
+<%- include('../partials/top', { title, styles: ['round', 'cpurace'] }) %>
+<%- include('../partials/page-head', { heading: 'CPU Race', sub: 'Which CPU wins? Back clock speed, cores or cache, watch the race, then spot the embedded systems.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'gauge', introTitle: 'Place your bets', start: 'Start racing',
+  lead: 'Two CPUs, one task. Will the <b>faster clock</b>, the <b>extra cores</b> or the <b>bigger cache</b> win? It depends on the task. Twelve challenges cover everything in J277 1.1.',
+  kinds: [['Race', 'Pick the winner, then watch'], ['Best upgrade', 'Cores, clock speed or cache?'], ['Embedded?', 'Embedded system or general-purpose computer'], ['Inside the CPU', 'ALU, CU, cache, registers and Von Neumann']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Overclocked</b> badge.']],
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'cpurace'] }) %>

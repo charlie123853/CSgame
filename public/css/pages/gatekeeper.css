@@ -1,0 +1,15 @@
+/* Input Gatekeeper (spec 2.3): the form field and the input waiting at it. */
+.gk-form { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r-lg);
+  background: var(--bg-elevated); box-shadow: var(--shadow-card), 0 0 0 1px var(--separator); }
+.gk-field { display: flex; flex-direction: column; gap: 2px; }
+.gk-label { font-size: 15px; font-weight: 700; color: var(--label); }
+.gk-rule { font-size: 13px; color: var(--label-3); }
+.gk-input { position: relative; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--bg-base);
+  font: 600 20px var(--font-mono); color: var(--label); overflow-wrap: anywhere; animation: gk-arrive .35s var(--ease); }
+.gk-input.is-empty { color: var(--label-3); font: italic 500 16px var(--font); }
+.gk-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -3px; background: var(--accent); animation: gk-blink 1s steps(1) infinite; }
+@keyframes gk-blink { 50% { opacity: 0; } }
+@keyframes gk-arrive { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+/* Six checks: three to a row. */
+#answers.rd-answers--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (prefers-reduced-motion: reduce) { .gk-input, .gk-caret { animation: none; } }

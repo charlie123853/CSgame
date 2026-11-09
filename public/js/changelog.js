@@ -8,6 +8,19 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-09-3", date: "2026-11-09", title: "Seven new games: two for every topic",
+    items: [
+      { icon: "gauge", title: "CPU Race (1.1)", href: "/cpurace", text: "Will the faster clock, the extra cores or the bigger cache win? Pick, then watch the race. Plus embedded systems and the parts of the CPU." },
+      { icon: "blocks", title: "Defrag Dash (1.5)", href: "/defrag", text: "Defragment a hard drive block by block, then match utilities, compression and the jobs of the operating system." },
+      { icon: "globe", title: "Tech Dilemmas (1.6)", href: "/dilemma", text: "Sort the ethical, legal, cultural, environmental and privacy issues in real scenarios, plus licences and the law." },
+      { icon: "flow", title: "Flowchart Factory (2.1)", href: "/flowchart", text: "Abstraction, decomposition, flowchart symbols, following flowcharts and finding the error in an algorithm." },
+      { icon: "filter", title: "Input Gatekeeper (2.3)", href: "/gatekeeper", text: "Stop bad inputs with the right validation check, and keep code easy to maintain." },
+      { icon: "circuit", title: "Gate Builder (2.4)", href: "/gates", text: "Build AND, OR and NOT circuits to match an expression, with a live truth table." },
+      { icon: "code-window", title: "IDE Detective (2.5)", href: "/ide", text: "Find the parts of an IDE, and predict what a compiler and an interpreter do with buggy code." },
+      { icon: "file-code", title: "File handling in Code Tracer (2.2)", href: "/tracer", text: "New questions on reading and writing files in OCR Exam Reference Language." },
+    ],
+  },
+  {
     id: "2026-11-09-2", date: "2026-11-09", title: "New game: Hack Attack",
     items: [
       { icon: "shield-alert", title: "Hack Attack", href: "/hack",

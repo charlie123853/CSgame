@@ -1,0 +1,17 @@
+/* Flowchart Factory (spec 2.1): flowchart shapes and the algorithms to fix. */
+.fc-stage { padding: 12px; }
+.fc-chart { display: block; width: 100%; max-width: 520px; height: auto; font-family: var(--font); }
+.fc-shape > * { fill: var(--bg-elevated); stroke: var(--tint, var(--accent)); stroke-width: 2.5; }
+.fc-text { text-anchor: middle; font-size: 14px; font-weight: 650; fill: var(--label); }
+.fc-line { fill: none; stroke: var(--label-2); stroke-width: 2; }
+.fc-head { fill: var(--label-2); }
+.fc-yesno { font-size: 12.5px; font-weight: 750; fill: var(--accent); text-anchor: middle; }
+.fc-big { display: grid; place-items: center; padding: 10px; }
+.fc-big .fc-symbol { width: 240px; height: auto; }
+.fc-symbol { display: block; width: 120px; height: auto; margin: 0 auto; overflow: visible; }
+.fc-symbol .fc-shape > * { stroke-width: 3; }
+.rd-choice .fc-symbol { width: 100px; }
+.fc-code-stage { place-items: stretch; }
+.fc-code { margin: 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--separator);
+  font: 500 15px/1.7 var(--font-mono); white-space: pre; overflow-x: auto; color: var(--label); }
+.fc-ln { display: inline-block; width: 2.2em; margin-right: 10px; color: var(--label-3); text-align: right; user-select: none; }

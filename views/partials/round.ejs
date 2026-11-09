@@ -1,0 +1,61 @@
+<%#
+  The page for a round-of-challenges game (public/js/round.js). Params:
+    introIcon, introTitle, lead (trusted HTML), kinds: [[title, text]], rules: [[icon, trusted HTML]],
+    start (the button's label), keys? (trusted HTML for the keyboard hint), length (challenges a round).
+%>
+    <div class="game-bar">
+      <span class="rd-bar__count" id="round-num"><%= length %> challenges</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost btn--sm hidden" id="quit"><%- icon('stop', 14) %><span>End game</span></button>
+    </div>
+
+    <div class="hud">
+      <div class="hud__stat hud__stat--accent">Score <b id="score">0</b></div>
+      <div class="hud__stat">Streak <b id="streak">0</b></div>
+      <div class="hud__stat rd-lives" id="lives"></div>
+      <div class="hud__stat"><%- icon('trophy', 14) %> Best <b id="best">0</b></div>
+    </div>
+
+    <section class="card rd-intro" id="intro" aria-labelledby="intro-title">
+      <span class="icon-tile icon-tile--lg" aria-hidden="true"><%- icon(introIcon, 26) %></span>
+      <h2 class="t-title-2" id="intro-title"><%= introTitle %></h2>
+      <p class="rd-intro__lead"><%- lead %></p>
+      <ol class="rd-kinds rd-kinds--<%= kinds.length %>">
+<% for (const [title, text] of kinds) { -%>
+        <li><b><%= title %></b><span><%= text %></span></li>
+<% } -%>
+      </ol>
+      <ul class="rd-rules">
+<% for (const [svg, html] of rules) { -%>
+        <li><span class="rd-rules__icon"><%- icon(svg, 16) %></span><span><%- html %></span></li>
+<% } -%>
+      </ul>
+      <button type="button" class="btn btn--primary btn--lg" id="start"><%- icon('play', 16) %> <%= start %></button>
+      <p class="rd-intro__goal" id="goal"></p>
+      <p class="kbd-hint"><%- locals.keys || 'Keys: <span class="kbd">1</span>–<span class="kbd">4</span> choose an answer · <span class="kbd">Enter</span> next' %></p>
+    </section>
+
+    <section class="hidden" id="play" aria-labelledby="challenge-title">
+      <div class="card rd-arena">
+        <div class="rd-arena__head">
+          <span class="rd-kind" id="kind"></span>
+          <span class="muted t-footnote" id="challenge-num"></span>
+        </div>
+        <div class="rd-bonus" aria-hidden="true"><div id="bonus"></div><span>Speed bonus</span></div>
+        <h2 class="rd-prompt" id="challenge-title"></h2>
+        <div class="rd-stage" id="stage"></div>
+        <p class="sr-only" id="stage-text" aria-live="polite"></p>
+        <div class="rd-answers" id="answers" role="group" aria-label="Answers"></div>
+        <p class="rd-feedback" id="feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="rd-log-wrap hidden" id="log-wrap" aria-labelledby="log-title">
+      <h3 class="rd-log__title" id="log-title">Why each answer is right</h3>
+      <ol class="rd-log" id="log"></ol>
+    </section>
+
+    <section class="hidden" id="results">
+      <div id="results-main"></div>
+      <ul class="rd-break" id="breakdown" aria-label="Score by kind of challenge"></ul>
+    </section>

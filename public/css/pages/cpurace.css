@@ -1,0 +1,20 @@
+/* CPU Race (spec 1.1): the two CPUs and the race track. */
+.cr-race { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 14px; padding: 6px; }
+.cr-task { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; color: var(--label-2); }
+.cr-task b { color: var(--label); }
+.cr-cpus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.cr-vs { font-size: 14px; font-weight: 800; color: var(--label-3); }
+.cr-cpu { padding: 14px 16px; border-radius: var(--r-lg); background: var(--bg-elevated); box-shadow: var(--shadow-card), 0 0 0 1.5px var(--separator); transition: box-shadow .3s; }
+.cr-cpu.is-winner { box-shadow: var(--shadow-card), 0 0 0 2.5px var(--success); }
+.cr-cpu__name { margin-bottom: 8px; font-size: 16px; font-weight: 750; letter-spacing: -0.01em; }
+.cr-cpu dl { margin: 0; display: grid; gap: 4px; }
+.cr-cpu dl > div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.cr-cpu dt { color: var(--label-3); }
+.cr-cpu dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cr-lanes { display: flex; flex-direction: column; gap: 8px; }
+.cr-lane { display: grid; grid-template-columns: 22px minmax(0, 1fr) 56px; align-items: center; gap: 10px; font-weight: 700; color: var(--label-2); }
+.cr-lane em { font-style: normal; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.cr-track { position: relative; height: 16px; border-radius: var(--r-pill); background: var(--fill-strong); overflow: hidden;
+  background-image: repeating-linear-gradient(90deg, transparent 0 18px, rgba(127,127,127,.12) 18px 20px); }
+.cr-track i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #8b5cf6, #ec4899, #f97316); transition: width linear; }
+@media (max-width: 640px) { .cr-cpus { grid-template-columns: minmax(0, 1fr); } .cr-vs { text-align: center; } }

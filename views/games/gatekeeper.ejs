@@ -1,0 +1,10 @@
+<%- include('../partials/top', { title, styles: ['round', 'gatekeeper'] }) %>
+<%- include('../partials/page-head', { heading: 'Input Gatekeeper', sub: 'Inputs are queuing at the form: pick the validation check that stops each bad one, and let the good ones through.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'filter', introTitle: 'Nothing bad gets in', start: 'Open the gate',
+  lead: "Users type all sorts into forms. A robust program checks every input before using it: <b>range</b>, <b>type</b>, <b>length</b>, <b>presence</b> and <b>format</b> checks. Stop the bad inputs, let the good ones through, then show you know how to keep code easy to maintain.",
+  kinds: [['Validation', 'Which check stops it, or let it through?'], ['Maintainability', 'Comments, names, indentation or sub programs?'], ['Defensive design', 'Authentication, anticipating misuse or validation?']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['zap', "Inputs keep coming, so be quick: faster answers score more. Finish without a mistake for the <b>Gatekeeper</b> badge."]],
+  keys: 'Keys: <span class="kbd">1</span>–<span class="kbd">6</span> choose an answer · <span class="kbd">Enter</span> next',
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'gatekeeper'] }) %>

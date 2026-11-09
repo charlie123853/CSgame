@@ -53,6 +53,20 @@ const GAMES = [
     blurb: "Choose normal, boundary, invalid and erroneous test data, and catch syntax and logic errors.", daily: { target: 300, text: "Score 300 in Test Lab" } },
   { id: "translators", href: "/translators", name: "Compile Clash", svg: "languages", icon: "⚙️", spec: "2.5", cat: "Practice",
     blurb: "Compiler, interpreter or assembler? High or low level? Sort the facts before time runs out.", daily: { target: 400, text: "Score 400 in Compile Clash" } },
+  { id: "cpurace", href: "/cpurace", name: "CPU Race", svg: "gauge", icon: "🏎️", spec: "1.1", cat: "Arcade",
+    blurb: "Which CPU wins? Back clock speed, cores or cache, watch the race, then spot the embedded systems.", daily: { target: 1200, text: "Score 1,200 in CPU Race" } },
+  { id: "defrag", href: "/defrag", name: "Defrag Dash", svg: "blocks", icon: "🧩", spec: "1.5", cat: "Puzzles",
+    blurb: "Defragment a hard drive block by block, then match utilities and operating system jobs.", daily: { target: 1200, text: "Score 1,200 in Defrag Dash" } },
+  { id: "dilemma", href: "/dilemma", name: "Tech Dilemmas", svg: "globe", icon: "🌍", spec: "1.6", cat: "Practice",
+    blurb: "Self-checkouts, face recognition, a new phone every year: sort the ethical, legal, cultural, environmental and privacy issues.", daily: { target: 1200, text: "Score 1,200 in Tech Dilemmas" } },
+  { id: "flowchart", href: "/flowchart", name: "Flowchart Factory", svg: "flow", icon: "🔀", spec: "2.1", cat: "Puzzles",
+    blurb: "Abstraction, decomposition and flowcharts: read the symbols, follow the arrows and fix broken algorithms.", daily: { target: 1200, text: "Score 1,200 in Flowchart Factory" } },
+  { id: "gatekeeper", href: "/gatekeeper", name: "Input Gatekeeper", svg: "filter", icon: "🚧", spec: "2.3", cat: "Arcade",
+    blurb: "Inputs are queuing at the form: pick the validation check that stops each bad one, and let the good ones through.", daily: { target: 1200, text: "Score 1,200 in Input Gatekeeper" } },
+  { id: "gates", href: "/gates", name: "Gate Builder", svg: "circuit", icon: "💡", spec: "2.4", cat: "Puzzles",
+    blurb: "Build AND, OR and NOT circuits to match an expression, with a truth table that lights up as you go.", daily: { target: 1200, text: "Score 1,200 in Gate Builder" } },
+  { id: "ide", href: "/ide", name: "IDE Detective", svg: "code-window", icon: "🕵️", spec: "2.5", cat: "Puzzles",
+    blurb: "Reach for the right IDE tool for each problem, and predict what a compiler and an interpreter do with buggy code.", daily: { target: 1200, text: "Score 1,200 in IDE Detective" } },
 ];
 
 // The J277 sections, with the short names used in eyebrows ("Spec 1.2 · Memory and storage").
@@ -91,8 +105,8 @@ const gameEyebrow = g => (g.spec === "All" ? "All topics · Papers 1 and 2" : `S
 
 // Games in spec order, for grids and lists (GAMES itself stays in the order it was written).
 const GAMES_BY_SPEC = (() => {
-  const order = ["cpu", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "hack", "kernel", "law",
-    "algorithms", "trace", "sql", "tracer", "testlab", "logic", "translators", "quiz", "byteword", "match"];
+  const order = ["cpu", "cpurace", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "hack", "kernel", "defrag", "law", "dilemma",
+    "flowchart", "algorithms", "trace", "sql", "tracer", "testlab", "gatekeeper", "logic", "gates", "translators", "ide", "quiz", "byteword", "match"];
   const rank = g => (order.includes(g.id) ? order.indexOf(g.id) : order.length);
   return GAMES.slice().sort((a, b) => rank(a) - rank(b));
 })();
@@ -140,6 +154,13 @@ const BADGES = [
   { id: "wordsmith", svg: "letter", icon: "🔤", name: "Wordsmith", desc: "Solve a Byteword in 3 guesses or fewer" },
   { id: "word-streak", svg: "flame", icon: "🔥", name: "Word streak", desc: "Solve the daily Byteword 5 days in a row" },
   { id: "packet-pro", svg: "network", icon: "📡", name: "Packet pro", desc: "Deliver a packet in Packet Path without a single mistake" },
+  { id: "overclocked", svg: "gauge", icon: "🏎️", name: "Overclocked", desc: "Finish a round of CPU Race without a mistake" },
+  { id: "tidy-drive", svg: "blocks", icon: "🧩", name: "Tidy drive", desc: "Finish a round of Defrag Dash without a mistake" },
+  { id: "big-thinker", svg: "globe", icon: "🌍", name: "Big thinker", desc: "Finish a round of Tech Dilemmas without a mistake" },
+  { id: "flow-master", svg: "flow", icon: "🔀", name: "Flow master", desc: "Finish a round of Flowchart Factory without a mistake" },
+  { id: "gatekeeper", svg: "filter", icon: "🚧", name: "Gatekeeper", desc: "Finish a round of Input Gatekeeper without a mistake" },
+  { id: "circuit-maker", svg: "circuit", icon: "💡", name: "Circuit maker", desc: "Finish a round of Gate Builder without a mistake" },
+  { id: "debugger", svg: "code-window", icon: "🕵️", name: "Debugger", desc: "Finish a round of IDE Detective without a mistake" },
   { id: "ciso", svg: "shield-alert", icon: "🚨", name: "Chief security officer", desc: "Block every attack in all five levels of Hack Attack" },
   { id: "network-architect", svg: "topology", icon: "🕸️", name: "Network architect", desc: "Finish a round of Topology Lab without a single mistake" },
   { id: "storage-tycoon", svg: "hard-drive", icon: "💾", name: "Storage tycoon", desc: "Score 1,000 in Storage Shop" },
@@ -259,6 +280,13 @@ const ICONS = {
   binary: '<rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6"/>',
   "file-code": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m10 12-2 2.5 2 2.5M14 17l2-2.5-2-2.5"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  gauge: '<path d="M12 14l4.5-4.5"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.6"/>',
+  blocks: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  flow: '<rect x="7" y="2" width="10" height="5" rx="2.5"/><path d="M12 7v3M12 10l5 4-5 4-5-4zM12 18v4"/>',
+  filter: '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
+  circuit: '<path d="M6 6h5a6 6 0 0 1 0 12H6z"/><path d="M2 9h4M2 15h4M17 12h5"/>',
+  "code-window": '<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M9 12l-3 3 3 3M15 12l3 3-3 3"/>',
   "shield-alert": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>',
   topology: '<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="M6.2 6.4l3.8 3.7M17.8 6.4L14 10.1M6.2 17.6l3.8-3.7M17.8 17.6L14 13.9M6.6 5h10.8M6.6 19h10.8"/>',
   network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
@@ -385,6 +413,8 @@ const STAR_TARGETS = {
   sound: [120, 300, 500], trace: [80, 200, 380], binary: [100, 200, 350], tracer: [50, 100, 200],
   match: [500, 1000, 1500], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520],
   topology: [600, 1200, 1700], hack: [1200, 2400, 3200],
+  cpurace: [600, 1200, 1700], defrag: [600, 1200, 1700], dilemma: [600, 1200, 1700], flowchart: [600, 1200, 1700],
+  gatekeeper: [600, 1200, 1700], gates: [600, 1200, 1700], ide: [600, 1200, 1700],
 };
 const starTargets = gameId => STAR_TARGETS[gameId] || null;
 function starsFor(gameId, score) {

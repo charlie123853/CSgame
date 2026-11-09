@@ -1,0 +1,27 @@
+/* Gate Builder (spec 2.4): circuits, changeable gates and truth tables. */
+.gb-stage { padding: 14px; }
+.gb-build { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; width: 100%; }
+.gb-svg { display: block; width: 100%; max-width: 440px; height: auto; font-family: var(--font); overflow: visible; }
+.gb-wire { fill: none; stroke: var(--label-3); stroke-width: 2.5; stroke-linejoin: round; }
+.gb-gate { fill: var(--bg-elevated); stroke: var(--tint, var(--accent)); stroke-width: 2.5; }
+.gb-empty { fill: none; stroke: var(--label-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.gb-op { text-anchor: middle; font-size: 11px; font-weight: 800; fill: var(--label); pointer-events: none; }
+.gb-in { font-size: 17px; font-weight: 750; fill: var(--label); }
+.gb-lamp { fill: var(--fill-strong); stroke: var(--label-3); stroke-width: 2; }
+.gb-slot { cursor: pointer; }
+.gb-slot:hover .gb-gate, .gb-slot:hover .gb-empty { fill: var(--accent-wash); stroke: var(--accent); }
+.gb-slot:focus { outline: none; }
+.gb-slot:focus-visible .gb-gate, .gb-slot:focus-visible .gb-empty { stroke: var(--accent); stroke-width: 4; }
+.gb-table { border-collapse: collapse; font: 600 15px var(--font-mono); background: var(--bg-elevated); border-radius: var(--r-md); overflow: hidden; box-shadow: 0 0 0 1px var(--separator); }
+.gb-table th, .gb-table td { padding: 5px 14px; text-align: center; border-bottom: 1px solid var(--separator); }
+.gb-table th { font-family: var(--font); font-size: 13px; color: var(--label-3); background: var(--bg-inset); }
+.gb-table tr:last-child td { border-bottom: 0; }
+.gb-q { color: var(--label-3); }
+.gb-q.is-on { color: #fff; background: var(--success); }
+.gb-q.is-ask { color: var(--accent); background: var(--accent-wash); font-size: 17px; }
+.gb-table tr.is-row td { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
+.gb-now { margin: 10px 0 0; font-size: 14px; color: var(--label-2); text-align: center; }
+.gb-now b { font-family: var(--font-mono); color: var(--label); }
+.gb-answer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; width: 100%; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--separator-firm); }
+.gb-answer > span { width: 100%; text-align: center; font-size: 13px; font-weight: 700; color: var(--success); }
+.gb-answer .gb-svg { max-width: 320px; }

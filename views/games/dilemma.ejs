@@ -1,0 +1,10 @@
+<%- include('../partials/top', { title, styles: ['round'] }) %>
+<%- include('../partials/page-head', { heading: 'Tech Dilemmas', sub: 'Self-checkouts, face recognition, a new phone every year: sort the ethical, legal, cultural, environmental and privacy issues.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'globe', introTitle: 'Every technology has another side', start: 'Start sorting',
+  lead: 'An 8-mark question wants you to see a technology from every side. Sort each point into the right kind of impact: <b>ethical</b> (is it right and fair?), <b>legal</b> (what does the law say?), <b>cultural</b> (how does it change the way we live?), <b>environmental</b> (energy and waste) or <b>privacy</b> (personal data and being watched). Then licences and the law.',
+  kinds: [['Impacts', 'Ethical, legal, cultural, environmental or privacy?'], ['Licences', 'Open source or proprietary?'], ['The law', 'Data Protection, Computer Misuse or Copyright?']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['lightbulb', 'In an exam answer, cover several kinds of impact, and both sides, to reach the top level.'], ['zap', 'Faster answers score more. Finish without a mistake for the <b>Big thinker</b> badge.']],
+  keys: 'Keys: <span class="kbd">1</span>–<span class="kbd">5</span> choose an answer · <span class="kbd">Enter</span> next',
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'dilemma'] }) %>
