@@ -1,0 +1,9 @@
+<%- include('../partials/top', { title, styles: ['round', 'hunter'] }) %>
+<%- include('../partials/page-head', { heading: 'Threat Hunter', sub: 'Read server logs and Wi-Fi captures like a security analyst: spot the attack, decrypt the message and choose the fix.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'radar', introTitle: 'Your shift starts now', start: 'Start your shift',
+  lead: 'You\'re the security analyst. Find <b>denial of service</b>, <b>brute-force</b> and <b>SQL injection</b> attacks in the server log, catch <b>malware stealing data</b>, see what an attacker can <b>intercept</b> on public Wi-Fi, and fix each problem with <b>firewalls</b>, <b>encryption</b>, <b>penetration testing</b>, <b>physical security</b> and more.',
+  kinds: [['Read the log', 'Click a line that shows the attack'], ['Name the attack', 'Which attack do the log lines show?'], ['Intercept', 'Read captured packets, and decrypt a message with the key'], ['Fix it', 'Choose the defence for each problem']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Eagle eye</b> badge.']],
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'hunter'] }) %>

@@ -1,0 +1,9 @@
+<%- include('../partials/top', { title, styles: ['round', 'cracker'] }) %>
+<%- include('../partials/page-head', { heading: 'Password Cracker', sub: 'Count the combinations, build a password a brute-force bot can\'t crack, and pick the defence that stops each login attack.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'password', introTitle: 'Outsmart the bot', start: 'Start the bot',
+  lead: 'A <b>brute-force attack</b> tries every possible password until one works, and a fast computer makes billions of guesses a second. Work out how many combinations an attack has to try, make passwords it can\'t crack in time, and choose between <b>account lockout</b>, <b>two-factor authentication</b>, <b>strong password rules</b> and <b>user access levels</b>.',
+  kinds: [['Count the combinations', 'How many passwords does a brute-force attack have to try?'], ['Hardest to crack', 'Which password would last longest?'], ['Beat the bot', 'Type a made-up password strong enough to survive'], ['Lock it down', 'Which defence stops each attack?']],
+  rules: [['heart', 'You have three lives. A wrong answer costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Uncrackable</b> badge.'], ['lock', 'Make passwords up: never type a real one into a game. Nothing you type is saved or sent anywhere.']],
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'cracker'] }) %>

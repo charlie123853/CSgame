@@ -1,6 +1,7 @@
 // The round-of-challenges games (CPU Race, Defrag Dash, Tech Dilemmas, Flowchart Factory, Input
-// Gatekeeper, Gate Builder, IDE Detective): every round they deal is answerable, and the logic each
-// is built on (the race, the disk, the circuits…) gives the right answers.
+// Gatekeeper, Gate Builder, IDE Detective, and the network security games Phish Finder, Password
+// Cracker, Malware Lab and Threat Hunter): every round they deal is answerable, and the logic each is
+// built on (the race, the disk, the circuits, the brute-force maths…) gives the right answers.
 "use strict";
 
 const { test } = require("node:test");
@@ -26,6 +27,7 @@ function load(file, hook) {
 const GAMES = [
   ["cpurace", "CpuRace", "1.1"], ["defrag", "DefragDash", "1.5"], ["dilemma", "TechDilemmas", "1.6"], ["flowchart", "FlowchartFactory", "2.1"],
   ["gatekeeper", "InputGatekeeper", "2.3"], ["gates", "GateBuilder", "2.4"], ["ide", "IdeDetective", "2.5"],
+  ["phish", "PhishFinder", "1.4"], ["cracker", "PasswordCracker", "1.4"], ["malware", "MalwareLab", "1.4"], ["hunter", "ThreatHunter", "1.4"],
 ];
 const hooks = Object.fromEntries(GAMES.map(([file, hook]) => [file, load(file, hook)]));
 
@@ -128,5 +130,100 @@ test("IDE Detective: an interpreter runs the lines before the error, a compiler 
     if (c.answer === "interpreter") assert.match(said, new RegExp(`stops with an error on line ${line}$`));
     else assert.match(said, new RegExp(`error on line ${line} first$`));
     assert.doesNotMatch(c.stage, /print\("Score:" score\)|print\("Bye"$/m, "no syntax errors, which Python would refuse to run at all");
+  }
+});
+
+test("network security has a game for every threat and every way of preventing one", () => {
+  const security = catalog.GAMES.filter(g => g.spec === "1.4").map(g => g.id);
+  for (const id of ["firewall", "hack", "phish", "cracker", "malware", "hunter"]) assert.ok(security.includes(id), id);
+});
+
+test("Phish Finder: every phishing message has enough warning signs, and something that isn't one", () => {
+  const { SPOT, JUDGE, TRICKS, plan } = hooks.phish;
+  for (const m of plain(SPOT)) {
+    const flags = m.parts.filter(p => p.flag), others = m.parts.filter(p => !p.flag);
+    assert.ok(flags.length >= 3, `${m.title} has ${flags.length} warning signs`);
+    assert.ok(others.length >= 1, `${m.title} has a part that isn't a warning sign`);
+    for (const p of flags) assert.ok(p.label && p.flag.length > 20, `${m.title}: "${p.text}" says why it's a warning sign`);
+    for (const p of others) assert.ok(p.ok && p.ok.length > 10, `${m.title}: "${p.text}" says why it isn't one`);
+  }
+  assert.equal(JUDGE.filter(m => m.phish).length, JUDGE.filter(m => !m.phish).length, "as many genuine messages as phishing ones");
+  for (let n = 0; n < 50; n++) {
+    const round = plan();
+    assert.equal(round.filter(c => c.kind === "spot").length, 4);
+    assert.deepEqual(plain(round.filter(c => c.kind === "judge").map(c => c.answer).sort()), ["genuine", "genuine", "phish", "phish"]);
+    assert.deepEqual(plain(round.filter(c => c.kind === "trick").map(c => c.answer).sort()), Object.keys(TRICKS).sort(), "one of each trick");
+  }
+});
+
+test("Password Cracker: the brute-force maths, and common passwords fall at once", () => {
+  const { isCommon, poolSize, combos, seconds, verdict, needLength, crack, YEAR, TARGETS } = hooks.cracker;
+  for (const pw of ["password", "Password1!", "football2026", "Pa$$w0rd", "qwerty123", "Summer2026!", "aaaaaaaaaaaaaaaaaaaa", "abcdefghijklmnop", "123456"]) {
+    assert.ok(isCommon(pw), `${pw} is weak`);
+    assert.ok(seconds(pw) < 1, `${pw} is cracked at once`);
+  }
+  for (const pw of ["correcthorsebatterystaple", "kT9#pQ2", "purplecamelrocket", "vqmzhtrw"]) assert.ok(!isCommon(pw), `${pw} isn't common`);
+  assert.equal(poolSize("abc"), 26);
+  assert.equal(poolSize("aB3!"), 95);
+  assert.equal(combos("abc"), 26 ** 3);
+  assert.equal(needLength(95, 1000), 11);
+  assert.equal(needLength(26, 1000), 15);
+  const [thousand, million, lower] = TARGETS;
+  assert.ok(verdict("k7#Qp2&xWm9v", thousand).ok, "12 mixed characters last 1,000 years");
+  assert.ok(!verdict("k7#Qp2&x", thousand).ok, "8 don't");
+  assert.ok(!verdict("k7#Qp2&xWm9", million).ok && verdict("k7#Qp2&xWm9vZ", million).ok);
+  assert.ok(verdict("purplecamelrocketjungle", lower).ok, "four random words last 1,000 years");
+  assert.ok(!verdict("Purplecamelrocketjungle", lower).ok, "but not with a capital, on a lowercase-only site");
+  assert.ok(seconds("purplecamelrocketjungle") >= 1000 * YEAR);
+  for (let n = 0; n < 200; n++) {
+    const c = crack();
+    const times = c.options.map(o => seconds(o[0])).sort((a, b) => b - a);
+    assert.equal(seconds(c.answer), times[0]);
+    assert.ok(times[0] >= 100 * times[1], `${c.answer} clearly lasts longest`);
+    assert.ok(c.options.some(o => isCommon(o[0])), "one of them is a common password");
+  }
+});
+
+test("Malware Lab: infected files hold a signature, clean ones don't, and the worm spreads where it can", () => {
+  const { scan, spread } = hooks.malware;
+  for (let n = 0; n < 200; n++) {
+    const c = plain(scan());
+    const infected = c.files.map((f, i) => (c.db.some(([, sig]) => f.bytes.join(" ").includes(sig)) ? i : null)).filter(i => i !== null);
+    assert.equal(infected.join(","), c.answer);
+    assert.ok(infected.length >= 1 && infected.length <= 3);
+  }
+  for (let n = 0; n < 200; n++) {
+    const firewall = n % 2 === 0;
+    const c = plain(spread(firewall));
+    const reach = c.pcs.filter(p => !p.safe && p.id !== c.zero.id && (p.net === c.zero.net || !firewall)).map(p => p.id);
+    assert.equal(reach.join(","), c.answer);
+    assert.ok(reach.length >= 2);
+    assert.ok(c.pcs.some(p => p.net !== c.zero.net && !p.safe), "the other network has something the firewall can protect");
+  }
+});
+
+test("Threat Hunter: the cipher, the logs and the capture", () => {
+  const { caesar, decrypt, makeLog, ATTACKS, sniff, name } = hooks.hunter;
+  assert.equal(caesar("ABC", 3), "DEF");
+  assert.equal(caesar("XYZ", 3), "ABC");
+  assert.equal(caesar(caesar("SECRET", 5), -5), "SECRET");
+  for (let n = 0; n < 100; n++) {
+    const c = decrypt();
+    const k = Number(c.prompt.match(/shifting every letter (\d) places/)[1]);
+    const cipher = c.logText.match(/^Decrypt ([A-Z]+)/)[1];
+    assert.equal(caesar(cipher, -k), c.answer);
+  }
+  for (const type of Object.keys(ATTACKS)) {
+    for (let n = 0; n < 30; n++) {
+      const lines = plain(makeLog(type));
+      assert.ok(lines.filter(l => l.attack).length >= 2 && lines.filter(l => !l.attack).length === 5, type);
+      assert.ok(lines.every((l, i) => i === 0 || lines[i - 1].time <= l.time), "in time order");
+      assert.equal(name(type).answer, type);
+    }
+  }
+  for (let n = 0; n < 50; n++) {
+    const packets = plain(sniff().packets);
+    assert.equal(packets.filter(p => p.leak).length, 1);
+    assert.equal(packets.find(p => p.leak).proto, "HTTP", "only unencrypted traffic gives anything away");
   }
 });

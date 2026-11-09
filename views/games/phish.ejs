@@ -1,0 +1,9 @@
+<%- include('../partials/top', { title, styles: ['round', 'phish'] }) %>
+<%- include('../partials/page-head', { heading: 'Phish Finder', sub: 'Click the warning signs in fake emails, texts and web pages, tell phishing from genuine, and name the social engineering trick.' }) %>
+<%- include('../partials/round', {
+  length: 12, introIcon: 'fish-hook', introTitle: "Don't take the bait", start: 'Open the inbox',
+  lead: 'Social engineering attacks people, not computers: people are often the weakest point in a secure system. Look out for <b>a fake sender address</b>, <b>a greeting without your name</b>, <b>pressure to act fast</b>, <b>requests for passwords or bank details</b>, <b>links to the wrong website</b>, <b>unexpected attachments</b> and <b>spelling mistakes</b>.',
+  kinds: [['Spot the signs', 'Click the warning signs in a phishing email, text or web page'], ['Phishing or genuine?', 'Not every message is a scam: decide which to trust'], ['Name the trick', 'Phishing, blagging, shouldering or baiting?']],
+  rules: [['heart', 'You have three lives. Clicking something that isn\'t a warning sign, or a wrong answer, costs one.'], ['zap', 'Faster answers score more, and three in a row adds a bonus. Finish without a mistake for the <b>Phish-proof</b> badge.'], ['info', 'Every company, person and address in this game is made up.']],
+}) %>
+<%- include('../partials/bottom', { scripts: ['round', 'phish'] }) %>

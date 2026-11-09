@@ -8,6 +8,16 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-09-4", date: "2026-11-09", title: "Four new games on threats and prevention",
+    items: [
+      { icon: "fish-hook", title: "Phish Finder", href: "/phish", text: "Click the warning signs in fake emails, texts and web pages, tell phishing from genuine messages, and name the trick: phishing, blagging, shouldering or baiting." },
+      { icon: "password", title: "Password Cracker", href: "/cracker", text: "Count the combinations a brute-force attack has to try, build a password the bot can't crack, and choose between lockout, two-factor authentication and user access levels." },
+      { icon: "virus", title: "Malware Lab", href: "/malware", text: "Name the malware, scan files for signatures like anti-malware software does, and predict where a worm spreads when there's no firewall in the way." },
+      { icon: "radar", title: "Threat Hunter", href: "/hunter", text: "Be the security analyst: find <b>denial of service</b>, <b>brute-force</b> and <b>SQL injection</b> attacks in a server log, see what can be intercepted on café Wi-Fi, and decrypt a message with the key." },
+      { icon: "award", title: "Four new badges", href: "/profile", text: "Finish a round of each without a mistake to earn Phish-proof, Uncrackable, Clean machine and Eagle eye." },
+    ],
+  },
+  {
     id: "2026-11-09-3", date: "2026-11-09", title: "Seven new games: two for every topic",
     items: [
       { icon: "gauge", title: "CPU Race (1.1)", href: "/cpurace", text: "Will the faster clock, the extra cores or the bigger cache win? Pick, then watch the race. Plus embedded systems and the parts of the CPU." },

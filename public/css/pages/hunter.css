@@ -1,0 +1,45 @@
+/* Threat Hunter (spec 1.4): a server log, a Wi-Fi packet capture and a Caesar cipher. Dark, like a terminal. */
+.th-stage { padding: 12px; }
+.th-log, .th-cap { width: 100%; max-width: 720px; border-radius: 12px; overflow: hidden; background: #1e1e2e; color: #cdd6f4; text-align: left;
+  box-shadow: 0 10px 30px rgba(0,0,0,.2); font: 500 13.5px/1.45 var(--font-mono); }
+.th-log__head, .th-line { display: grid; grid-template-columns: 76px 128px minmax(0, 1fr); gap: 10px; padding: 7px 12px; }
+.th-log__head, .th-cap__head { background: #181825; color: #a6adc8; font: 700 11.5px var(--font); text-transform: uppercase; letter-spacing: .05em; }
+.th-line { width: 100%; border: 0; border-top: 1px solid #313244; background: none; color: inherit; font: inherit; text-align: left; }
+button.th-line, .th-pkt { cursor: pointer; transition: background .12s; }
+button.th-line:hover:not(:disabled), .th-pkt:hover:not(:disabled) { background: #313244; }
+button.th-line:focus-visible, .th-pkt:focus-visible { outline: 2px solid #89b4fa; outline-offset: -2px; }
+.th-time { color: #6c7086; }
+.th-src { color: #89b4fa; overflow-wrap: anywhere; }
+.th-msg { overflow-wrap: anywhere; }
+.th-line.is-attack, .th-pkt.is-attack { background: rgba(166,227,161,.16); box-shadow: inset 3px 0 #a6e3a1; }
+.th-line.is-wrong, .th-pkt.is-wrong { background: rgba(243,139,168,.18); box-shadow: inset 3px 0 #f38ba8; }
+button.th-line:disabled, .th-pkt:disabled { cursor: default; }
+
+.th-cap__head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
+.th-cap__head span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.th-pkt { display: grid; grid-template-columns: 64px 200px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 8px 12px; border: 0; border-top: 1px solid #313244;
+  background: none; color: inherit; font: inherit; text-align: left; }
+.th-proto { justify-self: start; padding: 2px 7px; border-radius: 5px; font: 800 11.5px var(--font); }
+.th-proto--http { background: #f9e2af; color: #11111b; }
+.th-proto--https { background: #a6e3a1; color: #11111b; }
+.th-proto--dns { background: #cba6f7; color: #11111b; }
+.th-dst { color: #89b4fa; overflow-wrap: anywhere; }
+.th-info { color: #cdd6f4; overflow-wrap: anywhere; font: inherit; }
+
+.th-cipher { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.th-cipher__text { margin: 0; display: flex; gap: 6px; }
+.th-cipher__text span { width: 46px; height: 54px; display: grid; place-items: center; border-radius: 10px; background: #1e1e2e; color: #f9e2af; font: 800 26px var(--font-mono); }
+.th-strip { max-width: 100%; overflow-x: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--r-md); background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator); font: 600 13px var(--font-mono); }
+.th-strip div { display: flex; gap: 2px; }
+.th-strip span { flex: none; width: 20px; text-align: center; }
+.th-strip div:last-child span { color: var(--accent); }
+.th-strip .th-strip__k { width: 76px; text-align: left; font: 700 11.5px var(--font); color: var(--label-3); align-self: center; }
+@media (max-width: 640px) {
+  .th-log__head { display: none; }
+  .th-line { grid-template-columns: 70px minmax(0, 1fr); gap: 2px 8px; }
+  .th-line .th-msg { grid-column: 1 / -1; }
+  .th-pkt { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 8px; }
+  .th-pkt .th-info { grid-column: 1 / -1; }
+  .th-cipher__text span { width: 38px; height: 46px; font-size: 22px; }
+}

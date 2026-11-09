@@ -67,6 +67,14 @@ const GAMES = [
     blurb: "Build AND, OR and NOT circuits to match an expression, with a truth table that lights up as you go.", daily: { target: 1200, text: "Score 1,200 in Gate Builder" } },
   { id: "ide", href: "/ide", name: "IDE Detective", svg: "code-window", icon: "🕵️", spec: "2.5", cat: "Puzzles",
     blurb: "Reach for the right IDE tool for each problem, and predict what a compiler and an interpreter do with buggy code.", daily: { target: 1200, text: "Score 1,200 in IDE Detective" } },
+  { id: "phish", href: "/phish", name: "Phish Finder", svg: "fish-hook", icon: "🎣", spec: "1.4", cat: "Puzzles",
+    blurb: "Click the warning signs in fake emails, texts and web pages, tell phishing from genuine, and name the social engineering trick.", daily: { target: 1200, text: "Score 1,200 in Phish Finder" } },
+  { id: "cracker", href: "/cracker", name: "Password Cracker", svg: "password", icon: "🔑", spec: "1.4", cat: "Puzzles",
+    blurb: "Count the combinations, build a password a brute-force bot can't crack, and pick the defence that stops each login attack.", daily: { target: 1200, text: "Score 1,200 in Password Cracker" } },
+  { id: "malware", href: "/malware", name: "Malware Lab", svg: "virus", icon: "🦠", spec: "1.4", cat: "Puzzles",
+    blurb: "Name the malware, scan files for signatures like anti-malware does, predict where a worm spreads, and stop each infection.", daily: { target: 1200, text: "Score 1,200 in Malware Lab" } },
+  { id: "hunter", href: "/hunter", name: "Threat Hunter", svg: "radar", icon: "📡", spec: "1.4", cat: "Puzzles",
+    blurb: "Read server logs and Wi-Fi captures like a security analyst: spot the attack, decrypt the message and choose the fix.", daily: { target: 1200, text: "Score 1,200 in Threat Hunter" } },
 ];
 
 // The J277 sections, with the short names used in eyebrows ("Spec 1.2 · Memory and storage").
@@ -105,7 +113,7 @@ const gameEyebrow = g => (g.spec === "All" ? "All topics · Papers 1 and 2" : `S
 
 // Games in spec order, for grids and lists (GAMES itself stays in the order it was written).
 const GAMES_BY_SPEC = (() => {
-  const order = ["cpu", "cpurace", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "hack", "kernel", "defrag", "law", "dilemma",
+  const order = ["cpu", "cpurace", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "hack", "phish", "cracker", "malware", "hunter", "kernel", "defrag", "law", "dilemma",
     "flowchart", "algorithms", "trace", "sql", "tracer", "testlab", "gatekeeper", "logic", "gates", "translators", "ide", "quiz", "byteword", "match"];
   const rank = g => (order.includes(g.id) ? order.indexOf(g.id) : order.length);
   return GAMES.slice().sort((a, b) => rank(a) - rank(b));
@@ -162,6 +170,10 @@ const BADGES = [
   { id: "circuit-maker", svg: "circuit", icon: "💡", name: "Circuit maker", desc: "Finish a round of Gate Builder without a mistake" },
   { id: "debugger", svg: "code-window", icon: "🕵️", name: "Debugger", desc: "Finish a round of IDE Detective without a mistake" },
   { id: "ciso", svg: "shield-alert", icon: "🚨", name: "Chief security officer", desc: "Block every attack in all five levels of Hack Attack" },
+  { id: "phish-proof", svg: "fish-hook", icon: "🎣", name: "Phish-proof", desc: "Finish a round of Phish Finder without a mistake" },
+  { id: "uncrackable", svg: "password", icon: "🔑", name: "Uncrackable", desc: "Finish a round of Password Cracker without a mistake" },
+  { id: "clean-machine", svg: "virus", icon: "🦠", name: "Clean machine", desc: "Finish a round of Malware Lab without a mistake" },
+  { id: "eagle-eye", svg: "radar", icon: "📡", name: "Eagle eye", desc: "Finish a round of Threat Hunter without a mistake" },
   { id: "network-architect", svg: "topology", icon: "🕸️", name: "Network architect", desc: "Finish a round of Topology Lab without a single mistake" },
   { id: "storage-tycoon", svg: "hard-drive", icon: "💾", name: "Storage tycoon", desc: "Score 1,000 in Storage Shop" },
   { id: "sound-engineer", svg: "audio", icon: "🎧", name: "Sound engineer", desc: "Score 500 in Sound Studio" },
@@ -288,6 +300,10 @@ const ICONS = {
   circuit: '<path d="M6 6h5a6 6 0 0 1 0 12H6z"/><path d="M2 9h4M2 15h4M17 12h5"/>',
   "code-window": '<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M9 12l-3 3 3 3M15 12l3 3-3 3"/>',
   "shield-alert": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>',
+  "fish-hook": '<path d="M15 5v8a5 5 0 0 1-10 0V9l3 3"/><circle cx="15" cy="3.5" r="1.5"/>',
+  password: '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6.5 10.5v3M5 11.3l3 1.4M8 11.3l-3 1.4M12 10.5v3M10.5 11.3l3 1.4M13.5 11.3l-3 1.4M16.5 14h3"/>',
+  virus: '<circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M4.9 4.9l3.6 3.6M15.5 15.5l3.6 3.6M4.9 19.1l3.6-3.6M15.5 8.5l3.6-3.6"/>',
+  radar: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="m12 12 7-7"/>',
   topology: '<circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="M6.2 6.4l3.8 3.7M17.8 6.4L14 10.1M6.2 17.6l3.8-3.7M17.8 17.6L14 13.9M6.6 5h10.8M6.6 19h10.8"/>',
   network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8"/>',
   "hard-drive": '<path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/>',
@@ -415,6 +431,7 @@ const STAR_TARGETS = {
   topology: [600, 1200, 1700], hack: [1200, 2400, 3200],
   cpurace: [600, 1200, 1700], defrag: [600, 1200, 1700], dilemma: [600, 1200, 1700], flowchart: [600, 1200, 1700],
   gatekeeper: [600, 1200, 1700], gates: [600, 1200, 1700], ide: [600, 1200, 1700],
+  phish: [600, 1200, 1700], cracker: [600, 1200, 1700], malware: [600, 1200, 1700], hunter: [600, 1200, 1700],
 };
 const starTargets = gameId => STAR_TARGETS[gameId] || null;
 function starsFor(gameId, score) {
