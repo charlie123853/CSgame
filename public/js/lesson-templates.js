@@ -3363,8 +3363,2298 @@ LESSON_TEMPLATES.push({
   ]
 });
 
+// --- Lessons added later (generated from reviewed text; edit the lesson objects here) ---
+LESSON_TEMPLATES.push({
+  "slug": "div-mod",
+  "title": "DIV and MOD: quotients and remainders",
+  "spec": "2.2",
+  "emoji": "➗",
+  "summary": "Whole-number division and remainders with // and %: odd and even, splitting time and money into units, and pulling a number apart digit by digit.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Two answers from one division\nWhen you divide 17 sweets between 5 children, each child gets **3** and there are **2** left over. Those are two different answers, and programs often need just one of them:\n\n- **DIV** gives the whole-number part of a division (the *quotient*).\n- **MOD** gives what is left over (the *remainder*).\n\n```\nOCR Exam Reference Language     Python        answer\n17 DIV 5                        17 // 5       3\n17 MOD 5                        17 % 5        2\n17 / 5                          17 / 5        3.4\n```\n\nIn Python, `//` is DIV and `%` is MOD. The single `/` is ordinary division, and it **always gives a real number** (a float), even when the answer is whole: `10 / 5` is `2.0`.\n\n## Check your answer\nDIV and MOD always fit together. Multiply the DIV answer by what you divided by, add the MOD answer, and you are back where you started:\n\n```\n17 // 5 = 3      17 % 5 = 2      3 * 5 + 2 = 17\n```\n\n## What MOD is good for\n- **Odd or even:** `n % 2` is `0` for an even number and `1` for an odd one.\n- **Divisible by:** `n % 5 == 0` is True when n is a multiple of 5.\n- **Smaller than the divisor:** `3 % 7` is `3`, because 7 goes into 3 zero times, with 3 left over.\n\nA MOD answer is always smaller than the number you divided by: `n % 5` can only ever be 0, 1, 2, 3 or 4."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "DIV and MOD side by side",
+      "code": "sweets = 17\nchildren = 5\nprint(\"Each child gets\", sweets // children)\nprint(\"Left over:\", sweets % children)\nprint(\"Ordinary division gives\", sweets / children)\n\n# MOD goes round in a cycle: 1, 2, 0, 1, 2, 0...\nfor n in range(1, 7):\n    print(n, \"MOD 3 =\", n % 3)"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Odd or even",
+      "prompt": "Ask for a whole number. Print `even` if it is even, or `odd` if it is odd.",
+      "starter": "number = int(input(\"Number: \"))\n",
+      "solution": "number = int(input(\"Number: \"))\nif number % 2 == 0:\n    print(\"even\")\nelse:\n    print(\"odd\")",
+      "hint": "An even number has no remainder when you divide it by 2, so test `number % 2 == 0`.",
+      "tests": [
+        {
+          "input": "4",
+          "expected": "even"
+        },
+        {
+          "input": "7",
+          "expected": "odd"
+        },
+        {
+          "input": "0",
+          "expected": "even"
+        },
+        {
+          "input": "101",
+          "expected": "odd"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Sharing sweets",
+      "prompt": "Ask how many sweets there are, then how many children. Share the sweets out equally and print how many **each** child gets and how many are **left over**:\n\n```\nEach: 3\nLeft over: 2\n```",
+      "starter": "sweets = int(input(\"Sweets: \"))\nchildren = int(input(\"Children: \"))\n",
+      "solution": "sweets = int(input(\"Sweets: \"))\nchildren = int(input(\"Children: \"))\nprint(\"Each:\", sweets // children)\nprint(\"Left over:\", sweets % children)",
+      "hint": "Use `//` for how many each child gets and `%` for the leftovers. `print(\"Each:\", value)` puts the space in for you.",
+      "tests": [
+        {
+          "input": "17\n5",
+          "expected": "Each: 3\nLeft over: 2"
+        },
+        {
+          "input": "20\n4",
+          "expected": "Each: 5\nLeft over: 0"
+        },
+        {
+          "input": "3\n7",
+          "expected": "Each: 0\nLeft over: 3"
+        },
+        {
+          "input": "100\n8",
+          "expected": "Each: 12\nLeft over: 4"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "What is 23 MOD 5?",
+      "options": [
+        "4",
+        "3",
+        "4.6",
+        "5"
+      ],
+      "answer": 1,
+      "explanation": "5 goes into 23 four times (that's 20), leaving a remainder of 3. 4 is 23 DIV 5, and 4.6 is ordinary division."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Splitting into units\nDIV and MOD are a team whenever a total has to be split into bigger and smaller units. To turn **200 seconds** into minutes and seconds:\n\n```\nminutes = 200 // 60     # 3 whole minutes\nseconds = 200 % 60      # 20 seconds left over\n```\n\nThe same idea works for pence into pounds and pence (`// 100` and `% 100`), days into weeks and days (`// 7` and `% 7`), and bits into bytes (`// 8` and `% 8`).\n\nFor three units, do it in two steps. Take out the biggest unit first, then split what is left:\n\n```\ntotal = 7384                 # seconds\nhours = total // 3600        # 2\nleft = total % 3600          # 184 seconds still to split\nminutes = left // 60         # 3\nseconds = left % 60          # 4\n```\n\n## Giving change\nA machine that gives change uses the biggest coins first. After each coin, MOD tells you how much is still owed:\n\n```\npence = 84\nfifties = pence // 50    # 1\npence = pence % 50       # 34 still to give\ntwenties = pence // 20   # 1\npence = pence % 20       # 14 still to give\n```\n\n## Wrapping round\nMOD also makes numbers wrap round, like a clock. Five hours after 22:00 is not 27:00:\n\n```\n(22 + 5) % 24      # 3, so 03:00\n```"
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Minutes and seconds, and a clock that wraps round",
+      "code": "total = 200\nminutes = total // 60\nseconds = total % 60\nprint(total, \"seconds is\", minutes, \"min\", seconds, \"s\")\n\nhour = 22\nlater = (hour + 5) % 24\nprint(\"5 hours after 22:00 the hour is\", later)\n\ndays = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\ntoday = 5    # Sat\nprint(\"3 days after\", days[today], \"is\", days[(today + 3) % 7])"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Film length",
+      "prompt": "Ask for the length of a film in **minutes**. Print it in hours and minutes, exactly like this:\n\n```\n2 h 15 min\n```",
+      "starter": "length = int(input(\"Minutes: \"))\n",
+      "solution": "length = int(input(\"Minutes: \"))\nhours = length // 60\nminutes = length % 60\nprint(hours, \"h\", minutes, \"min\")",
+      "hint": "There are 60 minutes in an hour: `length // 60` is the whole hours and `length % 60` is the minutes left over.",
+      "tests": [
+        {
+          "input": "135",
+          "expected": "2 h 15 min"
+        },
+        {
+          "input": "60",
+          "expected": "1 h 0 min"
+        },
+        {
+          "input": "45",
+          "expected": "0 h 45 min"
+        },
+        {
+          "input": "200",
+          "expected": "3 h 20 min"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Change machine",
+      "prompt": "A machine gives change using **50p, 20p and 10p** coins, always using the biggest coins it can. Any pence it can't pay with those coins are left.\n\nAsk for an amount in pence and print how many of each coin to give, then what's left. For 184p:\n\n```\n50p: 3\n20p: 1\n10p: 1\nLeft: 4\n```",
+      "starter": "pence = int(input(\"Pence: \"))\nprint(\"50p:\", pence // 50)\npence = pence % 50\n# Now do the same for 20p and 10p coins\n",
+      "solution": "pence = int(input(\"Pence: \"))\nprint(\"50p:\", pence // 50)\npence = pence % 50\nprint(\"20p:\", pence // 20)\npence = pence % 20\nprint(\"10p:\", pence // 10)\npence = pence % 10\nprint(\"Left:\", pence)",
+      "hint": "After each coin, replace `pence` with what is still owed: `pence = pence % 20`. What remains after the 10p coins is the amount left.",
+      "tests": [
+        {
+          "input": "184",
+          "expected": "50p: 3\n20p: 1\n10p: 1\nLeft: 4"
+        },
+        {
+          "input": "99",
+          "expected": "50p: 1\n20p: 2\n10p: 0\nLeft: 9"
+        },
+        {
+          "input": "50",
+          "expected": "50p: 1\n20p: 0\n10p: 0\nLeft: 0"
+        },
+        {
+          "input": "7",
+          "expected": "50p: 0\n20p: 0\n10p: 0\nLeft: 7"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "A program stores a time as 500 seconds. Which pair of calculations gives the minutes and the seconds?",
+      "options": [
+        "500 // 60 and 500 % 60",
+        "500 % 60 and 500 // 60",
+        "500 / 60 and 500 - 60",
+        "500 // 100 and 500 % 100"
+      ],
+      "answer": 0,
+      "explanation": "500 // 60 is 8 whole minutes, and 500 % 60 is the 20 seconds left over: 8 × 60 + 20 = 500."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Pulling a number apart\nDividing by 10 is special, because our numbers are written in base 10:\n\n- `n % 10` gives the **last digit** of n.\n- `n // 10` **removes** the last digit.\n\n```\n4728 % 10      # 8\n4728 // 10     # 472\n```\n\nDo both in a loop and you can visit every digit of a number, from right to left. The loop stops when there are no digits left:\n\n```\nn = 4728\nwhile n > 0:\n    digit = n % 10\n    print(digit)        # 8, then 2, then 7, then 4\n    n = n // 10\n```\n\nThis is how programs add up the digits of a number, count them, or work out the check digit on a barcode.\n\n## Every third time round a loop\nInside a loop, MOD picks out every 2nd, 3rd or 10th item:\n\n```\nfor i in range(1, 11):\n    if i % 3 == 0:\n        print(i, \"is a multiple of 3\")\n```\n\n## Common mistakes\n- Using `/` when you wanted `//`. `7 / 2` is `3.5`, and `6 / 2` is `2.0`, not `2`.\n- Mixing up the two operators. Say it out loud: *DIV is how many times it goes in, MOD is what's left*.\n- Testing two conditions in the wrong order. A number that is a multiple of 3 **and** 5 must be checked for *both* first, or the first `if` will catch it."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Visit every digit of a number",
+      "code": "n = 4728\ncount = 0\nwhile n > 0:\n    digit = n % 10\n    print(\"Last digit:\", digit, \"  what's left:\", n // 10)\n    n = n // 10\n    count = count + 1\nprint(\"That number had\", count, \"digits\")"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Digit sum",
+      "prompt": "Ask for a positive whole number and print the **sum of its digits**. For `4728` the answer is `21`, because 4 + 7 + 2 + 8 = 21.",
+      "starter": "n = int(input(\"Number: \"))\ntotal = 0\n",
+      "solution": "n = int(input(\"Number: \"))\ntotal = 0\nwhile n > 0:\n    total = total + n % 10\n    n = n // 10\nprint(total)",
+      "hint": "Loop `while n > 0:`. Each time round, add the last digit (`n % 10`) to the total, then remove it with `n = n // 10`.",
+      "tests": [
+        {
+          "input": "4728",
+          "expected": "21"
+        },
+        {
+          "input": "9",
+          "expected": "9"
+        },
+        {
+          "input": "1000",
+          "expected": "1"
+        },
+        {
+          "input": "999",
+          "expected": "27"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "FizzBuzz",
+      "prompt": "Ask for a number, then count from 1 up to that number, printing one line for each:\n\n- `FizzBuzz` if the number is a multiple of both 3 and 5\n- `Fizz` if it is a multiple of 3\n- `Buzz` if it is a multiple of 5\n- otherwise, the number itself\n\nCounting to 5 prints:\n\n```\n1\n2\nFizz\n4\nBuzz\n```",
+      "starter": "limit = int(input(\"Count to: \"))\nfor i in range(1, limit + 1):\n    print(i)\n",
+      "solution": "limit = int(input(\"Count to: \"))\nfor i in range(1, limit + 1):\n    if i % 3 == 0 and i % 5 == 0:\n        print(\"FizzBuzz\")\n    elif i % 3 == 0:\n        print(\"Fizz\")\n    elif i % 5 == 0:\n        print(\"Buzz\")\n    else:\n        print(i)",
+      "hint": "Check for a multiple of both first: `if i % 3 == 0 and i % 5 == 0:`. Then use `elif` for 3, `elif` for 5, and `else` to print the number.",
+      "tests": [
+        {
+          "input": "5",
+          "expected": "1\n2\nFizz\n4\nBuzz"
+        },
+        {
+          "input": "15",
+          "expected": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"
+        },
+        {
+          "input": "3",
+          "expected": "1\n2\nFizz"
+        },
+        {
+          "input": "1",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Which condition is True only when `year` divides exactly by 4?",
+      "options": [
+        "year % 4 == 0",
+        "year // 4 == 0",
+        "year / 4 == 0",
+        "year % 4 == 4"
+      ],
+      "answer": 0,
+      "explanation": "Dividing exactly means there is no remainder, so the MOD answer is 0. A remainder can never be 4 when you divide by 4."
+    }
+  ]
+}, {
+  "slug": "string-handling",
+  "title": "String handling in depth: slicing, searching and building",
+  "spec": "2.2",
+  "emoji": "✂️",
+  "summary": "Cut strings up with slices, search them with in and find(), check each character, and build new strings one character at a time.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Every character has a position\nThe characters in a string are numbered from **0**. That number is the character's **index**:\n\n```\n C   o   m   p   u   t   e   r\n 0   1   2   3   4   5   6   7\n```\n\n`word[0]` is the first character and `word[len(word) - 1]` is the last. Python also counts backwards from the end: `word[-1]` is the last character and `word[-2]` is the one before it.\n\n## Slicing: cutting out part of a string\nA **slice** is a piece of a string, also called a **substring**. `word[start:end]` starts at index `start` and stops **just before** index `end`:\n\n```\nword = \"Computer\"\nword[3:7]     # \"pute\"   indexes 3, 4, 5 and 6\nword[:3]      # \"Com\"    from the start\nword[5:]      # \"ter\"    to the end\nword[-3:]     # \"ter\"    the last three characters\n```\n\nA handy check: the number of characters in `word[3:7]` is 7 − 3 = 4.\n\n## The same thing in the exam\nOCR Exam Reference Language has its own string functions. They do the same jobs:\n\n```\nExam Reference Language     Python          for word = \"Computer\"\nword.length                 len(word)       8\nword.left(3)                word[:3]        \"Com\"\nword.right(3)               word[-3:]       \"ter\"\nword.substring(3, 4)        word[3:7]       \"pute\"\nword.upper                  word.upper()    \"COMPUTER\"\nword.lower                  word.lower()    \"computer\"\n```\n\nWatch `substring`: in the exam language its two numbers are the **starting position** and the **number of characters**. In Python the second number is where to **stop**. So `word.substring(3, 4)` is `word[3:3 + 4]`.\n\nJoining strings together with `+` is called **concatenation**: `\"Com\" + \"puter\"` is `\"Computer\"`."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Cut a word up",
+      "code": "word = \"Computer\"\nprint(len(word), \"characters\")\nprint(word[:3])        # left 3\nprint(word[-3:])       # right 3\nprint(word[3:7])       # 4 characters starting at index 3\nprint(word[0] + word[-1])\nprint(word.upper(), word.lower())\n\n# A slice that runs off the end doesn't crash: you just get what's there\nprint(word[5:100])"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Username maker",
+      "prompt": "A school makes usernames from the **first four letters of the surname**, then the **first letter of the first name**, then the **last two digits of the year of birth**, all in **lower case**.\n\nSam Smith, born in 2009, becomes `smits09`.\n\nAsk for the first name, the surname and the year of birth (the starter does this), then print the username.",
+      "starter": "first = input(\"First name: \")\nsurname = input(\"Surname: \")\nyear = input(\"Year of birth: \")\n",
+      "solution": "first = input(\"First name: \")\nsurname = input(\"Surname: \")\nyear = input(\"Year of birth: \")\nusername = surname[:4] + first[0] + year[-2:]\nprint(username.lower())",
+      "hint": "`surname[:4]` is the first four letters, `first[0]` is the first letter and `year[-2:]` is the last two characters. Join them with `+`, then use `.lower()`.",
+      "tests": [
+        {
+          "input": "Sam\nSmith\n2009",
+          "expected": "smits09"
+        },
+        {
+          "input": "Priya\nPatel\n2010",
+          "expected": "patep10"
+        },
+        {
+          "input": "Jo\nLi\n2008",
+          "expected": "lij08"
+        },
+        {
+          "input": "ALEX\nMORGAN\n2011",
+          "expected": "morga11"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Hide the card number",
+      "prompt": "Receipts hide most of a card number. Ask for a card number and print it with **every character replaced by `*` except the last four**.\n\n`1234567812345678` becomes `************5678`.\n\nThe number might not be 16 digits long, so work out how many stars you need from its length.",
+      "starter": "card = input(\"Card number: \")\n",
+      "solution": "card = input(\"Card number: \")\nstars = \"*\" * (len(card) - 4)\nprint(stars + card[-4:])",
+      "hint": "`\"*\" * 5` makes `*****`. You need `len(card) - 4` stars, followed by the last four characters, `card[-4:]`.",
+      "tests": [
+        {
+          "input": "1234567812345678",
+          "expected": "************5678"
+        },
+        {
+          "input": "4000123",
+          "expected": "***0123"
+        },
+        {
+          "input": "98765",
+          "expected": "*8765"
+        },
+        {
+          "input": "5555444433332222",
+          "expected": "************2222"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "word = \"Keyboard\". What is word[3:6]?",
+      "options": [
+        "\"boa\"",
+        "\"ybo\"",
+        "\"boar\"",
+        "\"oar\""
+      ],
+      "answer": 0,
+      "explanation": "Indexes start at 0, so index 3 is \"b\". The slice stops just before index 6, giving indexes 3, 4 and 5: \"boa\"."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Searching a string\n`in` tells you whether one string appears inside another. The answer is `True` or `False`:\n\n```\n\"@\" in \"sam@school.org\"      # True\n\"cat\" in \"concatenate\"       # True\n\"Cat\" in \"concatenate\"       # False - capitals matter\n```\n\n`.find()` tells you **where** it is. It gives the index of the first match, or **-1** if there isn't one:\n\n```\nemail = \"sam@school.org\"\nemail.find(\"@\")       # 3\nemail.find(\"!\")       # -1\n```\n\nOnce you know where something is, you can slice either side of it:\n\n```\nat = email.find(\"@\")\nemail[:at]            # \"sam\"          everything before the @\nemail[at + 1:]        # \"school.org\"   everything after it\n```\n\n## Checking one character at a time\nA `for` loop visits each character in turn. These tests tell you what kind of character you have:\n\n```\nch.isdigit()     # True for \"0\" to \"9\"\nch.isalpha()     # True for a letter\nch.isupper()     # True for a capital letter\nch.islower()     # True for a lower-case letter\n```\n\nCounting is a running total that goes up by one each time the test is True:\n\n```\ncapitals = 0\nfor ch in \"Hello World\":\n    if ch.isupper():\n        capitals = capitals + 1\n```\n\nIf you need the **position** as well as the character, loop through the indexes instead: `for i in range(len(text)):` and use `text[i]`."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Search an email address, then count characters",
+      "code": "email = \"sam.k@school.org\"\nprint(\"@\" in email)\nat = email.find(\"@\")\nprint(\"The @ is at index\", at)\nprint(\"Name part:\", email[:at])\nprint(\"Domain:\", email[at + 1:])\n\ndigits = 0\nfor ch in \"Flat 12b, 240 High St\":\n    if ch.isdigit():\n        digits = digits + 1\nprint(\"Digits in the address:\", digits)"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Split an email address",
+      "prompt": "Ask for an email address.\n\n- If it has no `@` in it, print `Not an email`.\n- Otherwise print the part before the `@` and the part after it:\n\n```\nUser: sam.k\nDomain: school.org\n```",
+      "starter": "email = input(\"Email: \")\n",
+      "solution": "email = input(\"Email: \")\nif \"@\" not in email:\n    print(\"Not an email\")\nelse:\n    at = email.find(\"@\")\n    print(\"User:\", email[:at])\n    print(\"Domain:\", email[at + 1:])",
+      "hint": "Test `\"@\" not in email` first. Otherwise find where the @ is with `email.find(\"@\")`, then slice before it and after it.",
+      "tests": [
+        {
+          "input": "sam.k@school.org",
+          "expected": "User: sam.k\nDomain: school.org"
+        },
+        {
+          "input": "hello",
+          "expected": "Not an email"
+        },
+        {
+          "input": "a@b",
+          "expected": "User: a\nDomain: b"
+        },
+        {
+          "input": "maya_2010@example.co.uk",
+          "expected": "User: maya_2010\nDomain: example.co.uk"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Character census",
+      "prompt": "Ask for a line of text. Count how many of its characters are **letters**, how many are **digits**, and how many are anything else (spaces and punctuation count as other).\n\nFor `Room 101!`:\n\n```\nLetters: 4\nDigits: 3\nOther: 2\n```",
+      "starter": "text = input(\"Text: \")\nletters = 0\ndigits = 0\nother = 0\n",
+      "solution": "text = input(\"Text: \")\nletters = 0\ndigits = 0\nother = 0\nfor ch in text:\n    if ch.isalpha():\n        letters = letters + 1\n    elif ch.isdigit():\n        digits = digits + 1\n    else:\n        other = other + 1\nprint(\"Letters:\", letters)\nprint(\"Digits:\", digits)\nprint(\"Other:\", other)",
+      "hint": "Loop with `for ch in text:`. Use `if ch.isalpha():`, then `elif ch.isdigit():`, then `else:` so that every character is counted exactly once.",
+      "tests": [
+        {
+          "input": "Room 101!",
+          "expected": "Letters: 4\nDigits: 3\nOther: 2"
+        },
+        {
+          "input": "abc",
+          "expected": "Letters: 3\nDigits: 0\nOther: 0"
+        },
+        {
+          "input": "12:30pm",
+          "expected": "Letters: 2\nDigits: 4\nOther: 1"
+        },
+        {
+          "input": "Hello, World! 2026",
+          "expected": "Letters: 10\nDigits: 4\nOther: 4"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "What does \"banana\".find(\"n\") give?",
+      "options": [
+        "2",
+        "3",
+        "-1",
+        "True"
+      ],
+      "answer": 0,
+      "explanation": "find() gives the index of the first match. Counting from 0: b is 0, a is 1 and the first n is 2. It only gives -1 when there is no match."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Strings can't be changed, so build new ones\nYou can read `name[0]`, but you can't assign to it. `name[0] = \"J\"` crashes, because a string can't be changed once it has been made.\n\nInstead, you **build a new string**. Start with an empty string, `\"\"`, and add to it inside a loop. This is the same pattern as a running total, but with text:\n\n```\nno_spaces = \"\"\nfor ch in \"the quick fox\":\n    if ch != \" \":\n        no_spaces = no_spaces + ch\n# no_spaces is now \"thequickfox\"\n```\n\n## Which end you add to matters\nAdding each character to the **end** keeps the order. Adding each character to the **front** reverses it:\n\n```\nbackwards = \"\"\nfor ch in \"stressed\":\n    backwards = ch + backwards\n# backwards is now \"desserts\"\n```\n\n## Looking at the character before\nWith an index you can compare a character with its neighbour. `text[i - 1]` is the character just before `text[i]`. To avoid looking before the start of the string, begin the loop at index 1:\n\n```\nfor i in range(1, len(text)):\n    if text[i - 1] == \" \":\n        print(text[i], \"starts a new word\")\n```\n\n## Comparing fairly\n`\"Level\" == \"level\"` is False, because capitals count. To compare without worrying about capitals, change both to the same case first: `word.lower()`."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Build new strings in a loop",
+      "code": "word = \"stressed\"\nbackwards = \"\"\nfor ch in word:\n    backwards = ch + backwards\nprint(word, \"backwards is\", backwards)\n\nsentence = \"the quick brown fox\"\nno_spaces = \"\"\nfor ch in sentence:\n    if ch != \" \":\n        no_spaces = no_spaces + ch\nprint(no_spaces)\n\nfor i in range(1, len(sentence)):\n    if sentence[i - 1] == \" \":\n        print(sentence[i], \"starts a new word\")"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Palindrome checker",
+      "prompt": "A **palindrome** reads the same forwards and backwards, like *level* or *racecar*.\n\nAsk for a word. Build the word backwards with a loop, then print `Palindrome` or `Not a palindrome`. Capitals shouldn't matter: `Level` is a palindrome.",
+      "starter": "word = input(\"Word: \").lower()\nbackwards = \"\"\n",
+      "solution": "word = input(\"Word: \").lower()\nbackwards = \"\"\nfor ch in word:\n    backwards = ch + backwards\nif word == backwards:\n    print(\"Palindrome\")\nelse:\n    print(\"Not a palindrome\")",
+      "hint": "Add each character to the **front** of `backwards` with `backwards = ch + backwards`. After the loop, compare `word == backwards`.",
+      "tests": [
+        {
+          "input": "Level",
+          "expected": "Palindrome"
+        },
+        {
+          "input": "python",
+          "expected": "Not a palindrome"
+        },
+        {
+          "input": "Racecar",
+          "expected": "Palindrome"
+        },
+        {
+          "input": "a",
+          "expected": "Palindrome"
+        },
+        {
+          "input": "abca",
+          "expected": "Not a palindrome"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Acronym maker",
+      "prompt": "An acronym is made from the **first letter of each word**. Ask for a phrase and print its acronym in capitals.\n\n`random access memory` becomes `RAM`.\n\nDon't use `.split()`. Start with the first character, then add every character that comes straight after a space.",
+      "starter": "phrase = input(\"Phrase: \")\nacronym = phrase[0]\n",
+      "solution": "phrase = input(\"Phrase: \")\nacronym = phrase[0]\nfor i in range(1, len(phrase)):\n    if phrase[i - 1] == \" \":\n        acronym = acronym + phrase[i]\nprint(acronym.upper())",
+      "hint": "Loop through the indexes from 1: `for i in range(1, len(phrase)):`. If `phrase[i - 1] == \" \"`, the character `phrase[i]` starts a new word, so add it to `acronym`.",
+      "tests": [
+        {
+          "input": "random access memory",
+          "expected": "RAM"
+        },
+        {
+          "input": "central processing unit",
+          "expected": "CPU"
+        },
+        {
+          "input": "Python",
+          "expected": "P"
+        },
+        {
+          "input": "read only memory",
+          "expected": "ROM"
+        },
+        {
+          "input": "local area network",
+          "expected": "LAN"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Why does `name[0] = \"J\"` cause an error in Python?",
+      "options": [
+        "Index 0 doesn't exist: the first character is at index 1",
+        "A string can't be changed once it's made, so you have to build a new one",
+        "Capital letters can't be stored in a string",
+        "You must use == to store a value"
+      ],
+      "answer": 1,
+      "explanation": "Strings can be read by index but not changed in place. To change one, build a new string, for example \"J\" + name[1:]."
+    }
+  ]
+}, {
+  "slug": "standard-algorithms",
+  "title": "Totals, counts, maximum and minimum",
+  "spec": "2.1 / 2.2",
+  "emoji": "📊",
+  "summary": "The algorithms that turn up in almost every program and exam: running totals, counting, averages, finding the largest and smallest, and searching with a flag.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## The same few patterns, again and again\nMost programs that work through data use one of a small number of **standard algorithms**. Learn the pattern once and you can use it for scores, prices, temperatures or anything else.\n\nEvery one of them has the same three parts:\n\n1. **Before the loop:** set up a variable to hold the answer.\n2. **Inside the loop:** update it for each item.\n3. **After the loop:** use the answer.\n\n## Running total\nStart at 0 and add each item on:\n\n```\ntotal = 0\nfor s in scores:\n    total = total + s\nprint(total)\n```\n\n## Counting\nStart at 0 and add **1** each time something is true:\n\n```\npasses = 0\nfor s in scores:\n    if s >= 50:\n        passes = passes + 1\n```\n\nA total adds the *item*. A count adds *one*. Mixing these up is the most common mistake.\n\n## Average (mean)\nThe mean is the total divided by how many items there are. Work it out **after** the loop, once the total is finished:\n\n```\naverage = total / len(scores)\n```\n\nDividing by zero crashes a program, so if the list could be empty, check first: `if len(scores) > 0:`.\n\n`round(average, 1)` rounds to one decimal place, which is tidier to print than `6.666666666666667`.\n\n## When the data is typed in\nThe same patterns work when the values come from `input()` instead of a list. Ask how many values there are, then loop that many times:\n\n```\nn = int(input(\"How many? \"))\ntotal = 0\nfor i in range(n):\n    total = total + int(input(\"Value: \"))\n```"
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Total, average and count",
+      "code": "scores = [12, 7, 15, 9, 20]\n\ntotal = 0\nfor s in scores:\n    total = total + s\nprint(\"Total:\", total)\nprint(\"Average:\", total / len(scores))\n\nover_ten = 0\nfor s in scores:\n    if s > 10:\n        over_ten = over_ten + 1\nprint(\"Scores over 10:\", over_ten)"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Step counter",
+      "prompt": "Ask how many days of step counts there are, then ask for each day's steps. Print the **total**, and the **average** rounded to one decimal place:\n\n```\nTotal: 21000\nAverage: 7000.0\n```",
+      "starter": "days = int(input(\"How many days? \"))\ntotal = 0\n",
+      "solution": "days = int(input(\"How many days? \"))\ntotal = 0\nfor i in range(days):\n    total = total + int(input(\"Steps: \"))\nprint(\"Total:\", total)\nprint(\"Average:\", round(total / days, 1))",
+      "hint": "Loop `for i in range(days):` and add each `int(input(...))` to the total. After the loop, the average is `round(total / days, 1)`.",
+      "tests": [
+        {
+          "input": "3\n5000\n7000\n9000",
+          "expected": "Total: 21000\nAverage: 7000.0"
+        },
+        {
+          "input": "2\n100\n101",
+          "expected": "Total: 201\nAverage: 100.5"
+        },
+        {
+          "input": "1\n42",
+          "expected": "Total: 42\nAverage: 42.0"
+        },
+        {
+          "input": "3\n10\n10\n0",
+          "expected": "Total: 20\nAverage: 6.7"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Count the passes",
+      "prompt": "The pass mark is **50**. Ask how many marks there are, then ask for each mark. Print how many passed and how many failed:\n\n```\nPassed: 2\nFailed: 2\n```\n\nA mark of exactly 50 is a pass.",
+      "starter": "n = int(input(\"How many marks? \"))\npassed = 0\nfailed = 0\n",
+      "solution": "n = int(input(\"How many marks? \"))\npassed = 0\nfailed = 0\nfor i in range(n):\n    mark = int(input(\"Mark: \"))\n    if mark >= 50:\n        passed = passed + 1\n    else:\n        failed = failed + 1\nprint(\"Passed:\", passed)\nprint(\"Failed:\", failed)",
+      "hint": "Counting adds 1, not the mark. Inside the loop: `if mark >= 50:` add 1 to `passed`, `else:` add 1 to `failed`.",
+      "tests": [
+        {
+          "input": "4\n50\n49\n80\n12",
+          "expected": "Passed: 2\nFailed: 2"
+        },
+        {
+          "input": "3\n90\n70\n51",
+          "expected": "Passed: 3\nFailed: 0"
+        },
+        {
+          "input": "1\n0",
+          "expected": "Passed: 0\nFailed: 1"
+        },
+        {
+          "input": "5\n49\n50\n51\n100\n0",
+          "expected": "Passed: 3\nFailed: 2"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "In a running total, why must `total = 0` go before the loop and not inside it?",
+      "options": [
+        "Python only allows variables to be created before a loop",
+        "Inside the loop it would be set back to 0 every time round, so the total would be lost",
+        "It makes the program run faster",
+        "A loop can't change a variable that was created inside it"
+      ],
+      "answer": 1,
+      "explanation": "Anything inside the loop happens again for every item. Setting total to 0 there would throw away everything added so far, leaving only the last item."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Finding the largest\nYou can't know the biggest value until you have looked at all of them. So keep a **best so far**, and replace it whenever you find something bigger:\n\n```\nhighest = temps[0]\nfor t in temps:\n    if t > highest:\n        highest = t\n```\n\nFor the smallest, turn the comparison round: `if t < lowest:`.\n\n## Start with the first item, not with 0\nIt is tempting to write `highest = 0`. That works until every value is negative. With the temperatures `-4`, `-9` and `-1`, nothing is bigger than 0, so the program would wrongly say the highest was `0`, a value that isn't even in the data.\n\nStarting with the **first item** is always safe, because it is a real value from the data.\n\n## Remembering which one it was\nOften you need to know **who** had the top score, not just the score. Keep two variables and update them together:\n\n```\nbest_score = scores[0]\nbest_name = names[0]\nfor i in range(len(scores)):\n    if scores[i] > best_score:\n        best_score = scores[i]\n        best_name = names[i]\n```\n\nUsing `>` (not `>=`) means that when two people tie, the **first** one keeps the title.\n\n## Range\nThe range of a set of data is the highest take away the lowest. One loop can track both at once."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Highest, lowest and range, with negative numbers",
+      "code": "temps = [4, -2, 7, 3, -5]\n\nhighest = temps[0]\nlowest = temps[0]\nfor t in temps:\n    if t > highest:\n        highest = t\n    if t < lowest:\n        lowest = t\n\nprint(\"Highest:\", highest)\nprint(\"Lowest:\", lowest)\nprint(\"Range:\", highest - lowest)"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Hottest and coldest",
+      "prompt": "Ask how many temperatures there are, then ask for each one. They are whole numbers and **may be negative**. Print the highest and the lowest:\n\n```\nHighest: 7\nLowest: -5\n```\n\nThe starter reads the first temperature for you, so `highest` and `lowest` start as a real value.",
+      "starter": "n = int(input(\"How many? \"))\nfirst = int(input(\"Temperature: \"))\nhighest = first\nlowest = first\n",
+      "solution": "n = int(input(\"How many? \"))\nfirst = int(input(\"Temperature: \"))\nhighest = first\nlowest = first\nfor i in range(n - 1):\n    t = int(input(\"Temperature: \"))\n    if t > highest:\n        highest = t\n    if t < lowest:\n        lowest = t\nprint(\"Highest:\", highest)\nprint(\"Lowest:\", lowest)",
+      "hint": "One temperature has already been read, so loop `n - 1` more times. Use two separate `if` statements: one for `t > highest` and one for `t < lowest`.",
+      "tests": [
+        {
+          "input": "5\n4\n-2\n7\n3\n-5",
+          "expected": "Highest: 7\nLowest: -5"
+        },
+        {
+          "input": "3\n-8\n-3\n-10",
+          "expected": "Highest: -3\nLowest: -10"
+        },
+        {
+          "input": "1\n6",
+          "expected": "Highest: 6\nLowest: 6"
+        },
+        {
+          "input": "4\n2\n2\n9\n9",
+          "expected": "Highest: 9\nLowest: 2"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Who won?",
+      "prompt": "Ask how many players there are. For each player, ask for their **name** and then their **score**. Print the winner like this:\n\n```\nWinner: Ben with 30\n```\n\nIf two players tie, the one who was entered **first** wins.",
+      "starter": "n = int(input(\"How many players? \"))\nbest_name = input(\"Name: \")\nbest_score = int(input(\"Score: \"))\n",
+      "solution": "n = int(input(\"How many players? \"))\nbest_name = input(\"Name: \")\nbest_score = int(input(\"Score: \"))\nfor i in range(n - 1):\n    name = input(\"Name: \")\n    score = int(input(\"Score: \"))\n    if score > best_score:\n        best_score = score\n        best_name = name\nprint(\"Winner:\", best_name, \"with\", best_score)",
+      "hint": "The first player is already the best so far. For each of the other `n - 1` players, read a name and a score. If `score > best_score`, update **both** `best_score` and `best_name`.",
+      "tests": [
+        {
+          "input": "3\nAnn\n12\nBen\n30\nCal\n25",
+          "expected": "Winner: Ben with 30"
+        },
+        {
+          "input": "2\nZed\n5\nYan\n5",
+          "expected": "Winner: Zed with 5"
+        },
+        {
+          "input": "1\nMo\n0",
+          "expected": "Winner: Mo with 0"
+        },
+        {
+          "input": "4\nAli\n7\nBea\n9\nCy\n9\nDi\n8",
+          "expected": "Winner: Bea with 9"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "A list holds [-4, -9, -1]. A program starts with `highest = 0`, then compares each item with it. What does it print as the highest?",
+      "options": [
+        "-1",
+        "0",
+        "-9",
+        "-4"
+      ],
+      "answer": 1,
+      "explanation": "None of the items is bigger than 0, so highest never changes and the program prints 0, which isn't in the list. Starting with the first item (highest = items[0]) fixes it."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Searching with a flag\nA **linear search** looks at each item in turn until it finds a match. A Boolean variable called a **flag** remembers whether the item has been seen:\n\n```\nfound = False\nfor name in names:\n    if name == target:\n        found = True\n\nif found:\n    print(\"Found it\")\nelse:\n    print(\"Not there\")\n```\n\nThe flag starts as `False` **before** the loop. It can only ever change to `True`. A common mistake is to put an `else: found = False` inside the loop, which switches the flag back off again when a later item doesn't match.\n\n## Remembering where it was\nLoop through the **indexes** when you need the position:\n\n```\nposition = -1\nfor i in range(len(names)):\n    if names[i] == target:\n        position = i\n```\n\nStarting at `-1` is a useful trick: no real index is ever -1, so if `position` is still -1 after the loop, the item wasn't found.\n\n## Two passes\nSome questions need the loop twice. To count how many values are **above average**, you must know the average first. So:\n\n1. Loop once to add up the total, and work out the average.\n2. Loop again to count the values that are bigger than it.\n\nTo loop twice you need the values to still be there, so store them in a **list** as they are typed in:\n\n```\nvalues = []\nfor i in range(n):\n    values.append(int(input(\"Value: \")))\n```"
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Linear search with a flag and a position",
+      "code": "names = [\"Ada\", \"Grace\", \"Alan\", \"Tim\"]\n\nfor target in [\"Alan\", \"Linus\"]:\n    found = False\n    position = -1\n    for i in range(len(names)):\n        if names[i] == target:\n            found = True\n            position = i\n    if found:\n        print(target, \"is at index\", position)\n    else:\n        print(target, \"is not in the list\")"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Is it in stock?",
+      "prompt": "The starter code holds a shop's stock list. Ask for an item and search the list for it.\n\n- If it is there, print its **index**, like `In stock at position 2`.\n- If it isn't, print `Out of stock`.\n\nCapitals shouldn't matter: `Tea` should find `tea`.",
+      "starter": "stock = [\"apple\", \"bread\", \"milk\", \"rice\", \"tea\"]\nitem = input(\"Item: \").lower()\nposition = -1\n",
+      "solution": "stock = [\"apple\", \"bread\", \"milk\", \"rice\", \"tea\"]\nitem = input(\"Item: \").lower()\nposition = -1\nfor i in range(len(stock)):\n    if stock[i] == item:\n        position = i\nif position == -1:\n    print(\"Out of stock\")\nelse:\n    print(\"In stock at position\", position)",
+      "hint": "Loop through the indexes with `for i in range(len(stock)):`. When `stock[i] == item`, store `i` in `position`. If `position` is still -1 afterwards, it wasn't found.",
+      "tests": [
+        {
+          "input": "milk",
+          "expected": "In stock at position 2"
+        },
+        {
+          "input": "Tea",
+          "expected": "In stock at position 4"
+        },
+        {
+          "input": "cheese",
+          "expected": "Out of stock"
+        },
+        {
+          "input": "apple",
+          "expected": "In stock at position 0"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Above average",
+      "prompt": "Ask how many numbers there are, then ask for each one and store them in a list. Print the **average** rounded to one decimal place, then **how many of the numbers are above the average**:\n\n```\nAverage: 6.0\nAbove average: 2\n```",
+      "starter": "n = int(input(\"How many numbers? \"))\nvalues = []\nfor i in range(n):\n    values.append(int(input(\"Number: \")))\n",
+      "solution": "n = int(input(\"How many numbers? \"))\nvalues = []\nfor i in range(n):\n    values.append(int(input(\"Number: \")))\n\ntotal = 0\nfor v in values:\n    total = total + v\naverage = total / n\n\nabove = 0\nfor v in values:\n    if v > average:\n        above = above + 1\n\nprint(\"Average:\", round(average, 1))\nprint(\"Above average:\", above)",
+      "hint": "Use two loops over `values`. The first adds up the total, so you can work out `average = total / n`. The second counts the values where `v > average`.",
+      "tests": [
+        {
+          "input": "4\n2\n4\n8\n10",
+          "expected": "Average: 6.0\nAbove average: 2"
+        },
+        {
+          "input": "3\n5\n5\n5",
+          "expected": "Average: 5.0\nAbove average: 0"
+        },
+        {
+          "input": "5\n1\n2\n3\n4\n100",
+          "expected": "Average: 22.0\nAbove average: 1"
+        },
+        {
+          "input": "2\n-4\n6",
+          "expected": "Average: 1.0\nAbove average: 1"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "In a linear search that uses a flag, where should `found = False` be written?",
+      "options": [
+        "Once, before the loop starts",
+        "Inside the loop, in an else",
+        "After the loop has finished",
+        "It doesn't matter, as long as it is there somewhere"
+      ],
+      "answer": 0,
+      "explanation": "The flag starts as False before the loop and only ever changes to True. Setting it to False inside the loop would switch it back off when a later item doesn't match."
+    }
+  ]
+}, {
+  "slug": "validation",
+  "title": "Validation in depth: the five checks",
+  "spec": "2.3",
+  "emoji": "✅",
+  "summary": "Range, presence, type, length and format checks, loops that keep asking until the input is sensible, and why validation can't prove that data is correct.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Never trust the input\nPeople make typing mistakes, leave boxes empty, and sometimes try to break a program on purpose. **Validation** is code that checks data is **sensible and allowed** before the program uses it. It is a big part of **defensive design**: planning for things going wrong.\n\nThere are five checks you need to know:\n\n```\nCheck       What it makes sure of                    Example\nRange       a number is between two limits           an age from 11 to 18\nPresence    something has actually been entered      a name can't be left blank\nType        the data is the right data type          a quantity must be a whole number\nLength      the right number of characters           a password of at least 8\nFormat      the data follows a pattern               a postcode like SW1A 1AA\n```\n\n## Range check\nCompare the number with the smallest and largest values allowed. Decide carefully whether the limits themselves are allowed. If marks go from 0 to 100, then 0 and 100 are both valid:\n\n```\nif mark < 0 or mark > 100:\n    print(\"Invalid\")\n```\n\n## Presence check\nAn empty answer is the string `\"\"`. Someone might also type only spaces, so remove spaces from both ends with `.strip()` before you test it:\n\n```\nname = input(\"Name: \").strip()\nif name == \"\":\n    print(\"Name is required\")\n```\n\n## Keep asking: a validation loop\nRejecting bad data once isn't enough. A good program **asks again until the data is valid**. A `while` loop does this, repeating for as long as the data is wrong:\n\n```\nmark = int(input(\"Mark: \"))\nwhile mark < 0 or mark > 100:\n    print(\"Invalid\")\n    mark = int(input(\"Mark: \"))\n```\n\nNotice the question is asked in two places: once before the loop, and again inside it. When the loop ends, you **know** the mark is valid."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "A range check on some test data",
+      "code": "# A list stands in for what a user might type, so this runs without any input\nfor text in [\"150\", \"-3\", \"42\", \"0\", \"120\"]:\n    age = int(text)\n    if age < 0 or age > 120:\n        print(age, \"rejected: out of range\")\n    else:\n        print(age, \"accepted\")"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Keep asking for a mark",
+      "prompt": "Ask for a mark from **0 to 100**. While the mark is outside that range, print `Invalid` and ask again. When a valid mark is entered, print it like this:\n\n```\nMark saved: 100\n```\n\nBoth 0 and 100 are valid.",
+      "starter": "mark = int(input(\"Mark: \"))\n",
+      "solution": "mark = int(input(\"Mark: \"))\nwhile mark < 0 or mark > 100:\n    print(\"Invalid\")\n    mark = int(input(\"Mark: \"))\nprint(\"Mark saved:\", mark)",
+      "hint": "Use `while mark < 0 or mark > 100:`. Inside the loop, print `Invalid` and then ask for the mark again.",
+      "tests": [
+        {
+          "input": "50",
+          "expected": "Mark saved: 50"
+        },
+        {
+          "input": "101\n-1\n100",
+          "expected": "Invalid\nInvalid\nMark saved: 100"
+        },
+        {
+          "input": "0",
+          "expected": "Mark saved: 0"
+        },
+        {
+          "input": "1000\n99",
+          "expected": "Invalid\nMark saved: 99"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "A name is required",
+      "prompt": "Ask for a name. While nothing has been entered, print `Name is required` and ask again. A name made only of spaces doesn't count. Then greet the user:\n\n```\nHello, Sam\n```",
+      "starter": "name = input(\"Name: \").strip()\n",
+      "solution": "name = input(\"Name: \").strip()\nwhile name == \"\":\n    print(\"Name is required\")\n    name = input(\"Name: \").strip()\nprint(\"Hello,\", name)",
+      "hint": "Loop `while name == \"\":`. Inside the loop, print the message and ask again, remembering `.strip()` on the new input too.",
+      "tests": [
+        {
+          "input": "Sam",
+          "expected": "Hello, Sam"
+        },
+        {
+          "input": "\nSam",
+          "expected": "Name is required\nHello, Sam"
+        },
+        {
+          "input": "   \n\nJo",
+          "expected": "Name is required\nName is required\nHello, Jo"
+        },
+        {
+          "input": "\n\n\nPriya",
+          "expected": "Name is required\nName is required\nName is required\nHello, Priya"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "An online form accepts an age of 250. Which validation check would have stopped it?",
+      "options": [
+        "A range check",
+        "A presence check",
+        "A length check",
+        "A type check"
+      ],
+      "answer": 0,
+      "explanation": "250 is a whole number, so it passes a type check, and it isn't blank. It is outside the sensible limits for an age, which is what a range check tests."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Type check\n`int(\"twelve\")` crashes the program with an error. A **type check** makes sure the text really is a number *before* you convert it.\n\n`text.isdigit()` is True when every character is a digit from 0 to 9, and there is at least one character:\n\n```\n\"42\".isdigit()        # True\n\"twelve\".isdigit()    # False\n\"4.5\".isdigit()       # False - the dot isn't a digit\n\"-3\".isdigit()        # False - nor is the minus sign\n\"\".isdigit()          # False - nothing there\n```\n\nSo the safe way to read a whole number is to keep it as a string, check it, and only then convert:\n\n```\ntext = input(\"How many? \")\nwhile not text.isdigit():\n    print(\"Enter a whole number\")\n    text = input(\"How many? \")\nquantity = int(text)\n```\n\n## Length check\n`len()` counts the characters in a string. A length check compares that count with the limits allowed:\n\n```\nif len(password) < 8:\n    print(\"Too short\")\n```\n\nLimits need the same care as a range check. If a username can be 5 to 12 characters, then exactly 5 and exactly 12 are both fine.\n\n## Testing your validation\nTo test a check properly, use data on both sides of each limit. For \"5 to 12 characters\":\n\n- **Normal data** is in the middle of the range: 8 characters.\n- **Boundary data** is right on a limit: 5 and 12 characters.\n- **Invalid data** is the right type but not allowed: 4 and 13 characters.\n- **Erroneous data** is the wrong type altogether."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "A type check on some test data",
+      "code": "for text in [\"12\", \"twelve\", \"3.5\", \"-4\", \"\"]:\n    if text.isdigit():\n        print('\"' + text + '\" is a whole number:', int(text) * 2, \"when doubled\")\n    else:\n        print('\"' + text + '\" is not a whole number')"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "A safe number input",
+      "prompt": "Tickets cost **£5** each. Ask how many tickets are wanted. While the answer is not a whole number, print `Enter a whole number` and ask again. Then print the cost:\n\n```\nCost: £15\n```\n\nYour program must not crash, whatever is typed.",
+      "starter": "text = input(\"How many tickets? \")\n",
+      "solution": "text = input(\"How many tickets? \")\nwhile not text.isdigit():\n    print(\"Enter a whole number\")\n    text = input(\"How many tickets? \")\ntickets = int(text)\nprint(\"Cost: £\" + str(tickets * 5))",
+      "hint": "Keep the input as a string and loop `while not text.isdigit():`. Only use `int(text)` after the loop. To join the £ sign to the number, use `\"Cost: £\" + str(...)`.",
+      "tests": [
+        {
+          "input": "3",
+          "expected": "Cost: £15"
+        },
+        {
+          "input": "three\n3",
+          "expected": "Enter a whole number\nCost: £15"
+        },
+        {
+          "input": "-2\n2.5\n4",
+          "expected": "Enter a whole number\nEnter a whole number\nCost: £20"
+        },
+        {
+          "input": "0",
+          "expected": "Cost: £0"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Username length",
+      "prompt": "A username must be **5 to 12 characters** long. Ask for a username and print one of:\n\n- `Too short`\n- `Too long`\n- `OK`",
+      "starter": "username = input(\"Username: \")\n",
+      "solution": "username = input(\"Username: \")\nif len(username) < 5:\n    print(\"Too short\")\nelif len(username) > 12:\n    print(\"Too long\")\nelse:\n    print(\"OK\")",
+      "hint": "Use `len(username)`. Fewer than 5 is too short and more than 12 is too long. Exactly 5 and exactly 12 are both OK.",
+      "tests": [
+        {
+          "input": "maya_k",
+          "expected": "OK"
+        },
+        {
+          "input": "Al",
+          "expected": "Too short"
+        },
+        {
+          "input": "supercoolgamer2025",
+          "expected": "Too long"
+        },
+        {
+          "input": "abcde",
+          "expected": "OK"
+        },
+        {
+          "input": "abcdefghijkl",
+          "expected": "OK"
+        },
+        {
+          "input": "abcdefghijklm",
+          "expected": "Too long"
+        },
+        {
+          "input": "abcd",
+          "expected": "Too short"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "A quantity must be a whole number from 1 to 10. Which input passes the type check but fails the range check?",
+      "options": [
+        "25",
+        "ten",
+        "7",
+        "2.5"
+      ],
+      "answer": 0,
+      "explanation": "25 is a whole number, so the type check accepts it, but it is above 10. \"ten\" and 2.5 fail the type check, and 7 passes both."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Format check\nA **format check** tests whether data follows a **pattern**. A locker code might be *one capital letter followed by three digits*, like `B204`. To check it, test the length first, then test each part:\n\n```\ncode = \"B204\"\nright_length = len(code) == 4\nstarts_with_capital = code[0].isalpha() and code[0].isupper()\nends_with_digits = code[1:].isdigit()\n```\n\nCheck the length **first**. If the code were empty, `code[0]` would crash, because there is no first character to look at. Joining the tests with `and` handles this for you: Python stops at the first part that is False, so it never reaches `code[0]`.\n\n```\nif len(code) == 4 and code[0].isupper() and code[1:].isdigit():\n    print(\"Valid\")\n```\n\n## A function that returns True or False\nValidation is a good job for a **function**. It keeps the check in one place, gives it a clear name, and lets you reuse it:\n\n```\ndef valid_code(code):\n    return len(code) == 4 and code[0].isupper() and code[1:].isdigit()\n```\n\n## Putting checks in order\nWhen a form has several rules, check them in a sensible order and report the **first** problem: is anything there, is it the right type, and only then is it in range? `if`, `elif`, `elif`, `else` does exactly this, because it stops at the first condition that is True.\n\n## What validation can't do\nValidation checks that data is **sensible**. It can't check that data is **correct**. If you were born on the 2nd and type the 1st, the date is still perfectly valid.\n\nChecking that data has been entered correctly is called **verification**. Asking someone to type their new password twice, or to read their details back and confirm them, are examples."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "A format check written as a function",
+      "code": "def valid_code(code):\n    return len(code) == 4 and code[0].isupper() and code[1:].isdigit()\n\nfor code in [\"B204\", \"b204\", \"B20\", \"2B04\", \"\"]:\n    if valid_code(code):\n        print('\"' + code + '\" is valid')\n    else:\n        print('\"' + code + '\" is not valid')"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Locker codes",
+      "prompt": "A locker code is **one capital letter followed by exactly three digits**, such as `B204`.\n\nAsk for a code and print `Valid` or `Invalid`.",
+      "starter": "code = input(\"Locker code: \")\n",
+      "solution": "code = input(\"Locker code: \")\nif len(code) == 4 and code[0].isalpha() and code[0].isupper() and code[1:].isdigit():\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")",
+      "hint": "Join four tests with `and`: the length is 4, `code[0].isalpha()`, `code[0].isupper()`, and `code[1:].isdigit()`. Test the length first.",
+      "tests": [
+        {
+          "input": "B204",
+          "expected": "Valid"
+        },
+        {
+          "input": "b204",
+          "expected": "Invalid"
+        },
+        {
+          "input": "B20",
+          "expected": "Invalid"
+        },
+        {
+          "input": "2B04",
+          "expected": "Invalid"
+        },
+        {
+          "input": "BB04",
+          "expected": "Invalid"
+        },
+        {
+          "input": "Z999",
+          "expected": "Valid"
+        },
+        {
+          "input": "B2040",
+          "expected": "Invalid"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "A sign-up form",
+      "prompt": "A sign-up form asks for a **username** and an **age** (the starter reads both). Check them in this order and print the **first** problem you find:\n\n1. If the username is empty, print `Username required`\n2. If the username isn't 3 to 10 characters long, print `Username must be 3 to 10 characters`\n3. If the age isn't a whole number, print `Age must be a whole number`\n4. If the age isn't from 11 to 18, print `Age must be 11 to 18`\n\nIf there are no problems, print `Account created for` followed by the username.",
+      "starter": "username = input(\"Username: \").strip()\nage = input(\"Age: \")\n",
+      "solution": "username = input(\"Username: \").strip()\nage = input(\"Age: \")\nif username == \"\":\n    print(\"Username required\")\nelif len(username) < 3 or len(username) > 10:\n    print(\"Username must be 3 to 10 characters\")\nelif not age.isdigit():\n    print(\"Age must be a whole number\")\nelif int(age) < 11 or int(age) > 18:\n    print(\"Age must be 11 to 18\")\nelse:\n    print(\"Account created for\", username)",
+      "hint": "Use `if`, three `elif`s and an `else`, in the order given. Keep `age` as a string for the type check (`not age.isdigit()`), and use `int(age)` only in the range check after it.",
+      "tests": [
+        {
+          "input": "sam\n15",
+          "expected": "Account created for sam"
+        },
+        {
+          "input": "   \n15",
+          "expected": "Username required"
+        },
+        {
+          "input": "ab\n15",
+          "expected": "Username must be 3 to 10 characters"
+        },
+        {
+          "input": "sam\nfifteen",
+          "expected": "Age must be a whole number"
+        },
+        {
+          "input": "sam\n19",
+          "expected": "Age must be 11 to 18"
+        },
+        {
+          "input": "abcdefghij\n11",
+          "expected": "Account created for abcdefghij"
+        },
+        {
+          "input": "sam\n18",
+          "expected": "Account created for sam"
+        },
+        {
+          "input": "abcdefghijk\n10",
+          "expected": "Username must be 3 to 10 characters"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "A user was born on 2 January 2010 but types 01/01/2010 by mistake. Why doesn't validation catch the error?",
+      "options": [
+        "Validation only works on numbers, not dates",
+        "Validation checks that data is sensible and in the right format, not that it is correct",
+        "The format check has a bug in it",
+        "Dates can't be validated"
+      ],
+      "answer": 1,
+      "explanation": "01/01/2010 is a real date in the right format, so it passes every check. Validation can't tell that it is the wrong date. Checking that data was entered correctly is verification."
+    }
+  ]
+}, {
+  "slug": "data-files",
+  "title": "Data files: saving and loading records",
+  "spec": "2.2",
+  "emoji": "🗂️",
+  "summary": "Read a file line by line, add to the end of one, split each line into fields, and save, search and update records so the data is still there next time.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Why programs need files\nVariables live in the computer's memory (RAM). When the program ends, everything in them is **lost**. A **file** is kept on secondary storage, so the data is still there the next time the program runs. High scores, saved games and customer records all work this way.\n\n## Open, use, close\nEvery file is opened in a **mode**, which says what you are going to do with it:\n\n```\nMode   Meaning                                             If the file already exists\n\"r\"    read                                                it is read from the start\n\"w\"    write                                               everything in it is deleted first\n\"a\"    append (add to the end)                             the new data goes after what's there\n```\n\nPython's `with` closes the file for you when the indented block ends, so you can't forget:\n\n```\nwith open(\"scores.txt\", \"r\") as f:\n    for line in f:\n        print(line.strip())\n```\n\n## Reading every line\n`for line in f:` gives you one line each time round the loop, until the end of the file. Every line read from a file ends with an invisible **newline character** (`\\n`). `.strip()` removes it.\n\nEverything read from a file is a **string**, just like `input()`. To add up numbers from a file, convert each line with `int()`.\n\n## The same thing in the exam\nOCR Exam Reference Language uses different words for the same steps:\n\n```\nmyFile = open(\"scores.txt\")\nwhile NOT myFile.endOfFile()\n    print(myFile.readLine())\nendwhile\nmyFile.close()\n```\n\n`myFile.writeLine(\"hello\")` writes a line, and `newFile(\"scores.txt\")` creates a new, empty file."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Write a file, then read it and add it up",
+      "code": "# Make a file to work with\nwith open(\"scores.txt\", \"w\") as f:\n    f.write(\"12\\n\")\n    f.write(\"7\\n\")\n    f.write(\"15\\n\")\n\ntotal = 0\ncount = 0\nwith open(\"scores.txt\", \"r\") as f:\n    for line in f:\n        total = total + int(line.strip())\n        count = count + 1\n\nprint(\"Lines read:\", count)\nprint(\"Total:\", total)"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Highest reading in the file",
+      "prompt": "The starter code saves some temperature readings to a file called `temps.txt`, one on each line. **Leave that part as it is.**\n\nAdd code that **opens the file and reads every line**, then prints how many readings there are and the highest one:\n\n```\nReadings: 4\nHighest: 21\n```\n\nReadings can be negative.",
+      "starter": "# This part saves the readings to a file: leave it as it is\nn = int(input(\"How many readings? \"))\nwith open(\"temps.txt\", \"w\") as f:\n    for i in range(n):\n        f.write(input(\"Reading: \") + \"\\n\")\n\n# Your code: open temps.txt, read every line and find the highest\nreadings = []\n",
+      "solution": "# This part saves the readings to a file: leave it as it is\nn = int(input(\"How many readings? \"))\nwith open(\"temps.txt\", \"w\") as f:\n    for i in range(n):\n        f.write(input(\"Reading: \") + \"\\n\")\n\n# Your code: open temps.txt, read every line and find the highest\nreadings = []\nwith open(\"temps.txt\", \"r\") as f:\n    for line in f:\n        readings.append(int(line.strip()))\n\nhighest = readings[0]\nfor r in readings:\n    if r > highest:\n        highest = r\nprint(\"Readings:\", len(readings))\nprint(\"Highest:\", highest)",
+      "hint": "Open the file with `with open(\"temps.txt\", \"r\") as f:` and loop `for line in f:`. Add `int(line.strip())` to the `readings` list. Start `highest` as `readings[0]`, not 0.",
+      "tests": [
+        {
+          "input": "4\n18\n21\n15\n20",
+          "expected": "Readings: 4\nHighest: 21"
+        },
+        {
+          "input": "2\n-3\n-7",
+          "expected": "Readings: 2\nHighest: -3"
+        },
+        {
+          "input": "1\n9",
+          "expected": "Readings: 1\nHighest: 9"
+        },
+        {
+          "input": "5\n0\n0\n3\n3\n1",
+          "expected": "Readings: 5\nHighest: 3"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Add to a log",
+      "prompt": "The starter code creates an exercise log, `log.txt`, with two entries in it. **Leave that part as it is.**\n\nAsk for a new entry and **add it to the end** of the file without losing the entries that are already there. Then read the file back and print every line with its line number:\n\n```\n1: Mon: 20 min\n2: Tue: 35 min\n3: Wed: 15 min\n```",
+      "starter": "# This part creates the log: leave it as it is\nwith open(\"log.txt\", \"w\") as f:\n    f.write(\"Mon: 20 min\\n\")\n    f.write(\"Tue: 35 min\\n\")\n\nentry = input(\"New entry: \")\n",
+      "solution": "# This part creates the log: leave it as it is\nwith open(\"log.txt\", \"w\") as f:\n    f.write(\"Mon: 20 min\\n\")\n    f.write(\"Tue: 35 min\\n\")\n\nentry = input(\"New entry: \")\nwith open(\"log.txt\", \"a\") as f:\n    f.write(entry + \"\\n\")\n\nnumber = 1\nwith open(\"log.txt\", \"r\") as f:\n    for line in f:\n        print(str(number) + \": \" + line.strip())\n        number = number + 1",
+      "hint": "Open the file in **append** mode, `\"a\"`, and write `entry + \"\\n\"`. Then open it again in `\"r\"` mode, keeping a `number` variable that goes up by 1 for each line.",
+      "tests": [
+        {
+          "input": "Wed: 15 min",
+          "expected": "1: Mon: 20 min\n2: Tue: 35 min\n3: Wed: 15 min"
+        },
+        {
+          "input": "Thu: 60 min",
+          "expected": "1: Mon: 20 min\n2: Tue: 35 min\n3: Thu: 60 min"
+        },
+        {
+          "input": "Rest day",
+          "expected": "1: Mon: 20 min\n2: Tue: 35 min\n3: Rest day"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "A program opens a file that already has ten lines in it using \"w\" mode, then writes one line. What is in the file afterwards?",
+      "options": [
+        "Eleven lines: the new line is added at the end",
+        "One line: opening in \"w\" mode deleted what was there",
+        "Ten lines: the first line is replaced",
+        "Nothing: writing to an existing file causes an error"
+      ],
+      "answer": 1,
+      "explanation": "\"w\" mode starts the file again from empty, so the ten old lines are lost. To keep them and add to the end, open the file in \"a\" (append) mode."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## One record on each line\nA **record** is all the data about one thing: one student, one product, one pet. To store records in a text file, put **one record on each line**, with a **comma** between the fields:\n\n```\nBiscuit,dog,4\nNibbles,hamster,1\nShelly,tortoise,102\n```\n\nThis is called a **CSV** file (comma-separated values). Spreadsheets can open and save them.\n\n## Splitting a line into fields\n`.split(\",\")` cuts a string at every comma and gives you a **list** of the pieces:\n\n```\nline = \"Biscuit,dog,4\\n\"\nfields = line.strip().split(\",\")\n# fields is [\"Biscuit\", \"dog\", \"4\"]\n\nname = fields[0]\nspecies = fields[1]\nage = int(fields[2])\n```\n\nRemember to `.strip()` first, or the last field will still have the newline stuck on the end. Every field is a **string**, so numbers need `int()` or `float()` before you can do sums with them.\n\n## Searching a file\nTo find one record, read the file a line at a time, split each line, and compare the field you are searching by. A **flag** remembers whether you found it:\n\n```\nfound = False\nwith open(\"pets.csv\", \"r\") as f:\n    for line in f:\n        fields = line.strip().split(\",\")\n        if fields[0] == target:\n            print(fields[0], \"is a\", fields[1])\n            found = True\nif not found:\n    print(\"Not found\")\n```\n\n## Totals from a file\nThe standard algorithms all work on a file. To total one field for some of the records, test a field and add another one to a running total."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Split each line of a file into fields",
+      "code": "with open(\"pets.csv\", \"w\") as f:\n    f.write(\"Biscuit,dog,4\\n\")\n    f.write(\"Nibbles,hamster,1\\n\")\n    f.write(\"Shelly,tortoise,102\\n\")\n\nwith open(\"pets.csv\", \"r\") as f:\n    for line in f:\n        fields = line.strip().split(\",\")\n        name = fields[0]\n        species = fields[1]\n        age = int(fields[2])\n        print(name, \"the\", species, \"will be\", age + 1, \"next year\")"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Search the file",
+      "prompt": "The starter code creates `members.csv`. Each line holds a member's **name, form and points**. **Leave that part as it is.**\n\nAsk for a name and search the file for it.\n\n- If the member is found, print a line like `Ben is in 10B with 58 points`\n- If not, print `Not found`",
+      "starter": "# This part creates the file: leave it as it is\nwith open(\"members.csv\", \"w\") as f:\n    f.write(\"Amira,10A,72\\n\")\n    f.write(\"Ben,10B,58\\n\")\n    f.write(\"Chloe,10A,65\\n\")\n    f.write(\"Dev,10C,81\\n\")\n    f.write(\"Finn,10A,90\\n\")\n\ntarget = input(\"Name: \")\nfound = False\n",
+      "solution": "# This part creates the file: leave it as it is\nwith open(\"members.csv\", \"w\") as f:\n    f.write(\"Amira,10A,72\\n\")\n    f.write(\"Ben,10B,58\\n\")\n    f.write(\"Chloe,10A,65\\n\")\n    f.write(\"Dev,10C,81\\n\")\n    f.write(\"Finn,10A,90\\n\")\n\ntarget = input(\"Name: \")\nfound = False\nwith open(\"members.csv\", \"r\") as f:\n    for line in f:\n        fields = line.strip().split(\",\")\n        if fields[0] == target:\n            print(fields[0], \"is in\", fields[1], \"with\", fields[2], \"points\")\n            found = True\nif not found:\n    print(\"Not found\")",
+      "hint": "Read the file line by line and use `fields = line.strip().split(\",\")`. The name is `fields[0]`, the form is `fields[1]` and the points are `fields[2]`. Set `found = True` when the name matches.",
+      "tests": [
+        {
+          "input": "Ben",
+          "expected": "Ben is in 10B with 58 points"
+        },
+        {
+          "input": "Zara",
+          "expected": "Not found"
+        },
+        {
+          "input": "Finn",
+          "expected": "Finn is in 10A with 90 points"
+        },
+        {
+          "input": "Amira",
+          "expected": "Amira is in 10A with 72 points"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Points for a form",
+      "prompt": "The starter code creates the same `members.csv` file (name, form, points). **Leave that part as it is.**\n\nAsk for a **form**, then print how many members are in that form and their total points:\n\n```\nMembers: 3\nTotal points: 227\n```\n\nA form with nobody in it has 0 members and 0 points.",
+      "starter": "# This part creates the file: leave it as it is\nwith open(\"members.csv\", \"w\") as f:\n    f.write(\"Amira,10A,72\\n\")\n    f.write(\"Ben,10B,58\\n\")\n    f.write(\"Chloe,10A,65\\n\")\n    f.write(\"Dev,10C,81\\n\")\n    f.write(\"Finn,10A,90\\n\")\n\nform = input(\"Form: \")\nmembers = 0\ntotal = 0\n",
+      "solution": "# This part creates the file: leave it as it is\nwith open(\"members.csv\", \"w\") as f:\n    f.write(\"Amira,10A,72\\n\")\n    f.write(\"Ben,10B,58\\n\")\n    f.write(\"Chloe,10A,65\\n\")\n    f.write(\"Dev,10C,81\\n\")\n    f.write(\"Finn,10A,90\\n\")\n\nform = input(\"Form: \")\nmembers = 0\ntotal = 0\nwith open(\"members.csv\", \"r\") as f:\n    for line in f:\n        fields = line.strip().split(\",\")\n        if fields[1] == form:\n            members = members + 1\n            total = total + int(fields[2])\nprint(\"Members:\", members)\nprint(\"Total points:\", total)",
+      "hint": "The form is `fields[1]`. When it matches, add 1 to `members` and add `int(fields[2])` to `total`. The points are a string until you convert them.",
+      "tests": [
+        {
+          "input": "10A",
+          "expected": "Members: 3\nTotal points: 227"
+        },
+        {
+          "input": "10B",
+          "expected": "Members: 1\nTotal points: 58"
+        },
+        {
+          "input": "10C",
+          "expected": "Members: 1\nTotal points: 81"
+        },
+        {
+          "input": "11Z",
+          "expected": "Members: 0\nTotal points: 0"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "line = \"Dev,10C,81\\n\". What is line.strip().split(\",\")[2]?",
+      "options": [
+        "\"81\", a string",
+        "81, an integer",
+        "\"10C\"",
+        "\"81\\n\""
+      ],
+      "answer": 0,
+      "explanation": "strip() removes the newline, split(\",\") gives [\"Dev\", \"10C\", \"81\"], and index 2 is \"81\". Everything read from a file is a string until you convert it with int()."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Saving records\nTo save a record, join its fields back together with commas and finish the line with `\\n`. Numbers must be turned into strings with `str()` first:\n\n```\nwith open(\"results.csv\", \"w\") as f:\n    for s in students:\n        f.write(s[\"name\"] + \",\" + str(s[\"score\"]) + \"\\n\")\n```\n\nForget the `\\n` and every record ends up squashed onto one line.\n\n## Changing a record in a file\nYou can't change one line in the middle of a text file. Instead, a program does this:\n\n1. **Read** every record from the file into a list.\n2. **Change** the record in the list.\n3. **Write** the whole list back to the file, in `\"w\"` mode.\n\n```\nrecords = []\nwith open(\"stock.csv\", \"r\") as f:\n    for line in f:\n        records.append(line.strip().split(\",\"))\n\nfor r in records:\n    if r[0] == \"pens\":\n        r[1] = str(int(r[1]) - 5)\n\nwith open(\"stock.csv\", \"w\") as f:\n    for r in records:\n        f.write(r[0] + \",\" + r[1] + \"\\n\")\n```\n\nHere `records` is a **list of lists**: each record is itself a list of fields, so `r[0]` is the item and `r[1]` is the quantity.\n\n## Common mistakes\n- Opening a file in `\"w\"` mode when you meant `\"a\"`, and wiping the data.\n- Forgetting that fields are strings: `\"40\" - 5` is an error, and `\"40\" + \"5\"` is `\"405\"`.\n- Reading a file that doesn't exist yet. That is a run-time error. Robust programs create the file first, or check for it."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Save a list of records, then read the file back",
+      "code": "students = [\n    {\"name\": \"Amira\", \"score\": 72},\n    {\"name\": \"Ben\", \"score\": 58},\n    {\"name\": \"Chloe\", \"score\": 65},\n]\n\nwith open(\"results.csv\", \"w\") as f:\n    for s in students:\n        f.write(s[\"name\"] + \",\" + str(s[\"score\"]) + \"\\n\")\n\nwith open(\"results.csv\", \"r\") as f:\n    for line in f:\n        print(\"In the file:\", line.strip())"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Save the scores",
+      "prompt": "Ask how many players there are. For each one, ask for a **name** and then a **score**, and save them to `scores.csv` as one record on each line, like `Ann,12`.\n\nThen open the file again, print each line exactly as it was saved, and finish by printing how many records were saved:\n\n```\nAnn,12\nBen,30\nRecords saved: 2\n```",
+      "starter": "n = int(input(\"How many players? \"))\n",
+      "solution": "n = int(input(\"How many players? \"))\nwith open(\"scores.csv\", \"w\") as f:\n    for i in range(n):\n        name = input(\"Name: \")\n        score = input(\"Score: \")\n        f.write(name + \",\" + score + \"\\n\")\n\ncount = 0\nwith open(\"scores.csv\", \"r\") as f:\n    for line in f:\n        print(line.strip())\n        count = count + 1\nprint(\"Records saved:\", count)",
+      "hint": "Open `scores.csv` in `\"w\"` mode and put the loop **inside** the `with`, writing `name + \",\" + score + \"\\n\"` each time. Then open it in `\"r\"` mode and count the lines as you print them.",
+      "tests": [
+        {
+          "input": "2\nAnn\n12\nBen\n30",
+          "expected": "Ann,12\nBen,30\nRecords saved: 2"
+        },
+        {
+          "input": "1\nZed\n5",
+          "expected": "Zed,5\nRecords saved: 1"
+        },
+        {
+          "input": "3\nAli\n7\nBea\n9\nCy\n0",
+          "expected": "Ali,7\nBea,9\nCy,0\nRecords saved: 3"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Update the stock",
+      "prompt": "The starter code creates `stock.csv`, where each line is an **item and its quantity**. **Leave that part as it is.**\n\nAsk for an item and how many have been sold. Then:\n\n1. Read every record from the file into a list.\n2. Take the number sold away from that item's quantity.\n3. Write all the records back to the file.\n4. Read the file again and print every line.\n\nSelling 15 pens prints:\n\n```\npens,25\nrulers,12\nglue,7\n```\n\nIf the item isn't in the file, print `Not found` and nothing else.",
+      "starter": "# This part creates the file: leave it as it is\nwith open(\"stock.csv\", \"w\") as f:\n    f.write(\"pens,40\\n\")\n    f.write(\"rulers,12\\n\")\n    f.write(\"glue,7\\n\")\n\nitem = input(\"Item: \")\nsold = int(input(\"Sold: \"))\nrecords = []\n",
+      "solution": "# This part creates the file: leave it as it is\nwith open(\"stock.csv\", \"w\") as f:\n    f.write(\"pens,40\\n\")\n    f.write(\"rulers,12\\n\")\n    f.write(\"glue,7\\n\")\n\nitem = input(\"Item: \")\nsold = int(input(\"Sold: \"))\nrecords = []\nwith open(\"stock.csv\", \"r\") as f:\n    for line in f:\n        records.append(line.strip().split(\",\"))\n\nfound = False\nfor r in records:\n    if r[0] == item:\n        r[1] = str(int(r[1]) - sold)\n        found = True\n\nif found:\n    with open(\"stock.csv\", \"w\") as f:\n        for r in records:\n            f.write(r[0] + \",\" + r[1] + \"\\n\")\n    with open(\"stock.csv\", \"r\") as f:\n        for line in f:\n            print(line.strip())\nelse:\n    print(\"Not found\")",
+      "hint": "Build `records` with `records.append(line.strip().split(\",\"))`. For the matching record, `r[1] = str(int(r[1]) - sold)`. Only write the file back, and print it, if the item was found.",
+      "tests": [
+        {
+          "input": "pens\n15",
+          "expected": "pens,25\nrulers,12\nglue,7"
+        },
+        {
+          "input": "glue\n7",
+          "expected": "pens,40\nrulers,12\nglue,0"
+        },
+        {
+          "input": "tape\n3",
+          "expected": "Not found"
+        },
+        {
+          "input": "rulers\n2",
+          "expected": "pens,40\nrulers,10\nglue,7"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Why do programs save data in files rather than keeping it only in variables?",
+      "options": [
+        "Files can hold strings, but variables can't",
+        "Data in a file is still there after the program ends, but variables are lost",
+        "Reading from a file is faster than reading from a variable",
+        "Variables can only hold one value each"
+      ],
+      "answer": 1,
+      "explanation": "Variables are held in RAM while the program runs, and are lost when it ends. A file is kept on secondary storage, so the data can be loaded again next time."
+    }
+  ]
+}, {
+  "slug": "binary-hex",
+  "title": "Binary and hexadecimal in Python",
+  "spec": "1.2",
+  "emoji": "🔣",
+  "summary": "Code the conversions you do by hand in Paper 1: binary to denary with place values, denary to binary by dividing by 2, hexadecimal digits, binary shifts, and addition with overflow.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Place values\nWe count in **denary** (base 10), where each place is worth ten times the one to its right. Computers use **binary** (base 2), where each place is worth **twice** the one to its right. An 8-bit binary number has these place values:\n\n```\n128   64   32   16    8    4    2    1\n  1    0    1    1    0    0    1    0\n```\n\nTo convert to denary, add up the place values that have a 1 under them: 128 + 32 + 16 + 2 = **178**.\n\n## Binary to denary in code\nA program can do exactly what you do on paper. Start with a place value of 128 and halve it for each bit:\n\n```\nplace = 128\ntotal = 0\nfor bit in \"10110010\":\n    if bit == \"1\":\n        total = total + place\n    place = place // 2\n```\n\nThere is a neater way that works for a binary number of **any** length. Read the bits from left to right. For each one, **double** what you have so far and add the new bit:\n\n```\ntotal = 0\nfor bit in bits:\n    total = total * 2 + int(bit)\n```\n\n## Denary to binary in code\nOn paper you can divide by 2 again and again, writing down the **remainders**, then read them from the bottom up:\n\n```\n178 ÷ 2 = 89 remainder 0\n 89 ÷ 2 = 44 remainder 1\n 44 ÷ 2 = 22 remainder 0   ... and so on\n```\n\nIn code, `n % 2` is the remainder and `n // 2` is what is left to divide. Because the remainders come out backwards, add each one to the **front** of a string:\n\n```\nbinary = \"\"\nfor i in range(8):\n    binary = str(n % 2) + binary\n    n = n // 2\n```\n\nLooping exactly 8 times gives a full 8-bit answer, with zeros on the left.\n\nPython can also do these for you: `int(\"10110010\", 2)` gives 178. That is useful for checking your work, but in the exam you must know the method."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Binary to denary, one place value at a time",
+      "code": "bits = \"10110010\"\nplace = 128\ntotal = 0\nfor bit in bits:\n    if bit == \"1\":\n        total = total + place\n        print(bit, \"in the\", place, \"column: add\", place)\n    else:\n        print(bit, \"in the\", place, \"column\")\n    place = place // 2\nprint(\"Denary:\", total)"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Binary to denary",
+      "prompt": "Ask for a binary number and print it in denary. `10110010` is `178`.\n\nThe number can be any length, so don't rely on it having 8 bits.",
+      "starter": "bits = input(\"Binary: \")\ntotal = 0\n",
+      "solution": "bits = input(\"Binary: \")\ntotal = 0\nfor bit in bits:\n    total = total * 2 + int(bit)\nprint(total)",
+      "hint": "For each bit, from left to right, double the total and add the bit: `total = total * 2 + int(bit)`.",
+      "tests": [
+        {
+          "input": "10110010",
+          "expected": "178"
+        },
+        {
+          "input": "11111111",
+          "expected": "255"
+        },
+        {
+          "input": "0",
+          "expected": "0"
+        },
+        {
+          "input": "101",
+          "expected": "5"
+        },
+        {
+          "input": "00001000",
+          "expected": "8"
+        },
+        {
+          "input": "100000000",
+          "expected": "256"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Denary to binary",
+      "prompt": "Ask for a denary number from 0 to 255 and print it as an **8-bit** binary number. `5` is `00000101`.\n\nUse `%` and `//`. Don't use Python's built-in `bin()`.",
+      "starter": "n = int(input(\"Denary: \"))\nbinary = \"\"\n",
+      "solution": "n = int(input(\"Denary: \"))\nbinary = \"\"\nfor i in range(8):\n    binary = str(n % 2) + binary\n    n = n // 2\nprint(binary)",
+      "hint": "Loop 8 times. Each time, put `str(n % 2)` on the **front** of `binary`, then halve n with `n = n // 2`.",
+      "tests": [
+        {
+          "input": "178",
+          "expected": "10110010"
+        },
+        {
+          "input": "5",
+          "expected": "00000101"
+        },
+        {
+          "input": "255",
+          "expected": "11111111"
+        },
+        {
+          "input": "0",
+          "expected": "00000000"
+        },
+        {
+          "input": "64",
+          "expected": "01000000"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "What is the largest denary number that 8 bits can hold?",
+      "options": [
+        "256",
+        "255",
+        "128",
+        "127"
+      ],
+      "answer": 1,
+      "explanation": "With every bit set to 1, the total is 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255. There are 256 different values, but they run from 0 to 255."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Hexadecimal\n**Hexadecimal** (hex) is base 16. It needs sixteen different digits, so after 9 it carries on with letters:\n\n```\nDenary   0  1  2  3  4  5  6  7  8  9  10  11  12  13  14  15\nHex      0  1  2  3  4  5  6  7  8  9   A   B   C   D   E   F\n```\n\nEach hex digit stands for exactly **four bits** (a *nibble*), so a whole byte is always two hex digits. `10101110` splits into `1010` and `1110`, which are A and E, so the byte is **AE**.\n\n## Why use hex?\nComputers still store everything in binary. Hex is for **people**: it is much shorter than binary, easier to read and remember, and you are less likely to make a mistake copying it. You will see it in colour codes (`#FF8800`), MAC addresses and memory addresses.\n\n## Denary to hex in code\nThe place values in a two-digit hex number are **16** and **1**. So the first digit is how many 16s there are, and the second is what is left over:\n\n```\n174 // 16 = 10     ->  A\n174 %  16 = 14     ->  E\n```\n\nA string of all sixteen digits turns a number from 0 to 15 into its hex digit, just by using it as an index:\n\n```\nDIGITS = \"0123456789ABCDEF\"\nDIGITS[10]     # \"A\"\nDIGITS[14]     # \"E\"\n```\n\n## Hex to denary in code\nGo the other way with `.find()`, which gives the position of a digit in that string, and so its value:\n\n```\nDIGITS.find(\"A\")     # 10\nDIGITS.find(\"E\")     # 14\n10 * 16 + 14         # 174\n```"
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Hex and denary, both ways",
+      "code": "DIGITS = \"0123456789ABCDEF\"\n\nn = 174\nfirst = n // 16\nsecond = n % 16\nprint(n, \"in hex is\", DIGITS[first] + DIGITS[second])\n\nhex_value = \"AE\"\nsixteens = DIGITS.find(hex_value[0])\nunits = DIGITS.find(hex_value[1])\nprint(hex_value, \"in denary is\", sixteens * 16 + units)"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Denary to hex",
+      "prompt": "Ask for a denary number from 0 to 255 and print it as **two hex digits**. `174` is `AE`, and `9` is `09`.",
+      "starter": "DIGITS = \"0123456789ABCDEF\"\nn = int(input(\"Denary: \"))\n",
+      "solution": "DIGITS = \"0123456789ABCDEF\"\nn = int(input(\"Denary: \"))\nprint(DIGITS[n // 16] + DIGITS[n % 16])",
+      "hint": "The first digit is `DIGITS[n // 16]` and the second is `DIGITS[n % 16]`. Join them with `+`.",
+      "tests": [
+        {
+          "input": "174",
+          "expected": "AE"
+        },
+        {
+          "input": "255",
+          "expected": "FF"
+        },
+        {
+          "input": "9",
+          "expected": "09"
+        },
+        {
+          "input": "16",
+          "expected": "10"
+        },
+        {
+          "input": "0",
+          "expected": "00"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Hex colour decoder",
+      "prompt": "On a web page, a colour is written as six hex digits: two for **red**, two for **green** and two for **blue**. `FF8800` is orange.\n\nAsk for a six-digit colour code (without the #) and print how much red, green and blue it has, in denary:\n\n```\nRed: 255\nGreen: 136\nBlue: 0\n```\n\nThe letters might be typed in lower case.",
+      "starter": "DIGITS = \"0123456789ABCDEF\"\ncolour = input(\"Colour: \").upper()\n",
+      "solution": "DIGITS = \"0123456789ABCDEF\"\ncolour = input(\"Colour: \").upper()\nred = DIGITS.find(colour[0]) * 16 + DIGITS.find(colour[1])\ngreen = DIGITS.find(colour[2]) * 16 + DIGITS.find(colour[3])\nblue = DIGITS.find(colour[4]) * 16 + DIGITS.find(colour[5])\nprint(\"Red:\", red)\nprint(\"Green:\", green)\nprint(\"Blue:\", blue)",
+      "hint": "Red is the first two characters: `DIGITS.find(colour[0]) * 16 + DIGITS.find(colour[1])`. Green uses indexes 2 and 3, and blue uses 4 and 5.",
+      "tests": [
+        {
+          "input": "FF8800",
+          "expected": "Red: 255\nGreen: 136\nBlue: 0"
+        },
+        {
+          "input": "000000",
+          "expected": "Red: 0\nGreen: 0\nBlue: 0"
+        },
+        {
+          "input": "1e90ff",
+          "expected": "Red: 30\nGreen: 144\nBlue: 255"
+        },
+        {
+          "input": "FFFFFF",
+          "expected": "Red: 255\nGreen: 255\nBlue: 255"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "Why do programmers often write binary values in hexadecimal?",
+      "options": [
+        "Computers process hexadecimal faster than binary",
+        "Hexadecimal numbers take up less storage space",
+        "It is shorter and easier for people to read, so they make fewer mistakes",
+        "Hexadecimal can store bigger numbers than binary"
+      ],
+      "answer": 2,
+      "explanation": "Hex is only a shorter way for people to write binary: each hex digit stands for four bits. The computer still stores and processes everything in binary."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Binary shifts\nA **shift** moves every bit along. Bits that fall off the end are lost, and the gaps are filled with **0**:\n\n```\n00010110     22\n00101100     44     shifted left one place: doubled\n00001011     11     shifted right one place: halved\n```\n\n- A shift **left** by one place **multiplies by 2**. Two places multiplies by 4, three by 8.\n- A shift **right** by one place **divides by 2**, like DIV: any remainder is lost.\n\nShifting too far left pushes 1s off the end, and the answer is wrong. `11000000` shifted left twice is `00000000`.\n\nWith the byte stored as a string, slicing does the shift. For a shift left by `places`, drop that many characters from the front and add zeros to the end:\n\n```\nbits[places:] + \"0\" * places\n```\n\nFor a shift right, put the zeros on the front and keep the first `8 - places` characters:\n\n```\n\"0\" * places + bits[:8 - places]\n```\n\n## Adding and overflow\nA byte can only hold numbers up to 255. If two numbers add up to more than that, the answer needs a ninth bit, and there is nowhere to put it. That is an **overflow error**, and the answer stored is wrong.\n\n```\n  11001000     200\n+ 01100100     100\n----------\n1 00101100     300 needs nine bits: only 00101100 (44) is kept\n```\n\nIn code, the eight bits that are kept are the total `% 256`, because 256 is the value of the missing ninth bit."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Shift a byte left and right",
+      "code": "bits = \"00010110\"\nleft = bits[1:] + \"0\"\nright = \"0\" + bits[:7]\n\nprint(bits, \"=\", int(bits, 2))\nprint(left, \"=\", int(left, 2), \"  shifted left: doubled\")\nprint(right, \"=\", int(right, 2), \"  shifted right: halved\")\n\nprint(200 + 100, \"is too big for a byte. What's kept:\", (200 + 100) % 256)"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Binary shift",
+      "prompt": "Ask for an 8-bit binary number, a direction (`L` or `R`) and a number of places. Print the result of the shift as 8 bits.\n\n`00010110` shifted `L` by `1` is `00101100`.",
+      "starter": "bits = input(\"Bits: \")\ndirection = input(\"L or R: \")\nplaces = int(input(\"Places: \"))\n",
+      "solution": "bits = input(\"Bits: \")\ndirection = input(\"L or R: \")\nplaces = int(input(\"Places: \"))\nif direction == \"L\":\n    result = bits[places:] + \"0\" * places\nelse:\n    result = \"0\" * places + bits[:8 - places]\nprint(result)",
+      "hint": "For a left shift, use `bits[places:] + \"0\" * places`. For a right shift, use `\"0\" * places + bits[:8 - places]`.",
+      "tests": [
+        {
+          "input": "00010110\nL\n1",
+          "expected": "00101100"
+        },
+        {
+          "input": "00010110\nR\n2",
+          "expected": "00000101"
+        },
+        {
+          "input": "11000000\nL\n2",
+          "expected": "00000000"
+        },
+        {
+          "input": "00000001\nR\n1",
+          "expected": "00000000"
+        },
+        {
+          "input": "00001111\nL\n4",
+          "expected": "11110000"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Add two bytes",
+      "prompt": "Ask for two denary numbers from 0 to 255 and add them. Print the answer as an 8-bit binary number.\n\nIf the total is more than 255, it won't fit in a byte. Print `Overflow` first, then the 8 bits that would be kept:\n\n```\nOverflow\n00101100\n```",
+      "starter": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\ntotal = a + b\n",
+      "solution": "a = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\ntotal = a + b\nif total > 255:\n    print(\"Overflow\")\n    total = total % 256\nbinary = \"\"\nfor i in range(8):\n    binary = str(total % 2) + binary\n    total = total // 2\nprint(binary)",
+      "hint": "If `total > 255`, print `Overflow` and keep only `total % 256`. Then convert the total to 8 bits the same way as in the denary to binary exercise.",
+      "tests": [
+        {
+          "input": "100\n27",
+          "expected": "01111111"
+        },
+        {
+          "input": "200\n100",
+          "expected": "Overflow\n00101100"
+        },
+        {
+          "input": "255\n1",
+          "expected": "Overflow\n00000000"
+        },
+        {
+          "input": "0\n0",
+          "expected": "00000000"
+        },
+        {
+          "input": "128\n127",
+          "expected": "11111111"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "What is the effect of shifting a binary number two places to the left?",
+      "options": [
+        "It is divided by 4",
+        "It is multiplied by 2",
+        "It is multiplied by 4",
+        "It is divided by 2"
+      ],
+      "answer": 2,
+      "explanation": "Each place to the left doubles the number, so two places doubles it twice: × 4. Shifting right divides instead."
+    }
+  ]
+}, {
+  "slug": "file-sizes",
+  "title": "Bits, bytes and file sizes",
+  "spec": "1.2",
+  "emoji": "💾",
+  "summary": "Build the calculators for Paper 1: convert between units, work out the size of text, image and sound files, and shrink data with run-length encoding.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## Units of data\nEverything a computer stores is made of **bits**: single binary digits, each a 0 or a 1. Bits are grouped into bigger units:\n\n```\nbit         a single 0 or 1\nnibble      4 bits\nbyte        8 bits\nkilobyte    1,000 bytes\nmegabyte    1,000 kilobytes\ngigabyte    1,000 megabytes\nterabyte    1,000 gigabytes\npetabyte    1,000 terabytes\n```\n\nTo go **up** to a bigger unit, **divide by 1,000**. To go **down** to a smaller unit, **multiply by 1,000**. Between bits and bytes the number is **8**.\n\n```\n3,500,000 bytes ÷ 1,000 = 3,500 KB\n3,500 KB ÷ 1,000        = 3.5 MB\n```\n\nIn Python, `/` always gives a real number, so `3500000 / 1000` is `3500.0`. That is exactly what you want for file sizes, which often aren't whole numbers.\n\n## How big is a text file?\nEvery character is stored as a binary code from a **character set**. In ASCII, each character takes **8 bits** (one byte). So:\n\n**size in bits = number of characters × bits per character**\n\n`len()` counts every character in a string, including spaces and punctuation. A 13-character message stored in ASCII takes 13 × 8 = 104 bits, which is 13 bytes.\n\nUnicode uses more bits for each character, so that it has enough codes for every language and for emoji. The same text takes up more space."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Convert units and measure a message",
+      "code": "size_bytes = 3500000\nprint(size_bytes, \"bytes\")\nprint(size_bytes / 1000, \"KB\")\nprint(size_bytes / 1000 / 1000, \"MB\")\n\nmessage = \"Hello, world!\"\nprint(len(message), \"characters x 8 bits =\", len(message) * 8, \"bits\")\nprint(\"That is\", len(message), \"bytes: one byte for each character\")"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Unit converter",
+      "prompt": "Ask for a file size in **bytes** and print it in kilobytes and megabytes:\n\n```\nKB: 3500.0\nMB: 3.5\n```\n\nUse 1,000 for each step, as OCR does.",
+      "starter": "size = int(input(\"Bytes: \"))\n",
+      "solution": "size = int(input(\"Bytes: \"))\nkb = size / 1000\nmb = kb / 1000\nprint(\"KB:\", kb)\nprint(\"MB:\", mb)",
+      "hint": "Divide by 1000 to get kilobytes, then divide the kilobytes by 1000 again to get megabytes.",
+      "tests": [
+        {
+          "input": "3500000",
+          "expected": "KB: 3500.0\nMB: 3.5"
+        },
+        {
+          "input": "1000",
+          "expected": "KB: 1.0\nMB: 0.001"
+        },
+        {
+          "input": "250000",
+          "expected": "KB: 250.0\nMB: 0.25"
+        },
+        {
+          "input": "8000000",
+          "expected": "KB: 8000.0\nMB: 8.0"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Text file size",
+      "prompt": "Ask for a message. Print how many **bits** and how many **bytes** it needs if every character is stored in 8 bits:\n\n```\nBits: 104\nBytes: 13\n```",
+      "starter": "message = input(\"Message: \")\n",
+      "solution": "message = input(\"Message: \")\nprint(\"Bits:\", len(message) * 8)\nprint(\"Bytes:\", len(message))",
+      "hint": "`len(message)` is the number of characters. Each one takes 8 bits, which is exactly one byte.",
+      "tests": [
+        {
+          "input": "Hello, world!",
+          "expected": "Bits: 104\nBytes: 13"
+        },
+        {
+          "input": "A",
+          "expected": "Bits: 8\nBytes: 1"
+        },
+        {
+          "input": "GCSE Computer Science",
+          "expected": "Bits: 168\nBytes: 21"
+        },
+        {
+          "input": "1 + 1 = 2",
+          "expected": "Bits: 72\nBytes: 9"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "How many bytes are there in 2 kilobytes, using 1 kilobyte = 1,000 bytes?",
+      "options": [
+        "2,000",
+        "2,048",
+        "16,000",
+        "200"
+      ],
+      "answer": 0,
+      "explanation": "Going down to a smaller unit means multiplying: 2 × 1,000 = 2,000 bytes. 16,000 would be the number of bits."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Images\nA bitmap image is a grid of **pixels**. Each pixel's colour is stored as a binary number. The number of bits used for each pixel is the **colour depth**.\n\nMore bits means more colours. Each extra bit **doubles** the number of colours, so the number of colours is 2 to the power of the colour depth:\n\n```\n1 bit    2 colours\n2 bits   4 colours\n8 bits   256 colours\n24 bits  16,777,216 colours\n```\n\nIn Python, `2 ** depth` works that out.\n\n**image size in bits = width × height × colour depth**\n\nA bigger image (higher **resolution**) or a bigger colour depth gives better quality and a bigger file. The file also holds **metadata**: data about the image, such as its width, height and colour depth.\n\n## Sound\nSound is recorded by measuring the height of the sound wave thousands of times a second. Each measurement is a **sample**.\n\n- **Sample rate:** how many samples are taken each second, in hertz (Hz).\n- **Bit depth:** how many bits are used to store each sample.\n- **Duration:** how long the recording is, in seconds.\n\n**sound size in bits = sample rate × bit depth × duration**\n\nA higher sample rate or bit depth records the sound more accurately, and makes the file bigger.\n\n## From bits to megabytes\nBoth formulas give an answer in bits. Divide by 8 for bytes, then by 1,000 for kilobytes, and by 1,000 again for megabytes."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "The size of a photo",
+      "code": "width = 800\nheight = 600\ndepth = 24\n\nbits = width * height * depth\nprint(\"Colours available:\", 2 ** depth)\nprint(\"Size:\", bits, \"bits\")\nprint(\"Size:\", bits / 8, \"bytes\")\nprint(\"Size:\", bits / 8 / 1000 / 1000, \"MB\")"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Image file size",
+      "prompt": "Ask for an image's **width** and **height** in pixels, and its **colour depth** in bits. Print the number of colours it can show, and its size in bits and in bytes:\n\n```\nColours: 2\nBits: 48\nBytes: 6.0\n```\n\nWork out the bytes with `/`, so the answer is a real number.",
+      "starter": "width = int(input(\"Width: \"))\nheight = int(input(\"Height: \"))\ndepth = int(input(\"Colour depth: \"))\n",
+      "solution": "width = int(input(\"Width: \"))\nheight = int(input(\"Height: \"))\ndepth = int(input(\"Colour depth: \"))\nbits = width * height * depth\nprint(\"Colours:\", 2 ** depth)\nprint(\"Bits:\", bits)\nprint(\"Bytes:\", bits / 8)",
+      "hint": "The colours are `2 ** depth`. The size in bits is `width * height * depth`, and dividing that by 8 gives bytes.",
+      "tests": [
+        {
+          "input": "8\n6\n1",
+          "expected": "Colours: 2\nBits: 48\nBytes: 6.0"
+        },
+        {
+          "input": "800\n600\n24",
+          "expected": "Colours: 16777216\nBits: 11520000\nBytes: 1440000.0"
+        },
+        {
+          "input": "10\n10\n2",
+          "expected": "Colours: 4\nBits: 200\nBytes: 25.0"
+        },
+        {
+          "input": "100\n50\n4",
+          "expected": "Colours: 16\nBits: 20000\nBytes: 2500.0"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Sound file size",
+      "prompt": "Ask for a recording's **sample rate** (in Hz), its **bit depth** and its **duration** in seconds. Print its size in bits and in megabytes:\n\n```\nBits: 7056000\nMB: 0.882\n```",
+      "starter": "rate = int(input(\"Sample rate: \"))\ndepth = int(input(\"Bit depth: \"))\nseconds = int(input(\"Seconds: \"))\n",
+      "solution": "rate = int(input(\"Sample rate: \"))\ndepth = int(input(\"Bit depth: \"))\nseconds = int(input(\"Seconds: \"))\nbits = rate * depth * seconds\nprint(\"Bits:\", bits)\nprint(\"MB:\", bits / 8 / 1000 / 1000)",
+      "hint": "Multiply the three numbers together for the size in bits. For megabytes, divide by 8, then by 1000, then by 1000 again.",
+      "tests": [
+        {
+          "input": "44100\n16\n10",
+          "expected": "Bits: 7056000\nMB: 0.882"
+        },
+        {
+          "input": "8000\n8\n60",
+          "expected": "Bits: 3840000\nMB: 0.48"
+        },
+        {
+          "input": "1000\n8\n1",
+          "expected": "Bits: 8000\nMB: 0.001"
+        },
+        {
+          "input": "48000\n16\n100",
+          "expected": "Bits: 76800000\nMB: 9.6"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "An image is 100 pixels wide and 50 pixels high, with a colour depth of 4 bits. How big is it?",
+      "options": [
+        "5,000 bits",
+        "20,000 bits",
+        "2,500 bits",
+        "80,000 bits"
+      ],
+      "answer": 1,
+      "explanation": "Size in bits = width × height × colour depth = 100 × 50 × 4 = 20,000 bits, which is 2,500 bytes."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Compression\n**Compression** makes a file smaller, so it takes up less storage and is quicker to send over a network.\n\n- **Lossy** compression throws some of the data away for good, such as detail the eye can't see or sounds the ear can't hear. The file gets much smaller, but the original can never be rebuilt exactly. JPEG and MP3 are lossy.\n- **Lossless** compression loses nothing. The original file can be rebuilt **exactly**. It has to be used for text and program code, where every character matters.\n\n## Run-length encoding\n**Run-length encoding** (RLE) is a simple lossless method. A **run** is the same value repeated several times in a row. Instead of storing every item in a run, RLE stores **how many** there are and **what** they are:\n\n```\nAAAABBBCCD      ->   4A3B2C1D\nWWWWWWBBBWWWW   ->   6W3B4W\n```\n\nIt works well when there are long runs, such as a row of pixels in a simple image. It works badly when values keep changing: `ABAB` becomes `1A1B1A1B`, which is **longer** than the original.\n\n## Encoding in code\nWalk along the data comparing each character with the **one before it**:\n\n- If they match, the run carries on: add 1 to the count.\n- If they differ, the run has ended: write down the count and the character, and start counting again from 1.\n\nWhen the loop finishes, the **last run** still hasn't been written down, so do that after the loop. Forgetting this is the classic mistake.\n\n## Decoding in code\nWith single-digit counts, the encoded data comes in **pairs**: a count, then a character. `range(0, len(encoded), 2)` steps through it two characters at a time, and `\"A\" * 4` makes `\"AAAA\"`."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Find the runs in some data",
+      "code": "data = \"AAAABBBCCD\"\ncount = 1\nfor i in range(1, len(data)):\n    if data[i] == data[i - 1]:\n        count = count + 1\n    else:\n        print(data[i - 1], \"appears\", count, \"times in a row\")\n        count = 1\nprint(data[-1], \"appears\", count, \"times in a row\")\n\nprint(\"Original length:\", len(data))\nprint(\"Encoded as 4A3B2C1D, length:\", len(\"4A3B2C1D\"))"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Run-length encode",
+      "prompt": "Ask for some data (a string of letters with no spaces) and print it run-length encoded: the count of each run followed by its character.\n\n`AAAABBBCCD` becomes `4A3B2C1D`.",
+      "starter": "data = input(\"Data: \")\nencoded = \"\"\ncount = 1\n",
+      "solution": "data = input(\"Data: \")\nencoded = \"\"\ncount = 1\nfor i in range(1, len(data)):\n    if data[i] == data[i - 1]:\n        count = count + 1\n    else:\n        encoded = encoded + str(count) + data[i - 1]\n        count = 1\nencoded = encoded + str(count) + data[-1]\nprint(encoded)",
+      "hint": "Loop `for i in range(1, len(data)):` and compare `data[i]` with `data[i - 1]`. When they differ, add `str(count) + data[i - 1]` to `encoded` and reset the count to 1. After the loop, add the last run.",
+      "tests": [
+        {
+          "input": "AAAABBBCCD",
+          "expected": "4A3B2C1D"
+        },
+        {
+          "input": "WWWWWWBBBWWWW",
+          "expected": "6W3B4W"
+        },
+        {
+          "input": "A",
+          "expected": "1A"
+        },
+        {
+          "input": "ABAB",
+          "expected": "1A1B1A1B"
+        },
+        {
+          "input": "ZZZZZZZZZ",
+          "expected": "9Z"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Run-length decode",
+      "prompt": "Now go the other way. Ask for run-length encoded data and print the original.\n\n`4A3B2C1D` becomes `AAAABBBCCD`.\n\nEvery count is a single digit from 1 to 9, so the data is always in pairs: a count, then a character.",
+      "starter": "encoded = input(\"Encoded: \")\ndecoded = \"\"\n",
+      "solution": "encoded = input(\"Encoded: \")\ndecoded = \"\"\nfor i in range(0, len(encoded), 2):\n    count = int(encoded[i])\n    decoded = decoded + encoded[i + 1] * count\nprint(decoded)",
+      "hint": "Step through two characters at a time with `for i in range(0, len(encoded), 2):`. `encoded[i]` is the count and `encoded[i + 1]` is the character. `\"A\" * 4` gives `\"AAAA\"`.",
+      "tests": [
+        {
+          "input": "4A3B2C1D",
+          "expected": "AAAABBBCCD"
+        },
+        {
+          "input": "6W3B4W",
+          "expected": "WWWWWWBBBWWWW"
+        },
+        {
+          "input": "1A",
+          "expected": "A"
+        },
+        {
+          "input": "9Z1Y",
+          "expected": "ZZZZZZZZZY"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Run-length encoding is a lossless method of compression. What does lossless mean?",
+      "options": [
+        "The file is always made at least half the size",
+        "The original data can be rebuilt exactly from the compressed version",
+        "Some detail is removed that people won't notice",
+        "The file can't be compressed a second time"
+      ],
+      "answer": 1,
+      "explanation": "Lossless compression loses no data, so decompressing gives back exactly what you started with. Lossy compression removes data permanently."
+    }
+  ]
+}, {
+  "slug": "project-login",
+  "title": "Project: build a login system",
+  "spec": "2.3",
+  "emoji": "🔑",
+  "summary": "Put validation, records and selection to work on authentication: check passwords, limit the number of attempts, give users different access levels and enforce password rules.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## The project\nAlmost every system you use starts by asking who you are. In this project you will build the parts of a login system, one step at a time:\n\n1. Check a password\n2. Limit the number of attempts\n3. Look users up in a table\n4. Give different users different access levels\n5. Enforce rules for new passwords\n6. Let a user change their password safely\n\nBreaking a big problem into smaller steps like this is called **decomposition**. Each step is small enough to write and test on its own.\n\n## Authentication\n**Authentication** means checking that a user really is who they say they are. A username says who you *claim* to be. A password is the proof, because only you should know it.\n\nChecking a password is a comparison with `==`. It has to match **exactly**:\n\n```\nPASSWORD = \"tiger42\"\nif guess == PASSWORD:\n    print(\"Access granted\")\n```\n\n`\"Tiger42\"` and `\"tiger42 \"` (with a space on the end) are both wrong. Capitals matter, and so does every character.\n\n## Stopping guessers\nA program that lets you guess for ever can be beaten by a **brute-force attack**: software that simply tries password after password. The defence is to **limit the attempts**, then lock the account.\n\nA `while` loop that counts down does this. It keeps going while there are attempts left **and** the user isn't in yet:\n\n```\nattempts = 3\nlogged_in = False\nwhile attempts > 0 and not logged_in:\n    guess = input(\"Password: \")\n    if guess == PASSWORD:\n        logged_in = True\n    else:\n        attempts = attempts - 1\n```\n\nAfter the loop, `logged_in` tells you which way it ended.\n\nA real system never stores passwords as plain text like this. It stores a scrambled version called a hash, so that even someone who steals the file can't read them. The logic you are building here is the same."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "A password has to match exactly",
+      "code": "PASSWORD = \"tiger42\"\n\nfor guess in [\"Tiger42\", \"tiger42 \", \"tiger 42\", \"tiger42\"]:\n    if guess == PASSWORD:\n        print('\"' + guess + '\" -> Access granted')\n    else:\n        print('\"' + guess + '\" -> Access denied')"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Check the password",
+      "prompt": "The password is stored in the constant `PASSWORD`. Ask the user for the password and print `Access granted` if it matches exactly, or `Access denied` if it doesn't.",
+      "starter": "PASSWORD = \"tiger42\"\nguess = input(\"Password: \")\n",
+      "solution": "PASSWORD = \"tiger42\"\nguess = input(\"Password: \")\nif guess == PASSWORD:\n    print(\"Access granted\")\nelse:\n    print(\"Access denied\")",
+      "hint": "Compare with `==`: `if guess == PASSWORD:`. One `=` stores a value, two compare.",
+      "tests": [
+        {
+          "input": "tiger42",
+          "expected": "Access granted"
+        },
+        {
+          "input": "Tiger42",
+          "expected": "Access denied"
+        },
+        {
+          "input": "hello",
+          "expected": "Access denied"
+        },
+        {
+          "input": "tiger4",
+          "expected": "Access denied"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Three attempts",
+      "prompt": "Give the user up to **three attempts** at the password.\n\n- After each wrong attempt, print how many attempts are left, like `Wrong password. Attempts left: 2`\n- If they get it right, print `Access granted` and stop asking\n- If they use all three attempts, print `Account locked`\n\nThree wrong guesses print:\n\n```\nWrong password. Attempts left: 2\nWrong password. Attempts left: 1\nWrong password. Attempts left: 0\nAccount locked\n```",
+      "starter": "PASSWORD = \"tiger42\"\nattempts = 3\nlogged_in = False\n",
+      "solution": "PASSWORD = \"tiger42\"\nattempts = 3\nlogged_in = False\nwhile attempts > 0 and not logged_in:\n    guess = input(\"Password: \")\n    if guess == PASSWORD:\n        logged_in = True\n    else:\n        attempts = attempts - 1\n        print(\"Wrong password. Attempts left:\", attempts)\nif logged_in:\n    print(\"Access granted\")\nelse:\n    print(\"Account locked\")",
+      "hint": "Loop `while attempts > 0 and not logged_in:`. A right guess sets `logged_in = True`. A wrong one takes 1 off `attempts` and prints the message. After the loop, check `logged_in`.",
+      "tests": [
+        {
+          "input": "tiger42",
+          "expected": "Access granted"
+        },
+        {
+          "input": "no\ntiger42",
+          "expected": "Wrong password. Attempts left: 2\nAccess granted"
+        },
+        {
+          "input": "a\nb\nc",
+          "expected": "Wrong password. Attempts left: 2\nWrong password. Attempts left: 1\nWrong password. Attempts left: 0\nAccount locked"
+        },
+        {
+          "input": "a\nb\ntiger42",
+          "expected": "Wrong password. Attempts left: 2\nWrong password. Attempts left: 1\nAccess granted"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "What is authentication?",
+      "options": [
+        "Scrambling data so that it can't be read without a key",
+        "Checking that a user really is who they claim to be",
+        "Deciding which files a user is allowed to open",
+        "Checking that data entered is sensible"
+      ],
+      "answer": 1,
+      "explanation": "Authentication confirms someone's identity, usually with a password. Scrambling data is encryption, deciding what a user may do is their access level, and checking data is sensible is validation."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## More than one user\nA real system has many users, each with their own password. Store each user as a **record**, and all the records in a list, like a database table:\n\n```\nusers = [\n    {\"username\": \"amira\", \"password\": \"sunflower9\", \"role\": \"student\"},\n    {\"username\": \"mr_khan\", \"password\": \"Marking4Ever\", \"role\": \"teacher\"},\n]\n```\n\nTo log someone in, search the table for a record where the username **and** the password both match. That is a linear search with a flag, and it is worth remembering *which* record matched:\n\n```\nmatch = None\nfor u in users:\n    if u[\"username\"] == username and u[\"password\"] == password:\n        match = u\n```\n\n`None` means \"nothing yet\". If `match` is still `None` after the loop, the login failed. Otherwise `match[\"role\"]` tells you what kind of user they are.\n\n## Don't give anything away\nWhen a login fails, say `Incorrect username or password`. Never say which one was wrong. If the program said \"Wrong password\", an attacker would learn that the username is real, and half their work would be done.\n\n## User access levels\nNot everyone should be able to do everything. **User access levels** limit what each kind of user can see and change:\n\n```\n            view     edit     delete\nstudent     yes      no       no\nteacher     yes      yes      no\nadmin       yes      yes      yes\n```\n\nThis limits the damage if an account is hacked, and stops people changing things by accident. A student's account being stolen is bad. An admin's is far worse."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "A table of users",
+      "code": "users = [\n    {\"username\": \"amira\", \"password\": \"sunflower9\", \"role\": \"student\"},\n    {\"username\": \"mr_khan\", \"password\": \"Marking4Ever\", \"role\": \"teacher\"},\n    {\"username\": \"root\", \"password\": \"Vi0lin-Comet-Ladder\", \"role\": \"admin\"},\n]\n\nfor u in users:\n    print(u[\"username\"], \"is a\", u[\"role\"])\n\n# Search for one user\ntarget = \"mr_khan\"\nmatch = None\nfor u in users:\n    if u[\"username\"] == target:\n        match = u\nprint(target, \"has the role:\", match[\"role\"])"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Log in from a table of users",
+      "prompt": "The starter code holds a table of users. Ask for a username and a password.\n\n- If a record matches **both**, print a welcome with the username and role, like `Welcome, amira (student)`\n- Otherwise print `Incorrect username or password`\n\nDon't reveal which of the two was wrong.",
+      "starter": "users = [\n    {\"username\": \"amira\", \"password\": \"sunflower9\", \"role\": \"student\"},\n    {\"username\": \"mr_khan\", \"password\": \"Marking4Ever\", \"role\": \"teacher\"},\n    {\"username\": \"root\", \"password\": \"Vi0lin-Comet-Ladder\", \"role\": \"admin\"},\n]\n\nusername = input(\"Username: \")\npassword = input(\"Password: \")\nmatch = None\n",
+      "solution": "users = [\n    {\"username\": \"amira\", \"password\": \"sunflower9\", \"role\": \"student\"},\n    {\"username\": \"mr_khan\", \"password\": \"Marking4Ever\", \"role\": \"teacher\"},\n    {\"username\": \"root\", \"password\": \"Vi0lin-Comet-Ladder\", \"role\": \"admin\"},\n]\n\nusername = input(\"Username: \")\npassword = input(\"Password: \")\nmatch = None\nfor u in users:\n    if u[\"username\"] == username and u[\"password\"] == password:\n        match = u\nif match == None:\n    print(\"Incorrect username or password\")\nelse:\n    print(\"Welcome, \" + match[\"username\"] + \" (\" + match[\"role\"] + \")\")",
+      "hint": "Loop through `users`. If `u[\"username\"] == username and u[\"password\"] == password`, store the record with `match = u`. After the loop, `match == None` means nobody matched.",
+      "tests": [
+        {
+          "input": "amira\nsunflower9",
+          "expected": "Welcome, amira (student)"
+        },
+        {
+          "input": "mr_khan\nMarking4Ever",
+          "expected": "Welcome, mr_khan (teacher)"
+        },
+        {
+          "input": "amira\nwrong",
+          "expected": "Incorrect username or password"
+        },
+        {
+          "input": "nobody\nsunflower9",
+          "expected": "Incorrect username or password"
+        },
+        {
+          "input": "mr_khan\nsunflower9",
+          "expected": "Incorrect username or password"
+        },
+        {
+          "input": "root\nVi0lin-Comet-Ladder",
+          "expected": "Welcome, root (admin)"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Access levels",
+      "prompt": "Ask for a user's **role** (`student`, `teacher` or `admin`) and the **action** they want to take (`view`, `edit` or `delete`). Print `Allowed` or `Denied`, using these rules:\n\n- Everyone can `view`\n- Teachers and admins can `edit`\n- Only admins can `delete`",
+      "starter": "role = input(\"Role: \")\naction = input(\"Action: \")\n",
+      "solution": "role = input(\"Role: \")\naction = input(\"Action: \")\nif action == \"view\":\n    print(\"Allowed\")\nelif action == \"edit\" and (role == \"teacher\" or role == \"admin\"):\n    print(\"Allowed\")\nelif action == \"delete\" and role == \"admin\":\n    print(\"Allowed\")\nelse:\n    print(\"Denied\")",
+      "hint": "Test each action in turn. `edit` is allowed when `role == \"teacher\" or role == \"admin\"`: put that in brackets when you join it to the action with `and`. Anything else is denied.",
+      "tests": [
+        {
+          "input": "student\nview",
+          "expected": "Allowed"
+        },
+        {
+          "input": "student\nedit",
+          "expected": "Denied"
+        },
+        {
+          "input": "teacher\nedit",
+          "expected": "Allowed"
+        },
+        {
+          "input": "teacher\ndelete",
+          "expected": "Denied"
+        },
+        {
+          "input": "admin\ndelete",
+          "expected": "Allowed"
+        },
+        {
+          "input": "admin\nedit",
+          "expected": "Allowed"
+        },
+        {
+          "input": "student\ndelete",
+          "expected": "Denied"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "Why should a failed login say \"Incorrect username or password\" rather than \"Wrong password\"?",
+      "options": [
+        "It is shorter, so it uses less memory",
+        "\"Wrong password\" would tell an attacker that the username exists",
+        "Usernames are never checked, only passwords",
+        "It stops the user from trying again"
+      ],
+      "answer": 1,
+      "explanation": "Saying only the password was wrong confirms that the username is real, which is half of what an attacker needs. A vague message gives nothing away."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Rules for new passwords\nA password is only as strong as it is hard to guess. Systems make people choose better ones with **password rules**, which are just validation:\n\n- A **length check**: at least 8 characters.\n- It must contain a **digit**.\n- It must contain a **capital letter**.\n\n`len()` handles the first rule. The other two need you to look at every character. A **flag** starts as False and is switched on if any character passes the test:\n\n```\nhas_digit = False\nfor ch in password:\n    if ch.isdigit():\n        has_digit = True\n```\n\n`ch.isupper()` does the same job for capital letters.\n\n## Reporting every problem\nWhen a new password breaks several rules, it is kinder to list **all** the problems at once than to make the user fix them one at a time. Use separate `if` statements, not `elif`, so that every rule is checked. Another flag can remember whether anything went wrong:\n\n```\nok = True\nif len(password) < 8:\n    print(\"Too short\")\n    ok = False\n```\n\n## Changing a password safely\nA good change-password screen does three things:\n\n1. It asks for the **current** password first, so nobody can change it for you while you are away from your desk. That is authentication again.\n2. It asks for the new password **twice**. If the two don't match, one of them was mistyped. Checking that data has been entered correctly like this is called **verification**.\n3. It applies the password rules to the new one.\n\nWhen each step can fail, check them in order with `if`, `elif`, `elif`, `else`, and stop at the first problem."
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "Look for a digit and a capital letter",
+      "code": "for password in [\"sunflower\", \"sunflower9\", \"Sunflower\", \"Sunflower9\"]:\n    has_digit = False\n    has_capital = False\n    for ch in password:\n        if ch.isdigit():\n            has_digit = True\n        if ch.isupper():\n            has_capital = True\n    print(password, \"| digit:\", has_digit, \"| capital:\", has_capital)"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Password rules",
+      "prompt": "Ask for a new password and check it against three rules. Print a line for **each** rule that it breaks, in this order:\n\n- `Too short` if it has fewer than 8 characters\n- `Needs a digit` if it has no digit\n- `Needs a capital letter` if it has no capital letter\n\nIf it breaks none of them, print `Password accepted`.\n\nThe password `sun` prints:\n\n```\nToo short\nNeeds a digit\nNeeds a capital letter\n```",
+      "starter": "password = input(\"New password: \")\nhas_digit = False\nhas_capital = False\n",
+      "solution": "password = input(\"New password: \")\nhas_digit = False\nhas_capital = False\nfor ch in password:\n    if ch.isdigit():\n        has_digit = True\n    if ch.isupper():\n        has_capital = True\n\nok = True\nif len(password) < 8:\n    print(\"Too short\")\n    ok = False\nif not has_digit:\n    print(\"Needs a digit\")\n    ok = False\nif not has_capital:\n    print(\"Needs a capital letter\")\n    ok = False\nif ok:\n    print(\"Password accepted\")",
+      "hint": "First loop through the characters to set `has_digit` and `has_capital`. Then use three separate `if` statements (not `elif`), each printing its message and setting `ok = False`. Print `Password accepted` only if `ok` is still True.",
+      "tests": [
+        {
+          "input": "Sunflower9",
+          "expected": "Password accepted"
+        },
+        {
+          "input": "sun",
+          "expected": "Too short\nNeeds a digit\nNeeds a capital letter"
+        },
+        {
+          "input": "sunflower9",
+          "expected": "Needs a capital letter"
+        },
+        {
+          "input": "SUNFLOWER",
+          "expected": "Needs a digit"
+        },
+        {
+          "input": "Ab1",
+          "expected": "Too short"
+        },
+        {
+          "input": "12345678",
+          "expected": "Needs a capital letter"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "Change your password",
+      "prompt": "Build the change-password screen. Ask for the **current password**. If it isn't `tiger42`, print `Access denied` and ask for nothing more.\n\nOtherwise ask for the **new password**, then ask for it **again**. Check these in order and print the first that applies:\n\n1. `Passwords do not match` if the two new passwords are different\n2. `New password must be different` if the new password is the same as the old one\n3. `Too short` if the new password has fewer than 8 characters\n4. `Password changed` if none of those problems applies",
+      "starter": "PASSWORD = \"tiger42\"\ncurrent = input(\"Current password: \")\n",
+      "solution": "PASSWORD = \"tiger42\"\ncurrent = input(\"Current password: \")\nif current != PASSWORD:\n    print(\"Access denied\")\nelse:\n    new = input(\"New password: \")\n    again = input(\"New password again: \")\n    if new != again:\n        print(\"Passwords do not match\")\n    elif new == PASSWORD:\n        print(\"New password must be different\")\n    elif len(new) < 8:\n        print(\"Too short\")\n    else:\n        print(\"Password changed\")",
+      "hint": "Only ask for the new password inside the `else`, after the current one has been checked. Then use `if`, `elif`, `elif`, `else` for the four outcomes, in the order given.",
+      "tests": [
+        {
+          "input": "wrong",
+          "expected": "Access denied"
+        },
+        {
+          "input": "tiger42\nnewpass123\nnewpass124",
+          "expected": "Passwords do not match"
+        },
+        {
+          "input": "tiger42\ntiger42\ntiger42",
+          "expected": "New password must be different"
+        },
+        {
+          "input": "tiger42\nshort\nshort",
+          "expected": "Too short"
+        },
+        {
+          "input": "tiger42\nviolin-comet\nviolin-comet",
+          "expected": "Password changed"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Asking a user to type their new password twice is an example of…",
+      "options": [
+        "Verification",
+        "Encryption",
+        "A range check",
+        "Authentication"
+      ],
+      "answer": 0,
+      "explanation": "Typing it twice checks that it was entered correctly, with no slip of the finger: that is verification. Authentication is proving who you are, which is what the current password is for."
+    }
+  ]
+}, {
+  "slug": "project-hangman",
+  "title": "Project: build Hangman",
+  "spec": "2.1 / 2.2",
+  "emoji": "🎯",
+  "summary": "Decompose a whole game into small steps, then build it: hide a word, reveal the letters that have been guessed, count lives, spot a win, and join it all up in a game loop.",
+  "sections": [
+    {
+      "id": "t1",
+      "type": "text",
+      "body": "## The game\nIn Hangman, one player chooses a secret word. The other guesses it one letter at a time. A right guess reveals that letter wherever it appears. A wrong guess costs a life. Run out of lives and you lose.\n\n## Decomposing the problem\nA whole game is too big to write in one go. **Decomposition** means breaking it into smaller problems that are easy to solve one at a time:\n\n1. Show the word as blanks\n2. Reveal the letters that have been guessed\n3. Check whether a guess is allowed, and whether it is right\n4. Count the lives\n5. Work out whether the player has won\n6. Put it together in a game loop\n\nYou will solve one of these in each exercise. By the last one you'll have the whole game.\n\n## Abstraction\nThe pencil-and-paper game has a drawing of a gallows. Does the program need one? No: all that matters is **how many lives are left**. Leaving out detail that doesn't matter, and keeping only what does, is called **abstraction**. Our whole game needs just three things:\n\n```\nsecret     the word to guess                  \"python\"\nguessed    the letters tried so far           [\"p\", \"o\"]\nlives      how many wrong guesses are left    6\n```\n\n## Showing the word\nWhat the player sees is built one character at a time. Go through each letter of the secret word. If it has been guessed, show it. If not, show an underscore:\n\n```\ndisplay = \"\"\nfor letter in secret:\n    if letter in guessed:\n        display = display + letter\n    else:\n        display = display + \"_\"\n```\n\n`letter in guessed` is True when that letter is somewhere in the list. With the data above, `display` ends up as `p___o_`.\n\n`\"_\" * 6` makes six underscores in one go, which is all you need before any letters have been guessed."
+    },
+    {
+      "id": "ex1",
+      "type": "example",
+      "title": "Show the word with some letters guessed",
+      "code": "secret = \"python\"\nguessed = [\"p\", \"o\"]\n\ndisplay = \"\"\nfor letter in secret:\n    if letter in guessed:\n        display = display + letter\n    else:\n        display = display + \"_\"\n\nprint(\"The player sees:\", display)\nprint(\"Before any guesses:\", \"_\" * len(secret))"
+    },
+    {
+      "id": "e1",
+      "type": "exercise",
+      "title": "Hide the word",
+      "prompt": "Ask for a secret word and print one underscore for each of its letters. `python` prints `______`.",
+      "starter": "secret = input(\"Secret word: \")\n",
+      "solution": "secret = input(\"Secret word: \")\nprint(\"_\" * len(secret))",
+      "hint": "`len(secret)` is how many letters there are, and `\"_\" * 3` makes `___`.",
+      "tests": [
+        {
+          "input": "python",
+          "expected": "______"
+        },
+        {
+          "input": "cat",
+          "expected": "___"
+        },
+        {
+          "input": "a",
+          "expected": "_"
+        },
+        {
+          "input": "keyboard",
+          "expected": "________"
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "type": "exercise",
+      "title": "Reveal the letters",
+      "prompt": "Ask for a secret word, then for the letters that have been guessed so far, typed together as one string such as `po`.\n\nPrint the word with the guessed letters showing and an underscore for each of the others. With the word `python` and the guesses `po`, print `p___o_`.\n\nA letter that appears more than once is revealed everywhere it appears.",
+      "starter": "secret = input(\"Secret word: \")\nguessed = input(\"Letters guessed: \")\ndisplay = \"\"\n",
+      "solution": "secret = input(\"Secret word: \")\nguessed = input(\"Letters guessed: \")\ndisplay = \"\"\nfor letter in secret:\n    if letter in guessed:\n        display = display + letter\n    else:\n        display = display + \"_\"\nprint(display)",
+      "hint": "Loop `for letter in secret:`. If `letter in guessed`, add the letter to `display`. Otherwise add `\"_\"`. `in` works on a string just as it does on a list.",
+      "tests": [
+        {
+          "input": "python\npo",
+          "expected": "p___o_"
+        },
+        {
+          "input": "python\nxyz",
+          "expected": "_y____"
+        },
+        {
+          "input": "banana\nan",
+          "expected": "_anana"
+        },
+        {
+          "input": "cat\ntac",
+          "expected": "cat"
+        },
+        {
+          "input": "letter\nt",
+          "expected": "__tt__"
+        }
+      ]
+    },
+    {
+      "id": "q1",
+      "type": "question",
+      "question": "Breaking the Hangman game into smaller problems, such as \"show the word\" and \"count the lives\", is called…",
+      "options": [
+        "Decomposition",
+        "Abstraction",
+        "Iteration",
+        "Validation"
+      ],
+      "answer": 0,
+      "explanation": "Decomposition is breaking a problem down into smaller parts that are easier to solve. Abstraction is leaving out the detail that doesn't matter."
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "body": "## Is the guess allowed?\nBefore using a guess, check that it is sensible. A guess must be **exactly one letter**. That is validation: a length check and a type check together.\n\n```\nif len(guess) != 1 or not guess.isalpha():\n    print(\"Guess one letter\")\n```\n\nPlayers will type capitals too, so change the guess to lower case first with `.lower()`. Then `P` and `p` count as the same letter.\n\n## Is the guess right?\n`in` answers this in one go:\n\n```\nif guess in secret:\n    print(\"Yes\")\n```\n\n## Remembering what has been tried\nKeep every guess in a **list**. `append()` adds an item to the end:\n\n```\nguessed = []\nguessed.append(\"p\")\n```\n\nThe list has two jobs. It decides which letters to reveal, and it lets you spot a **repeat**. Guessing the same wrong letter twice shouldn't cost two lives:\n\n```\nif guess not in guessed:\n    guessed.append(guess)\n    if guess not in secret:\n        lives = lives - 1\n```\n\nRead that carefully. The second `if` is **inside** the first, so a life is only lost for a letter that is both *new* and *wrong*.\n\n## Which order to check in\nThere are three things a guess can be, and the order matters:\n\n1. Already guessed? Then do nothing more.\n2. In the word? Good, remember it.\n3. Otherwise it is new and wrong: remember it, and lose a life."
+    },
+    {
+      "id": "ex2",
+      "type": "example",
+      "title": "Check some guesses and count the lives",
+      "code": "secret = \"python\"\nguessed = []\nlives = 6\n\nfor guess in [\"p\", \"z\", \"p\", \"z\", \"n\"]:\n    if guess in guessed:\n        print(guess, \"- you already tried that\")\n    elif guess in secret:\n        guessed.append(guess)\n        print(guess, \"- yes!\")\n    else:\n        guessed.append(guess)\n        lives = lives - 1\n        print(guess, \"- no. Lives left:\", lives)\n\nprint(\"Letters tried:\", guessed)"
+    },
+    {
+      "id": "e3",
+      "type": "exercise",
+      "title": "Check a guess",
+      "prompt": "Ask for a secret word, then for one guess. Change the guess to lower case.\n\n- If the guess isn't exactly one letter, print `Guess one letter`\n- If the letter is in the word, print `Yes`\n- Otherwise print `No`",
+      "starter": "secret = input(\"Secret word: \")\nguess = input(\"Guess: \").lower()\n",
+      "solution": "secret = input(\"Secret word: \")\nguess = input(\"Guess: \").lower()\nif len(guess) != 1 or not guess.isalpha():\n    print(\"Guess one letter\")\nelif guess in secret:\n    print(\"Yes\")\nelse:\n    print(\"No\")",
+      "hint": "Check the guess is allowed first: `if len(guess) != 1 or not guess.isalpha():`. Then `elif guess in secret:` and `else:`.",
+      "tests": [
+        {
+          "input": "python\np",
+          "expected": "Yes"
+        },
+        {
+          "input": "python\nz",
+          "expected": "No"
+        },
+        {
+          "input": "python\npy",
+          "expected": "Guess one letter"
+        },
+        {
+          "input": "python\n7",
+          "expected": "Guess one letter"
+        },
+        {
+          "input": "python\nP",
+          "expected": "Yes"
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "type": "exercise",
+      "title": "Count the lives",
+      "prompt": "The player starts with **6 lives**. Ask for a secret word, then how many guesses will be made, then each guess.\n\nEach **wrong** guess costs a life, but guessing the same letter a second time costs nothing. At the end print the lives left, like `Lives left: 4`.",
+      "starter": "secret = input(\"Secret word: \")\nn = int(input(\"How many guesses? \"))\nlives = 6\nguessed = []\n",
+      "solution": "secret = input(\"Secret word: \")\nn = int(input(\"How many guesses? \"))\nlives = 6\nguessed = []\nfor i in range(n):\n    guess = input(\"Guess: \")\n    if guess not in guessed:\n        guessed.append(guess)\n        if guess not in secret:\n            lives = lives - 1\nprint(\"Lives left:\", lives)",
+      "hint": "Loop `n` times. If the guess is `not in guessed`, append it to the list, and then, inside that `if`, take off a life if it is `not in secret`.",
+      "tests": [
+        {
+          "input": "python\n3\np\nz\nq",
+          "expected": "Lives left: 4"
+        },
+        {
+          "input": "python\n4\nz\nz\nz\nz",
+          "expected": "Lives left: 5"
+        },
+        {
+          "input": "cat\n2\nc\na",
+          "expected": "Lives left: 6"
+        },
+        {
+          "input": "cat\n5\nx\nc\ny\nx\nz",
+          "expected": "Lives left: 3"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "question": "Why does the game keep a list of the letters that have already been guessed?",
+      "options": [
+        "So that the secret word can be changed during the game",
+        "So it knows which letters to reveal, and so a repeated guess doesn't cost another life",
+        "Because a string can't be searched with `in`",
+        "So that the player can see the secret word"
+      ],
+      "answer": 1,
+      "explanation": "The list is the game's memory. It decides which letters are shown in the word, and checking a new guess against it catches repeats."
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "body": "## Has the player won?\nThe player has won when there is nothing left to reveal. That is the same as saying there are **no underscores** in what they can see:\n\n```\nif \"_\" not in display:\n    print(\"You win!\")\n```\n\n## The game loop\nA game keeps going round until it is over. Hangman is over when the player has **won** or has **no lives left**. So it carries on while they still have lives **and** there is still something to guess:\n\n```\nwhile lives > 0 and \"_\" in display:\n    # ask for a guess\n    # update guessed, lives and display\n```\n\nWhen the loop ends, you don't yet know *why* it ended. Check afterwards: if there is still an underscore, the player ran out of lives.\n\n## A function for showing the word\nThe code that builds the display is needed again and again. Put it in a **function**, and the game loop becomes much easier to read:\n\n```\ndef show(secret, guessed):\n    display = \"\"\n    for letter in secret:\n        if letter in guessed:\n            display = display + letter\n        else:\n            display = display + \"_\"\n    return display\n```\n\n`secret` and `guessed` are **parameters**: the values the function is given. It **returns** the finished string, so you can write `display = show(secret, guessed)`.\n\n## Testing a game\nTest every way the game can end, not just the happy one:\n\n- winning without a single wrong guess\n- winning after some wrong guesses\n- losing, by using up every life"
+    },
+    {
+      "id": "ex3",
+      "type": "example",
+      "title": "A function that shows the word",
+      "code": "def show(secret, guessed):\n    display = \"\"\n    for letter in secret:\n        if letter in guessed:\n            display = display + letter\n        else:\n            display = display + \"_\"\n    return display\n\nprint(show(\"python\", [\"p\", \"n\"]))\nprint(\"Still letters to find?\", \"_\" in show(\"python\", [\"p\", \"n\"]))\n\nprint(show(\"cat\", [\"c\", \"a\", \"t\"]))\nprint(\"Still letters to find?\", \"_\" in show(\"cat\", [\"c\", \"a\", \"t\"]))"
+    },
+    {
+      "id": "e5",
+      "type": "exercise",
+      "title": "Have you won?",
+      "prompt": "Ask for a secret word, then for the letters guessed so far (typed together as one string). Print the word with the guessed letters showing. On the next line print `You win!` if every letter has been found, or `Keep going` if not.\n\nWith `python` and `po`:\n\n```\np___o_\nKeep going\n```",
+      "starter": "secret = input(\"Secret word: \")\nguessed = input(\"Letters guessed: \")\ndisplay = \"\"\n",
+      "solution": "secret = input(\"Secret word: \")\nguessed = input(\"Letters guessed: \")\ndisplay = \"\"\nfor letter in secret:\n    if letter in guessed:\n        display = display + letter\n    else:\n        display = display + \"_\"\nprint(display)\nif \"_\" in display:\n    print(\"Keep going\")\nelse:\n    print(\"You win!\")",
+      "hint": "Build `display` as you did in \"Reveal the letters\" and print it. Then the player has won if there is no underscore left: `if \"_\" in display:` means keep going.",
+      "tests": [
+        {
+          "input": "cat\ntac",
+          "expected": "cat\nYou win!"
+        },
+        {
+          "input": "python\npo",
+          "expected": "p___o_\nKeep going"
+        },
+        {
+          "input": "aaa\na",
+          "expected": "aaa\nYou win!"
+        },
+        {
+          "input": "banana\nbn",
+          "expected": "b_n_n_\nKeep going"
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "type": "exercise",
+      "title": "The full game",
+      "prompt": "Now build the whole game. The player has **6 lives**.\n\n1. Ask for the secret word and print it as underscores.\n2. While the player has lives left **and** there are still letters to find, ask for a guess and add it to the list of guesses.\n3. If the guess is in the word, rebuild the display. If not, take off a life and print `Wrong! Lives left:` followed by the number of lives.\n4. Either way, print the display, then go round the loop again.\n5. When the game is over, print `You win!`, or `You lose! The word was` followed by the word.\n\nWith the word `cat` and the guesses `x`, `c`, `a`, `t`:\n\n```\n___\nWrong! Lives left: 5\n___\nc__\nca_\ncat\nYou win!\n```",
+      "starter": "secret = input(\"Secret word: \")\nguessed = []\nlives = 6\ndisplay = \"_\" * len(secret)\nprint(display)\n",
+      "solution": "secret = input(\"Secret word: \")\nguessed = []\nlives = 6\ndisplay = \"_\" * len(secret)\nprint(display)\nwhile lives > 0 and \"_\" in display:\n    guess = input(\"Guess: \")\n    guessed.append(guess)\n    if guess in secret:\n        display = \"\"\n        for letter in secret:\n            if letter in guessed:\n                display = display + letter\n            else:\n                display = display + \"_\"\n    else:\n        lives = lives - 1\n        print(\"Wrong! Lives left:\", lives)\n    print(display)\nif \"_\" in display:\n    print(\"You lose! The word was\", secret)\nelse:\n    print(\"You win!\")",
+      "hint": "The loop is `while lives > 0 and \"_\" in display:`. Inside it, `if guess in secret:` rebuild `display` from an empty string, `else:` lose a life. Print `display` after the `if`/`else`, still inside the loop.",
+      "tests": [
+        {
+          "input": "cat\nc\na\nt",
+          "expected": "___\nc__\nca_\ncat\nYou win!"
+        },
+        {
+          "input": "cat\nx\nc\na\nt",
+          "expected": "___\nWrong! Lives left: 5\n___\nc__\nca_\ncat\nYou win!"
+        },
+        {
+          "input": "hi\na\nb\nc\nd\ne\nf",
+          "expected": "__\nWrong! Lives left: 5\n__\nWrong! Lives left: 4\n__\nWrong! Lives left: 3\n__\nWrong! Lives left: 2\n__\nWrong! Lives left: 1\n__\nWrong! Lives left: 0\n__\nYou lose! The word was hi"
+        },
+        {
+          "input": "noon\no\nn",
+          "expected": "____\n_oo_\nnoon\nYou win!"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "question": "Which line keeps the game going while the player has lives left and there are still letters to find?",
+      "options": [
+        "while lives > 0 and \"_\" in display:",
+        "while lives > 0 or \"_\" in display:",
+        "while lives == 0 and \"_\" in display:",
+        "while lives > 0 and \"_\" not in display:"
+      ],
+      "answer": 0,
+      "explanation": "Both things must be true for the game to carry on, so they are joined with and. With or, the game would carry on after the word was complete, or after the lives ran out."
+    }
+  ]
+});
+// --- End of lessons added later ---
+
 // The order students meet the lessons in (the "Next lesson" link follows it).
-const LESSON_ORDER = ["hello-python","numbers-casting","selection","boolean-logic","loops","while-loops","strings","ciphers","lists","nested-loops-2d","records","functions","subprograms-scope","random-numbers","robust","debugging-testing","files","search-sort","more-sorting","erl-to-python","project-quiz"];
+const LESSON_ORDER = ["hello-python","numbers-casting","selection","boolean-logic","loops","while-loops","div-mod","strings","string-handling","ciphers","lists","standard-algorithms","nested-loops-2d","records","functions","subprograms-scope","random-numbers","robust","validation","debugging-testing","files","data-files","binary-hex","file-sizes","search-sort","more-sorting","erl-to-python","project-quiz","project-login","project-hangman"];
 LESSON_TEMPLATES.sort((a, b) => LESSON_ORDER.indexOf(a.slug) - LESSON_ORDER.indexOf(b.slug));
 // --- End of more lessons ---
 

@@ -46,13 +46,14 @@
   const groups = [
     ['Getting started', ['hello-python', 'numbers-casting']],
     ['Making decisions', ['selection', 'boolean-logic']],
-    ['Loops', ['loops', 'while-loops']],
-    ['Working with text', ['strings', 'ciphers']],
-    ['Storing data', ['lists', 'nested-loops-2d', 'records']],
+    ['Loops and arithmetic', ['loops', 'while-loops', 'div-mod']],
+    ['Working with text', ['strings', 'string-handling', 'ciphers']],
+    ['Storing data', ['lists', 'standard-algorithms', 'nested-loops-2d', 'records']],
     ['Sub programs', ['functions', 'subprograms-scope', 'random-numbers']],
-    ['Robust programs and files', ['robust', 'debugging-testing', 'files']],
+    ['Robust programs and files', ['robust', 'validation', 'debugging-testing', 'files', 'data-files']],
+    ['Data in the computer', ['binary-hex', 'file-sizes']],
     ['Algorithms', ['search-sort', 'more-sorting', 'erl-to-python']],
-    ['Put it all together', ['project-quiz']],
+    ['Put it all together', ['project-quiz', 'project-login', 'project-hangman']],
   ];
   const grouped = new Set(groups.flatMap(([, slugs]) => slugs));
   const extra = templates.filter(l => !grouped.has(l.slug)).map(l => l.slug);

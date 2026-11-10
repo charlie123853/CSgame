@@ -8,6 +8,14 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-10-2", date: "2026-11-10", title: "Nine new Python lessons",
+    items: [
+      { icon: "terminal", title: "30 Python lessons, up from 21", href: "/learn", text: "Nine new lessons, each with worked examples, six auto-marked tasks and quiz questions: <b>DIV and MOD</b>, <b>string handling</b>, <b>totals, counts, maximum and minimum</b>, <b>validation</b> and <b>data files</b>." },
+      { icon: "binary", title: "Paper 1 topics, in code", href: "/learn/binary-hex", text: "Convert between binary, denary and hexadecimal, shift and add bytes, work out image and sound file sizes, and compress data with run-length encoding." },
+      { icon: "gamepad", title: "Two new projects", href: "/learn/project-hangman", text: "Build a login system with password rules and access levels, and build Hangman step by step." },
+    ],
+  },
+  {
     id: "2026-11-10", date: "2026-11-10", title: "A fresh look for logging in and signing up",
     items: [
       { icon: "user", title: "New log-in and sign-up pages", href: "/login", text: "Cleaner pages for students and teachers, with a button to show your password while you type it, and a warning when Caps Lock is on." },

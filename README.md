@@ -72,11 +72,13 @@ them on OCR's website instead. Students sit a paper online (`/exam?paper=<id>`: 
 the section shown) or print the paper and its mark scheme, and teachers can set a whole paper as homework. The
 papers' questions are kept out of the question bank, so they stay unseen, but their marks count in teachers' reports.
 
-**Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 21 auto-marked starter
-lessons in nine topics, from `print()` to a capstone quiz-game project. They cover selection, Boolean logic, for
-and while loops, strings and ciphers, lists, 2D lists, records, sub programs and scope, random numbers,
-validation, debugging and testing, files, searching and sorting (including insertion and merge sort) and
-translating OCR Exam Reference Language into Python. There's also a playground. Every lesson's model solutions
+**Python:** real Python 3 runs in the browser ([Pyodide](https://pyodide.org)). There are 30 auto-marked starter
+lessons in ten topics, from `print()` to three capstone projects (a quiz game, a login system and Hangman). They
+cover selection, Boolean logic, for and while loops, DIV and MOD, strings, string handling and ciphers, lists,
+the standard algorithms (totals, counts, maximum and minimum), 2D lists, records, sub programs and scope, random
+numbers, validation (all five checks), debugging and testing, files and data files, binary and hexadecimal, file
+sizes and run-length encoding, searching and sorting (including insertion and merge sort) and translating OCR
+Exam Reference Language into Python. There's also a playground. Every lesson's model solutions
 are run against their tests in real Python by `npm test`.
 
 **Design:** the site looks and feels like Apple's own apps and website. `public/css/apple.css` sits on top of
@@ -472,7 +474,7 @@ public/
   js/python.js, py-worker.js   Python runner (Pyodide in a worker)
   js/editor.js            code editor, console and Markdown renderer
   js/lesson-view.js       renders and marks a lesson
-  js/lesson-templates.js  the 21 starter lessons
+  js/lesson-templates.js  the 30 starter lessons
   js/minisql.js           tiny SQL engine for SQL Detective
   js/questions.js         quiz bank · js/glossary.js key terms
 tests/                    node:test suites
