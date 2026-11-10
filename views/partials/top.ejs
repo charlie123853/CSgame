@@ -1,6 +1,6 @@
 <%#
-  Opens every page: the head (Shift One, the site's components, the Apple-style layer, then what
-  the page adds), the skip link,
+  Opens every page: the head (Shift One, the site's components, the Apple-style layer, what the
+  page adds, then Liquid Glass for the things that float), the skip link,
   the server-rendered sidebar, and the main column.
   Params: title, description?, styles? (names in /css/pages), wrap? (e.g. "wrap--narrow")
   <body> carries data-role (teacher, student or guest), data-page (the `active` id) and data-bit ("ai" when
@@ -38,6 +38,7 @@
 <% for (const sheet of (locals.styles || [])) { -%>
   <link rel="stylesheet" href="/css/pages/<%= sheet %>.css?v=<%= styleVersion %>">
 <% } -%>
+  <link rel="stylesheet" href="/css/glass.css?v=<%= styleVersion %>">
 </head>
 <body data-role="<%= locals.user ? user.role : 'guest' %>" data-page="<%= locals.active || '' %>" data-bit="<%= locals.bitAI ? 'ai' : 'basic' %>" data-update="<%= latestUpdate %>">
 <a class="skip-link" href="#main">Skip to content</a>

@@ -1,0 +1,210 @@
+/* ============================================================
+   Liquid Glass: Apple's material for things that float above the page.
+   Linked last (after a page's own sheet), so it can refine anything.
+
+   Clear glass, not frosted plastic: the page shows through, blurred and a
+   little more saturated. Light catches the top rim, a fainter bounce shows on
+   the bottom edge, and a specular sheen sits across the top. On the pieces you
+   point at, the sheen follows the pointer (glass.js sets --lg-x and --lg-y),
+   and buttons squash slightly when pressed, like a drop of liquid.
+
+   It's used for controls and surfaces that float: the Ask Bit button and
+   panel, the phone header and its menu, toasts, pop-up windows, a game's score
+   bar and combo, segmented controls and the lesson progress bar. On colour
+   (the game covers, the log-in panel) it's a clearer, brighter glass.
+
+   Anyone who has asked their device to reduce transparency or increase
+   contrast gets solid surfaces instead, and browsers without backdrop-filter
+   get a thicker tint, so text always stays readable.
+   ============================================================ */
+
+/* Where the light falls on the glass. Registered so it can ease from place to place. */
+@property --lg-x { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
+@property --lg-y { syntax: "<percentage>"; inherits: true; initial-value: -30%; }
+
+/* --- The material ------------------------------------------------------------------------- */
+:root, :root[data-theme="light"] {
+  --lg-tint:       rgba(255, 255, 255, 0.46);   /* clear glass */
+  --lg-tint-thick: rgba(250, 250, 252, 0.72);   /* for surfaces with a lot of text on them */
+  --lg-tint-menu:  rgba(248, 248, 250, 0.86);   /* the phone menu, a list you read down */
+  --lg-solid:      #ffffff;                     /* when transparency is turned off */
+  --lg-rim-top:    rgba(255, 255, 255, 0.95);   /* light catching the top edge */
+  --lg-rim:        rgba(255, 255, 255, 0.55);   /* the glass edge, and the bounce at the bottom */
+  --lg-edge:       rgba(0, 0, 0, 0.08);         /* a hairline, so white glass reads on a white page */
+  --lg-shade:      rgba(0, 0, 0, 0.05);         /* the glass's thickness, darker at the bottom */
+  --lg-glint:      rgba(255, 255, 255, 0.80);   /* the specular highlight */
+  --lg-depth:      0 10px 30px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --lg-blur:       16px;
+  --lg-spring:     cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:root[data-theme="dark"] {
+  --lg-tint:       rgba(48, 48, 52, 0.40);
+  --lg-tint-thick: rgba(28, 28, 30, 0.72);
+  --lg-tint-menu:  rgba(28, 28, 30, 0.86);
+  --lg-solid:      #1c1c1e;
+  --lg-rim-top:    rgba(255, 255, 255, 0.34);
+  --lg-rim:        rgba(255, 255, 255, 0.11);
+  --lg-edge:       rgba(255, 255, 255, 0.07);
+  --lg-shade:      rgba(0, 0, 0, 0.22);
+  --lg-glint:      rgba(255, 255, 255, 0.24);
+  --lg-depth:      0 12px 36px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+/* Glass that sits on colour (the game covers and the log-in panel) is clearer and brighter, in
+   either theme, because what's behind it is always a strong colour. */
+.game-tile__art, .auth-aside__icon, .auth-aside__proof {
+  --lg-tint:    rgba(255, 255, 255, 0.14);
+  --lg-solid:   rgba(255, 255, 255, 0.24);
+  --lg-rim-top: rgba(255, 255, 255, 0.85);
+  --lg-rim:     rgba(255, 255, 255, 0.34);
+  --lg-edge:    rgba(255, 255, 255, 0.10);
+  --lg-shade:   rgba(0, 0, 0, 0.12);
+  --lg-glint:   rgba(255, 255, 255, 0.42);
+  --lg-depth:   0 8px 20px rgba(0, 0, 0, 0.20);
+  --lg-blur:    10px;
+}
+
+/* The glass itself: every piece listed here gets the same material. */
+.bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof,
+.game-tile__art, .auth-aside__icon, .auth-aside__proof, .sidebar__bar::before,
+.segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
+  background: var(--lg-fill, var(--lg-tint));
+  border-color: transparent;
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0.5px var(--lg-rim-top),
+    inset 0 -1px 1px var(--lg-rim),
+    inset 0 0 0 0.5px var(--lg-rim),
+    inset 0 -12px 20px -14px var(--lg-shade),
+    0 0 0 0.5px var(--lg-edge),
+    var(--lg-depth);
+}
+
+/* The specular sheen: a soft highlight where the light falls, and a brighter band across the top.
+   It sits above the glass but below the content. */
+.bit-launcher::before, .coach-bubble::before, .toast::before, .modal__box::before, .combo::before, .hud__stat::before,
+.hero__proof::before, .game-tile__art::before, .auth-aside__icon::before, .auth-aside__proof::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(130% 110% at var(--lg-x) var(--lg-y), var(--lg-glint), transparent 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--lg-glint) 35%, transparent), transparent 42%);
+  opacity: 0.85;
+  transition: --lg-x 500ms ease-out, --lg-y 500ms ease-out;
+}
+/* The sheen lives inside each piece, so each one keeps it to itself. */
+.coach-bubble, .toast, .modal__box, .hud__stat, .hero__proof, .auth-aside__icon, .auth-aside__proof { position: relative; }
+.bit-launcher, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .hero__proof, .game-tile__art, .auth-aside__icon, .auth-aside__proof { isolation: isolate; }
+
+/* --- Ask Bit: a floating glass capsule -------------------------------------------------------- */
+.bit-launcher { transition: transform 420ms var(--lg-spring), box-shadow 200ms var(--ease); }
+.bit-launcher:hover { transform: translateY(-2px) scale(1.02); }
+.bit-launcher:active { transform: scale(0.94); transition-duration: 120ms; }
+
+/* The chat panel: thicker glass, because it's full of text. Messages keep solid bubbles. */
+.bit-panel { --lg-fill: var(--lg-tint-thick); --lg-blur: 34px; --lg-depth: 0 24px 60px rgba(0, 0, 0, 0.22); }
+.bit-panel__head { background: transparent; border-bottom-color: var(--lg-edge); }
+.bit-panel__form { box-shadow: inset 0 1px 0.5px var(--lg-rim-top), 0 0 0 0.5px var(--separator-firm), 0 4px 14px rgba(0, 0, 0, 0.06); }
+.bit-panel__send { transition: transform 360ms var(--lg-spring); }
+.bit-panel__send:active { transform: scale(0.88); transition-duration: 100ms; }
+
+/* Bit's lines during a game, and notifications. */
+.coach-bubble { --lg-fill: var(--lg-tint-thick); }
+.toast { --lg-fill: var(--lg-tint-thick); --lg-blur: 26px; border: 0; animation: lg-drop-in 520ms var(--lg-spring); }
+@keyframes lg-drop-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } to { opacity: 1; transform: none; } }
+
+/* --- Pop-up windows (What's new, confirmations) ------------------------------------------------- */
+.modal__box { --lg-fill: var(--lg-tint-thick); --lg-blur: 40px; border: 0; animation: lg-sheet-in 460ms var(--lg-spring); }
+:root[data-theme="light"] .modal__box { --lg-fill: rgba(255, 255, 255, 0.88); }
+@keyframes lg-sheet-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* --- Games: the score bar and the combo counter -------------------------------------------------- */
+.hud__stat { border-radius: var(--r-pill); }
+.combo { border: 0; }
+.combo::before { z-index: -1; }
+/* On fire, the combo is a glowing orange drop: keep its colour, with the glass rim on top. */
+.is-fever .combo {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.92), rgba(249, 115, 22, 0.92) 50%, rgba(239, 68, 68, 0.92));
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.35), 0 6px 22px rgba(249, 115, 22, 0.45);
+}
+
+/* Game covers: the icon floats on a clear glass tile over the topic's colour. */
+.game-tile__art { border: 0; }
+a.game-tile:hover .game-tile__art { transform: translateY(-3px) scale(1.06); transition-timing-function: var(--lg-spring); }
+
+/* --- Phone header: a floating glass capsule ------------------------------------------------------
+   The bar keeps its 60px (the menu, the lesson bar and the combo are placed below it); the glass
+   capsule is drawn inside it, so the page scrolls by underneath and shows around its edges. */
+@media (max-width: 900px) {
+  .sidebar__bar {
+    position: relative; isolation: isolate; padding: 0 20px 0 22px;
+    background: transparent; border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .sidebar__bar::before {
+    content: ""; position: absolute; inset: 7px 8px; z-index: -2; border-radius: var(--r-pill); pointer-events: none;
+    --lg-fill: var(--lg-tint-thick); --lg-blur: 24px;
+  }
+  .sidebar__bar::after {
+    content: ""; position: absolute; inset: 7px 8px; z-index: -1; border-radius: var(--r-pill); pointer-events: none; opacity: 0.7;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lg-glint) 45%, transparent), transparent 55%);
+  }
+  /* The menu slides out as a sheet of glass. */
+  .sidebar.is-open .sidebar__menu {
+    top: 64px; right: 8px; bottom: 8px; width: min(360px, calc(100% - 16px)); border: 0; border-radius: 26px;
+    background: var(--lg-tint-menu);
+    -webkit-backdrop-filter: blur(40px) saturate(190%); backdrop-filter: blur(40px) saturate(190%);
+    box-shadow: inset 0 1px 0.5px var(--lg-rim-top), inset 0 0 0 0.5px var(--lg-rim), 0 0 0 0.5px var(--lg-edge), var(--shadow-3);
+    animation: lg-drawer-in 480ms var(--lg-spring);
+  }
+}
+@keyframes lg-drawer-in { from { transform: translateX(30px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* --- Segmented controls: the selected segment is a lens of glass -------------------------------- */
+.segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
+  --lg-fill: rgba(255, 255, 255, 0.86); --lg-blur: 8px; --lg-depth: 0 3px 8px rgba(0, 0, 0, 0.10);
+}
+:root[data-theme="dark"] :is(.segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"]) {
+  --lg-fill: rgba(255, 255, 255, 0.16); --lg-depth: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.segmented button, .segmented .seg-link { transition: background-color 200ms var(--ease), transform 360ms var(--lg-spring); }
+.segmented button:active, .segmented .seg-link:active { transform: scale(0.95); transition-duration: 100ms; }
+
+/* --- Lesson progress: a glass bar the lesson scrolls under --------------------------------------- */
+.lesson-progress {
+  --lg-fill: var(--lg-tint-thick); --lg-blur: 24px; --lg-depth: 0 8px 22px rgba(0, 0, 0, 0.08);
+  top: 8px; margin: 0 -8px; border-bottom: 0; border-radius: 18px;
+}
+@media (max-width: 900px) { .lesson-progress { top: 64px; } }
+
+/* --- Home: the "Trusted by" pill, over the hero's colour ------------------------------------------ */
+.hero__proof { --lg-fill: var(--lg-tint); }
+
+/* --- When glass can't be used ---------------------------------------------------------------------- */
+/* No backdrop-filter: a thicker tint, so the text still reads. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof, .sidebar__bar::before,
+  .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] { --lg-fill: var(--lg-solid); }
+  .sidebar.is-open .sidebar__menu { background: var(--lg-solid); }
+}
+/* "Reduce transparency" or "Increase contrast": solid surfaces with a clear edge, and no sheen. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof,
+  .game-tile__art, .auth-aside__icon, .auth-aside__proof, .sidebar__bar::before,
+  .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
+    --lg-fill: var(--lg-solid);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--separator-firm), var(--shadow-1);
+  }
+  .sidebar.is-open .sidebar__menu { background: var(--lg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--separator-firm), var(--shadow-3); }
+  .bit-launcher::before, .coach-bubble::before, .toast::before, .modal__box::before, .combo::before, .hud__stat::before,
+  .hero__proof::before, .game-tile__art::before, .auth-aside__icon::before, .auth-aside__proof::before, .sidebar__bar::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bit-launcher, .bit-panel__send, .segmented button, .segmented .seg-link { transition: none; }
+  .bit-launcher:hover, .bit-launcher:active, .bit-panel__send:active, .segmented button:active, .segmented .seg-link:active { transform: none; }
+  .toast, .modal__box, .sidebar.is-open .sidebar__menu { animation: none; }
+  .bit-launcher::before, .hud__stat::before, .game-tile__art::before, .auth-aside__icon::before { transition: none; }
+}
+@media print {
+  .hud__stat, .lesson-progress, .hero__proof { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+}

@@ -8,6 +8,13 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-10-3", date: "2026-11-10", title: "Liquid Glass",
+    items: [
+      { icon: "star", title: "A new glass look", text: "The things that float above the page are now made of clear glass that catches the light: the <b>Ask Bit</b> button and chat, a game's score bar, notifications and pop-up windows." },
+      { icon: "menu", title: "A floating header on phones", text: "On a phone, the header is a glass capsule that the page scrolls underneath, and the menu slides out as a sheet of glass." },
+    ],
+  },
+  {
     id: "2026-11-10-2", date: "2026-11-10", title: "Nine new Python lessons",
     items: [
       { icon: "terminal", title: "30 Python lessons, up from 21", href: "/learn", text: "Nine new lessons, each with worked examples, six auto-marked tasks and quiz questions: <b>DIV and MOD</b>, <b>string handling</b>, <b>totals, counts, maximum and minimum</b>, <b>validation</b> and <b>data files</b>." },

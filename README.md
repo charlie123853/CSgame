@@ -90,6 +90,13 @@ with the sun/moon button. There's a real landing page for visitors, a progress-f
 dashboard home for teachers, and a proper header and menu on phones. The landing page says how many teachers use
 CSGame ("Trusted by 12 teachers"): the real number of teacher accounts in the database, left off until there's one.
 
+**Liquid Glass:** the things that float above the page use Apple's Liquid Glass material (`public/css/glass.css`):
+the Ask Bit button and chat panel, the phone header (a floating glass capsule) and its menu, toasts, pop-up windows
+such as "What's new", a game's score bar and combo counter, segmented controls, the lesson progress bar, the
+"Trusted by" pill, and the glass on the game covers and the log-in panel. It's clear, blurred glass with light on its
+rims and a sheen that follows the pointer (`public/js/glass.js`), and buttons that squash slightly when pressed.
+Anyone who asks their device to reduce transparency or increase contrast gets solid surfaces instead.
+
 **Student accounts:** anyone can create a free account at `/signup` with a name, a username, an email address
 and a password. CSGame emails them a link (sent with [Resend](https://resend.com)) and they can't log in until
 they've confirmed the address, so every account has a real inbox behind it; the link signs them straight in. They
@@ -458,6 +465,7 @@ public/
   css/games.css           what the games add, using only Shift One tokens
   css/apple.css           the Apple-style look: colours, type, shapes and surfaces for both themes
   css/brand.css           CSGame's personality: Bit the mascot, game cover art, the home page backdrop, the footer
+  css/glass.css           Liquid Glass for the things that float (linked last, after a page's own sheet)
   css/pages/*.css         what single pages add
   img/                    logo, favicon and link-preview image
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser
@@ -466,6 +474,7 @@ public/
   js/assistant.js         Bit's chat panel and the Ask Bit button, on every page
   js/round.js             the shared engine for round-of-challenges games (views/partials/round.ejs)
   js/fun.js               the arcade layer on every game: Bit's cheers, sparkles, combo banners, "on fire" at 10 in a row
+  js/glass.js             the light on Liquid Glass follows the pointer
   js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
