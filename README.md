@@ -98,6 +98,12 @@ with the sun/moon button. There's a real landing page for visitors, a progress-f
 dashboard home for teachers, and a proper header and menu on phones. The landing page says how many teachers use
 CSGame ("Trusted by 12 teachers"): the real number of teacher accounts in the database, left off until there's one.
 
+**Banners:** every page opens on a banner of colour (`views/partials/page-head.ejs`): a game's is in its cover art,
+and each section of the site has its own colour (green for Python lessons, blue for exam practice, amber for the
+leaderboard…), with a few real numbers on glass where the page has them (30 lessons, 559 marks to earn). The home
+page greets students and teachers on one too, with a student's level and XP. Badges are gold medals, pages fade
+into each other while the sidebar stays put, and primary buttons have a soft sheen.
+
 **Liquid Glass:** the things that float above the page use Apple's Liquid Glass material (`public/css/glass.css`):
 the Ask Bit button and chat panel, the phone header (a floating glass capsule) and its menu, toasts, pop-up windows
 such as "What's new", a game's score bar and combo counter, segmented controls, the lesson progress bar, the

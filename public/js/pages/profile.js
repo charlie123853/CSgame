@@ -18,12 +18,13 @@ function render() {
   $("badges").innerHTML = BADGES.map(b => {
     const at = p.badges[b.id];
     return `<div class="badge-tile ${at ? "badge-tile--earned" : "badge-tile--locked"}" title="${at ? "Unlocked " + new Date(at).toLocaleDateString("en-GB") : "Locked"}">
-      <div class="badge-tile__icon" aria-hidden="true">${b.icon}</div><div class="badge-tile__name">${b.name}</div><div class="badge-tile__desc">${b.desc}</div>
-      ${at ? '<span class="badge badge--success">✓ Unlocked</span>' : '<span class="badge">🔒 Locked</span>'}</div>`;
+      <span class="medal medal--lg" aria-hidden="true">${icon(b.svg || "award", 26)}${at ? "" : `<span class="medal__lock">${icon("lock", 11)}</span>`}</span>
+      <div class="badge-tile__name">${b.name}</div><div class="badge-tile__desc">${b.desc}</div>
+      ${at ? `<span class="badge badge--success">${icon("check", 12)} Unlocked</span>` : `<span class="badge">${icon("lock", 12)} Locked</span>`}</div>`;
   }).join("");
   $("bests").innerHTML = GAMES.map(g => {
     const r = p.games[g.id];
-    return `<tr><td><a href="${g.href}">${g.icon} <b>${g.name}</b></a></td><td><span class="spec-tag">${g.spec}</span></td><td>${r?.best ? fmtNum(r.best) : "<span class='muted'>–</span>"}</td><td>${r?.plays ? r.plays + "×" : "<span class='muted'>Not yet</span>"}</td></tr>`;
+    return `<tr><td><a class="best-game" href="${g.href}"><span class="icon-tile icon-tile--sm" data-topic="${g.topic}" aria-hidden="true">${icon(g.svg, 14)}</span><b>${g.name}</b></a></td><td><span class="spec-tag">${g.spec}</span></td><td>${r?.best ? fmtNum(r.best) : "<span class='muted'>–</span>"}</td><td>${r?.plays ? r.plays + "×" : "<span class='muted'>Not yet</span>"}</td></tr>`;
   }).join("");
   Arcade._refreshIdentity();
 }

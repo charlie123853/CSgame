@@ -1,5 +1,5 @@
 <%- include('partials/top', { title, styles: ['papers'] }) %>
-<%- include('partials/page-head', { svg: 'edit', eyebrow: 'OCR GCSE Computer Science · J277', heading: 'Practice papers', sub: 'Full-length papers laid out like the real exam: 80 marks in 1 hour 30 minutes. Sit one online against the clock, or print it with its mark scheme.' }) %>
+<%- include('partials/page-head', { svg: 'edit', facts: [[practicePapers.length, practicePapers.length === 1 ? 'full paper' : 'full papers'], [practicePapers[0] ? practicePapers[0].marks : 80, 'marks each']], eyebrow: 'OCR GCSE Computer Science · J277', heading: 'Practice papers', sub: 'Full-length papers laid out like the real exam: 80 marks in 1 hour 30 minutes. Sit one online against the clock, or print it with its mark scheme.' }) %>
 
     <div class="ppapers">
 <% for (const p of practicePapers) { -%>

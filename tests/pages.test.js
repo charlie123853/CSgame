@@ -107,14 +107,23 @@ test("every game page loads the arcade layer (Bit's cheers, sparkles, on fire)",
   for (const g of GAMES) assert.match((await anon("GET", g.href)).body, /<script src="\/js\/fun\.js\?v=[0-9a-f]{10}"><\/script>/, g.href);
 });
 
+test("every section of the site opens on a banner in its own colour, with real numbers where it has them", async () => {
+  const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
+  for (const [path, tone] of [["/learn", "lessons"], ["/exam", "exam"], ["/papers", "papers"], ["/leaderboard", "leaderboard"], ["/spec", "spec"], ["/changelog", "news"], ["/status", "status"], ["/playground", "code"]]) {
+    assert.match((await anon("GET", path)).body, new RegExp(`<header class="page-head hero-banner" data-tone="${tone}">`), path);
+  }
+  assert.match((await anon("GET", "/learn")).body, new RegExp(`<li class="hero-fact"><b>${LESSON_TEMPLATES.length}</b> <span>lessons</span></li>`));
+  assert.match((await anon("GET", "/spec")).body, new RegExp(`<li class="hero-fact"><b>${GAMES.length}</b> <span>games to practise with</span></li>`));
+});
+
 test("every game opens on a hero banner in its own cover art, and round games keep their results above the log", async () => {
   for (const g of GAMES) {
     const body = (await anon("GET", g.href)).body;
-    assert.match(body, new RegExp(`<header class="page-head game-hero" data-topic="${g.topic}" data-cat="${g.cat}"`), g.href);
-    assert.match(body, /<span class="game-hero__ghost">/, g.href);
+    assert.match(body, new RegExp(`<header class="page-head hero-banner game-hero" data-topic="${g.topic}" data-cat="${g.cat}"`), g.href);
+    assert.match(body, /<span class="hero-banner__ghost">/, g.href);
     if (body.includes('id="log-wrap"')) assert.ok(body.indexOf('id="results"') < body.indexOf('id="log-wrap"'), `${g.href}: results come before the log`);
   }
-  assert.doesNotMatch((await anon("GET", "/learn")).body, /game-hero/, "only game pages have one");
+  assert.doesNotMatch((await anon("GET", "/learn")).body, /game-hero/, "only game pages have a game's banner");
 });
 
 test("what's new: every page knows the latest update, and /changelog lists them all", async () => {
@@ -204,7 +213,7 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
 
   let r = await teacher("GET", "/teacher");
   assert.equal(r.status, 200);
-  assert.match(r.body, /class="greeting"/);
+  assert.match(r.body, /class="greeting hero-banner" data-tone="teacher"/);
   assert.match(r.body, /Ms &lt;b&gt;Bold&lt;\/b&gt;/);
   assert.match(r.body, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.doesNotMatch(r.body, /<script>alert\(1\)<\/script>/);

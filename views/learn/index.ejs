@@ -1,5 +1,5 @@
 <%- include('../partials/top', { title }) %>
-<%- include('../partials/page-head', { svg: 'book', eyebrow: 'Spec 2.1–2.3 · Programming', heading: 'Python lessons', sub: 'Write real Python in your browser. Every task is checked automatically – and earns XP.', actions: `<a class="btn btn--secondary" href="/playground">${icon('terminal', 16)} Open the playground</a>` }) %>
+<%- include('../partials/page-head', { svg: 'book', facts: [[templates.length, 'lessons'], [fmtNum(templates.reduce((t, l) => t + taskCount(l), 0)), 'auto-marked tasks']], eyebrow: 'Spec 2.1–2.3 · Programming', heading: 'Python lessons', sub: 'Write real Python in your browser. Every task is checked automatically – and earns XP.', actions: `<a class="btn btn--secondary" href="/playground">${icon('terminal', 16)} Open the playground</a>` }) %>
 
     <section id="class-area" class="mb-3">
 <% if (locals.user && user.role === 'teacher') { -%>

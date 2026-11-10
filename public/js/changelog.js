@@ -8,6 +8,14 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-10-5", date: "2026-11-10", title: "A fresh coat of paint",
+    items: [
+      { icon: "star", title: "Every page has its own colours", text: "Python lessons, exam practice, practice papers, the leaderboard and the rest each open on a banner in their own colour." },
+      { icon: "home", title: "A warmer welcome", href: "/", text: "Your home page greets you on a banner with your level and XP." },
+      { icon: "award", title: "Badges are medals now", href: "/profile", for: "students", text: "Every badge you earn is a gold medal on your profile." },
+    ],
+  },
+  {
     id: "2026-11-10-4", date: "2026-11-10", title: "A more polished way to play",
     items: [
       { icon: "gamepad", title: "Every game has its own banner", href: "/#games", text: "Each game opens in its own colours and cover art, with a track showing your best score and how far you are from each star." },

@@ -303,44 +303,92 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 }
 @media (max-width: 640px) { .coach-bubble { right: 14px; bottom: 70px; } }
 
-/* --- Game hero ---------------------------------------------------------------------------------
-   A game's heading is a banner in its cover art (page-head.ejs): its topic's colour, the pattern for
-   its kind of game, a large faint copy of its icon, the icon on glass, and the star track (engage.js). */
-.page-head.game-hero {
+/* --- Hero banners ----------------------------------------------------------------------------
+   The top of a game or a section of the site is a banner of colour (page-head.ejs): a gradient, a
+   pattern, a large faint copy of the page's icon, and the icon on Liquid Glass. A game's banner is in
+   its cover art (its topic's colour and the pattern for its kind of game) and carries the star track
+   (engage.js). A site page's banner takes its section's colour from data-tone. The home greetings and
+   the teacher dashboard use it too. */
+.hero-banner {
+  --hero-a: color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 90%, #fff);
+  --hero-b: color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 64%, #000);
   position: relative; isolation: isolate; overflow: hidden;
   align-items: flex-end; gap: 22px 32px; min-height: 196px; margin-bottom: 22px; padding: 30px 32px 28px;
   border-radius: 28px; color: #fff;
-  box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 75%, transparent), var(--shadow-card);
+  box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--hero-b) 80%, transparent), var(--shadow-card);
 }
-.game-hero__art {
+.hero-banner:not(.game-hero) { min-height: 172px; }
+.hero-banner__art {
   position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: hue-rotate(var(--cover-hue, 0deg));
   background:
     radial-gradient(90% 120% at 0% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
     radial-gradient(70% 90% at 100% 100%, rgba(0, 0, 0, 0.22), transparent 60%),
-    linear-gradient(135deg, color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 90%, #fff), color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 64%, #000));
+    linear-gradient(135deg, var(--hero-a), var(--hero-b));
 }
-.game-hero__art::before { content: ""; position: absolute; inset: 0; opacity: .55; }
-.game-hero[data-cat="Arcade"] .game-hero__art::before {
+.hero-banner__art::before {
+  content: ""; position: absolute; inset: 0; opacity: .55;
+  background-image: radial-gradient(rgba(255,255,255,.34) 1.1px, transparent 1.5px); background-size: 18px 18px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 10%, #000 70%); mask-image: linear-gradient(100deg, transparent 10%, #000 70%);
+}
+.hero-banner[data-cat="Arcade"] .hero-banner__art::before {
   background-image: radial-gradient(rgba(255,255,255,.5) 1.3px, transparent 1.7px), radial-gradient(rgba(255,255,255,.26) 1px, transparent 1.5px);
   background-size: 26px 26px, 15px 15px; background-position: 0 0, 8px 10px;
 }
-.game-hero[data-cat="Puzzles"] .game-hero__art::before {
+.hero-banner[data-cat="Puzzles"] .hero-banner__art::before {
   background-image: linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px);
   background-size: 20px 20px;
 }
-.game-hero[data-cat="Practice"] .game-hero__art::before { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 7px, transparent 7px 16px); }
-.game-hero__art::before { -webkit-mask-image: linear-gradient(100deg, transparent 10%, #000 70%); mask-image: linear-gradient(100deg, transparent 10%, #000 70%); }
-.game-hero__ghost { position: absolute; right: -24px; top: -44px; color: #fff; opacity: .15; transform: rotate(-12deg); }
-.game-hero__ghost svg { stroke-width: 1.6; }
-.game-hero .page-head__lead { align-items: center; gap: 18px; }
-.game-hero .page-head__tile { width: 68px; height: 68px; border-radius: 20px; color: #fff; }
-.game-hero .page-head__tile svg { width: 32px; height: 32px; }
-.game-hero .page-head__eyebrow { color: rgba(255, 255, 255, 0.86); }
-.game-hero h1 { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.12); }
-.game-hero .page-head__sub { max-width: 58ch; color: rgba(255, 255, 255, 0.9); }
-.game-hero .page-head__actions { position: relative; }
+.hero-banner[data-cat="Practice"] .hero-banner__art::before { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 7px, transparent 7px 16px); }
+.hero-banner__ghost { position: absolute; right: -24px; top: -44px; color: #fff; opacity: .15; transform: rotate(-12deg); }
+.hero-banner__ghost svg { stroke-width: 1.6; }
+.hero-banner .page-head__lead { align-items: center; gap: 18px; }
+.hero-banner .page-head__tile { width: 68px; height: 68px; border-radius: 20px; color: #fff; }
+.hero-banner .page-head__tile svg { width: 32px; height: 32px; }
+.hero-banner .page-head__eyebrow, .hero-banner .greeting__date { color: rgba(255, 255, 255, 0.86); }
+.hero-banner h1, .hero-banner .greeting__title { color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.12); }
+.hero-banner .page-head__sub, .hero-banner .greeting__sub { max-width: 58ch; color: rgba(255, 255, 255, 0.9); }
+.hero-banner .page-head__actions, .hero-banner > *:not(.hero-banner__art) { position: relative; }
+/* Buttons on a banner: a white primary, and glass for the rest. */
+.hero-banner .btn.btn--primary, .hero-banner .btn.btn--primary:hover { background: #fff; color: #1d1d1f; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); }
+.hero-banner .btn.btn--primary:hover { background: rgba(255, 255, 255, 0.92); }
+.hero-banner .btn--secondary, .hero-banner .btn--ghost {
+  color: #fff; background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
+}
+.hero-banner .btn--secondary:hover, .hero-banner .btn--ghost:hover { color: #fff; background: rgba(255, 255, 255, 0.26); }
+/* A greeting as a banner keeps the banner's own spacing, with no rule under it. */
+.greeting.hero-banner { align-items: center; border-bottom: 0; }
 /* The round's own intro doesn't need the game's icon again. */
 .game-hero ~ .rd-intro > .icon-tile { display: none; }
+
+/* Each section of the site has its own colour. */
+.hero-banner[data-tone="brand"]       { --hero-a: #8b5cf6; --hero-b: #4c1d95; }
+.hero-banner[data-tone="lessons"]     { --hero-a: #10b981; --hero-b: #0e5e6f; }
+.hero-banner[data-tone="exam"]        { --hero-a: #3b82f6; --hero-b: #1e3a8a; }
+.hero-banner[data-tone="papers"]      { --hero-a: #6366f1; --hero-b: #312e81; }
+.hero-banner[data-tone="leaderboard"] { --hero-a: #f59e0b; --hero-b: #9a3412; }
+.hero-banner[data-tone="spec"]        { --hero-a: #14b8a6; --hero-b: #134e4a; }
+.hero-banner[data-tone="homework"]    { --hero-a: #f97316; --hero-b: #9d174d; }
+.hero-banner[data-tone="news"]        { --hero-a: #a855f7; --hero-b: #5b21b6; }
+.hero-banner[data-tone="status"]      { --hero-a: #64748b; --hero-b: #0f172a; }
+.hero-banner[data-tone="code"]        { --hero-a: #334155; --hero-b: #020617; }
+.hero-banner[data-tone="teacher"]     { --hero-a: #7c3aed; --hero-b: #1e1b4b; }
+.hero-banner[data-tone="code"] .hero-banner__art::before {
+  background-image: linear-gradient(rgba(74, 222, 128, .12) 1px, transparent 1px); background-size: 100% 22px;
+}
+
+/* Facts on a section's banner: a few real numbers, on glass. */
+.hero-facts { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.hero-fact { display: flex; flex-direction: column; gap: 2px; min-width: 104px; padding: 12px 16px; border-radius: 18px; }
+.hero-fact b { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.hero-fact span { font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, 0.82); }
+
+/* The home greeting for a student: level and XP on the banner, the avatar on glass. */
+.hero-banner .home-level__text { color: rgba(255, 255, 255, 0.88); }
+.hero-banner .progress { background: rgba(0, 0, 0, 0.22); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18); }
+.hero-banner .progress > div { background: linear-gradient(90deg, #fde68a, #f5a524); box-shadow: 0 0 12px rgba(253, 224, 120, 0.55); }
+.hero-banner .home-greeting__avatar { width: 84px; height: 84px; font-size: 44px; border-radius: 50%; }
 
 /* The star track: your best, filling a bar towards each star. */
 .star-track { flex: 0 1 320px; margin-left: auto; display: flex; flex-direction: column; gap: 12px; padding: 13px 16px 26px; border-radius: 18px; }
@@ -359,15 +407,22 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 .star-track__mark.is-last .star-track__score { left: auto; right: -2px; transform: none; }
 
 @media (max-width: 760px) {
-  .page-head.game-hero { min-height: 0; padding: 22px 20px 20px; border-radius: 24px; gap: 18px; }
-  .game-hero .page-head__tile { width: 54px; height: 54px; border-radius: 16px; }
-  .game-hero .page-head__tile svg { width: 26px; height: 26px; }
-  .game-hero__ghost { right: -40px; top: -30px; }
-  .game-hero__ghost svg { width: 160px; height: 160px; }
+  .hero-banner, .hero-banner:not(.game-hero) { min-height: 0; padding: 22px 20px 20px; border-radius: 24px; gap: 18px; }
+  .hero-banner .page-head__tile { width: 54px; height: 54px; border-radius: 16px; }
+  .hero-banner .page-head__tile svg { width: 26px; height: 26px; }
+  .hero-banner__ghost { right: -40px; top: -30px; }
+  .hero-banner__ghost svg { width: 160px; height: 160px; }
   .star-track { flex: 1 1 100%; margin-left: 0; }
+  .hero-facts { margin-left: 0; justify-content: flex-start; width: 100%; }
+  .hero-fact { flex: 1 1 0; min-width: 0; padding: 10px 12px; }
+  .hero-fact b { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .star-track__fill { animation: none; } }
-@media print { .page-head.game-hero { color: inherit; box-shadow: none; } .game-hero__art, .star-track { display: none; } .game-hero h1, .game-hero .page-head__sub { color: inherit; } }
+@media print {
+  .hero-banner { color: inherit; box-shadow: none; padding: 0; min-height: 0; }
+  .hero-banner__art, .star-track, .hero-facts { display: none; }
+  .hero-banner h1, .hero-banner .page-head__sub, .hero-banner .page-head__eyebrow { color: inherit; text-shadow: none; }
+}
 
 /* --- Stars are gold ------------------------------------------------------------------------------ */
 .stars__star.is-on { color: #f5a524; }
@@ -392,3 +447,46 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 .reward-chip .stars { display: none; }
 @keyframes reward-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .reward-chip, .results--gold .results__stars::before { animation: none; } }
+
+/* --- Badges are medals ----------------------------------------------------------------------------
+   An earned badge is a gold medal with its icon; a locked one is grey, with a small lock. */
+.medal--lg { position: relative; width: 60px; height: 60px; margin-bottom: 4px; }
+.badge-tile--earned .medal {
+  color: #fff; border: 0;
+  background: radial-gradient(120% 120% at 30% 20%, #fde68a 0%, #f5a524 45%, #b45309 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 -3px 6px rgba(120, 53, 15, 0.35), 0 0 0 3px color-mix(in srgb, #f5a524 22%, transparent), 0 8px 18px -8px rgba(180, 83, 9, 0.6);
+}
+.badge-tile--earned .medal svg { filter: drop-shadow(0 1px 1px rgba(120, 53, 15, 0.45)); }
+.badge-tile--locked .medal { background: var(--fill); color: var(--label-4); box-shadow: inset 0 0 0 1px var(--separator); }
+.medal__lock { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--bg-elevated); color: var(--label-3); box-shadow: 0 0 0 1px var(--separator-firm), 0 2px 4px rgba(0, 0, 0, 0.08); }
+.badge-tile { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms var(--ease); }
+.badge-tile--earned:hover { transform: translateY(-3px); }
+.badge-tile .badge svg { display: inline-block; vertical-align: -2px; }
+.badge-tile--earned { box-shadow: var(--shadow-card), inset 0 0 0 1.5px color-mix(in srgb, #f5a524 35%, transparent); }
+.best-game { display: inline-flex; align-items: center; gap: 10px; color: var(--label); }
+.best-game:hover b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .badge-tile { transition: none; } .badge-tile--earned:hover { transform: none; } }
+
+/* --- Finishing touches ------------------------------------------------------------------------------ */
+/* Primary buttons catch the light: a soft sheen on top and a shadow in their own colour. */
+.btn.btn--primary {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px -8px color-mix(in srgb, var(--accent-fill) 80%, transparent);
+  transition: background-color 160ms var(--ease), box-shadow 200ms var(--ease), transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn.btn--primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 22px -8px color-mix(in srgb, var(--accent-fill) 85%, transparent); }
+.spec-game { gap: 8px; padding-left: 6px; }
+.spec-game .icon-tile svg { color: #fff; }
+
+/* Moving between pages: the content fades across while the sidebar stays where it is. */
+@view-transition { navigation: auto; }
+.sidebar { view-transition-name: sidebar; }
+::view-transition-old(root) { animation: 160ms ease-out both page-out; }
+::view-transition-new(root) { animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .btn.btn--primary { transition: none; }
+}

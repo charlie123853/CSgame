@@ -12,19 +12,31 @@
     actions?           – raw HTML for page-level controls on the right (a select, a button).
     best?              – old game pages only: a neutral "Best 1,340" badge (#best). New code puts
                          Best in the game's HUD instead.
-  On a game page the heading is a hero banner in the game's cover art: its topic's colour, the
-  pattern for its kind of game, a large faint copy of its icon, and the icon on glass. engage.js
-  puts the star track (the three star targets and your best) on it.
+    tone?              – a site page's banner colour (brand, lessons, exam, papers, leaderboard, spec,
+                         homework, news, status, code, teacher). Left out, it follows the icon.
+    facts?             – a few real numbers for the banner: [[value, label], …].
+    plain?             – true for an ordinary heading, with no banner.
+  The heading is a hero banner (brand.css). On a game page it's in the game's cover art: its topic's
+  colour, the pattern for its kind of game, a large faint copy of its icon, and the icon on glass;
+  engage.js puts the star track (the three star targets and your best) on it. Any other page with an
+  icon gets a banner in its section's colour.
 %>
 <%
   const g = locals.game || null;
   const svgName = locals.svg || (g && g.svg) || '';
   const tint = locals.topic || (g && !locals.svg ? g.topic : '');
   const eyebrowText = locals.eyebrow || (g ? gameEyebrow(g) : '');
+  const TONES = { book: 'lessons', code: 'lessons', clipboard: 'exam', edit: 'papers', 'file-text': 'papers', trophy: 'leaderboard', map: 'spec',
+    'calendar-check': 'homework', star: 'news', 'monitor-cog': 'status', mail: 'status', terminal: 'code', school: 'teacher' };
+  const banner = !locals.plain && (g || svgName);
+  const tone = locals.tone || TONES[svgName] || 'brand';
 -%>
-<% if (g) { -%>
-    <header class="page-head game-hero" data-topic="<%= g.topic %>" data-cat="<%= g.cat %>" style="--cover-hue: <%= coverHue(g) %>deg">
-      <span class="game-hero__art" aria-hidden="true"><span class="game-hero__ghost"><%- icon(g.svg, 220) %></span></span>
+<% if (g && banner) { -%>
+    <header class="page-head hero-banner game-hero" data-topic="<%= g.topic %>" data-cat="<%= g.cat %>" style="--cover-hue: <%= coverHue(g) %>deg">
+      <span class="hero-banner__art" aria-hidden="true"><span class="hero-banner__ghost"><%- icon(g.svg, 220) %></span></span>
+<% } else if (banner) { -%>
+    <header class="page-head hero-banner" data-tone="<%= tone %>">
+      <span class="hero-banner__art" aria-hidden="true"><span class="hero-banner__ghost"><%- icon(svgName, 220) %></span></span>
 <% } else { -%>
     <header class="page-head">
 <% } -%>
@@ -48,5 +60,12 @@
       </div>
 <% if (locals.best || locals.actions) { -%>
       <div class="page-head__actions"><%- locals.actions || '' %><% if (locals.best) { %><span class="badge page-head__best hidden" data-best-badge><%- icon('trophy', 14) %> Best <span id="best">0</span></span><% } %></div>
+<% } -%>
+<% if (banner && locals.facts && facts.length) { -%>
+      <ul class="hero-facts">
+<% for (const [value, label] of facts) { -%>
+        <li class="hero-fact"><b><%= value %></b> <span><%= label %></span></li>
+<% } -%>
+      </ul>
 <% } -%>
     </header>

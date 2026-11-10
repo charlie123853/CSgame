@@ -132,7 +132,8 @@
       <div class="stat-strip__item"><div class="stat-strip__label"><%- icon('award', 14) %> Badges</div><div class="stat-strip__value"><%= badgeCount %></div><div class="stat-strip__meta">Plus XP and levels</div></div>
     </div>
 <% } else if (isStudent) { -%>
-    <header class="greeting home-greeting fade-in">
+    <header class="greeting home-greeting hero-banner fade-in" data-tone="brand">
+      <span class="hero-banner__art" aria-hidden="true"><span class="hero-banner__ghost"><%- icon('gamepad', 220) %></span></span>
       <div class="home-greeting__text">
         <div class="greeting__date" data-greeting-date><%= ukDate %></div>
         <h1 class="greeting__title" data-greeting-title><%= partOfDay %>, <%= me.first %></h1>
@@ -144,7 +145,8 @@
       <a href="/profile" class="avatar-emoji avatar-emoji--lg home-greeting__avatar" title="Change your avatar" aria-label="Your profile" data-identity-avatar><%= user.student.avatar || '🙂' %></a>
     </header>
 <% } else { -%>
-    <header class="greeting home-greeting fade-in">
+    <header class="greeting home-greeting hero-banner fade-in" data-tone="teacher">
+      <span class="hero-banner__art" aria-hidden="true"><span class="hero-banner__ghost"><%- icon('school', 220) %></span></span>
       <div class="home-greeting__text">
         <div class="greeting__date" data-greeting-date><%= ukDate %></div>
         <h1 class="greeting__title" data-greeting-title data-name="<%= user.teacher.name %>"><%= partOfDay %>, <%= user.teacher.name %></h1>

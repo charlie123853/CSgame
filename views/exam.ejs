@@ -1,5 +1,5 @@
 <%- include('partials/top', { title, styles: ['exam'] }) %>
-<%- include('partials/page-head', { heading: 'Exam practice', eyebrow: 'OCR GCSE Computer Science · J277', svg: 'clipboard', sub: 'Exam-style questions with mark schemes for every section of the specification. Answer, mark your work, and see which topics need more revision.' }) %>
+<%- include('partials/page-head', { heading: 'Exam practice', eyebrow: 'OCR GCSE Computer Science · J277', svg: 'clipboard', facts: [[fmtNum(sections.reduce((t, s) => t + s.questions, 0)), 'exam questions'], [fmtNum(sections.reduce((t, s) => t + s.marks, 0)), 'marks to earn']], sub: 'Exam-style questions with mark schemes for every section of the specification. Answer, mark your work, and see which topics need more revision.' }) %>
 
     <div id="home">
       <section class="card xmodes" aria-labelledby="modes-title">
