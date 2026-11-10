@@ -17,7 +17,11 @@
         </div>
         <form id="auth-form" class="auth-form" data-mode="<%= mode %>" autocomplete="on">
 <% if (mode === 'register') { -%>
-          <label class="field"><span class="field__label">Your name</span><input class="input" name="name" required maxlength="60" placeholder="e.g. Ms Lovelace" autocomplete="name" autofocus><span class="field__hint">This is what your students see.</span></label>
+          <div class="auth-field">
+            <label class="auth-label" for="name">Your name</label>
+            <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('id-card', 17) %></span><input class="input" id="name" name="name" required maxlength="60" placeholder="e.g. Ms Lovelace" autocomplete="name" aria-describedby="name-hint" autofocus></div>
+            <p class="auth-hint" id="name-hint">This is what your students see.</p>
+          </div>
 <% } -%>
           <div class="auth-field">
             <label class="auth-label" for="email">School email</label>
@@ -28,12 +32,17 @@
             <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('lock', 17) %></span><input class="input" id="password" name="password" type="password" required minlength="<%= mode === 'register' ? 8 : 1 %>" maxlength="200" autocomplete="<%= mode === 'register' ? 'new-password' : 'current-password' %>">
               <button type="button" class="auth-reveal" data-reveal="password" aria-label="Show password" aria-pressed="false"><%- icon('eye', 17) %></button></div>
 <% if (mode === 'register') { -%>
-            <p class="auth-hint">At least 8 characters.</p>
+            <div class="auth-strength" data-strength aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <p class="auth-hint" data-strength-text>At least 8 characters.</p>
 <% } -%>
             <p class="auth-caps hidden" data-caps role="status"><%- icon('alert', 14) %> Caps Lock is on</p>
           </div>
 <% if (mode === 'register' && locals.codeRequired) { -%>
-          <label class="field"><span class="field__label">Teacher code</span><input class="input t-mono" name="signupCode" required autocomplete="off" placeholder="XXXX-XXXX" style="text-transform:uppercase"><span class="field__hint">Only staff can create teacher accounts. Get the code from a colleague who already has one (it's on their dashboard), or from whoever runs this site.</span></label>
+          <div class="auth-field">
+            <label class="auth-label" for="signupCode">Teacher code</label>
+            <div class="auth-input"><span class="auth-input__icon" aria-hidden="true"><%- icon('key', 17) %></span><input class="input t-mono auth-code" id="signupCode" name="signupCode" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-describedby="code-hint"></div>
+            <p class="auth-hint" id="code-hint">Only staff can create teacher accounts. Get the code from a colleague who already has one (it's on their dashboard), or from whoever runs this site.</p>
+          </div>
 <% } -%>
           <div class="field__error auth-error" id="auth-error" role="alert"></div>
           <button class="btn btn--primary btn--lg btn--block auth-submit" type="submit"><span class="auth-spinner" aria-hidden="true"></span><span><%= mode === 'login' ? 'Log in' : 'Create account' %></span></button>

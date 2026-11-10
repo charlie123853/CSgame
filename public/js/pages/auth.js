@@ -36,3 +36,27 @@ document.querySelectorAll(".auth-field").forEach(field => {
   input.addEventListener("keyup", check);
   input.addEventListener("blur", () => hint.classList.add("hidden"));
 });
+
+// A strength bar under a new password. Length counts most; common passwords are flagged whatever
+// their length. (The server only insists on 8 characters: this is advice, not a rule.)
+const EASY = ["password", "123456", "12345678", "qwerty", "letmein", "football", "iloveyou", "welcome", "abc123", "monkey", "dragon", "sunshine", "princess", "admin"];
+function strength(pw) {
+  if (!pw) return [0, ""];
+  if (pw.length < 8) return [1, `Too short: ${8 - pw.length} more character${pw.length === 7 ? "" : "s"} to go.`];
+  const plain = pw.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/\d+$/, "");
+  if (EASY.some(w => plain === w || plain.startsWith(w)) || new Set(pw).size < 4) return [1, "Easy to guess: avoid common words and repeated characters."];
+  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z0-9]/].filter(r => r.test(pw)).length;
+  if (pw.length >= 16 || (pw.length >= 12 && kinds >= 3)) return [4, "Strong password."];
+  if (pw.length >= 12 || kinds >= 3) return [3, "Good. Longer is even stronger: try three random words."];
+  return [2, "OK. Make it longer to make it stronger: try three random words."];
+}
+document.querySelectorAll("input[autocomplete=new-password]").forEach(input => {
+  const field = input.closest(".auth-field"), bar = field?.querySelector("[data-strength]"), text = field?.querySelector("[data-strength-text]");
+  if (!bar || !text) return;
+  const advice = text.textContent;
+  input.addEventListener("input", () => {
+    const [level, words] = strength(input.value);
+    bar.dataset.level = level;
+    text.textContent = words || advice;
+  });
+});

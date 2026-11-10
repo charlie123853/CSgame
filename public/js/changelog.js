@@ -8,6 +8,14 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-10", date: "2026-11-10", title: "A fresh look for logging in and signing up",
+    items: [
+      { icon: "user", title: "New log-in and sign-up pages", href: "/login", text: "Cleaner pages for students and teachers, with a button to show your password while you type it, and a warning when Caps Lock is on." },
+      { icon: "lock", title: "Know how strong your password is", href: "/signup", text: "A strength bar shows how hard your new password would be to guess. Longer is stronger: try three random words." },
+      { icon: "shield-check", title: "Safer accounts", text: "The log-in now turns away anything that isn't a real username or email address before it gets anywhere near the database." },
+    ],
+  },
+  {
     id: "2026-11-09-4", date: "2026-11-09", title: "Four new games on threats and prevention",
     items: [
       { icon: "fish-hook", title: "Phish Finder", href: "/phish", text: "Click the warning signs in fake emails, texts and web pages, tell phishing from genuine messages, and name the trick: phishing, blagging, shouldering or baiting." },
