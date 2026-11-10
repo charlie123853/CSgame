@@ -132,18 +132,28 @@ function nextWave() {
 
 function laneWidth() { return $("lanes").clientWidth; }
 
+// Every threat moves at the same speed, so two in a lane can only overlap if one arrives on top of
+// another. A new threat takes a lane that's clear, or failing that one with room for it behind the
+// last threat to set off; if there's no room anywhere it waits (spawn() returns false), never landing
+// on top of another card.
+const START_X = -240, GAP = 16;
 function spawn() {
+  const width = s.packets.find(p => !p.done)?.el.offsetWidth || 230;
+  const nearest = lane => Math.min(Infinity, ...s.packets.filter(p => !p.done && p.lane === lane).map(p => p.x));
+  const clear = [0, 1, 2].filter(l => nearest(l) >= 260);
+  const room = [0, 1, 2].filter(l => nearest(l) >= START_X + width + GAP);
+  const lanes = clear.length ? clear : room;
+  if (!lanes.length) return false;
   if (!s.deck.length) s.deck = shuffle(TYPES.flatMap(t => THREATS[t].items.map(text => ({ type: t, text }))));
   const { type, text } = s.deck.pop();
-  const usedLanes = s.packets.filter(p => !p.done && p.x < 260).map(p => p.lane);
-  const free = [0, 1, 2].filter(l => !usedLanes.includes(l));
-  const lane = free.length ? pick(free) : randInt(0, 2);
+  const lane = pick(lanes);
   const el = document.createElement("div");
   el.className = "packet";
   el.textContent = text;
   el.style.top = `calc(${lane * 33.33}% + 10px)`;
   $("lanes").append(el);
-  s.packets.push({ el, type, x: -240, lane, done: false });
+  s.packets.push({ el, type, x: START_X, lane, done: false });
+  return true;
 }
 
 function target() {
@@ -281,7 +291,10 @@ function loop(t) {
     if (s.waveBreak <= 0) nextWave();
   } else if (s.toSpawn > 0) {
     s.spawnTimer -= dt;
-    if (s.spawnTimer <= 0) { spawn(); s.toSpawn--; s.spawnTimer = s.interval; }
+    if (s.spawnTimer <= 0) {
+      if (spawn()) { s.toSpawn--; s.spawnTimer = s.interval; }
+      else s.spawnTimer = 0.15;   // no room in any lane yet: try again in a moment
+    }
   }
   const width = laneWidth();
   const end = width - (s.packets[0]?.el.offsetWidth || 230) + 10;

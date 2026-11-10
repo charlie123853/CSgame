@@ -26,7 +26,7 @@
   transition: box-shadow 160ms var(--ease), border-color 160ms var(--ease), opacity 300ms var(--ease);
   will-change: transform;
 }
-.packet.targeted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash), var(--shadow-2); }
+.packet.targeted { z-index: 2; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash), var(--shadow-2); }
 .packet.targeted::before {
   content: "Target"; position: absolute; top: -9px; right: 10px; padding: 1px 6px; border-radius: var(--r-sm);
   font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--accent-fill); color: #fff;
