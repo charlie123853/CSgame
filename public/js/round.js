@@ -27,6 +27,8 @@ function playRound(cfg) {
       byKind: Object.fromEntries(Object.keys(C.kinds).map(k => [k, { right: 0, total: 0 }])) };
     Arcade.combo = 0;
     $("log").innerHTML = "";
+    $("track").innerHTML = challenges.map(() => "<li></li>").join("");
+    $("score").dataset.value = 0;
     show("intro", false); show("results", false); show("play", true); show("quit", true); show("log-wrap", true);
     next();
   }
@@ -39,6 +41,7 @@ function playRound(cfg) {
     c.done = false;
     c.started = performance.now();
     const count = `Challenge ${s.index + 1} of ${s.challenges.length}`;
+    $("track").children[s.index]?.classList.add("is-current");
     $("kind").textContent = C.kinds[c.kind] || "";
     $("kind").dataset.kind = c.kind;
     $("challenge-num").textContent = count;
@@ -94,6 +97,8 @@ function playRound(cfg) {
       s.wrong++; s.streak = 0; s.lives--;
       Arcade.miss(document.querySelector(".rd-arena"));
     }
+    const step = $("track").children[s.index];
+    if (step) { step.classList.remove("is-current"); step.classList.add(ok ? "is-right" : "is-wrong"); }
     $("answers").querySelectorAll("[data-value]").forEach(b => {
       b.disabled = true;
       if (b.dataset.value === String(c.answer)) b.classList.add("is-right");
@@ -117,8 +122,23 @@ function playRound(cfg) {
     $("next").focus({ preventScroll: true });
   }
 
+  // The score counts up to its new value, rather than jumping.
+  function showScore(to) {
+    const el = $("score"), from = Number(el.dataset.value || 0);
+    el.dataset.value = to;
+    if (reduceMotion || to <= from) { el.textContent = fmtNum(to); return; }
+    const t0 = performance.now(), ms = 560;
+    const step = now => {
+      if (Number(el.dataset.value) !== to) return;
+      const k = Math.min(1, (now - t0) / ms), eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmtNum(Math.round(from + (to - from) * eased));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function renderHud() {
-    $("score").textContent = fmtNum(s ? s.score : 0);
+    showScore(s ? s.score : 0);
     $("streak").textContent = s ? s.streak : 0;
     $("lives").innerHTML = Array.from({ length: C.lives }, (_, i) => `<span class="rd-life${s && i >= s.lives ? " is-lost" : ""}" aria-hidden="true">${icon("heart", 15)}</span>`).join("") +
       `<span class="sr-only">${s ? s.lives : C.lives} lives left</span>`;
@@ -129,6 +149,7 @@ function playRound(cfg) {
     s.over = true;
     cancelAnimationFrame(frame);
     const total = s.right + s.wrong;
+    Arcade.endingRound();
     if (C.badge && s.wrong === 0 && total === s.challenges.length) Arcade.unlock(C.badge);
     const { record } = Arcade.finish(C.gameId, s.score, { xp: 10 + s.right * 2 });
     $("best").textContent = fmtNum(getBest(C.gameId));

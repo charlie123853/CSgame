@@ -4,8 +4,9 @@
 (() => {
   "use strict";
   if (matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (hover: none)").matches) return;
-  // The glass that catches the light. A game tile passes the light on to the glass icon on its cover.
-  const LIVE = ".bit-launcher, a.game-tile, .hud__stat, .hero__proof, .auth-aside__icon, .auth-aside__proof";
+  // The glass that catches the light. A game tile (and a game's hero banner) passes the light on to
+  // the glass on it.
+  const LIVE = ".bit-launcher, a.game-tile, .game-hero, .hud__stat, .hero__proof, .auth-aside__icon, .auth-aside__proof";
   let lit = null, frame = 0, last = null;
 
   const place = () => {

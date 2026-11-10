@@ -8,6 +8,14 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-10-4", date: "2026-11-10", title: "A more polished way to play",
+    items: [
+      { icon: "gamepad", title: "Every game has its own banner", href: "/#games", text: "Each game opens in its own colours and cover art, with a track showing your best score and how far you are from each star." },
+      { icon: "target", title: "See how your round is going", text: "A progress bar fills green or red as you answer, your score counts up, and every answer is explained in its own panel." },
+      { icon: "award", title: "Your rewards, all in one place", text: "At the end of a round, the badges, levels and quests you earned appear on your results, with gold stars, instead of piling up in the corner." },
+    ],
+  },
+  {
     id: "2026-11-10-3", date: "2026-11-10", title: "Liquid Glass",
     items: [
       { icon: "star", title: "A new glass look", text: "The things that float above the page are now made of clear glass that catches the light: the <b>Ask Bit</b> button and chat, a game's score bar, notifications and pop-up windows." },

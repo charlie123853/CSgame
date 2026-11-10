@@ -107,6 +107,16 @@ test("every game page loads the arcade layer (Bit's cheers, sparkles, on fire)",
   for (const g of GAMES) assert.match((await anon("GET", g.href)).body, /<script src="\/js\/fun\.js\?v=[0-9a-f]{10}"><\/script>/, g.href);
 });
 
+test("every game opens on a hero banner in its own cover art, and round games keep their results above the log", async () => {
+  for (const g of GAMES) {
+    const body = (await anon("GET", g.href)).body;
+    assert.match(body, new RegExp(`<header class="page-head game-hero" data-topic="${g.topic}" data-cat="${g.cat}"`), g.href);
+    assert.match(body, /<span class="game-hero__ghost">/, g.href);
+    if (body.includes('id="log-wrap"')) assert.ok(body.indexOf('id="results"') < body.indexOf('id="log-wrap"'), `${g.href}: results come before the log`);
+  }
+  assert.doesNotMatch((await anon("GET", "/learn")).body, /game-hero/, "only game pages have one");
+});
+
 test("what's new: every page knows the latest update, and /changelog lists them all", async () => {
   const { CHANGELOG } = require("../public/js/changelog.js");
   const home = (await anon("GET", "/")).body;

@@ -52,6 +52,14 @@ In every game Bit cheers from the corner (streaks, misses, stars and new bests),
 sparkles, banners mark combos and the moment you pass your best, and 10 in a row puts you **on fire**: the screen
 glows, the combo counter catches fire, and XP counts double until you miss.
 
+**The game experience:** every game opens on a hero banner in its own cover art (its topic's colour, the pattern
+for its kind of game and its icon on glass), with a star track showing your best and how far it is to each star.
+Pressing Start brings the whole game into view. Round games show a progress track that fills green or red as you
+answer, a score that counts up, a glow on the right answer and a panel explaining each one. At the end, the
+results take the game's place, with gold stars, and the round's rewards (badges, a new level, quests, a new best)
+gathered on the results card instead of piling up as notifications. On phones, right and wrong answers give a
+short buzz while sound is on.
+
 **Exam practice:** 83 original exam-style questions (271 parts, 559 marks) in the style of OCR J277 papers, covering
 every section of both papers, at `/exam`. Every question has a level: Core (recall and short answers), Higher
 (explain, apply and calculate) or Challenge (6 and 8-mark extended answers marked by level, longer programs and

@@ -12,6 +12,9 @@
     actions?           – raw HTML for page-level controls on the right (a select, a button).
     best?              – old game pages only: a neutral "Best 1,340" badge (#best). New code puts
                          Best in the game's HUD instead.
+  On a game page the heading is a hero banner in the game's cover art: its topic's colour, the
+  pattern for its kind of game, a large faint copy of its icon, and the icon on glass. engage.js
+  puts the star track (the three star targets and your best) on it.
 %>
 <%
   const g = locals.game || null;
@@ -19,7 +22,12 @@
   const tint = locals.topic || (g && !locals.svg ? g.topic : '');
   const eyebrowText = locals.eyebrow || (g ? gameEyebrow(g) : '');
 -%>
+<% if (g) { -%>
+    <header class="page-head game-hero" data-topic="<%= g.topic %>" data-cat="<%= g.cat %>" style="--cover-hue: <%= coverHue(g) %>deg">
+      <span class="game-hero__art" aria-hidden="true"><span class="game-hero__ghost"><%- icon(g.svg, 220) %></span></span>
+<% } else { -%>
     <header class="page-head">
+<% } -%>
       <div class="page-head__lead">
 <% if (locals.tile) { -%>
         <div class="page-head__tile" aria-hidden="true"><%- tile %></div>

@@ -54,10 +54,11 @@ function race(name) {
     reveal(stage) {
       const slowest = Math.min(sa, sb), base = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.01 : 1.6;
       for (const [lane, sp] of [["A", sa], ["B", sb]]) {
-        const bar = stage.querySelector(`[data-lane="${lane}"]`), secs = (base * slowest) / sp;
+        // Held now, so a race that finishes after you've moved on can't write into the next challenge.
+        const bar = stage.querySelector(`[data-lane="${lane}"]`), time = stage.querySelector(`[data-time="${lane}"]`), secs = (base * slowest) / sp;
         bar.style.transitionDuration = `${secs}s`;
         requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = "100%"; }));
-        setTimeout(() => { stage.querySelector(`[data-time="${lane}"]`).textContent = `${((10 * slowest) / sp).toFixed(1)} s`; }, secs * 1000);
+        setTimeout(() => { time.textContent = `${((10 * slowest) / sp).toFixed(1)} s`; }, secs * 1000);
       }
       stage.querySelectorAll(".cr-cpu").forEach(el => el.classList.toggle("is-winner", answer === "tie" || el.dataset.cpu === answer));
     },

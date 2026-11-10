@@ -52,7 +52,7 @@
 
 /* Glass that sits on colour (the game covers and the log-in panel) is clearer and brighter, in
    either theme, because what's behind it is always a strong colour. */
-.game-tile__art, .auth-aside__icon, .auth-aside__proof {
+.game-tile__art, .auth-aside__icon, .auth-aside__proof, .game-hero .page-head__tile, .star-track {
   --lg-tint:    rgba(255, 255, 255, 0.14);
   --lg-solid:   rgba(255, 255, 255, 0.24);
   --lg-rim-top: rgba(255, 255, 255, 0.85);
@@ -66,7 +66,7 @@
 
 /* The glass itself: every piece listed here gets the same material. */
 .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof,
-.game-tile__art, .auth-aside__icon, .auth-aside__proof, .sidebar__bar::before,
+.game-tile__art, .auth-aside__icon, .auth-aside__proof, .game-hero .page-head__tile, .star-track, .sidebar__bar::before,
 .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
   background: var(--lg-fill, var(--lg-tint));
   border-color: transparent;
@@ -84,7 +84,8 @@
 /* The specular sheen: a soft highlight where the light falls, and a brighter band across the top.
    It sits above the glass but below the content. */
 .bit-launcher::before, .coach-bubble::before, .toast::before, .modal__box::before, .combo::before, .hud__stat::before,
-.hero__proof::before, .game-tile__art::before, .auth-aside__icon::before, .auth-aside__proof::before {
+.hero__proof::before, .game-tile__art::before, .auth-aside__icon::before, .auth-aside__proof::before,
+.game-hero .page-head__tile::before, .star-track::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background:
     radial-gradient(130% 110% at var(--lg-x) var(--lg-y), var(--lg-glint), transparent 48%),
@@ -93,7 +94,8 @@
   transition: --lg-x 500ms ease-out, --lg-y 500ms ease-out;
 }
 /* The sheen lives inside each piece, so each one keeps it to itself. */
-.coach-bubble, .toast, .modal__box, .hud__stat, .hero__proof, .auth-aside__icon, .auth-aside__proof { position: relative; }
+.coach-bubble, .toast, .modal__box, .hud__stat, .hero__proof, .auth-aside__icon, .auth-aside__proof, .game-hero .page-head__tile, .star-track { position: relative; }
+.game-hero .page-head__tile, .star-track { isolation: isolate; }
 .bit-launcher, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .hero__proof, .game-tile__art, .auth-aside__icon, .auth-aside__proof { isolation: isolate; }
 
 /* --- Ask Bit: a floating glass capsule -------------------------------------------------------- */
@@ -189,7 +191,7 @@ a.game-tile:hover .game-tile__art { transform: translateY(-3px) scale(1.06); tra
 /* "Reduce transparency" or "Increase contrast": solid surfaces with a clear edge, and no sheen. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof,
-  .game-tile__art, .auth-aside__icon, .auth-aside__proof, .sidebar__bar::before,
+  .game-tile__art, .auth-aside__icon, .auth-aside__proof, .game-hero .page-head__tile, .star-track, .sidebar__bar::before,
   .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
     --lg-fill: var(--lg-solid);
     -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -197,7 +199,8 @@ a.game-tile:hover .game-tile__art { transform: translateY(-3px) scale(1.06); tra
   }
   .sidebar.is-open .sidebar__menu { background: var(--lg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--separator-firm), var(--shadow-3); }
   .bit-launcher::before, .coach-bubble::before, .toast::before, .modal__box::before, .combo::before, .hud__stat::before,
-  .hero__proof::before, .game-tile__art::before, .auth-aside__icon::before, .auth-aside__proof::before, .sidebar__bar::after { display: none; }
+  .hero__proof::before, .game-tile__art::before, .auth-aside__icon::before, .auth-aside__proof::before, .sidebar__bar::after,
+  .game-hero .page-head__tile::before, .star-track::before { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bit-launcher, .bit-panel__send, .segmented button, .segmented .seg-link { transition: none; }

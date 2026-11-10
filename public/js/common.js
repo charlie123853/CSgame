@@ -186,6 +186,49 @@ const Sfx = (() => {
 // ---------------------------------------------------------------------------
 // A toast. Options: icon (an ICONS name), kind ("success", "error", "reward" for XP, badges and
 // bests, or "info"), ms. An old `emoji` option is mapped to a matching icon.
+// While a round ends, its rewards (badges, a new level, quests, a new best, the daily challenge) are
+// gathered and shown on the results screen, instead of piling up as toasts on top of it. A game that
+// has no results screen gets them as toasts after all, a moment later.
+const RewardTray = {
+  items: null, el: null, timer: 0,
+  open() {
+    if (this.items) return;
+    this.items = []; this.el = null;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.release(), 900);
+  },
+  // Called by toast(): true if the reward was taken.
+  take(message, iconName) {
+    if (!this.items) return false;
+    const item = { message, iconName };
+    this.items.push(item);
+    if (this.el) this.el.append(this.chip(item, this.items.length - 1));
+    return true;
+  },
+  chip({ message, iconName }, i) {
+    const li = document.createElement("li");
+    li.className = "reward-chip";
+    li.style.setProperty("--i", i);
+    li.innerHTML = `<span class="reward-chip__icon" aria-hidden="true">${icon(iconName || "star", 15)}</span><span>${message}</span>`;
+    return li;
+  },
+  // The results screen takes what has been gathered, and anything that arrives in the next moment.
+  attach(list) {
+    if (!this.items) return;
+    this.el = list;
+    this.items.forEach((item, i) => list.append(this.chip(item, i)));
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.close(), 2500);
+  },
+  release() {
+    const items = this.items || [];
+    const attached = Boolean(this.el);
+    this.close();
+    if (!attached) items.forEach((item, i) => setTimeout(() => toast(item.message, { icon: item.iconName, kind: "reward", ms: 4500 }), i * 350));
+  },
+  close() { clearTimeout(this.timer); this.items = null; this.el = null; },
+};
+
 function toast(message, { icon: iconName, emoji, kind = "success", ms = 3600 } = {}) {
   const fromEmoji = {
     "🏆": ["trophy", "reward"], "📅": ["calendar-check", "reward"], "🚀": ["star", "reward"], "🎓": ["school", "reward"],
@@ -197,6 +240,7 @@ function toast(message, { icon: iconName, emoji, kind = "success", ms = 3600 } =
     if (fromEmoji[1] && kind === "success") kind = fromEmoji[1];
   }
   iconName ||= kind === "error" ? "alert" : kind === "info" ? "info" : "check";
+  if (kind === "reward" && RewardTray.take(message, iconName)) return;
   let box = document.querySelector(".toasts");
   if (!box) {
     box = document.createElement("div");
@@ -388,6 +432,11 @@ const Arcade = {
     Arcade._emit("xp", { amount: Math.round(amount) });
   },
 
+  // A short vibration on phones that have one, as long as sound is on (the same switch: it's feedback).
+  buzz(pattern) {
+    try { if (Profile.get().sound && navigator.vibrate && matchMedia("(pointer: coarse)").matches) navigator.vibrate(pattern); } catch {}
+  },
+
   // A correct answer: sound, XP and the combo counter. From 10 in a row you're "on fire": XP counts double.
   FEVER: 10,
   hit(xp = 5, anchor) {
@@ -397,6 +446,7 @@ const Arcade = {
     if (Arcade.combo === 10) Arcade.unlock("combo-10");
     if (Arcade.combo === 25) Arcade.unlock("combo-25");
     Sfx.play(Arcade.combo === Arcade.FEVER ? "fever" : Arcade.combo >= 5 && Arcade.combo % 5 === 0 ? "combo" : "correct");
+    Arcade.buzz(Arcade.combo === Arcade.FEVER ? [12, 40, 12, 40, 24] : 12);
     Arcade.xp(Arcade.combo >= Arcade.FEVER ? xp * 2 : xp, anchor);
     Arcade._showCombo();
     Arcade._emit("hit", { combo: Arcade.combo, anchor });
@@ -406,11 +456,16 @@ const Arcade = {
     const was = Arcade.combo;
     Arcade.combo = 0;
     Sfx.play(was >= Arcade.FEVER ? "fizzle" : "wrong");
+    Arcade.buzz([30, 50, 30]);
     Arcade._emit("miss", { combo: was });
     Arcade._showCombo();
     const target = el || document.querySelector(".main .card");
     if (target) { target.classList.remove("shake"); void target.offsetWidth; target.classList.add("shake"); }
   },
+
+  // A game calls this just before a round ends (before unlocking a badge for it), so that badge joins
+  // the rest of the round's rewards on the results screen. finish() opens it too.
+  endingRound() { RewardTray.open(); },
 
   unlock(id) {
     const p = Profile.get();
@@ -455,6 +510,7 @@ const Arcade = {
 
   // Call when a round or game ends. Returns { record, best, stars } (stars: 0–3 for this round).
   finish(gameId, score, { xp = 0 } = {}) {
+    RewardTray.open();
     const p = Profile.get();
     const g = (p.games[gameId] ??= { best: 0, plays: 0 });
     g.plays++;
@@ -676,6 +732,7 @@ function renderResults(el, { title, summary = "", stats = [], actions = [{ label
     <h2 class="results__title">${escapeHtml(title)}</h2>
     ${summary ? `<p class="results__summary">${summary}</p>` : ""}
     ${last ? `<p class="results__goal">${escapeHtml(nextGoalText(last))}</p>` : ""}
+    <ul class="results__rewards" data-results-rewards aria-label="Rewards"></ul>
     <div class="results__extra" data-results-extra></div>
     ${stats.length ? `<div class="stat-strip results__stats" style="--cols:${stats.length}">${stats.map(([label, value, meta]) => `
       <div class="stat-strip__item"><div class="stat-strip__label">${escapeHtml(label)}</div><div class="stat-strip__value" data-count>${escapeHtml(value)}</div>${meta ? `<div class="stat-strip__meta">${escapeHtml(meta)}</div>` : ""}</div>`).join("")}
@@ -686,6 +743,14 @@ function renderResults(el, { title, summary = "", stats = [], actions = [{ label
   </div>`;
   el.querySelectorAll("[data-result-action]").forEach(b => { b.onclick = () => actions[Number(b.dataset.resultAction)].onClick?.(); });
   el.querySelector(".btn--primary")?.focus({ preventScroll: true });
+  RewardTray.attach(el.querySelector("[data-results-rewards]"));
+  if (last?.roundStars >= 3) el.firstElementChild.classList.add("results--gold");
+  // Bring the results into view if the round ended with them off screen.
+  // (Clear of the phone header and the combo counter.)
+  const top = el.getBoundingClientRect().top;
+  if (top < 72 || top > innerHeight * 0.6) {
+    scrollTo({ top: Math.max(0, scrollY + top - 96), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   countUp(el);
   if (last) {
     // A soft tick for each star as it lands.

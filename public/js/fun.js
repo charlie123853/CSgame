@@ -12,6 +12,23 @@ document.querySelector(".bit-launcher")?.classList.add("bit-launcher--compact");
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 
 // ---------------------------------------------------------------------------
+// Into the game: pressing Start (or Play again) brings the game up under the top of the screen, past
+// the game's banner, so the whole play area is in view.
+// ---------------------------------------------------------------------------
+function focusGame() {
+  const top = document.querySelector(".main .game-bar, .main .hud");
+  if (!top || !document.querySelector(".game-hero")) return;
+  const gap = innerWidth <= 900 ? 72 : 16;   // clear of the phone header
+  const y = top.getBoundingClientRect().top;
+  if (y >= 0 && y <= gap + 60) return;       // already there
+  scrollTo({ top: Math.max(0, scrollY + y - gap), behavior: calm ? "auto" : "smooth" });
+}
+// (A results screen's buttons all play again or carry on, in the page.)
+document.addEventListener("click", e => {
+  if (e.target instanceof Element && e.target.closest("#start, [data-result-action]")) setTimeout(focusGame, 80);
+});
+
+// ---------------------------------------------------------------------------
 // Bit, the coach: the Ask Bit button in the corner changes its face and says a line.
 // ---------------------------------------------------------------------------
 let lastSaid = 0, faceTimer = 0, bubbleTimer = 0;

@@ -20,20 +20,34 @@ function checkStarBadges() {
   if (n >= STAR_TOTAL) Arcade.unlock("star-60");
 }
 
-// The three targets under a game's HUD, with the ones already earned lit up.
+// The three star targets and your best. On a game's hero banner it's a track that fills towards each
+// star; anywhere else, the targets as a row under the HUD, with the ones already earned lit up.
 function drawGoals() {
   if (!game || !starTargets(game.id)) return;
+  const hero = document.querySelector(".game-hero");
   let el = document.getElementById("star-goals");
   if (!el) {
     el = document.createElement("div");
     el.id = "star-goals";
-    el.className = "star-goals";
-    const anchor = document.querySelector(".main .hud") || document.querySelector(".page-head");
-    if (!anchor) return;
-    anchor.insertAdjacentElement("afterend", el);
+    el.className = hero ? "star-track" : "star-goals";
+    if (hero) hero.append(el);
+    else {
+      const anchor = document.querySelector(".main .hud") || document.querySelector(".page-head");
+      if (!anchor) return;
+      anchor.insertAdjacentElement("afterend", el);
+    }
   }
-  const best = getBest(game.id), earned = starsFor(game.id, best);
-  el.innerHTML = `<span class="star-goals__label">Stars</span>${starTargets(game.id).map((t, i) => `
+  const targets = starTargets(game.id), best = getBest(game.id), earned = starsFor(game.id, best);
+  if (hero) {
+    const at = v => Math.min(100, Math.round((v / targets[2]) * 1000) / 10);
+    el.innerHTML = `<div class="star-track__head"><span class="star-track__best">${best ? `Your best <b>${fmtNum(best)}</b>` : "Not played yet"}</span>${starRowHTML(earned, { size: 15 })}</div>
+      <div class="star-track__bar" role="img" aria-label="${earned} of 3 stars. ${best ? `Best score ${fmtNum(best)}.` : "Not played yet."} Stars at ${targets.map(fmtNum).join(", ")}.">
+        <div class="star-track__fill" style="width:${at(best)}%"></div>
+        ${targets.map((t, i) => `<span class="star-track__mark${i < earned ? " is-on" : ""}${i === 2 ? " is-last" : ""}" style="left:${at(t)}%"><span class="star-track__pin">${icon("star", 10)}</span><span class="star-track__score">${fmtNum(t)}</span></span>`).join("")}
+      </div>`;
+    return;
+  }
+  el.innerHTML = `<span class="star-goals__label">Stars</span>${targets.map((t, i) => `
     <span class="star-goal${i < earned ? " is-on" : ""}" title="${i + 1} star${i ? "s" : ""}: score ${fmtNum(t)}">
       <span class="star-goal__stars" aria-hidden="true">${icon("star", 12).repeat(i + 1)}</span><span class="sr-only">${i + 1} star${i ? "s" : ""}:</span>
       <span class="star-goal__score">${fmtNum(t)}</span></span>`).join("")}
@@ -235,10 +249,12 @@ function watchScore() {
   const el = document.querySelector(".main .hud .hud__stat--accent b");
   if (!el || reduceMotion) return;
   const read = () => Number(String(el.textContent).replace(/[^\d.-]/g, "")) || 0;
-  let before = read();
+  let before = read(), last = 0;
   new MutationObserver(() => {
     const now = read();
-    if (now > before) {
+    // Once per change: a score that counts up changes its text on every frame.
+    if (now > before && performance.now() - last > 450) {
+      last = performance.now();
       const stat = el.closest(".hud__stat");
       stat.classList.remove("is-bumped"); void stat.offsetWidth; stat.classList.add("is-bumped");
     }

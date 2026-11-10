@@ -95,3 +95,52 @@
 .rd-answers--row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 .rd-answers--row .rd-note { margin-right: auto; font-size: 14px; color: var(--label-3); }
 @media (max-width: 760px) { .rd-answers--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* --- Premium touches ----------------------------------------------------------------------------- */
+/* The progress track: one step for each challenge, green or red once answered. */
+.rd-track { list-style: none; margin: -4px 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.rd-track li { height: 5px; border-radius: var(--r-pill); background: var(--fill-strong); transition: background-color 300ms var(--ease), transform 300ms var(--ease); }
+.rd-track li.is-current { background: var(--tint, var(--accent)); animation: rd-step 1.4s ease-in-out infinite; }
+.rd-track li.is-right { background: var(--success); }
+.rd-track li.is-wrong { background: var(--danger); }
+@keyframes rd-step { 50% { opacity: .45; } }
+
+/* Each challenge slides in, rather than just appearing. */
+.rd-deal { animation: rd-deal-in 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes rd-deal-in { from { opacity: 0; transform: translateX(22px) scale(0.99); } to { opacity: 1; transform: none; } }
+
+/* Answers press in, the right one glows, and a wrong one shakes. */
+.rd-choice { transition: border-color .15s, background-color .15s, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .25s; }
+.rd-choice:active:not(:disabled) { transform: scale(0.96); transition-duration: 90ms; }
+.rd-choice.is-right { box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent), 0 8px 22px -10px var(--success); animation: rd-right 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.rd-choice.is-wrong { animation: shake 360ms var(--ease); }
+.rd-choice:disabled:not(.is-right):not(.is-wrong) { opacity: .55; }
+@keyframes rd-right { 40% { transform: scale(1.04); } }
+
+/* The explanation after each answer is a panel, not a loose line of text. */
+.rd-feedback.is-right, .rd-feedback.is-wrong {
+  padding: 12px 16px; border-radius: var(--r-lg); animation: rd-feedback-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rd-feedback.is-right { background: var(--success-wash); box-shadow: inset 3px 0 0 var(--success); }
+.rd-feedback.is-wrong { background: var(--danger-wash); box-shadow: inset 3px 0 0 var(--danger); }
+.rd-feedback.is-right b, .rd-feedback.is-wrong b { margin-right: 4px; }
+@keyframes rd-feedback-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* The results: a card of their own, with a glow of the game's colour at the top. */
+.rd-results > #results-main {
+  position: relative; isolation: isolate; overflow: hidden; padding: 34px 26px 28px; border-radius: 28px;
+  background: var(--bg-elevated); box-shadow: var(--shadow-2), 0 0 0 0.5px var(--separator);
+  animation: rd-results-in 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rd-results > #results-main::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: -1; pointer-events: none;
+  background: radial-gradient(70% 100% at 50% 0%, color-mix(in srgb, var(--tile-fill, var(--accent-fill)) 22%, transparent), transparent 70%);
+}
+@keyframes rd-results-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+.rd-results .results__stars svg { width: 42px; height: 42px; }
+.rd-break { margin-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-track li.is-current, .rd-choice.is-right, .rd-choice.is-wrong, .rd-feedback.is-right, .rd-feedback.is-wrong, .rd-results > #results-main { animation: none; }
+  .rd-choice, .rd-track li { transition: none; }
+}

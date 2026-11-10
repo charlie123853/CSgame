@@ -41,6 +41,7 @@
           <span class="rd-kind" id="kind"></span>
           <span class="muted t-footnote" id="challenge-num"></span>
         </div>
+        <ol class="rd-track" id="track" aria-hidden="true"></ol>
         <div class="rd-bonus" aria-hidden="true"><div id="bonus"></div><span>Speed bonus</span></div>
         <h2 class="rd-prompt" id="challenge-title"></h2>
         <div class="rd-stage" id="stage"></div>
@@ -50,12 +51,12 @@
       </div>
     </section>
 
+    <section class="hidden rd-results" id="results"<% if (locals.game) { %> data-topic="<%= game.topic %>"<% } %>>
+      <div id="results-main"></div>
+      <ul class="rd-break" id="breakdown" aria-label="Score by kind of challenge"></ul>
+    </section>
+
     <section class="rd-log-wrap hidden" id="log-wrap" aria-labelledby="log-title">
       <h3 class="rd-log__title" id="log-title">Why each answer is right</h3>
       <ol class="rd-log" id="log"></ol>
-    </section>
-
-    <section class="hidden" id="results">
-      <div id="results-main"></div>
-      <ul class="rd-break" id="breakdown" aria-label="Score by kind of challenge"></ul>
     </section>
