@@ -1,7 +1,9 @@
 <%#
   Opens every page: the head (Shift One, the site's components, the Apple-style layer, what the
   page adds, then Liquid Glass for the things that float), the skip link,
-  the server-rendered sidebar, and the main column.
+  the server-rendered sidebar, and the main column. The manifest and the apple-mobile-web-app tags make
+  it installable as an app (public/js/pwa.js); viewport-fit=cover lets it fill a phone's screen, with
+  glass.css keeping clear of the notch and the home bar.
   Params: title, description?, styles? (names in /css/pages), wrap? (e.g. "wrap--narrow")
   <body> carries data-role (teacher, student or guest), data-page (the `active` id) and data-bit ("ai" when
   Claude answers this person's questions to Bit, "basic" for Bit's built-in answers) and data-update (the newest
@@ -11,13 +13,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= title %></title>
 <% const summary = locals.description || 'Revision games and Python lessons for OCR GCSE Computer Science (J277).'; -%>
   <meta name="description" content="<%= summary %>">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/img/logo-mark.svg?v=<%= imageVersion %>" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=<%= imageVersion %>">
+  <link rel="manifest" href="/manifest.webmanifest?v=<%= appVersion %>">
+  <meta name="application-name" content="CSGame">
+  <meta name="apple-mobile-web-app-title" content="CSGame">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
   <meta property="og:site_name" content="CSGame">

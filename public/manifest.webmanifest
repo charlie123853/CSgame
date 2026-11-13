@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "CSGame: GCSE Computer Science",
+  "short_name": "CSGame",
+  "description": "Revision games, exam practice and Python lessons for OCR GCSE (9–1) Computer Science J277. Free for students and teachers.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f5f7",
+  "theme_color": "#6d28d9",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "/img/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/logo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Games", "url": "/?source=app#games", "description": "Every revision game, by spec section", "icons": [{ "src": "/img/app-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Exam practice", "url": "/exam?source=app", "description": "Exam-style questions with mark schemes", "icons": [{ "src": "/img/app-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Python lessons", "url": "/learn?source=app", "description": "Auto-marked Python lessons", "icons": [{ "src": "/img/app-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Practice papers", "url": "/papers?source=app", "description": "Full 80-mark papers", "icons": [{ "src": "/img/app-icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "/img/app-screenshot-wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Revise GCSE Computer Science by playing it" },
+    { "src": "/img/app-screenshot-phone-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Every game opens in its own colours" },
+    { "src": "/img/app-screenshot-phone-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Python lessons, checked automatically" }
+  ]
+}

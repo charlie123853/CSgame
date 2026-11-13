@@ -1,0 +1,99 @@
+/* /app (installing CSGame as an app) and /offline (what the app shows with no connection). */
+
+/* --- The app, as a store listing ------------------------------------------------------------ */
+.app-card {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px;
+  padding: 22px 24px;
+}
+.app-card__icon {
+  width: 96px; height: 96px; border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(91, 33, 182, 0.28), 0 0 0 0.5px var(--separator-firm);
+}
+.app-card__text { min-width: 0; }
+.app-card__name { margin: 0; font-size: 24px; font-weight: 750; letter-spacing: -0.025em; }
+.app-card__meta { margin: 2px 0 0; color: var(--label-3); font-size: 14px; }
+.app-card__status { display: none; margin: 10px 0 0; color: var(--label-2); font-size: 15px; }
+.app-card__status svg { vertical-align: -3px; color: var(--success); }
+.app-card[data-install-state="unknown"] .app-card__status--unknown,
+.app-card[data-install-state="ready"] .app-card__status--ready,
+.app-card[data-install-state="dismissed"] .app-card__status--dismissed,
+.app-card[data-install-state="installed"] .app-card__status--installed { display: block; }
+.app-card[data-install-state="installed"] .app-card__status--installed { color: var(--label); font-weight: 600; }
+.app-card__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.app-card__actions .btn { gap: 8px; }
+.app-card__actions:not(:has(> :not(.hidden))) { display: none; }
+
+/* --- How to install: one card per device, yours first and open --------------------------------- */
+.app-section { margin-top: 36px; }
+.app-guide { display: grid; gap: 10px; }
+.app-step { padding: 0; overflow: hidden; }
+.app-step summary {
+  display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; list-style: none;
+  font-weight: 600;
+}
+.app-step summary::-webkit-details-marker { display: none; }
+.app-step summary::after {
+  content: ""; width: 8px; height: 8px; margin-left: 4px; flex: none;
+  border-right: 2px solid var(--label-3); border-bottom: 2px solid var(--label-3);
+  transform: rotate(45deg) translateY(-2px); transition: transform 200ms var(--ease);
+}
+.app-step[open] summary::after { transform: rotate(225deg) translateY(-2px); }
+.app-step summary:focus-visible { outline: 3px solid var(--accent-line); outline-offset: -3px; border-radius: inherit; }
+.app-step__title { flex: 1; min-width: 0; }
+.app-step__browser { color: var(--label-3); font-size: 13px; font-weight: 500; }
+.app-step.is-yours { box-shadow: var(--shadow-card), 0 0 0 2px var(--accent-line); }
+.app-step.is-yours .app-step__title::after {
+  content: "This device"; margin-left: 10px; padding: 3px 9px; border-radius: var(--r-pill); vertical-align: 2px;
+  background: var(--accent-wash); color: var(--accent); font-size: 11.5px; font-weight: 650;
+}
+
+.app-step__list { margin: 0; padding: 2px 20px 20px 20px; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+.app-step__list li {
+  counter-increment: step; position: relative; padding-left: 38px; min-height: 26px;
+  color: var(--label-2); line-height: 1.55;
+}
+.app-step__list li::before {
+  content: counter(step); position: absolute; left: 0; top: -1px;
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent-fill); color: #fff; font-size: 13px; font-weight: 700;
+}
+.app-step__list strong { color: var(--label); font-weight: 600; }
+.app-step__note { margin: -6px 20px 20px 58px; color: var(--label-3); font-size: 14px; }
+
+/* A button as it looks on the device: the Share button, the menu. */
+.app-key {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 7px; vertical-align: 1px;
+  background: var(--fill); color: var(--label); font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+.app-key svg { color: var(--accent); }
+
+.app-note { display: flex; align-items: center; gap: 8px; margin: 14px 4px 0; color: var(--label-3); font-size: 14px; }
+.app-note svg { flex: none; }
+
+/* --- What you get ------------------------------------------------------------------------------ */
+.app-perks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.app-perk { padding: 20px; }
+.app-perk h3 { margin: 14px 0 6px; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.app-perk p { margin: 0; color: var(--label-2); font-size: 14.5px; line-height: 1.5; }
+
+/* --- /offline -------------------------------------------------------------------------------- */
+.offline-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+a.offline-link {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  color: var(--label); font-weight: 600; text-decoration: none;
+}
+
+@media (max-width: 1100px) { .app-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .app-card { grid-template-columns: auto 1fr; align-items: start; gap: 16px; padding: 18px; }
+  .app-card__icon { width: 72px; height: 72px; border-radius: 17px; }
+  .app-card__name { font-size: 21px; }
+  .app-card__actions { grid-column: 1 / -1; justify-content: stretch; }
+  .app-card__actions .btn { flex: 1; justify-content: center; }
+  .app-perks { grid-template-columns: 1fr; }
+  .app-step summary { padding: 14px 16px; }
+  .app-step__browser { display: none; }
+  .app-step__list { padding: 2px 16px 18px; }
+  .app-step__note { margin-left: 54px; }
+}
+@media (prefers-reduced-motion: reduce) { .app-step summary::after { transition: none; } }

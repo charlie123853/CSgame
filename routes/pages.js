@@ -104,6 +104,25 @@ router.get("/changelog", (req, res) => res.render("changelog", {
   description: "Every update to CSGame, the GCSE Computer Science revision site, newest first.",
 }));
 
+// --- The app ---------------------------------------------------------------------
+// CSGame installs as an app (public/sw.js, public/js/pwa.js). /app says how; /offline is shown when
+// a page the app hasn't saved is opened with no connection; offline-pages.json lists what it saves.
+const OFFLINE_PAGES = ["/", "/offline", "/exam", "/papers", "/spec", "/profile", "/changelog",
+  ...GAMES.filter(g => g.ready !== false).map(g => g.href)];
+const offlineGames = () => GAMES.filter(g => g.ready !== false);
+
+router.get("/app", (req, res) => res.render("app", {
+  title: "Get the app – CSGame", active: "app", styles: ["app"], gameCount: offlineGames().length,
+  description: "Install CSGame on your phone, tablet or computer. It opens full screen and the games work offline.",
+}));
+router.get("/offline", (req, res) => res.render("offline", {
+  title: "You're offline – CSGame", active: "offline", styles: ["app"], list: offlineGames(),
+}));
+router.get("/app/offline-pages.json", (req, res) => res.json({
+  pages: OFFLINE_PAGES,
+  assets: ["/favicon.ico", "/img/app-icon-192.png", "/img/app-icon-512.png", "/img/app-icon-maskable-512.png"],
+}));
+
 // --- Homework (students) --------------------------------------------------------
 router.get("/homework", page(async (req, res) => {
   if (isTeacher(req)) return res.redirect("/teacher");

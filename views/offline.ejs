@@ -1,0 +1,21 @@
+<%#
+  /offline: what the installed app (public/sw.js) shows when a page it hasn't saved is opened with no
+  connection. Everything it links to is saved for offline use. "Try again" is handled by pwa.js.
+%>
+<%- include('partials/top', { title, styles }) %>
+<%- include('partials/page-head', { svg: 'wifi-off', tone: 'status', eyebrow: 'No connection', heading: "You're offline",
+  sub: 'This page needs an internet connection. Everything below still works, and your progress saves on this device.',
+  actions: `<button type="button" class="btn btn--primary" data-offline-reload>${icon('refresh', 16)} Try again</button>` }) %>
+
+    <nav class="offline-links" aria-label="Works offline">
+      <a class="card offline-link" href="/exam"><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('clipboard', 16) %></span>Exam practice</a>
+      <a class="card offline-link" href="/papers"><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('file-text', 16) %></span>Practice papers</a>
+      <a class="card offline-link" href="/spec"><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('map', 16) %></span>Spec map</a>
+      <a class="card offline-link" href="/profile"><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('award', 16) %></span>Profile and badges</a>
+    </nav>
+
+    <section class="app-section" aria-labelledby="offline-games-title">
+      <%- include('partials/section-head', { heading: 'Games', sectionId: 'offline-games-title', count: `${list.length} games` }) %>
+      <%- include('partials/game-grid', { list, gridId: 'offline-games' }) %>
+    </section>
+<%- include('partials/bottom') %>

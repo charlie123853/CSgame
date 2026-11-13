@@ -1,0 +1,28 @@
+{
+  "appId": "uk.co.csgame.app",
+  "appName": "CSGame",
+  "webDir": "www",
+  "server": {
+    "url": "https://csgame.co.uk",
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "appendUserAgent": "CSGameApp",
+    "limitsNavigationsToAppBoundDomains": true,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 250,
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DEFAULT"
+    }
+  }
+}

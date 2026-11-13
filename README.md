@@ -237,6 +237,7 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `STATUS_CHECKS` | *(unset)* | More services for the status page to check, e.g. `"Main site=https://yourschool.org, Nginx=systemd:nginx"`. See [The status page](#the-status-page). |
 | `STATUS_PM2` | `on` | `off` leaves PM2's processes off the status page. |
 | `STATUS_PUBLIC` | `on` | `off` shows the status page only to the site's owner (`ADMIN_EMAIL`). |
+| `IOS_APP_URL` | *(unset)* | The iPhone app's App Store address (`https://apps.apple.com/…`), once it's published. `/app` then links to it. See [The app](#the-app). |
 
 Real environment variables win over `.env`, so hosts that set `DATABASE_URL` for you (Railway, Render…) just work.
 
@@ -402,7 +403,8 @@ the database settings in `.env` or the environment. Back up the database (for ex
 
 Stylesheets and scripts are linked with a stamp taken from their bytes (`app.locals.styleVersion` and
 `assetVersion`), so browsers can cache them for a year and still pick up changes. The stamp is worked out when
-the server starts, so restart it after editing anything in `public/`.
+the server starts, so restart it after editing anything in `public/`. The installed app's copy (see
+[The app](#the-app)) updates itself after a deploy too.
 
 ### Security notes
 
@@ -428,6 +430,34 @@ the server starts, so restart it after editing anything in `public/`.
   answer "not found". Announcements are rate-limited, and only one is sent at a time.
 - All database queries use placeholders, never text pasted into SQL.
 
+## The app
+
+CSGame installs as an app on phones, tablets and computers, and the games work offline. `/app` shows how to
+install it on each kind of device, with an **Install** button where the browser offers one (Chrome, Edge,
+Android). The sidebar shows an install button too, and the footer links to `/app`.
+
+- **`public/manifest.webmanifest`** gives the app's name, icons (`public/img/app-icon-*.png`, drawn from
+  `app-icon.svg`), colours, shortcuts and store screenshots.
+- **`public/sw.js`** is the service worker. When it installs, it saves a copy of every game, exam practice, the
+  practice papers, the spec map, the profile page, "What's new" and `/offline`, with the scripts, styles and
+  images they use. The list comes from `/app/offline-pages.json`. The copies are the pages as a guest sees
+  them, fetched without cookies, so nobody's account is ever saved on a device. Pages always come from the
+  server when it can be reached. Without a connection, the saved copy is shown, marked `data-offline-copy`.
+  Then `common.js` keeps a signed-in student's progress instead of treating it as a sign-out, and it syncs to
+  their account when they're next online. A page that isn't saved (Python lessons, the leaderboard, teacher
+  pages) shows `/offline`. The API and Pyodide are never cached.
+- **Updates:** pages link the worker as `/sw.js?v=…`, with `app.locals.appVersion`. That version is a hash of the
+  styles, scripts, images, views and `sw.js`, so every deploy installs a fresh copy and removes the old one.
+- **`public/js/pwa.js`** registers the worker, runs the Install buttons and shows a bar while offline. In the
+  iPhone app, it also connects the native haptics, status bar and launch screen.
+- **Edge to edge:** pages use `viewport-fit=cover`, and the end of `glass.css` keeps the header, menu, Bit and
+  the footer clear of the notch and the home bar.
+
+**`ios-app/`** is a native iPhone and iPad app built with Capacitor. It opens csgame.co.uk with the CSGame icon
+and launch screen, haptics and offline play. It has its own `package.json`, so the server's `npm install` never
+touches it. It has to be built on a Mac with Xcode; see [`ios-app/README.md`](ios-app/README.md) for building
+it and putting it on the App Store.
+
 ## How Python runs
 
 `public/js/py-worker.js` runs Pyodide in a Web Worker. The server sends cross-origin isolation headers
@@ -444,7 +474,8 @@ The mark is a play button that is also a code prompt (`▶_`): games and program
 `public/img`. `logo.svg` is the mark with the wordmark, and its text switches between dark and light with the
 viewer's theme. `logo-mark.svg` is the mark alone, which is also the favicon. `social.png` is the preview image
 shown when someone shares a link to the site. `apple-touch-icon.png` is the home-screen icon, and
-`public/favicon.ico` is for older browsers. In pages, `views/partials/logo-mark.ejs` draws the mark inline.
+`public/favicon.ico` is for older browsers. `app-icon.svg` is the square, full-bleed icon for the installed app,
+and `app-icon-*.png` and the iPhone app's icon and launch screen are made from it. In pages, `views/partials/logo-mark.ejs` draws the mark inline.
 
 **Bit**, the mascot, is the mark as a little computer: the purple tile with a face on its screen and the green
 cursor for a mouth. `mascot()` in `public/js/catalog.js` draws it (in views and in the browser) in five moods:
@@ -473,7 +504,7 @@ lib/                      sessions, data model (model.js, rows.js), security hel
 .env.example              the settings file `npm start` copies to .env
 views/
   partials/               top (head + Shift One sidebar), bottom (footer + scripts), page-head
-  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, status, changelog, homework, playground, leaderboard, profile, spec, error
+  index.ejs, account/ (log in, sign up, confirm email, reset password, unsubscribe), admin/ (email everyone), learn/, games/, teacher/, exam, papers, status, changelog, homework, playground, leaderboard, profile, spec, app (install), offline, error
 public/
   css/shift-one.css       Shift One design system (unchanged)
   css/games.css           what the games add, using only Shift One tokens
@@ -481,7 +512,9 @@ public/
   css/brand.css           CSGame's personality: Bit the mascot, game cover art, the home page backdrop, the footer
   css/glass.css           Liquid Glass for the things that float (linked last, after a page's own sheet)
   css/pages/*.css         what single pages add
-  img/                    logo, favicon and link-preview image
+  img/                    logo, favicon, link-preview image, app icons and the app's store screenshots
+  manifest.webmanifest    the installable app: name, icons, colours, shortcuts
+  sw.js                   the service worker: saves the games and revision pages for offline use
   js/catalog.js           games, badges, ranks, icons and navigation – shared by the server and browser
   js/exam-questions.js    the exam practice questions and mark schemes – shared by the server and browser
   js/exam-papers.js       the full practice papers – shared by the server and browser
@@ -489,6 +522,7 @@ public/
   js/round.js             the shared engine for round-of-challenges games (views/partials/round.ejs)
   js/fun.js               the arcade layer on every game: Bit's cheers, sparkles, combo banners, "on fire" at 10 in a row
   js/glass.js             the light on Liquid Glass follows the pointer
+  js/pwa.js               the app: registers sw.js, Install buttons, the offline bar, the iPhone app's haptics
   js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
@@ -501,6 +535,7 @@ public/
   js/minisql.js           tiny SQL engine for SQL Detective
   js/questions.js         quiz bank · js/glossary.js key terms
 tests/                    node:test suites
+ios-app/                  the iPhone and iPad app (Capacitor, built on a Mac with Xcode; see its README)
 ```
 
 Pages are rendered on the server, including everything that depends on who is signed in: the teacher
@@ -513,7 +548,8 @@ embeds their saved progress in each page; `common.js` merges it with the browser
 
 `/` home · `/quiz`, `/invaders`, … one per game · `/learn` and `/learn/:slug` starter lessons ·
 `/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` · `/verify-email` · `/forgot-password` · `/reset-password` · `/unsubscribe` · `/admin/email` (the site's owner) ·
-`/teacher` · `/teacher/classes/:id` · `/teacher/lessons/:id` (editor) · `/teacher/lessons/:id/preview`
+`/teacher` · `/teacher/classes/:id` · `/teacher/lessons/:id` (editor) · `/teacher/lessons/:id/preview` ·
+`/app` (install the app) · `/offline` (shown by the app with no connection) · `/app/offline-pages.json`
 
 To add quiz questions, append to `QUESTIONS` in `public/js/questions.js` with the spec section in `t` and the
 correct answer first in `o`. To add a starter lesson, add it to `LESSON_TEMPLATES` – `npm test` will check its

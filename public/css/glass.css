@@ -65,7 +65,7 @@
 }
 
 /* The glass itself: every piece listed here gets the same material. */
-.bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof,
+.bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof, .offline-bar,
 .game-tile__art, .auth-aside__icon, .auth-aside__proof, .hero-banner .page-head__tile, .hero-banner .home-greeting__avatar, .hero-fact, .star-track, .sidebar__bar::before,
 .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
   background: var(--lg-fill, var(--lg-tint));
@@ -181,16 +181,62 @@ a.game-tile:hover .game-tile__art { transform: translateY(-3px) scale(1.06); tra
 /* --- Home: the "Trusted by" pill, over the hero's colour ------------------------------------------ */
 .hero__proof { --lg-fill: var(--lg-tint); }
 
+/* --- The app: offline, and edge to edge ------------------------------------------------------------ */
+/* While offline (pwa.js), a glass capsule along the bottom says what still works. */
+.offline-bar {
+  position: fixed; left: 50%; bottom: calc(16px + var(--safe-bottom)); z-index: 56; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 32px);
+  padding: 10px 18px 10px 14px; border-radius: var(--r-pill);
+  --lg-fill: var(--lg-tint-thick); --lg-blur: 26px;
+  color: var(--label); font-size: 14px; font-weight: 550; line-height: 1.35;
+  animation: lg-drop-in 520ms var(--lg-spring);
+}
+.offline-bar__dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--warning); box-shadow: 0 0 0 4px var(--warning-wash); }
+.offline-bar.is-back .offline-bar__dot { background: var(--success); box-shadow: 0 0 0 4px var(--success-wash); }
+.offline-bar .link-btn { font-weight: 650; }
+/* Clear of Ask Bit, which sits in the bottom corner. */
+@media (max-width: 900px) { .offline-bar { left: 16px; right: 84px; transform: none; width: auto; max-width: none; } }
+
+/* Installed (pwa.js), there's no need to say "Get the app". */
+.is-installed .hide-installed { display: none; }
+
+/* viewport-fit=cover (top.ejs) runs the page under the notch, the status bar and the home bar in the
+   iPhone app and in landscape. Everything keeps clear of them. Elsewhere these are all 0. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  scroll-padding-top: var(--safe-top);
+}
+.app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.legal-footer__inner { padding-bottom: var(--safe-bottom); }
+.bit-launcher { bottom: calc(20px + var(--safe-bottom)); }
+@media (min-width: 901px) {
+  .sidebar { padding-top: calc(16px + var(--safe-top)); }
+  .main { padding-top: var(--safe-top); }
+}
+@media (max-width: 900px) {
+  /* Behind the status bar the page is solid, so nothing scrolls under the clock. */
+  .sidebar { background: linear-gradient(var(--bg-base) var(--safe-top), transparent var(--safe-top)); }
+  .sidebar__bar { height: calc(60px + var(--safe-top)); padding-top: var(--safe-top); }
+  .sidebar__bar::before, .sidebar__bar::after { top: calc(7px + var(--safe-top)); }
+  .sidebar.is-open .sidebar__menu { top: calc(64px + var(--safe-top)); bottom: calc(8px + var(--safe-bottom)); }
+  .nav-scrim.is-open { top: calc(60px + var(--safe-top)); }
+  .combo { top: calc(72px + var(--safe-top)); }
+  .lesson-progress { top: calc(64px + var(--safe-top)); }
+  .papers__bar { top: calc(68px + var(--safe-top)); }
+  body[data-page="kernel"] .toasts { top: calc(72px + var(--safe-top)); }
+}
+
 /* --- When glass can't be used ---------------------------------------------------------------------- */
 /* No backdrop-filter: a thicker tint, so the text still reads. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof, .sidebar__bar::before,
+  .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof, .offline-bar, .sidebar__bar::before,
   .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] { --lg-fill: var(--lg-solid); }
   .sidebar.is-open .sidebar__menu { background: var(--lg-solid); }
 }
 /* "Reduce transparency" or "Increase contrast": solid surfaces with a clear edge, and no sheen. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof,
+  .bit-launcher, .bit-panel, .coach-bubble, .toast, .modal__box, .combo, .hud__stat, .lesson-progress, .hero__proof, .offline-bar,
   .game-tile__art, .auth-aside__icon, .auth-aside__proof, .hero-banner .page-head__tile, .hero-banner .home-greeting__avatar, .hero-fact, .star-track, .sidebar__bar::before,
   .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"], .segmented .seg-link[aria-selected="true"] {
     --lg-fill: var(--lg-solid);
@@ -205,9 +251,10 @@ a.game-tile:hover .game-tile__art { transform: translateY(-3px) scale(1.06); tra
 @media (prefers-reduced-motion: reduce) {
   .bit-launcher, .bit-panel__send, .segmented button, .segmented .seg-link { transition: none; }
   .bit-launcher:hover, .bit-launcher:active, .bit-panel__send:active, .segmented button:active, .segmented .seg-link:active { transform: none; }
-  .toast, .modal__box, .sidebar.is-open .sidebar__menu { animation: none; }
+  .toast, .modal__box, .offline-bar, .sidebar.is-open .sidebar__menu { animation: none; }
   .bit-launcher::before, .hud__stat::before, .game-tile__art::before, .auth-aside__icon::before { transition: none; }
 }
 @media print {
+  .offline-bar { display: none; }
   .hud__stat, .lesson-progress, .hero__proof { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 }

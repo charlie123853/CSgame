@@ -1,0 +1,89 @@
+<%#
+  /app: how to install CSGame as an app. public/js/pwa.js shows the Install button when the browser
+  offers one, marks the card when CSGame is already open as an app, and puts the steps for the device
+  you're on first. iosAppUrl (IOS_APP_URL in .env) adds the App Store link once the iPhone app is out.
+%>
+<%- include('partials/top', { title, styles }) %>
+<%- include('partials/page-head', { svg: 'smartphone', tone: 'brand', eyebrow: 'CSGame app', heading: 'Get the CSGame app',
+  sub: 'Install CSGame on your phone, tablet or computer. It opens full screen like any other app, and the games work with no internet connection.',
+  facts: [[String(gameCount), 'games that work offline'], ['Free', 'no app store needed']] }) %>
+
+    <section class="card app-card" aria-labelledby="app-install-title" data-install-state="unknown">
+      <img class="app-card__icon" src="/img/app-icon-192.png?v=<%= imageVersion %>" width="96" height="96" alt="">
+      <div class="app-card__text">
+        <h2 class="app-card__name" id="app-install-title">CSGame</h2>
+        <p class="app-card__meta">GCSE Computer Science · Games, exam practice and Python</p>
+        <p class="app-card__status app-card__status--unknown">Follow the steps for your device below. It takes about ten seconds.</p>
+        <p class="app-card__status app-card__status--ready">Your browser can install CSGame straight away.</p>
+        <p class="app-card__status app-card__status--dismissed">No problem. You can install it any time from here or from the menu.</p>
+        <p class="app-card__status app-card__status--installed"><%- icon('check-circle', 16) %> You're using the CSGame app. You're all set.</p>
+      </div>
+      <div class="app-card__actions">
+        <button type="button" class="btn btn--primary hidden" data-install><%- icon('download', 16) %> Install</button>
+<% if (iosAppUrl) { -%>
+        <a class="btn btn--secondary" href="<%= iosAppUrl %>" rel="noopener"><%- icon('smartphone', 16) %> iPhone and iPad app</a>
+<% } -%>
+      </div>
+    </section>
+
+    <section class="app-section" aria-labelledby="app-how-title">
+      <%- include('partials/section-head', { heading: 'How to install', sectionId: 'app-how-title', sub: 'Pick your device. The one you’re using now is open first.' }) %>
+      <div class="app-guide" data-app-guide>
+        <details class="card app-step" data-device="ios">
+          <summary><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('smartphone', 16) %></span><span class="app-step__title">iPhone and iPad</span><span class="app-step__browser">Safari</span></summary>
+          <ol class="app-step__list">
+            <li>Open <strong>csgame.co.uk</strong> in Safari.</li>
+            <li>Tap the Share button <span class="app-key"><%- icon('share-up', 14) %></span>. If you can’t see it, tap <span class="app-key">···</span> first.</li>
+            <li>Scroll down and tap <span class="app-key"><%- icon('plus-square', 14) %> Add to Home Screen</span>.</li>
+            <li>Leave <strong>Open as Web App</strong> switched on if you see it, then tap <strong>Add</strong>.</li>
+          </ol>
+<% if (iosAppUrl) { -%>
+          <p class="app-step__note">Or get the <a href="<%= iosAppUrl %>" rel="noopener">CSGame app on the App Store</a>.</p>
+<% } -%>
+        </details>
+        <details class="card app-step" data-device="android">
+          <summary><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('smartphone', 16) %></span><span class="app-step__title">Android phones and tablets</span><span class="app-step__browser">Chrome</span></summary>
+          <ol class="app-step__list">
+            <li>Open <strong>csgame.co.uk</strong> in Chrome.</li>
+            <li>Tap <strong>Install</strong> if it pops up. If not, tap the menu <span class="app-key">⋮</span> and then <strong>Add to home screen</strong>.</li>
+            <li>Tap <strong>Install</strong>.</li>
+          </ol>
+        </details>
+        <details class="card app-step" data-device="chromebook">
+          <summary><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('laptop', 16) %></span><span class="app-step__title">Chromebook</span><span class="app-step__browser">Chrome</span></summary>
+          <ol class="app-step__list">
+            <li>Open <strong>csgame.co.uk</strong>.</li>
+            <li>Click the install icon <span class="app-key"><%- icon('download', 14) %></span> at the right of the address bar, or choose <strong>Install CSGame</strong> from the menu <span class="app-key">⋮</span> (under <strong>Cast, save and share</strong>).</li>
+            <li>Click <strong>Install</strong>. CSGame appears in your launcher.</li>
+          </ol>
+        </details>
+        <details class="card app-step" data-device="desktop">
+          <summary><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('laptop', 16) %></span><span class="app-step__title">Windows, Mac or Linux</span><span class="app-step__browser">Chrome or Edge</span></summary>
+          <ol class="app-step__list">
+            <li>Open <strong>csgame.co.uk</strong> in Chrome or Microsoft Edge.</li>
+            <li>Click the install icon <span class="app-key"><%- icon('download', 14) %></span> at the right of the address bar. You can also find <strong>Install CSGame</strong> in the browser’s menu.</li>
+            <li>Click <strong>Install</strong>. CSGame gets its own window, and its own icon in the Start menu, Dock or taskbar.</li>
+          </ol>
+        </details>
+        <details class="card app-step" data-device="mac">
+          <summary><span class="icon-tile icon-tile--sm" aria-hidden="true"><%- icon('laptop', 16) %></span><span class="app-step__title">Mac</span><span class="app-step__browser">Safari</span></summary>
+          <ol class="app-step__list">
+            <li>Open <strong>csgame.co.uk</strong> in Safari.</li>
+            <li>Choose <strong>File</strong> › <strong>Add to Dock</strong>, or click the Share button <span class="app-key"><%- icon('share-up', 14) %></span> and then <strong>Add to Dock</strong>.</li>
+            <li>Click <strong>Add</strong>. CSGame opens from the Dock and Launchpad.</li>
+          </ol>
+        </details>
+      </div>
+      <p class="app-note"><%- icon('info', 14) %> On a school computer, installing apps may be switched off. CSGame works just as well in the browser.</p>
+    </section>
+
+    <section class="app-section" aria-labelledby="app-why-title">
+      <%- include('partials/section-head', { heading: 'What you get', sectionId: 'app-why-title' }) %>
+      <ul class="app-perks">
+        <li class="card app-perk"><span class="icon-tile" aria-hidden="true"><%- icon('wifi-off', 20) %></span><h3>Works offline</h3><p>All <%= gameCount %> games, exam practice, the practice papers and the spec map open without a connection. Python lessons need the internet.</p></li>
+        <li class="card app-perk"><span class="icon-tile" aria-hidden="true"><%- icon('smartphone', 20) %></span><h3>Full screen</h3><p>No address bar and no tabs, just CSGame, opened from your home screen, Dock or Start menu.</p></li>
+        <li class="card app-perk"><span class="icon-tile" aria-hidden="true"><%- icon('refresh', 20) %></span><h3>Always up to date</h3><p>The app updates itself every time CSGame does. There’s nothing to download and nothing to update.</p></li>
+        <li class="card app-perk"><span class="icon-tile" aria-hidden="true"><%- icon('users', 20) %></span><h3>Your progress, everywhere</h3><p>Log in and your XP, badges and lessons follow you between the app and the website. Progress made offline saves when you’re back online.</p></li>
+      </ul>
+    </section>
+<%- include('partials/bottom') %>

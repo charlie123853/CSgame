@@ -333,7 +333,9 @@ const Account = (() => {
   function reconcile() {
     const local = Profile.get();
     if (!data) {
-      if (local.owner) { Profile.reset(); writeLessons({}); }
+      // An offline copy of a page (sw.js) never carries an account, so it isn't a sign-out: keep the
+      // progress, and it syncs to the account the next time they open a page online.
+      if (local.owner && !document.body.hasAttribute("data-offline-copy")) { Profile.reset(); writeLessons({}); }
       return false;
     }
     const localLessons = readLessons();
@@ -433,8 +435,16 @@ const Arcade = {
   },
 
   // A short vibration on phones that have one, as long as sound is on (the same switch: it's feedback).
-  buzz(pattern) {
-    try { if (Profile.get().sound && navigator.vibrate && matchMedia("(pointer: coarse)").matches) navigator.vibrate(pattern); } catch {}
+  // kind is "hit", "fever" or "miss". In the iPhone app, Arcade.haptic (set by pwa.js) uses the
+  // phone's own haptics instead, since Safari can't vibrate.
+  BUZZ: { hit: 12, fever: [12, 40, 12, 40, 24], miss: [30, 50, 30] },
+  haptic: null,
+  buzz(kind) {
+    try {
+      if (!Profile.get().sound) return;
+      if (Arcade.haptic) return Arcade.haptic(kind);
+      if (navigator.vibrate && matchMedia("(pointer: coarse)").matches) navigator.vibrate(Arcade.BUZZ[kind] ?? kind);
+    } catch {}
   },
 
   // A correct answer: sound, XP and the combo counter. From 10 in a row you're "on fire": XP counts double.
@@ -446,7 +456,7 @@ const Arcade = {
     if (Arcade.combo === 10) Arcade.unlock("combo-10");
     if (Arcade.combo === 25) Arcade.unlock("combo-25");
     Sfx.play(Arcade.combo === Arcade.FEVER ? "fever" : Arcade.combo >= 5 && Arcade.combo % 5 === 0 ? "combo" : "correct");
-    Arcade.buzz(Arcade.combo === Arcade.FEVER ? [12, 40, 12, 40, 24] : 12);
+    Arcade.buzz(Arcade.combo === Arcade.FEVER ? "fever" : "hit");
     Arcade.xp(Arcade.combo >= Arcade.FEVER ? xp * 2 : xp, anchor);
     Arcade._showCombo();
     Arcade._emit("hit", { combo: Arcade.combo, anchor });
@@ -456,7 +466,7 @@ const Arcade = {
     const was = Arcade.combo;
     Arcade.combo = 0;
     Sfx.play(was >= Arcade.FEVER ? "fizzle" : "wrong");
-    Arcade.buzz([30, 50, 30]);
+    Arcade.buzz("miss");
     Arcade._emit("miss", { combo: was });
     Arcade._showCombo();
     const target = el || document.querySelector(".main .card");

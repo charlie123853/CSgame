@@ -8,6 +8,13 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-13", date: "2026-11-13", title: "CSGame is an app",
+    items: [
+      { icon: "smartphone", title: "Install CSGame on any device", href: "/app", text: "Add CSGame to your phone's home screen, or install it on your laptop or Chromebook. It opens full screen with its own icon, like any other app." },
+      { icon: "wifi-off", title: "Play offline", href: "/app", text: "Once it's installed, every game, exam practice, the practice papers and the spec map work with no internet connection. Your progress saves on your device and syncs to your account when you're back online." },
+    ],
+  },
+  {
     id: "2026-11-10-5", date: "2026-11-10", title: "A fresh coat of paint",
     items: [
       { icon: "star", title: "Every page has its own colours", text: "Python lessons, exam practice, practice papers, the leaderboard and the rest each open on a banner in their own colour." },

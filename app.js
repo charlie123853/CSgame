@@ -53,6 +53,13 @@ if (process.env.NODE_ENV !== "development") {
 app.locals.styleVersion = stamp(path.join(PUBLIC_DIR, "css"));
 app.locals.assetVersion = stamp(path.join(PUBLIC_DIR, "js"));
 app.locals.imageVersion = stamp(path.join(PUBLIC_DIR, "img"));
+// The installed app's version (public/sw.js): it changes with anything the app keeps for offline
+// use, so every deploy updates the copy on people's devices.
+app.locals.appVersion = crypto.createHash("sha256")
+  .update([app.locals.styleVersion, app.locals.assetVersion, app.locals.imageVersion, stamp(app.get("views")), fs.readFileSync(path.join(PUBLIC_DIR, "sw.js"), "utf8")].join())
+  .digest("hex").slice(0, 10);
+// The iPhone and iPad app's App Store page (ios-app/README.md), once it's published: /app links to it.
+app.locals.iosAppUrl = /^https:\/\/apps\.apple\.com\//.test(process.env.IOS_APP_URL || "") ? process.env.IOS_APP_URL : "";
 app.locals.icon = catalog.icon;
 app.locals.mascot = catalog.mascot;
 app.locals.coverHue = catalog.coverHue;
