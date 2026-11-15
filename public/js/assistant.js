@@ -10,8 +10,10 @@
   let chat = load(), panel = null, busy = false, controller = null;
 
   // --- Markdown, using the lessons' renderer (editor.js, loaded the first time it's needed) ---------
-  let mdReady = typeof renderMarkdown === "function" ? Promise.resolve() : null;
+  // Checked when it's first needed, not now: a lesson page loads editor.js after this script.
+  let mdReady = null;
   function loadMarkdown() {
+    if (!mdReady && typeof renderMarkdown === "function") mdReady = Promise.resolve();
     if (!mdReady) {
       mdReady = new Promise(resolve => {
         const s = document.createElement("script");
