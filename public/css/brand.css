@@ -479,9 +479,11 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 .spec-game { gap: 8px; padding-left: 6px; }
 .spec-game .icon-tile svg { color: #fff; }
 
-/* Moving between pages: the content fades across while the sidebar stays where it is. */
+/* Moving between pages: the content fades across while the sidebar stays where it is. Only on wide
+   screens: a view-transition-name stops glass inside it blurring the page behind, and on phones the
+   header capsule and the menu are glass over the page. */
 @view-transition { navigation: auto; }
-.sidebar { view-transition-name: sidebar; }
+@media (min-width: 901px) { .sidebar { view-transition-name: sidebar; } }
 ::view-transition-old(root) { animation: 160ms ease-out both page-out; }
 ::view-transition-new(root) { animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both page-in; }
 @keyframes page-out { to { opacity: 0; } }
@@ -489,4 +491,62 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   .btn.btn--primary { transition: none; }
+}
+
+/* --- Feel (polish.js) -------------------------------------------------------------------------------
+   Every tap answers at once: a bar runs along the top while the next page loads, things press in
+   under your finger, and cards rise into view as you scroll to them. */
+.nav-progress {
+  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 2000; height: 3px; pointer-events: none;
+  transform: scaleX(0); transform-origin: 0 50%; opacity: 0;
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6 55%, #34d399);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.6), 0 0 4px rgba(52, 211, 153, 0.5);
+}
+.nav-progress.is-going { animation: nav-go 2.4s cubic-bezier(0.1, 0.7, 0.3, 1) forwards, nav-give-up 0.4s ease 9s forwards; }
+@keyframes nav-go { 0% { opacity: 1; transform: scaleX(0); } 12% { opacity: 1; transform: scaleX(0.35); } 100% { opacity: 1; transform: scaleX(0.88); } }
+@keyframes nav-give-up { to { opacity: 0; } }
+
+/* Rising into view. The delay staggers a row of cards. */
+.rise { opacity: 0; transform: translateY(22px); }
+.rise.is-in {
+  opacity: 1; transform: none;
+  transition: opacity 520ms var(--ease) var(--rise-delay, 0ms), transform 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0ms);
+}
+
+/* Pressing in: tiles, cards you can open, chips and menu links give a little under a finger or a click. */
+a.game-tile:active, a.card:active, .card--tappable:active { transform: scale(0.985); transition-duration: 90ms; }
+.game-chip:active, .chip-link:active, .bit-chip:active, .hero-fact:active { transform: scale(0.96); transition: transform 90ms var(--ease); }
+.nav-link:active { transform: scale(0.98); transition: transform 90ms var(--ease); }
+.game-chip, .chip-link, .bit-chip { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms var(--ease), color 160ms var(--ease); }
+
+/* A game's icon gives a little wiggle when you point at it. */
+a.game-tile:hover .game-tile__art svg, a.game-chip:hover svg, .promo--daily:hover .icon-tile svg { animation: icon-wiggle 620ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes icon-wiggle { 0% { transform: none; } 30% { transform: rotate(-12deg) scale(1.12); } 60% { transform: rotate(8deg) scale(1.08); } 100% { transform: none; } }
+
+/* The big faint icon on a banner drifts, so the top of every page feels alive. */
+.hero-banner__ghost { animation: ghost-drift 9s ease-in-out infinite alternate; }
+@keyframes ghost-drift { from { translate: 0 0; rotate: 0deg; } to { translate: -10px 8px; rotate: -4deg; } }
+
+/* An earned medal catches the light when you point at it. */
+.badge-tile--earned .medal { overflow: hidden; }
+.badge-tile--earned .medal::after {
+  content: ""; position: absolute; inset: -40%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%);
+  transform: translateX(-70%); transition: transform 0s;
+}
+.badge-tile--earned:hover .medal::after { transform: translateX(70%); transition: transform 700ms var(--ease); }
+.medal--lg .medal__lock { z-index: 1; }
+
+/* A streak flickers like a flame. */
+.streak-badge:not(.hidden) svg { animation: flame 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flame { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.12, 0.94) rotate(-4deg); } 60% { transform: scale(0.95, 1.08) rotate(3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { opacity: 1; transform: none; }
+  a.game-tile:hover .game-tile__art svg, a.game-chip:hover svg, .promo--daily:hover .icon-tile svg, .hero-banner__ghost, .streak-badge:not(.hidden) svg { animation: none; }
+  .badge-tile--earned:hover .medal::after { transition: none; transform: translateX(-70%); }
+}
+@media print {
+  .nav-progress { display: none; }
+  .rise { opacity: 1 !important; transform: none !important; }
 }

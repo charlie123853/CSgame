@@ -176,7 +176,8 @@ router.get("/playground", (req, res) => res.render("playground", { title: "Pytho
 // --- Players -----------------------------------------------------------------
 router.get("/profile", (req, res) => (isTeacher(req) ? res.redirect("/teacher") : res.render("profile", {
   title: "Profile – CSGame", active: "profile",
-  account: isStudent(req) ? m.studentView(req.user.student) : null,
+  // Not "account": that name is the student's saved progress, which every page carries (app.js).
+  me: isStudent(req) ? m.studentView(req.user.student) : null,
   email: isStudent(req) ? req.user.student.email : null,
   classes: isStudent(req) ? req.user.classes : [],
 })));

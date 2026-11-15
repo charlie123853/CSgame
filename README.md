@@ -430,6 +430,31 @@ the server starts, so restart it after editing anything in `public/`. The instal
   answer "not found". Announcements are rate-limited, and only one is sent at a time.
 - All database queries use placeholders, never text pasted into SQL.
 
+## Every screen
+
+CSGame is built for every screen from a 320px phone to a 4K monitor. `public/css/fit.css` handles the
+parts that depend on screen size:
+
+- **Fluid sizes:** headings and page margins scale smoothly with `clamp()`, rather than jumping at a
+  breakpoint.
+- **Grids follow the page column:** `.main` is a size container named `page`. Grids such as the games grid
+  use `@container page (…)`, so a tablet gets three games a row whether or not the sidebar is showing.
+  New grids should do the same.
+- **Big monitors:** from 1600px the page is wider, and from 2100px wider again, with five games a row and
+  today's quests side by side.
+- **Touch:** with `(pointer: coarse)`, buttons, chips, menu and footer links are at least 38–44px tall.
+  Text fields use 16px text, so iPhones don't zoom in when one is tapped. `polish.js` covers the code editor
+  on iPhones and iPads.
+- **Phones held sideways:** with `max-height: 520px` banners shrink to one row, so the game stays on screen.
+
+`public/js/polish.js` handles how the site feels:
+
+- A progress bar runs along the top the moment a link is followed.
+- Cards below the fold rise into view, except on game pages.
+- Numbers on banners and stat cards count up.
+
+Everything that moves is switched off for anyone who prefers reduced motion.
+
 ## The app
 
 CSGame installs as an app on phones, tablets and computers, and the games work offline. `/app` shows how to
@@ -510,7 +535,9 @@ public/
   css/games.css           what the games add, using only Shift One tokens
   css/apple.css           the Apple-style look: colours, type, shapes and surfaces for both themes
   css/brand.css           CSGame's personality: Bit the mascot, game cover art, the home page backdrop, the footer
-  css/glass.css           Liquid Glass for the things that float (linked last, after a page's own sheet)
+  css/glass.css           Liquid Glass for the things that float (linked after a page's own sheet)
+  css/fit.css             how it fits every screen: fluid sizes, grids that follow the page column,
+                          big monitors, touch sizes, phones held sideways (linked last)
   css/pages/*.css         what single pages add
   img/                    logo, favicon, link-preview image, app icons and the app's store screenshots
   manifest.webmanifest    the installable app: name, icons, colours, shortcuts
@@ -523,6 +550,8 @@ public/
   js/fun.js               the arcade layer on every game: Bit's cheers, sparkles, combo banners, "on fire" at 10 in a row
   js/glass.js             the light on Liquid Glass follows the pointer
   js/pwa.js               the app: registers sw.js, Install buttons, the offline bar, the iPhone app's haptics
+  js/polish.js            how it feels: the bar along the top while a page loads, cards rising into view,
+                          numbers counting up, and no zooming in on iPhone text fields
   js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts

@@ -14,9 +14,9 @@
   <div class="emoji-picker" id="avatars" role="group" aria-label="Avatars"></div>
 </div>
 
-<% if (account) { -%>
+<% if (me) { -%>
 <div class="card mb-3">
-  <div class="card__head"><div><div class="card__title">Your account</div><div class="card__sub">Logged in as <b>@<%= account.username %></b><% if (locals.email) { %> · <%= email %><% } %>. Your progress is saved to your account, so it follows you to any computer.</div></div>
+  <div class="card__head"><div><div class="card__title">Your account</div><div class="card__sub">Logged in as <b>@<%= me.username %></b><% if (locals.email) { %> · <%= email %><% } %>. Your progress is saved to your account, so it follows you to any computer.</div></div>
     <button class="btn btn--secondary" data-sign-out><%- icon('logout', 15) %> Sign out</button></div>
   <div class="grid grid--2" style="align-items:start">
     <div>
@@ -34,7 +34,7 @@
     </div>
     <form id="password" class="vstack" autocomplete="on">
       <div class="field__label">Change password</div>
-      <input type="text" name="username" value="<%= account.username %>" autocomplete="username" hidden>
+      <input type="text" name="username" value="<%= me.username %>" autocomplete="username" hidden>
       <label class="field"><span class="field__hint">Current password</span><input class="input" name="current" type="password" required autocomplete="current-password"></label>
       <label class="field"><span class="field__hint">New password (at least 8 characters)</span><input class="input" name="password" type="password" required minlength="8" autocomplete="new-password"></label>
       <div class="field__error" id="password-error" role="alert"></div>
@@ -59,7 +59,7 @@
 
 <div class="pane-head"><div class="pane-head__title">Your data</div></div>
 <div class="card">
-  <p class="card__sub"><%= account ? 'Your XP, badges, scores and starter-lesson progress are saved to your account. Resetting wipes them everywhere.' : 'Your XP, badges and scores are saved in this browser only.' %></p>
+  <p class="card__sub"><%= me ? 'Your XP, badges, scores and starter-lesson progress are saved to your account. Resetting wipes them everywhere.' : 'Your XP, badges and scores are saved in this browser only.' %></p>
   <div class="hstack mt-2"><button class="btn btn--danger" id="reset">Reset all progress</button></div>
 </div>
 <%- include('partials/bottom', {"scripts": ["pages/profile"]}) %>

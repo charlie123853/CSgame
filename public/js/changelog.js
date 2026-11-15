@@ -8,6 +8,14 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-15", date: "2026-11-15", title: "Made for every screen",
+    items: [
+      { icon: "smartphone", title: "Fits your screen", text: "Tablets get three games a row and cards side by side, big monitors get a wider page, and a phone held sideways shows the game instead of just its banner." },
+      { icon: "check-circle", title: "Easier to tap", text: "Buttons, links and chips are bigger on touch screens, and tapping a box to type no longer zooms an iPhone in." },
+      { icon: "zap", title: "Livelier", text: "A bar shows the next page loading the moment you tap a link, cards rise into view as you scroll, numbers count up, and game icons wiggle when you point at them." },
+    ],
+  },
+  {
     id: "2026-11-13", date: "2026-11-13", title: "CSGame is an app",
     items: [
       { icon: "smartphone", title: "Install CSGame on any device", href: "/app", text: "Add CSGame to your phone's home screen, or install it on your laptop or Chromebook. It opens full screen with its own icon, like any other app." },

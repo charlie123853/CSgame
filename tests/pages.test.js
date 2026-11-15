@@ -58,6 +58,8 @@ test("every public page renders with the Shift One shell", async () => {
     assert.match(r.body, /\/css\/shift-one\.css\?v=[0-9a-f]{10}/, `${url} links Shift One with a stamp`);
     assert.match(r.body, /games\.css\?v=[0-9a-f]{10}">\s*<link rel="stylesheet" href="\/css\/apple\.css\?v=[0-9a-f]{10}"/, `${url} links the Apple layer after games.css`);
     assert.match(r.body, /<footer class="legal-footer">/, `${url} has the footer`);
+    assert.match(r.body, /glass\.css\?v=[0-9a-f]{10}">\s*<link rel="stylesheet" href="\/css\/fit\.css\?v=[0-9a-f]{10}">\s*<\/head>/, `${url} links fit.css last`);
+    assert.match(r.body, /<script src="\/js\/polish\.js\?v=[0-9a-f]{10}"><\/script>/, `${url} loads polish.js`);
     assert.match(r.body, /<a class="nav-link" href="\/exam"[^>]*>.*Exam practice/, `${url} links to exam practice`);
     assert.match(r.body, /<a href="https:\/\/charlielabs\.uk"[^>]*>Designed and coded by Charlie S<\/a>/, `${url} credits Charlie S`);
   }
@@ -285,6 +287,12 @@ test("a signed-in student's saved progress is embedded for the browser; nobody e
   assert.equal(account.username, "kim");
   assert.equal(account.profile.xp, 777);
   assert.equal(account.lessons.loops.e1.passed, true);
+  // Every page carries it, the profile page included (its own summary mustn't take its place).
+  for (const url of ["/", "/profile", "/learn", "/exam", "/leaderboard"]) {
+    const page = (await kim("GET", url)).body;
+    const data = JSON.parse(page.match(/<script type="application\/json" id="account-data">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(data.profile?.xp, 777, `${url} carries the saved progress`);
+  }
   assert.match(html, /data-sign-out/);
   assert.doesNotMatch((await anon("GET", "/quiz")).body, /id="account-data"/);
   assert.match((await anon("GET", "/quiz")).body, /href="\/signup"/);

@@ -1,6 +1,6 @@
 <%#
   Opens every page: the head (Shift One, the site's components, the Apple-style layer, what the
-  page adds, then Liquid Glass for the things that float), the skip link,
+  page adds, Liquid Glass for the things that float, then fit.css for how it fits every screen), the skip link,
   the server-rendered sidebar, and the main column. The manifest and the apple-mobile-web-app tags make
   it installable as an app (public/js/pwa.js); viewport-fit=cover lets it fill a phone's screen, with
   glass.css keeping clear of the notch and the home bar.
@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/css/pages/<%= sheet %>.css?v=<%= styleVersion %>">
 <% } -%>
   <link rel="stylesheet" href="/css/glass.css?v=<%= styleVersion %>">
+  <link rel="stylesheet" href="/css/fit.css?v=<%= styleVersion %>">
 </head>
 <body data-role="<%= locals.user ? user.role : 'guest' %>" data-page="<%= locals.active || '' %>" data-bit="<%= locals.bitAI ? 'ai' : 'basic' %>" data-update="<%= latestUpdate %>">
 <a class="skip-link" href="#main">Skip to content</a>

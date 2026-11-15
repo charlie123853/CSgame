@@ -13,6 +13,7 @@
 .scores__weak { margin-bottom: 12px; }
 .scores__weak .notice__text { line-height: 1.9; }
 .scores__weak-item { white-space: nowrap; }
+@media (max-width: 640px) { .scores__weak-item { white-space: normal; } }
 .scores__pct--lo { color: var(--danger); } .scores__pct--mid { color: var(--warning); } .scores__pct--hi { color: var(--success); }
 .scores-table th, .scores-table td { white-space: nowrap; padding: 10px 12px; }
 .scores-table th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--bg-elevated); text-align: left; font-weight: 500; }
