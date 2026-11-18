@@ -40,6 +40,8 @@
 <script src="/js/glass.js?v=<%= assetVersion %>"></script>
 <script src="/js/pwa.js?v=<%= assetVersion %>" data-sw="/sw.js?v=<%= appVersion %>"></script>
 <script src="/js/polish.js?v=<%= assetVersion %>"></script>
+<script src="/js/goals.js?v=<%= assetVersion %>"></script>
+<script src="/js/search.js?v=<%= assetVersion %>"></script>
 <% for (const script of (locals.scripts || [])) { -%>
 <script src="/js/<%= script %>.js?v=<%= assetVersion %>"></script>
 <% } -%>

@@ -13,6 +13,7 @@ const { TOPICS, QUESTIONS } = require("../public/js/questions.js");
 const { GLOSSARY } = require("../public/js/glossary.js");
 const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
 const SPEC = require("../lib/spec");
+const { SEARCH_INDEX } = require("../lib/topics");
 const { classExamSummary, SECTION_TOTALS, EXAM_TOTAL, LEVEL_NAMES, STAR_TOTAL } = require("../lib/reports");
 const hw = require("../lib/homework");
 const { STAR_TARGETS } = require("../public/js/catalog.js");
@@ -118,6 +119,11 @@ router.get("/app", (req, res) => res.render("app", {
 router.get("/offline", (req, res) => res.render("offline", {
   title: "You're offline – CSGame", active: "offline", styles: ["app"], list: offlineGames(),
 }));
+// What search looks through (public/js/search.js): lessons, spec sections and key terms. It only
+// changes when the code does, so it's cached with the scripts' stamp.
+router.get("/search.json", (req, res) => {
+  res.set("Cache-Control", req.query.v ? "public, max-age=31536000, immutable" : "no-cache").json(SEARCH_INDEX);
+});
 router.get("/app/offline-pages.json", (req, res) => res.json({
   pages: OFFLINE_PAGES,
   assets: ["/favicon.ico", "/img/app-icon-192.png", "/img/app-icon-512.png", "/img/app-icon-maskable-512.png"],
@@ -264,9 +270,14 @@ router.get("/leaderboard", page(async (req, res) => {
   if (isStudent(req)) classes = req.user.classes;
   else if (isTeacher(req)) classes = await m.teacherClasses(req.user.teacher);
   const chosen = classes && (classes.find(c => c.id === req.query.class) || classes[0]);
-  const game = GAMES.find(g => g.id === req.query.game && g.ready !== false) || null;
-  if (chosen) board = isStudent(req) && !(await hw.classSettings(chosen.id)).leaderboard ? { hidden: true, class: { id: chosen.id, name: chosen.name } } : await m.leaderboard(chosen.id, game?.id);
-  res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, game, meId: isStudent(req) ? req.user.student.id : null });
+  // ?board= is "week" (the default), "all" or a game's id; ?game= (links from a game's results) still works.
+  const boardParam = String(req.query.board || "");
+  const game = GAMES.find(g => g.id === (req.query.game || boardParam) && g.ready !== false) || null;
+  // This week's league unless the page asks for all-time XP or a game. A fresh race every Monday gives
+  // everyone a chance, however long they've been playing.
+  const by = game ? "game" : boardParam === "all" || req.query.by === "all" ? "all" : "week";
+  if (chosen) board = isStudent(req) && !(await hw.classSettings(chosen.id)).leaderboard ? { hidden: true, class: { id: chosen.id, name: chosen.name } } : await m.leaderboard(chosen.id, game?.id, { by });
+  res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, game, by, meId: isStudent(req) ? req.user.student.id : null });
 }));
 
 router.get("/spec", (req, res) => res.render("spec", {

@@ -1,5 +1,12 @@
 <%- include('partials/top', { title, styles: ['leaderboard'], wrap: 'wrap--column' }) %>
-<%- include('partials/page-head', { svg: 'trophy', eyebrow: 'Compete', heading: 'Leaderboard', sub: 'Earn XP from every game and Python lesson to climb your class leaderboard.' }) %>
+<%
+  // Days until the weekly league starts again (Monday, UK time).
+  const ukDay = new Date().toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' });
+  const daysLeft = 7 - ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].indexOf(ukDay);
+  const resets = daysLeft === 1 ? 'A new week starts tomorrow' : `A new week starts in ${daysLeft} days`;
+  const figure = s => by === 'game' ? fmtNum(s.best) : by === 'week' ? `${fmtNum(s.weekXp)} XP` : `${fmtNum(s.xp)} XP · Lv ${s.level}`;
+-%>
+<%- include('partials/page-head', { svg: 'trophy', eyebrow: 'Compete', heading: 'Leaderboard', sub: 'A new race every week: earn XP from every game, quest and Python lesson to top your class by Sunday night.' }) %>
 <% if (classes && classes.length) { -%>
     <form method="get" action="/leaderboard" class="board-pick" id="board-pick">
 <% if (classes.length > 1) { -%>
@@ -13,8 +20,9 @@
       <input type="hidden" name="class" value="<%= board.class.id %>">
 <% } -%>
       <label class="field board-pick__field"><span class="field__label">Ranked by</span>
-        <select class="select" name="game" data-autosubmit>
-          <option value="">XP from everything</option>
+        <select class="select" name="board" data-autosubmit>
+          <option value="week"<%= by === 'week' ? ' selected' : '' %>>XP this week</option>
+          <option value="all"<%= by === 'all' ? ' selected' : '' %>>XP of all time</option>
 <% for (const g of games.filter(x => x.ready !== false)) { -%>
           <option value="<%= g.id %>"<%= game && game.id === g.id ? ' selected' : '' %>>Best score: <%= g.name %></option>
 <% } -%>
@@ -28,24 +36,24 @@
       <div class="empty empty--page"><div class="empty__icon"><%- icon('eye', 22) %></div><div class="empty__title">The leaderboard is turned off</div><div class="empty__body">Your teacher has turned off the leaderboard for <%= board.class.name %>. Keep playing: your XP and badges still count, and you can see them on your profile.</div><a class="btn btn--primary" href="/profile">Your profile</a></div>
 <% } else if (board && board.players.length) { const p = board.players; const podium = [[p[1], 2], [p[0], 1], [p[2], 3]].filter(([s]) => s); -%>
       <div class="card">
-        <div class="card__head"><div><div class="card__title"><%= board.class.name %></div><div class="card__sub"><%= p.length %> player<%= p.length === 1 ? '' : 's' %> · <%= game ? `best scores in ${game.name}` : 'ranked by XP' %></div></div>
+        <div class="card__head"><div><div class="card__title"><%= board.class.name %></div><div class="card__sub"><%= p.length %> player<%= p.length === 1 ? '' : 's' %> · <%= game ? `best scores in ${game.name}` : by === 'week' ? `XP this week · ${resets}` : 'ranked by all-time XP' %></div></div>
           <a class="btn btn--ghost btn--sm" href="">↻ Refresh</a></div>
         <div class="podium">
 <% for (const [s, place] of podium) { -%>
           <div class="podium__place podium__place--<%= place %>">
             <div class="podium__avatar avatar-emoji"><%= s.avatar %></div><div class="podium__name"><%= s.name %><%= s.id === meId ? ' (you)' : '' %></div>
-            <div class="podium__figure"><%= game ? fmtNum(s.best) : `${fmtNum(s.xp)} XP · Lv ${s.level}` %></div><div class="podium__block"><%= place %></div>
+            <div class="podium__figure"><%= figure(s) %></div><div class="podium__block"><%= place %></div>
           </div>
 <% } -%>
         </div>
         <div class="ranked">
 <% p.slice(3).forEach((s, i) => { -%>
-          <div class="ranked__row<%= s.id === meId ? ' me' : '' %>"><span class="ranked__place"><%= i + 4 %></span><span><%= s.avatar %></span><span><%= s.name %><% if (s.id === meId) { %> <b>(you)</b><% } %></span><span class="ranked__figure"><%= game ? fmtNum(s.best) : `${fmtNum(s.xp)} XP · Lv ${s.level}` %></span></div>
+          <div class="ranked__row<%= s.id === meId ? ' me' : '' %>"><span class="ranked__place"><%= i + 4 %></span><span><%= s.avatar %></span><span><%= s.name %><% if (s.id === meId) { %> <b>(you)</b><% } %></span><span class="ranked__figure"><%= figure(s) %></span></div>
 <% }) -%>
         </div>
       </div>
 <% } else if (board) { -%>
-      <div class="empty"><div class="empty__title">Nobody here yet</div><div class="empty__body"><%= game ? `Nobody in ${board.class.name} has a score in ${game.name} yet. Be the first.` : `When students join ${board.class.name} and earn XP, they'll appear here.` %></div><% if (game) { %><a class="btn btn--primary" href="<%= game.href %>">Play <%= game.name %></a><% } %></div>
+      <div class="empty"><div class="empty__title">Nobody here yet</div><div class="empty__body"><%= game ? `Nobody in ${board.class.name} has a score in ${game.name} yet. Be the first.` : by === 'week' ? `Nobody in ${board.class.name} has earned XP this week yet. Play anything to take the lead.` : `When students join ${board.class.name} and earn XP, they'll appear here.` %></div><% if (game) { %><a class="btn btn--primary" href="<%= game.href %>">Play <%= game.name %></a><% } else if (by === 'week') { %><a class="btn btn--primary" href="/#games">Play a game</a><% } %></div>
 <% } else if (locals.user && user.role === 'teacher') { -%>
       <div class="empty"><div class="empty__title">No classes yet</div><div class="empty__body">Create a class and its leaderboard will appear here.</div><a class="btn btn--primary" href="/teacher">Teacher dashboard</a></div>
 <% } else { -%>

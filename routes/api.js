@@ -608,6 +608,17 @@ router.get("/class-scores", handle(async req => {
   return { class: { id: cls.id, name: cls.name }, players };
 }));
 
+// This week's league for the student's class (the "This week" card on the home page): everyone's XP
+// this week, highest first. Empty when they're in no class or the teacher has turned leaderboards off.
+router.get("/class-week", handle(async req => {
+  const student = requireStudent(req);
+  const classId = student.classIds.includes(String(req.query.classId || "")) ? String(req.query.classId) : student.classIds[0];
+  if (!classId || !(await hw.classSettings(classId)).leaderboard) return { class: null, players: [] };
+  const cls = req.user.classes.find(c => c.id === classId);
+  const players = (await m.weekScores(classId)).map(p => ({ name: p.name, avatar: p.avatar, xp: p.weekXp, me: p.id === student.id }));
+  return { class: { id: cls.id, name: cls.name }, week: m.thisWeek(), players };
+}));
+
 router.get("/leaderboard", handle(async req => {
   const classId = String(req.query.classId || "");
   if (req.user?.role === "student") {

@@ -30,11 +30,13 @@
 <% } else if (!authPage) { -%>
         <a class="btn btn--primary btn--sm sidebar__signup" href="/signup">Sign up</a>
 <% } -%>
+        <button class="icon-btn sidebar__search" type="button" aria-label="Search" data-search-open><%- icon('search', 20) %></button>
         <button class="icon-btn nav-toggle" type="button" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Menu" data-nav-toggle><span class="nav-toggle__open"><%- icon('menu', 20) %></span><span class="nav-toggle__close"><%- icon('x', 20) %></span></button>
       </div>
     </div>
 
     <div class="sidebar__menu" id="sidebar-menu">
+      <button type="button" class="search-trigger" data-search-open><%- icon('search', 16) %><span>Search</span><kbd data-search-key>Ctrl K</kbd></button>
 <% if (isTeacher) { -%>
       <a class="identity" href="/teacher" title="My classes & lessons">
         <span class="identity__avatar"><span class="avatar-initials" aria-hidden="true"><%= initials %></span></span>
@@ -89,3 +91,17 @@
     </div>
   </aside>
   <div class="nav-scrim" data-nav-scrim></div>
+<%
+  // The tab bar along the bottom of a phone's screen: the five places people go most, a thumb away.
+  const gameIds = games.map(g => g.id);
+  const at = locals.active || '';
+  const tabs = isTeacher
+    ? [['home', '/', 'home', 'Home'], ['teacher', '/teacher', 'school', 'Classes'], ['papers', '/teacher/papers', 'file-text', 'Papers'], ['exam', '/exam', 'clipboard', 'Exam'], ['games', '/#games', 'gamepad', 'Games']]
+    : [['home', '/', 'home', 'Home'], ['games', '/#games', 'gamepad', 'Games'], ['exam', '/exam', 'clipboard', 'Exam'], ['learn', '/learn', 'book', 'Python'], ['profile', '/profile', 'user', 'Me']];
+  const current = id => id === at || (id === 'games' && gameIds.includes(at)) || (id === 'learn' && ['playground'].includes(at)) || (id === 'exam' && at === 'practice') || (id === 'profile' && at === 'leaderboard');
+-%>
+  <nav class="tabbar" aria-label="Quick links">
+<% for (const [id, href, svg, label] of tabs) { -%>
+    <a class="tabbar__link" href="<%= href %>"<% if (current(id)) { %> aria-current="page"<% } %>><%- icon(svg, 22) %><span><%= label %></span></a>
+<% } -%>
+  </nav>

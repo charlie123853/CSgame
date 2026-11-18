@@ -68,6 +68,8 @@ app.locals.latestUpdate = CHANGELOG[0]?.id || "";
 app.locals.nav = catalog.NAV;
 app.locals.navFor = catalog.navFor;
 app.locals.games = catalog.GAMES;
+// What there is to master in each spec section (lib/topics.js), for the topic rings (mastery.js).
+app.locals.topicIndex = require("./lib/topics").TOPIC_INDEX;
 // Catalogue helpers for views: games in spec order, a game's topic tint ("p1", "p2", "mix"),
 // its spec-tag text and tooltip, its page eyebrow, and today's daily-challenge game (UK date).
 app.locals.gamesBySpec = catalog.GAMES_BY_SPEC;

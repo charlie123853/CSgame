@@ -56,6 +56,25 @@ p, li, .page-head__sub { text-wrap: pretty; }
   .quests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* --- The phone tab bar (brand.css) ---------------------------------------------------------------
+   Everything that floats at the bottom of the screen sits above it, and the page can scroll clear of it. */
+:root { --tabbar: 0px; }
+@media (max-width: 900px) {
+  :root { --tabbar: 62px; }
+  .app { padding-bottom: calc(var(--tabbar) + var(--safe-bottom)); }
+  .bit-launcher { bottom: calc(var(--tabbar) + 14px + var(--safe-bottom)); }
+  .toasts, body:has(.bit-launcher:not([hidden])) .toasts { bottom: calc(var(--tabbar) + 76px + var(--safe-bottom)); }
+  .coach-bubble { bottom: calc(var(--tabbar) + 70px + var(--safe-bottom)); }
+  .offline-bar { bottom: calc(var(--tabbar) + 14px + var(--safe-bottom)); }
+  .result-card { bottom: calc(var(--tabbar) + 14px + var(--safe-bottom)); }
+  .sidebar.is-open .sidebar__menu { bottom: calc(var(--tabbar) + 8px + var(--safe-bottom)); }
+  .nav-scrim.is-open { bottom: calc(var(--tabbar) + var(--safe-bottom)); }
+}
+@media (max-width: 900px) and (max-height: 520px) and (orientation: landscape) {
+  :root { --tabbar: 0px; }
+  .tabbar { display: none; }
+}
+
 /* --- Big screens ------------------------------------------------------------------------------ */
 @media (min-width: 1600px) {
   :root { --sidebar-w: 280px; }

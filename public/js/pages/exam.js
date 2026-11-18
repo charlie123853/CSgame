@@ -456,6 +456,10 @@ function startPaper() {
   begin({ mode: "paper", label: `${PAPER.code} ${PAPER.title}`, questions: PAPER.questions.map(id => byId[id]).filter(Boolean), minutes: PAPER.minutes, sections: PAPER.sections });
 }
 
+// /exam?topic=1.4 (from "Revise this next" and the spec map) starts that section's questions.
+const TOPIC = new URLSearchParams(location.search).get("topic");
+
 drawProgress();
 if (SET) startSet();
 else if (PAPER) startPaper();
+else if (TOPIC && SPEC_SECTIONS[TOPIC]) startTopic([TOPIC]);

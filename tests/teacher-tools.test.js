@@ -130,7 +130,8 @@ test("teachers can hide the class leaderboard from students", async () => {
   assert.equal((await amy("GET", "/api/leaderboard")).status, 403);
   assert.deepEqual((await amy("GET", "/api/class-scores?game=invaders")).body, { class: null, players: [] });
   assert.match((await amy("GET", "/leaderboard")).body, /The leaderboard is turned off/);
-  assert.match((await teacher("GET", `/leaderboard?class=${cls.id}`)).body, /class="podium"/, "teachers still see it");
+  assert.deepEqual((await amy("GET", "/api/class-week")).body, { class: null, players: [] }, "nor this week's league");
+  assert.match((await teacher("GET", `/leaderboard?class=${cls.id}&board=all`)).body, /class="podium"/, "teachers still see it");
   await teacher("PATCH", `/api/classes/${cls.id}/settings`, { leaderboard: true });
   assert.equal((await amy("GET", "/api/leaderboard")).status, 200);
 });

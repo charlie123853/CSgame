@@ -15,6 +15,7 @@ delete process.env.TEACHER_SIGNUP_CODE;
 const { server } = require("../server.js");
 const db = require("../lib/db");
 const { GAMES } = require("../public/js/catalog.js");
+const { weekKey } = require("../public/js/progress-merge.js");
 
 let base, dropDatabase;
 before(async () => {
@@ -159,6 +160,40 @@ test("the leaderboard can rank a class by one game's best scores", async () => {
   assert.match(t.body, /\/js\/engage\.js\?v=/);
 });
 
+test("search, the phone tab bar, the weekly card, first steps and topic rings are on the page", async () => {
+  // Search: a button in the sidebar and the phone header, and an index of lessons, sections and terms.
+  let r = await anon("GET", "/exam");
+  assert.match(r.body, /class="search-trigger" data-search-open/);
+  assert.match(r.body, /class="icon-btn sidebar__search" type="button" aria-label="Search" data-search-open/);
+  assert.match(r.body, /<script src="\/js\/search\.js\?v=[0-9a-f]{10}"><\/script>/);
+  const index = await fetch(`${base}/search.json?v=1`);
+  assert.match(index.headers.get("cache-control"), /immutable/);
+  const data = await index.json();
+  assert.equal(data.sections.length, 11);
+  assert.ok(data.lessons.some(l => l.slug === "loops"));
+  assert.ok(data.terms.some(t => t.term === "Firewall" && t.spec === "1.4"));
+
+  // The tab bar: five links, with the current one marked (Games, on a game's page).
+  r = await anon("GET", "/invaders");
+  const tabs = r.body.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0];
+  assert.equal(tabs.match(/class="tabbar__link"/g).length, 5);
+  assert.match(tabs, /href="\/#games" aria-current="page"/);
+
+  // Home: the weekly card, first steps and "Your topics", with what each section has.
+  r = await anon("GET", "/");
+  for (const hook of ["data-start", "data-week", "data-mastery"]) assert.match(r.body, new RegExp(`${hook}[ >]`), hook);
+  const topics = pageData(r.body).topics;
+  assert.equal(topics.length, 11);
+  assert.ok(topics.every(t => t.exam.length && t.games.length), "every section has exam questions and games");
+  assert.match(r.body, /\/js\/mastery\.js\?v=/);
+
+  // The spec map: a ring and an exam-questions link for every section, and an anchor to land on.
+  r = await anon("GET", "/spec");
+  assert.equal(r.body.match(/data-mastery-chip="/g).length, 11);
+  assert.match(r.body, /id="spec-1\.4"/);
+  assert.match(r.body, /href="\/exam\?topic=1\.4"/);
+});
+
 test("the current page is marked in the navigation", async () => {
   // Games are reached through one "Games" link, which is marked on every game page.
   let r = await anon("GET", "/invaders");
@@ -245,9 +280,24 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   assert.ok(data.lesson.sections.every(s => s.solution === undefined && s.answer === undefined));
   assert.doesNotMatch(r.body, /<\/script><script>/);
 
-  r = await student("GET", "/leaderboard");
+  r = await student("GET", "/leaderboard?board=all");
   assert.match(r.body, /class="podium"/);
   assert.match(r.body, /Sam \(you\)/);
+
+  // This week's league is the default board: only XP earned this week counts.
+  r = await student("GET", "/leaderboard");
+  assert.match(r.body, /<option value="week" selected>XP this week<\/option>/);
+  assert.match(r.body, /has earned XP this week yet/);
+  const week = weekKey(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }));
+  await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam", xp: 90, week: { id: week, xp: 75, days: [] } } });
+  r = await student("GET", "/leaderboard");
+  assert.match(r.body, /Sam \(you\)/);
+  assert.match(r.body, /75 XP/);
+  assert.match(r.body, /XP this week · A new week starts/);
+  r = await student("GET", "/api/class-week");
+  assert.equal(r.body.class.id, cls.id);
+  assert.equal(r.body.week, week);
+  assert.deepEqual(r.body.players.map(x => [x.name, x.xp, x.me]), [["Sam", 75, true]]);
 
   // The teacher sees the student's exam practice and game scores, escaped, and nobody else's.
   await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam", xp: 120, badges: { "first-steps": 1 },

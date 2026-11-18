@@ -1,3 +1,14 @@
+// The week a day is in, as an ISO week: "2026-W47". Weeks start on Monday. day is "YYYY-MM-DD".
+// The weekly goal and the class league ("This week" on /leaderboard) both count XP by it.
+function weekKey(day) {
+  const [y, m, d] = String(day).split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));   // the Thursday of the same week
+  const year = t.getUTCFullYear();
+  const week = Math.ceil(((t - Date.UTC(year, 0, 1)) / 864e5 + 1) / 7);
+  return `${year}-W${String(week).padStart(2, "0")}`;
+}
+
 // Merges two copies of a player's progress (say, this browser's and their account's) without
 // losing anything: the higher XP, every badge, the best scores. Shared by the browser and server.
 // For settings that can't be merged (name, avatar, sound) the second copy wins.
@@ -41,6 +52,16 @@ function mergeProfiles(a, b) {
     const union = key => [...new Set([...(qa[key] || []), ...(qb[key] || [])])];
     out.quests = { date: qa.date, progress, done: union("done"), played: union("played"), bonus: Boolean(qa.bonus || qb.bonus) };
   } else out.quests = qa.date > qb.date ? qa : qb;
+
+  // This week's XP (the weekly goal and the class league): the later week wins; in the same week,
+  // the higher XP, every day played, and the goal stays met once it's met.
+  const wa = a.week || {}, wb = b.week || {};
+  if (wa.id || wb.id) {
+    if (wa.id === wb.id) {
+      out.week = { id: wa.id, xp: Math.max(num(wa.xp), num(wb.xp)), done: Boolean(wa.done || wb.done),
+        days: [...new Set([...(wa.days || []), ...(wb.days || [])])].sort() };
+    } else out.week = String(wa.id || "") > String(wb.id || "") ? wa : wb;
+  }
   return out;
 }
 
@@ -59,4 +80,4 @@ function mergeLessons(a, b) {
   return out;
 }
 
-if (typeof module !== "undefined") module.exports = { mergeProfiles, mergeLessons };
+if (typeof module !== "undefined") module.exports = { mergeProfiles, mergeLessons, weekKey };

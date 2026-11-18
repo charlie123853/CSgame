@@ -315,6 +315,46 @@ const Api = {
 };
 
 // ---------------------------------------------------------------------------
+// This week: the XP earned since Monday (profile.week), towards a weekly goal the player picks
+// (profile.goal), and the days they played. The class league on /leaderboard ranks by it, and
+// goals.js draws the "This week" card. weekKey() is in progress-merge.js.
+// ---------------------------------------------------------------------------
+const Weekly = {
+  GOALS: [
+    [250, "Light", "A game or two a week"],
+    [500, "Regular", "A little most days"],
+    [1000, "Serious", "Revising every day"],
+    [2000, "Exam mode", "Going all out before the exams"],
+  ],
+  DEFAULT: 500,
+  BONUS: 100,
+  id: () => weekKey(todayKey()),
+  // This week's record, or an empty one when the saved week is an old one.
+  get(p = Profile.get()) {
+    const id = Weekly.id();
+    return p.week && p.week.id === id ? { xp: 0, done: false, days: [], ...p.week } : { id, xp: 0, done: false, days: [] };
+  },
+  goal: (p = Profile.get()) => Number(p.goal) || Weekly.DEFAULT,
+  // Adds XP to this week. Returns true the moment the goal is met.
+  add(p, amount) {
+    if (!(amount > 0)) return false;
+    const w = Weekly.get(p);
+    w.xp = (Number(w.xp) || 0) + amount;
+    w.days = [...new Set([...(w.days || []), todayKey()])].sort();
+    p.week = w;
+    if (!w.done && w.xp >= Weekly.goal(p)) { w.done = true; return true; }
+    return false;
+  },
+  celebrate() {
+    toast(`Weekly goal reached: <b>+${Weekly.BONUS} XP</b> bonus`, { icon: "target", kind: "reward", ms: 5000 });
+    Sfx.play("fever");
+    confetti();
+    Arcade.xp(Weekly.BONUS);
+    Arcade._emit("goal", {});
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Accounts: a signed-in player's progress is saved to their account, so it follows them to any
 // computer. The server puts their saved copy in the page (#account-data) for us to reconcile.
 // ---------------------------------------------------------------------------
@@ -426,12 +466,14 @@ const Arcade = {
     const before = Levels.levelOf(p.xp);
     p.xp += Math.round(amount);
     Arcade._touchStreak();
+    const goalMet = Weekly.add(p, Math.round(amount));
     Profile.save();
     Arcade._floatXp(amount, anchor);
     const after = Levels.levelOf(p.xp);
     if (after > before) Arcade._levelUp(after);
     Arcade._refreshIdentity();
     Arcade._emit("xp", { amount: Math.round(amount) });
+    if (goalMet) Weekly.celebrate();
   },
 
   // A short vibration on phones that have one, as long as sound is on (the same switch: it's feedback).

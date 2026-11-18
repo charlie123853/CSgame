@@ -4,8 +4,8 @@
 <% for (const [paper, title] of [['1', 'J277/01 · Computer systems'], ['2', 'J277/02 · Computational thinking, algorithms and programming']]) { -%>
     <div class="pane-head"<% if (paper === '1') { %> style="margin-top:0"<% } %>><div class="pane-head__title"><%= title %></div></div>
 <% for (const s of spec.filter(x => x.code.startsWith(paper))) { -%>
-    <details class="disclosure" open>
-      <summary><span class="spec-tag"><%= s.code %></span> <%= topics[s.code] %> <span class="disclosure__count"><%= questionCount(s.code) %> questions · <%= termCount(s.code) %> key terms</span></summary>
+    <details class="disclosure spec-section" id="spec-<%= s.code %>" open>
+      <summary><span class="spec-tag"><%= s.code %></span> <%= topics[s.code] %> <span class="disclosure__count"><%= questionCount(s.code) %> questions · <%= termCount(s.code) %> key terms</span><span class="spec-mastery" data-mastery-chip="<%= s.code %>"></span></summary>
       <div class="disclosure__body">
         <ul class="prose" style="margin:0 0 12px;padding-left:20px">
 <% for (const item of s.content) { -%>
@@ -13,6 +13,7 @@
 <% } -%>
         </ul>
         <div class="hstack">
+          <a class="btn btn--primary btn--sm spec-game" href="/exam?topic=<%= s.code %>"><%- icon('clipboard', 14) %> Exam questions</a>
 <% for (const id of s.games) { const g = gameById[id]; -%>
           <a class="btn btn--secondary btn--sm spec-game" href="<%= g.href %>"><span class="icon-tile icon-tile--xs" data-topic="<%= g.topic %>" aria-hidden="true"><%- icon(g.svg, 12) %></span><%= g.name %></a>
 <% } -%>
@@ -25,4 +26,4 @@
 <% } -%>
 <% } -%>
     <p class="muted t-footnote mt-3">Full specification: <a href="https://www.ocr.org.uk/qualifications/gcse/computer-science-j277-from-2020/" target="_blank" rel="noopener" style="text-decoration:underline">ocr.org.uk</a></p>
-<%- include('partials/bottom') %>
+<%- include('partials/bottom', { scripts: ['mastery'], pageData: { topics: topicIndex } }) %>

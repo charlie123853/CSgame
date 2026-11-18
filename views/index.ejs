@@ -144,6 +144,8 @@
       </div>
       <a href="/profile" class="avatar-emoji avatar-emoji--lg home-greeting__avatar" title="Change your avatar" aria-label="Your profile" data-identity-avatar><%= user.student.avatar || '🙂' %></a>
     </header>
+    <section class="card start-card" data-start hidden aria-label="Get started"></section>
+    <section class="card week-card" data-week hidden aria-label="This week"></section>
 <% } else { -%>
     <header class="greeting home-greeting hero-banner fade-in" data-tone="teacher">
       <span class="hero-banner__art" aria-hidden="true"><span class="hero-banner__ghost"><%- icon('school', 220) %></span></span>
@@ -170,6 +172,8 @@
 <% if (isGuest) { -%>
     <section class="home-section" aria-labelledby="start-title">
       <%- include('partials/section-head', { heading: 'Start here', sectionId: 'start-title', sub: 'A new challenge every day, and Python lessons that run in your browser.' }) %>
+      <div class="card start-card" data-start hidden></div>
+      <div class="card week-card" data-week hidden></div>
 <% } else { -%>
     <div class="home-section">
 <% } -%>
@@ -256,6 +260,15 @@
 <% } -%>
 
 <% if (!isTeacher) { -%>
+    <section class="home-section" data-mastery hidden aria-labelledby="mastery-title">
+      <%- include('partials/section-head', { heading: 'Your topics', sectionId: 'mastery-title', sub: 'How much of each section of the specification you have mastered, from your exam marks, game stars and Python tasks.', actions: `<a class="link-more" href="/spec">Spec map ${icon('arrow', 14)}</a>` }) %>
+      <p class="mastery-summary" data-mastery-summary></p>
+      <div class="mastery">
+        <article class="card mastery-next" data-mastery-next aria-live="polite"></article>
+        <div class="mastery-grid" data-mastery-grid></div>
+      </div>
+    </section>
+
     <section class="home-section" aria-labelledby="quests-title">
       <%- include('partials/section-head', { heading: "Today's quests", sectionId: 'quests-title', sub: 'Three new quests every day, the same for everyone. Finish all three for a bonus.' }) %>
       <div class="quests-wrap" data-quests></div>
@@ -342,4 +355,4 @@
       </div>
     </section>
 <% } -%>
-<%- include('partials/bottom', { scripts: ['pages/home'], pageData: { lessons: lessonIndex } }) %>
+<%- include('partials/bottom', { scripts: ['pages/home', 'mastery'], pageData: { lessons: lessonIndex, topics: isTeacher ? null : topicIndex } }) %>

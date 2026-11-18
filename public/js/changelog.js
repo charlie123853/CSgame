@@ -8,6 +8,17 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-18", date: "2026-11-18", title: "Goals, topics and challenges",
+    items: [
+      { icon: "target", title: "A weekly goal", href: "/", text: "Pick how much XP to earn each week and hit it for a <b>+100 XP</b> bonus. Add your exam date for a countdown." },
+      { icon: "trophy", title: "A new league every week", href: "/leaderboard", for: "students", text: "Your class leaderboard now starts again every Monday, so anyone can top it. Your home page shows your place." },
+      { icon: "map", title: "Your topics", href: "/", text: "A ring for every section of the spec fills as you practise, and <b>Revise this next</b> picks the one thing that will help most." },
+      { icon: "share", title: "Challenge a friend", text: "Send a link from any game's results. Your friend sees your score to beat on the game's banner." },
+      { icon: "search", title: "Search everything", text: "Press <b>Ctrl K</b>, or the search button, to find any game, lesson, topic or key term, with its meaning." },
+      { icon: "smartphone", title: "A tab bar on phones", text: "Home, Games, Exam, Python and Me are always a tap away at the bottom of the screen." },
+    ],
+  },
+  {
     id: "2026-11-15", date: "2026-11-15", title: "Made for every screen",
     items: [
       { icon: "smartphone", title: "Fits your screen", text: "Tablets get three games a row and cards side by side, big monitors get a wider page, and a phone held sideways shows the game instead of just its banner." },

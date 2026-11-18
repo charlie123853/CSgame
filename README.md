@@ -46,11 +46,29 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 
 **Engagement:** XP, levels and ranks, 56 badges, up to three stars per game, three daily quests, combos, a
 daily challenge, day streaks, a results screen with your next goal and class rank, sound effects, confetti,
-avatars and class leaderboards (overall or per game). Anyone can play without signing up; progress is kept in the
+avatars and class leaderboards (this week, all time or per game). Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.
 In every game Bit cheers from the corner (streaks, misses, stars and new bests), right answers burst with
 sparkles, banners mark combos and the moment you pass your best, and 10 in a row puts you **on fire**: the screen
 glows, the combo counter catches fire, and XP counts double until you miss.
+
+**Coming back for more:**
+
+- **This week:** each student picks a weekly XP goal (250, 500, 1,000 or 2,000). Meeting it pays a +100 XP bonus.
+  The home page shows a ring filling towards the goal, the days of the week they played, and a countdown to their
+  exam if they add its date.
+- **The weekly league:** `/leaderboard` ranks a class by XP earned this week by default. It starts again every
+  Monday, so a newcomer can top it. Students see their place on the home page ("2nd of 14 in 11X this week").
+- **Your topics:** a ring for each of the 11 spec sections. Each one fills from exam marks (half), game stars
+  (about a third) and Python lesson tasks (the rest).
+- **Revise this next:** picks the weakest section and the one thing to do in it: a game they haven't played, exam
+  questions on it (`/exam?topic=1.4`), or a Python lesson. The spec map shows the same rings.
+- **Get started:** five first steps for someone new, with a +100 XP bonus for doing them all.
+- **Challenge a friend:** every game's results offer a link ("Beat my 1,840 in Binary Invaders") that opens the game
+  with the challenge on its banner, and celebrates when it's beaten.
+- **Search:** Ctrl+K, ⌘K, "/" or the search button finds games, Python lessons, spec sections and 125 key terms.
+  It shows each term's meaning, and Enter asks Bit about it.
+- **On phones:** a tab bar along the bottom (Home, Games, Exam, Python, Me) keeps the main places a thumb away.
 
 **The game experience:** every game opens on a hero banner in its own cover art (its topic's colour, the pattern
 for its kind of game and its icon on glass), with a star track showing your best and how far it is to each star.
@@ -525,6 +543,7 @@ lib/account-email.js      checking email addresses, one-time links (confirm emai
 lib/broadcast.js          "Email everyone": who the site's owner is, who it reaches, sending, unsubscribing
 lib/status.js             the status page: checks each service once a minute and keeps 90 days of uptime
 lib/bit.js                Bit, the assistant: built-in answers, and answers from Claude when ANTHROPIC_API_KEY is set
+lib/topics.js             what each spec section has to master (for mastery.js), and the search index (/search.json)
 lib/                      sessions, data model (model.js, rows.js), security helpers, spec map, optional teacher code
 .env.example              the settings file `npm start` copies to .env
 views/
@@ -552,6 +571,9 @@ public/
   js/pwa.js               the app: registers sw.js, Install buttons, the offline bar, the iPhone app's haptics
   js/polish.js            how it feels: the bar along the top while a page loads, cards rising into view,
                           numbers counting up, and no zooming in on iPhone text fields
+  js/goals.js             the weekly goal and exam countdown, the class's weekly league, "Get started", challenge links
+  js/mastery.js           topic mastery rings and "Revise this next" (home page and spec map)
+  js/search.js            search: games, lessons, spec sections and key terms (Ctrl+K)
   js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)
   js/common.js            hydrates the sidebar; profile, account sync, XP/levels/badges, daily challenge, sounds, toasts
@@ -578,7 +600,9 @@ embeds their saved progress in each page; `common.js` merges it with the browser
 `/` home · `/quiz`, `/invaders`, … one per game · `/learn` and `/learn/:slug` starter lessons ·
 `/lessons/:id` a class lesson · `/playground` · `/leaderboard` · `/profile` · `/spec` · `/signup` · `/login` · `/verify-email` · `/forgot-password` · `/reset-password` · `/unsubscribe` · `/admin/email` (the site's owner) ·
 `/teacher` · `/teacher/classes/:id` · `/teacher/lessons/:id` (editor) · `/teacher/lessons/:id/preview` ·
-`/app` (install the app) · `/offline` (shown by the app with no connection) · `/app/offline-pages.json`
+`/app` (install the app) · `/offline` (shown by the app with no connection) · `/app/offline-pages.json` ·
+`/search.json` · `/exam?topic=1.4` (a section's exam questions) · `/leaderboard?board=week|all|<game>` ·
+`/<game>?beat=1840&by=Sam` (a challenge)
 
 To add quiz questions, append to `QUESTIONS` in `public/js/questions.js` with the spec section in `t` and the
 correct answer first in `o`. To add a starter lesson, add it to `LESSON_TEMPLATES` – `npm test` will check its
