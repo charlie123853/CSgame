@@ -5,7 +5,7 @@
 (() => {
 "use strict";
 const version = (document.currentScript?.src.match(/[?&]v=([^&]+)/) || [])[1] || "";
-let index = null, loading = null, box = null, active = -1, items = [];
+let index = null, loading = null, box = null, active = -1, items = [], returnTo = null;
 
 const load = () => (loading ??= fetch(`/search.json${version ? `?v=${version}` : ""}`).then(r => r.json()).then(d => { index = d; }).catch(() => { loading = null; }));
 
@@ -51,6 +51,8 @@ function results(raw) {
 
 function open() {
   if (box) return;
+  // Focus goes back here when search closes.
+  returnTo = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
   load().then(() => { if (box) draw(); });
   box = document.createElement("div");
   box.className = "finder is-open";
@@ -71,6 +73,7 @@ function open() {
   input.addEventListener("input", draw);
   input.addEventListener("keydown", onKey);
   box.addEventListener("mousedown", e => { if (e.target === box) close(); });
+  box.addEventListener("keydown", onBoxKey);
   box.querySelector("[data-search-close]").onclick = close;
   box.addEventListener("click", e => {
     const el = e.target instanceof Element ? e.target.closest("[data-i]") : null;
@@ -84,6 +87,21 @@ function close() {
   box.remove();
   box = null;
   document.documentElement.classList.remove("finder-open");
+  const back = returnTo;
+  returnTo = null;
+  if (back && back.isConnected) back.focus({ preventScroll: true });
+}
+// Keyboard anywhere in the dialog: Escape closes it, and Tab goes round its own controls rather
+// than wandering into the page behind.
+function onBoxKey(e) {
+  if (e.defaultPrevented) return;
+  if (e.key === "Escape") { e.preventDefault(); close(); return; }
+  if (e.key !== "Tab") return;
+  const stops = [...box.querySelectorAll("input, button, a[href]")].filter(el => el.offsetParent !== null);
+  if (!stops.length) return;
+  const first = stops[0], last = stops[stops.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
 function draw() {

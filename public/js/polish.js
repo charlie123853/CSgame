@@ -15,6 +15,11 @@
   bar.className = "nav-progress";
   bar.setAttribute("aria-hidden", "true");
   document.body.append(bar);
+  const stop = () => {
+    bar.classList.remove("is-going");
+    removeEventListener("pointerdown", stop, true);
+    removeEventListener("keydown", stop, true);
+  };
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
@@ -22,12 +27,20 @@
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
     if (url.pathname === location.pathname && url.search === location.search) return;   // a link to a part of this page
-    bar.classList.remove("is-going");
-    void bar.offsetWidth;
-    bar.classList.add("is-going");
+    // Started once every other handler has had the click, as one of them may cancel it.
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      stop();
+      void bar.offsetWidth;
+      bar.classList.add("is-going");
+      // Using the page again means nothing is loading after all: the visitor chose to stay on a page
+      // that asked before leaving (the lesson editor with unsaved changes), or the link was a download.
+      addEventListener("pointerdown", stop, true);
+      addEventListener("keydown", stop, true);
+    });
   });
   // Coming back with the back button can show the page as it was left: put the bar away.
-  addEventListener("pageshow", () => bar.classList.remove("is-going"));
+  addEventListener("pageshow", stop);
 
   if (calm || !("IntersectionObserver" in window)) return;
 

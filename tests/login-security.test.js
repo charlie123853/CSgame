@@ -110,3 +110,16 @@ test("the database driver never turns a value into SQL", async () => {
   assert.equal(row.v, "[object Object]", "an object is sent as text, not expanded into column = value");
   await assert.rejects(db.query("SELECT 1; SELECT 2"), "one statement per query");
 });
+
+test("behind a proxy, login limits count per visitor, not one count for everybody", async () => {
+  // nginx on the same server passes each visitor's address on in X-Forwarded-For.
+  const from = ip => async login => (await fetch(base + "/api/account/login", {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
+    body: JSON.stringify({ login, password: "wrong-password" }),
+  })).status;
+  const busy = from("203.0.113.7"), other = from("198.51.100.9");
+  let last;
+  for (let i = 0; i < 31; i++) last = await busy(`nobody_${i}`);
+  assert.equal(last, 429, "the 31st try in a row from one address is turned away");
+  assert.equal(await other("nobody_else"), 401, "someone else behind the same proxy can still try");
+});

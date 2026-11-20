@@ -198,14 +198,21 @@ function drawShop() {
   $("wallet-text").innerHTML = `<b>${money(left)}</b> left of ${money(L.budget)}`;
 }
 
-// Step 3: the attacks, one at a time.
+// Step 3: the attacks, one at a time. They play out on timers, so each one checks that its game is
+// still the one being played: ending the game (or starting another) mid-attack drops the rest.
 function launch() {
+  if (!s || s.over) return;
   const L = s.levels[s.at];
+  if (L.launched) return;
+  L.launched = true;
+  const round = s;
+  const live = () => s === round && !round.over;
   phase("attack");
   $("hits").innerHTML = "";
   show("level-sum", false); show("next-level", false);
   let blocked = 0;
   L.clues.forEach((c, i) => setTimeout(() => {
+    if (!live()) return;
     const by = blockedBy(c, L.bought);
     if (by) { blocked++; s.blocked++; s.score += POINTS_BLOCK; } else s.breaches++;
     $("hits").insertAdjacentHTML("beforeend", `<li class="ha-hit ${by ? "is-blocked" : "is-breach"}">
@@ -216,7 +223,7 @@ function launch() {
     const row = $("hits").lastElementChild;
     if (by) Arcade.hit(5, row.querySelector(".ha-hit__mark")); else Arcade.miss(row);
     renderHud();
-    if (i === L.clues.length - 1) setTimeout(() => endLevel(blocked), 500);
+    if (i === L.clues.length - 1) setTimeout(() => { if (live()) endLevel(blocked); }, 500);
   }, (matchMedia("(prefers-reduced-motion: reduce)").matches ? 150 : 650) * (i + 1)));
 }
 

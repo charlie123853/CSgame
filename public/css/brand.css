@@ -740,12 +740,17 @@ html.finder-open { overflow: hidden; }
 .mastery-tile__code { font: 600 11.5px var(--font-mono); color: var(--accent); }
 .mastery-tile__name { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13.5px; font-weight: 650; line-height: 1.25; }
 .mastery-tile__level { font-size: 12px; color: var(--label-3); }
-/* On the spec map, beside each section's name. */
-.spec-mastery { margin-left: auto; display: inline-flex; }
+/* On the spec map: code, name (its counts wrap under it on a phone), then the ring and the chevron
+   together at the right-hand end. */
+.spec-section > summary { gap: 10px; }
+.spec-section__name { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.spec-mastery { flex: none; display: inline-flex; }
+.spec-section > summary::after { flex: none; margin-left: 2px; }
 .mastery-ring--chip .ring__pct { font-size: 8.5px; }
 .mastery-ring--chip .ring__pct small { display: none; }
-.spec-section summary { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .spec-section { scroll-margin-top: 90px; }
+.spec-links__label { margin: 4px 0 8px; font-size: 12px; font-weight: 600; color: var(--label-3); }
+.spec-links + .spec-links__label { margin-top: 14px; }
 
 /* --- Challenge a friend (goals.js) ---------------------------------------------------------------- */
 .challenge-pill {

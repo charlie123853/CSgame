@@ -192,6 +192,12 @@ test("search, the phone tab bar, the weekly card, first steps and topic rings ar
   assert.equal(r.body.match(/data-mastery-chip="/g).length, 11);
   assert.match(r.body, /id="spec-1\.4"/);
   assert.match(r.body, /href="\/exam\?topic=1\.4"/);
+  // Every game is under its own section, and every starter lesson under each section it covers.
+  const { LESSON_TEMPLATES } = require("../public/js/lesson-templates.js");
+  const sectionOf = code => r.body.slice(r.body.indexOf(`id="spec-${code}"`), r.body.indexOf("</details>", r.body.indexOf(`id="spec-${code}"`)));
+  for (const g of GAMES.filter(g => g.ready !== false && g.spec !== "All")) assert.ok(sectionOf(g.spec).includes(`href="${g.href}"`), `${g.id} is under ${g.spec}`);
+  const { specCodes } = require("../lib/topics");
+  for (const l of LESSON_TEMPLATES) for (const code of specCodes(l.spec)) assert.ok(sectionOf(code).includes(`href="/learn/${l.slug}"`), `${l.slug} is under ${code}`);
 });
 
 test("the current page is marked in the navigation", async () => {
@@ -231,6 +237,21 @@ test("unknown pages and lessons are 404s rendered with the shell", async () => {
     assert.equal(r.status, 404);
     assert.match(r.body, /<aside class="sidebar"/);
   }
+});
+
+test("a mistyped address is the visitor's mistake (400), not a server error", async () => {
+  for (const url of ["/learn/%E0%A4%A", "/lessons/%"]) {
+    const r = await anon("GET", url);
+    assert.equal(r.status, 400, url);
+    assert.match(r.body, /That web address isn(&#39;|')t quite right/);
+    assert.match(r.body, /<aside class="sidebar"/);
+  }
+  // The API's own addresses, and a bad JSON body, are the same.
+  let r = await anon("GET", "/api/lessons/%E0%A4%A");
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error, "That address isn't valid.");
+  r = await fetch(`${base}/api/account/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{not json" });
+  assert.equal(r.status, 400);
 });
 
 test("teacher pages need a teacher; class lessons need a student", async () => {
@@ -288,6 +309,10 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   r = await student("GET", "/leaderboard");
   assert.match(r.body, /<option value="week" selected>XP this week<\/option>/);
   assert.match(r.body, /has earned XP this week yet/);
+  // The teacher's view of the same empty board talks to a teacher, not a player.
+  r = await teacher("GET", "/leaderboard");
+  assert.match(r.body, /The board fills up as your students play/);
+  assert.doesNotMatch(r.body, /take the lead|top your class|>Play a game</);
   const week = weekKey(new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" }));
   await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam", xp: 90, week: { id: week, xp: 75, days: [] } } });
   r = await student("GET", "/leaderboard");
@@ -298,6 +323,12 @@ test("teacher dashboard, class and editor are rendered from the server, escaped"
   assert.equal(r.body.class.id, cls.id);
   assert.equal(r.body.week, week);
   assert.deepEqual(r.body.players.map(x => [x.name, x.xp, x.me]), [["Sam", 75, true]]);
+  // Level on XP, level on the board: two players with 75 XP both show in 1st place.
+  const ann = client();
+  await signUp(ann, { name: "Ann", username: "ann", password: "password123", classCode: cls.code });
+  await ann("PUT", "/api/account/progress", { profile: { v: 1, name: "Ann", xp: 75, week: { id: week, xp: 75, days: [] } } });
+  r = await student("GET", "/leaderboard");
+  assert.deepEqual([...r.body.matchAll(/<div class="podium__block">(\d+)<\/div>/g)].map(m => m[1]), ["1", "1"]);
 
   // The teacher sees the student's exam practice and game scores, escaped, and nobody else's.
   await student("PUT", "/api/account/progress", { profile: { v: 1, name: "Sam", xp: 120, badges: { "first-steps": 1 },

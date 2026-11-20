@@ -29,10 +29,11 @@ function measure(t, p, lessons) {
   const weight = parts.reduce((n, [, w]) => n + w, 0);
   const pct = weight ? Math.round((parts.reduce((n, [x, w]) => n + share(x) * w, 0) / weight) * 100) : 0;
   const played = t.games.filter(id => p.games?.[id]?.plays).length;
+  const started = answered.length > 0 || played > 0 || tasks.got > 0;
   return {
-    ...t, exam, stars, tasks, pct, answered: answered.length, played, questions: t.exam.length,
-    level: LEVELS.find(([min]) => pct >= min)[1],
-    started: answered.length > 0 || played > 0 || tasks.got > 0,
+    ...t, exam, stars, tasks, pct, answered: answered.length, played, questions: t.exam.length, started,
+    // A little done can round to 0%; that's still "Started".
+    level: started && pct < 1 ? "Started" : LEVELS.find(([min]) => pct >= min)[1],
   };
 }
 

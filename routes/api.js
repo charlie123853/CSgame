@@ -19,7 +19,8 @@ const announcements = require("../lib/broadcast");
 const status = require("../lib/status");
 const bit = require("../lib/bit");
 const router = express.Router();
-const clientIp = req => req.socket.remoteAddress || "unknown";
+// The visitor's address for rate limits: req.ip follows X-Forwarded-For from a trusted proxy (app.js).
+const clientIp = req => req.ip || req.socket.remoteAddress || "unknown";
 
 // Browsers send Origin on cross-site writes; refuse them. JSON is the only accepted body.
 router.use((req, res, next) => {
@@ -711,6 +712,10 @@ router.use((req, res, next) => next(new HttpError(404, "Not found.")));
 router.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") err = new HttpError(400, "Invalid JSON.");
   if (err.type === "entity.too.large") err = new HttpError(413, "That's too much data to save in one go.");
+  // Other errors Express puts down to the request, like a broken %-escape in the address.
+  if (!(err instanceof HttpError) && Number.isInteger(err.status) && err.status >= 400 && err.status < 500) {
+    err = new HttpError(err.status, err.status === 400 ? "That address isn't valid." : "That request couldn't be handled.");
+  }
   if (!(err instanceof HttpError)) {
     console.error(err);
     err = new HttpError(500, "Something went wrong on the server.");

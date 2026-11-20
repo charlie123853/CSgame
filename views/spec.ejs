@@ -5,22 +5,28 @@
     <div class="pane-head"<% if (paper === '1') { %> style="margin-top:0"<% } %>><div class="pane-head__title"><%= title %></div></div>
 <% for (const s of spec.filter(x => x.code.startsWith(paper))) { -%>
     <details class="disclosure spec-section" id="spec-<%= s.code %>" open>
-      <summary><span class="spec-tag"><%= s.code %></span> <%= topics[s.code] %> <span class="disclosure__count"><%= questionCount(s.code) %> questions · <%= termCount(s.code) %> key terms</span><span class="spec-mastery" data-mastery-chip="<%= s.code %>"></span></summary>
+      <summary><span class="spec-tag"><%= s.code %></span><span class="spec-section__name"><%= topics[s.code] %> <span class="disclosure__count"><%= questionCount(s.code) %> questions · <%= termCount(s.code) %> key terms</span></span><span class="spec-mastery" data-mastery-chip="<%= s.code %>"></span></summary>
       <div class="disclosure__body">
         <ul class="prose" style="margin:0 0 12px;padding-left:20px">
 <% for (const item of s.content) { -%>
           <li><%= item %></li>
 <% } -%>
         </ul>
-        <div class="hstack">
+        <div class="spec-links__label" id="spec-<%= s.code %>-games">Practise</div>
+        <div class="hstack spec-links" role="group" aria-labelledby="spec-<%= s.code %>-games">
           <a class="btn btn--primary btn--sm spec-game" href="/exam?topic=<%= s.code %>"><%- icon('clipboard', 14) %> Exam questions</a>
 <% for (const id of s.games) { const g = gameById[id]; -%>
           <a class="btn btn--secondary btn--sm spec-game" href="<%= g.href %>"><span class="icon-tile icon-tile--xs" data-topic="<%= g.topic %>" aria-hidden="true"><%- icon(g.svg, 12) %></span><%= g.name %></a>
 <% } -%>
-<% for (const slug of (s.lessons || [])) { const l = lessonBySlug[slug]; -%>
+        </div>
+<% if (s.lessons.length) { -%>
+        <div class="spec-links__label" id="spec-<%= s.code %>-lessons">Python lessons</div>
+        <div class="hstack spec-links" role="group" aria-labelledby="spec-<%= s.code %>-lessons">
+<% for (const slug of s.lessons) { const l = lessonBySlug[slug]; -%>
           <a class="btn btn--ghost btn--sm spec-game" href="/learn/<%= l.slug %>"><span class="icon-tile icon-tile--xs" aria-hidden="true"><%- icon('terminal', 12) %></span><%= l.title %></a>
 <% } -%>
         </div>
+<% } -%>
       </div>
     </details>
 <% } -%>

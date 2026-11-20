@@ -58,6 +58,18 @@ function render() {
   document.getElementById("preview").onclick = preview;
   renderSections();
   if (dirty) markDirty();
+  watchSavebar();
+}
+
+// The Save bar keeps to the bottom of the screen, so Bit's button and toasts move up to sit above it
+// (fit.css) by however tall it is: taller on a phone, where its buttons wrap.
+let savebarWatch = null;
+function watchSavebar() {
+  const bar = root.querySelector(".savebar");
+  savebarWatch?.disconnect();
+  if (!bar || !("ResizeObserver" in window)) return;
+  savebarWatch = new ResizeObserver(() => document.documentElement.style.setProperty("--savebar-h", `${Math.ceil(bar.offsetHeight)}px`));
+  savebarWatch.observe(bar);
 }
 
 function addSection(type) {
@@ -228,7 +240,7 @@ function questionSection(body, s) {
     const box = body.querySelector("[data-opts]");
     box.innerHTML = s.options.map((o, j) => `<div class="opt-row">
       <input type="radio" name="${name}" value="${j}" ${s.answer === j ? "checked" : ""} aria-label="Option ${j + 1} is correct">
-      <input class="input" data-o="${j}" maxlength="300" placeholder="Option ${j + 1}">
+      <input class="input" data-o="${j}" maxlength="300" placeholder="Option ${j + 1}" aria-label="Option ${j + 1}">
       <button class="icon-btn icon-btn--danger" data-del-opt="${j}" aria-label="Delete option ${j + 1}" ${s.options.length <= 2 ? "disabled" : ""}>${icon("trash")}</button></div>`).join("");
     box.querySelectorAll("[data-o]").forEach(inp => { inp.value = s.options[Number(inp.dataset.o)]; inp.oninput = () => { s.options[Number(inp.dataset.o)] = inp.value; markDirty(); }; });
     box.querySelectorAll("input[type=radio]").forEach(r => r.onchange = () => { s.answer = Number(r.value); markDirty(); });

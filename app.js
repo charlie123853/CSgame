@@ -31,6 +31,14 @@ function stamp(dir) {
 
 const app = express();
 app.disable("x-powered-by");
+// Behind a reverse proxy (nginx on the same server) every request reaches Node from the proxy, so
+// req.ip comes from the X-Forwarded-For header it adds. Without this, everyone would share one address
+// and one set of rate limits. The header is believed only from this server itself, so nobody can
+// make up their own. TRUST_PROXY takes any Express "trust proxy" value: a number of proxies ("2"
+// behind Cloudflare and nginx), or addresses ("uniquelocal" for a proxy elsewhere on a private
+// network, as with Docker); "false" ignores the header.
+const trustProxy = process.env.TRUST_PROXY ?? "loopback";
+app.set("trust proxy", /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === "false" ? false : trustProxy === "true" ? true : trustProxy);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
@@ -146,11 +154,17 @@ app.use(require("./routes/pages"));
 app.use((req, res) => res.status(404).render("error", { title: "Page not found – CSGame", status: 404, message: "The link may be out of date or mistyped." }));
 
 app.use((err, req, res, next) => {
-  if (!(err instanceof HttpError)) console.error(err);
-  const status = err instanceof HttpError ? err.status : 500;
-  const message = err instanceof HttpError ? err.message : "Something went wrong on the server.";
+  // Express marks some errors as the request's fault, like an address with broken %-encoding
+  // ("/learn/%E0%A4%A"). Those are a 400, not a server failure, and aren't worth logging.
+  const clientStatus = !(err instanceof HttpError) && Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 0;
+  if (!(err instanceof HttpError) && !clientStatus) console.error(err);
+  const status = err instanceof HttpError ? err.status : clientStatus || 500;
+  const message = err instanceof HttpError ? err.message
+    : clientStatus === 400 ? "That web address isn't quite right. Check it for mistakes, or start again from the home page."
+    : clientStatus ? "That request couldn't be handled." : "Something went wrong on the server.";
   if (req.path.startsWith("/api/")) return res.status(status).set("Cache-Control", "no-store").json({ error: message });
-  res.status(status).render("error", { title: status === 404 ? "Not found – CSGame" : "Something went wrong – CSGame", status, message });
+  const title = status === 404 ? "Not found – CSGame" : status < 500 ? "That link doesn't work – CSGame" : "Something went wrong – CSGame";
+  res.status(status).render("error", { title, status, message });
 });
 
 module.exports = app;

@@ -195,7 +195,8 @@
 
   // --- Opening and closing ---------------------------------------------------------------------------
   function open() {
-    if (!panel) build();
+    // The panel is made the first time Bit opens; only then does the button point at it.
+    if (!panel) { build(); launcher.setAttribute("aria-controls", panel.id); }
     draw();
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add("is-open"));
@@ -215,7 +216,7 @@
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "bit-launcher";
-  launcher.setAttribute("aria-controls", "bit-panel");
+  launcher.setAttribute("aria-haspopup", "dialog");
   launcher.setAttribute("aria-expanded", "false");
   launcher.innerHTML = `${mascotSVG({ mood: "happy", size: 34 })}<span>Ask Bit</span>`;
   try { launcher.hidden = localStorage.getItem(HIDDEN) === "1"; } catch {}

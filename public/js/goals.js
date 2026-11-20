@@ -10,7 +10,10 @@ const isStudent = document.body.dataset.role === "student";
 const isTeacher = document.body.dataset.role === "teacher";
 const page = document.body.dataset.page;
 const DAY = 864e5;
-const daysUntil = date => Math.ceil((new Date(`${date}T00:00:00`) - new Date(`${todayKey()}T00:00:00`)) / DAY);
+// Whole days from today to a "YYYY-MM-DD" date, counted between UTC midnights so that a clock change
+// on the way (a 23- or 25-hour day) doesn't put the countdown a day out.
+const dayNumber = key => Date.parse(`${key}T00:00:00Z`) / DAY;
+const daysUntil = date => dayNumber(date) - dayNumber(todayKey());
 const firstName = () => {
   const name = String(Profile.get().name || "").trim();
   return /^Player \d+$/.test(name) ? "" : name.split(/\s+/)[0].replace(/[^\p{L}\p{N}'-]/gu, "").slice(0, 20);
@@ -64,14 +67,18 @@ async function classPlace(box) {
     league ??= fetch("/api/class-week", { credentials: "same-origin" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
     const data = await league;
     if (!data || !data.class || !el.isConnected) return;
-    const mine = Weekly.get().xp;
-    const players = data.players.map(x => (x.me ? { ...x, xp: Math.max(x.xp, mine) } : x)).sort((a, b) => b.xp - a.xp);
-    const at = players.findIndex(x => x.me);
+    const mine = Math.max(Weekly.get().xp, data.players.find(x => x.me)?.xp || 0);
+    const others = data.players.filter(x => !x.me).map(x => x.xp);
+    // Places as a league table gives them: level players share a place ("joint 2nd").
+    const above = others.filter(xp => xp > mine), level = others.some(xp => xp === mine);
+    const place = above.length + 1, named = `<b>${level ? "Joint " : ""}${ordinal(place)}</b>`;
+    const behind = Math.max(0, ...others.filter(xp => xp < mine));
     const href = `/leaderboard?class=${encodeURIComponent(data.class.id)}`;
     const cls = escapeHtml(data.class.name);
     const text = !mine ? `Earn XP to join <b>${cls}</b>'s league this week`
-      : at === 0 ? (players[1]?.xp ? `<b>1st</b> in ${cls} this week, ${fmtNum(mine - players[1].xp)} XP ahead` : `<b>1st</b> in ${cls} this week`)
-      : `<b>${ordinal(at + 1)}</b> of ${players.length} in ${cls} this week. ${fmtNum(players[at - 1].xp - mine + 1)} XP to go up a place`;
+      : place > 1 ? `${named} of ${others.length + 1} in ${cls} this week. ${fmtNum(Math.min(...above) - mine + 1)} XP to go up a place`
+      : level ? `${named} in ${cls} this week. 1 XP puts you in the lead`
+      : behind ? `${named} in ${cls} this week, ${fmtNum(mine - behind)} XP ahead` : `${named} in ${cls} this week`;
     el.innerHTML = `${icon("trophy", 15)}<span>${text}</span><a href="${href}">League</a>`;
     el.hidden = false;
   } catch {}
@@ -83,6 +90,9 @@ function drawWeek() {
     const p = Profile.get();
     if (!isStudent && !p.xp) { box.hidden = true; return; }
     const w = Weekly.get(p), goal = Weekly.goal(p);
+    // Reached is today's XP against today's goal: a goal raised after the bonus is a new target, and
+    // the bonus (w.done) isn't promised twice in one week.
+    const reached = w.xp >= goal;
     const pct = Math.round(Math.min(1, w.xp / goal) * 100);
     // Monday to Sunday of this week, with the days they earned XP.
     const today = new Date(`${todayKey()}T12:00:00`);
@@ -94,11 +104,11 @@ function drawWeek() {
     }).join("");
     const left = 7 - ((today.getDay() + 6) % 7);
     const exam = p.examDate && daysUntil(p.examDate) >= 0 ? daysUntil(p.examDate) : null;
-    box.innerHTML = `<div class="week-goal${w.done ? " is-done" : ""}">
+    box.innerHTML = `<div class="week-goal${reached ? " is-done" : ""}">
         <div class="week-goal__ring">${ring(pct, 76)}<span class="week-goal__xp"><b>${fmtNum(w.xp)}</b><small>of ${fmtNum(goal)}</small></span></div>
         <div class="week-goal__text">
-          <h2 class="week-goal__title">${w.done ? `${icon("check-circle", 18)} Weekly goal reached` : "This week"}</h2>
-          <p class="week-goal__sub">${w.done ? `Brilliant. Every XP from here climbs the league.` : `${fmtNum(goal - w.xp)} XP to your weekly goal and a <b>+${Weekly.BONUS} XP</b> bonus. ${left === 1 ? "Last day!" : `${left} days left.`}`}</p>
+          <h2 class="week-goal__title">${reached ? `${icon("check-circle", 18)} Weekly goal reached` : "This week"}</h2>
+          <p class="week-goal__sub">${reached ? `Brilliant. Every XP from here climbs the league.` : `${fmtNum(goal - w.xp)} XP to your weekly goal${w.done ? "" : ` and a <b>+${Weekly.BONUS} XP</b> bonus`}. ${left === 1 ? "Last day!" : `${left} days left.`}`}</p>
           <ol class="week-days" aria-label="Days you earned XP this week">${days}</ol>
         </div>
       </div>

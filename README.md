@@ -246,6 +246,7 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `RESEND_API_KEY` | *(unset)* | Your Resend API key (`re_…`), for sign-up and password emails. See below. |
 | `EMAIL_FROM` | `CSGame <onboarding@resend.dev>` | Who emails come from: an address on a domain you've verified in Resend, e.g. `"CSGame <noreply@yourschool.org>"` |
 | `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. |
+| `TRUST_PROXY` | `loopback` | Which proxies CSGame believes about a visitor's address, so that rate limits (logins, sign-ups, Bit) count per visitor rather than per proxy. The default believes a proxy on the same server, such as nginx, which must pass the address on with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Behind Cloudflare and nginx, use `2` (the number of proxies); for a proxy on another machine in a private network (Docker, say), `uniquelocal`. `false` ignores the header. |
 | `ADMIN_EMAIL` | *(unset)* | The email address of your teacher account, to make you the site's owner: you get **Email everyone**. Separate several with commas. Unset, nobody can. |
 | `EMAIL_DNS_CHECK` | `on` | Sign-up checks that an email's domain can receive email (catching typos like `gmial.com`). `off` skips it. |
 | `ANTHROPIC_API_KEY` | *(unset)* | An Anthropic API key, so Claude answers signed-in students' and teachers' questions to Bit. See [Bit, the assistant](#bit-the-assistant). |
