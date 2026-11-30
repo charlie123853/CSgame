@@ -41,6 +41,17 @@
       <div><button class="btn btn--secondary" type="submit">Change password</button></div>
     </form>
   </div>
+<% if (locals.emailPrefs) { -%>
+  <fieldset class="email-prefs" id="email-prefs">
+    <legend class="field__label">Emails to <%= email %></legend>
+    <label class="email-pref"><input type="checkbox" name="reminders"<%= emailPrefs.reminders ? ' checked' : '' %>>
+      <span><b>Reminders</b><span class="email-pref__hint">When you haven't played for a week: your homework, a topic to revise and the days to your exam. Two at most, then nothing until you're back.</span></span></label>
+    <label class="email-pref"><input type="checkbox" name="announcements"<%= emailPrefs.announcements ? ' checked' : '' %>>
+      <span><b>News from CSGame</b><span class="email-pref__hint">New games and features, now and then.</span></span></label>
+    <p class="field__hint">Emails about your account, like password resets, always come.</p>
+    <div class="field__error" id="email-prefs-error" role="alert"></div>
+  </fieldset>
+<% } -%>
 </div>
 <% } else { -%>
 <div class="card daily mb-3">

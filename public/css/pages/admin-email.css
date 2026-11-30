@@ -18,3 +18,11 @@
 .announce__item .progress { margin-top: 10px; }
 .announce__error { margin: 10px 0 0; font-size: 13px; color: var(--danger); }
 .announce__body { margin-top: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--fill); font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Reminder emails: whether they're going out, and how many. */
+.reminders-card .card__title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.reminders-card__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 20px; margin: 4px 0 0; }
+.reminders-card__facts dt { font-size: 12px; font-weight: 600; color: var(--label-3); }
+.reminders-card__facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; }
+.reminders-card__facts .muted { font-weight: 500; }
+.reminders-card__error { color: var(--danger); }

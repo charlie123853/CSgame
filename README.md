@@ -6,7 +6,7 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 
 ## What's inside
 
-**33 games**, at least two for every section (six for network security), to a section of the [J277 specification](https://www.ocr.org.uk/images/558027-specification-gcse-computer-science-j277.pdf):
+**34 games**, at least two for every section (six for network security), to a section of the [J277 specification](https://www.ocr.org.uk/images/558027-specification-gcse-computer-science-j277.pdf):
 
 | Game | Spec | |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Trace Table | 2.1 | Fill in trace tables for exam-style programs; every answer comes from actually running the program |
 | SQL Detective | 2.2 | Three cases (easy to hard) solved with real `SELECT … FROM … WHERE` queries, `ORDER BY`, `NOT LIKE` and brackets |
 | Code Tracer | 2.2–2.3 | Predict the output of Exam Reference Language (including file handling) and find bugs |
+| Data Dash | 2.2 | Data types, MOD/DIV/^, AND/OR/NOT, casting, string handling, ASCII, arrays, for loops and `random()` in Exam Reference Language, with new numbers and words every round |
 | Input Gatekeeper | 2.3 | Stop bad inputs with range, type, length, presence and format checks; maintainability; authentication |
 | Test Lab | 2.3 | Normal, boundary, invalid and erroneous test data, syntax and logic errors, defensive design |
 | Gate Builder | 2.4 | Change the gates in a circuit to match an expression, with a live truth table |
@@ -44,7 +45,7 @@ An Express app with EJS views, styled with the **Shift One** design system (dark
 | Byteword | All | Wordle-style daily word from 64 spec terms, with a daily streak, statistics and practice mode |
 | Keyword Match | All | Match key terms to definitions over five rounds that grow from 4 to 8 pairs |
 
-**Engagement:** XP, levels and ranks, 56 badges, up to three stars per game, three daily quests, combos, a
+**Engagement:** XP, levels and ranks, 59 badges, up to three stars per game, three daily quests, combos, a
 daily challenge, day streaks, a results screen with your next goal and class rank, sound effects, confetti,
 avatars and class leaderboards (this week, all time or per game). Anyone can play without signing up; progress is kept in the
 browser until they create an account, then it's saved to the account and follows them to any device.
@@ -69,6 +70,12 @@ glows, the combo counter catches fire, and XP counts double until you miss.
 - **Search:** Ctrl+K, ⌘K, "/" or the search button finds games, Python lessons, spec sections and 125 key terms.
   It shows each term's meaning, and Enter asks Bit about it.
 - **On phones:** a tab bar along the bottom (Home, Games, Exam, Python, Me) keeps the main places a thumb away.
+- **Flashcards** (`/flashcards`): all 125 key terms, reviewed with spaced repetition. A card you know comes back
+  after 3, 7, 14 and then 30 days; one you don't comes back tomorrow. Pick a topic or do them all; the home page
+  shows how many are due, there's a daily quest for them, and the spec map links each section's cards.
+- **Reminder emails:** a week after a student's last visit, an email about what's waiting for them (homework,
+  the topic to revise next, flashcards due, the days to their exam); teachers away for two weeks get a summary of
+  their classes. See [Reminder emails](#reminder-emails).
 
 **The game experience:** every game opens on a hero banner in its own cover art (its topic's colour, the pattern
 for its kind of game and its icon on glass), with a star track showing your best and how far it is to each star.
@@ -245,7 +252,9 @@ Serving it locally is faster and works on school networks that block CDNs.
 | `TEACHER_SIGNUP_CODE` | *(unset)* | Optional. If set, teachers need this code to create an account (it isn't case-sensitive). |
 | `RESEND_API_KEY` | *(unset)* | Your Resend API key (`re_…`), for sign-up and password emails. See below. |
 | `EMAIL_FROM` | `CSGame <onboarding@resend.dev>` | Who emails come from: an address on a domain you've verified in Resend, e.g. `"CSGame <noreply@yourschool.org>"` |
-| `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. |
+| `PUBLIC_URL` | *(the address the request came to)* | The site's address, used for links in emails, e.g. `https://csgame.yourschool.org`. Set it if CSGame is behind a proxy. **Reminder emails need it**: they're sent on a timer, with no visitor's address to go by. |
+| `REMINDER_EMAILS` | `on` | `off` stops [reminder emails](#reminder-emails) to people who haven't been on for a while. |
+| `REMINDER_EMAILS_PER_DAY` | `50` | The most reminder emails in a day. Resend's free plan sends 100 a day, so 50 leaves room for sign-up and password emails. |
 | `TRUST_PROXY` | `loopback` | Which proxies CSGame believes about a visitor's address, so that rate limits (logins, sign-ups, Bit) count per visitor rather than per proxy. The default believes a proxy on the same server, such as nginx, which must pass the address on with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Behind Cloudflare and nginx, use `2` (the number of proxies); for a proxy on another machine in a private network (Docker, say), `uniquelocal`. `false` ignores the header. |
 | `ADMIN_EMAIL` | *(unset)* | The email address of your teacher account, to make you the site's owner: you get **Email everyone**. Separate several with commas. Unset, nobody can. |
 | `EMAIL_DNS_CHECK` | `on` | Sign-up checks that an email's domain can receive email (catching typos like `gmial.com`). `off` skips it. |
@@ -306,6 +315,26 @@ account uses that address, whoever signs up with it first would get the page. Th
   (say, the domain isn't verified), it stops and the page says why and how many it reached.
 - Every announcement has an unsubscribe link, plus the header that gives mail apps their own Unsubscribe button.
   People who unsubscribe still get emails about their account, like password resets.
+
+### Reminder emails
+
+When someone hasn't been on CSGame for a while, it emails them, by itself:
+
+- **Students** with a confirmed email get one after 7 days away and another after 21. Each is about them: homework
+  due in their classes, the topic to revise next (the same as **Revise this next** on their home page), key terms
+  due in their flashcards and the days to their exam, with a button straight to the most useful one.
+- **Teachers** with a class get one after 14 days away and another after 42: how many of each class's students
+  played in the last week, and how the latest homework is going.
+- Two at most, then nothing until they're back: any visit starts the count again. Nobody away for more than 60
+  days (students) or 90 days (teachers) is emailed, so old accounts aren't woken up.
+- They go out between 4pm and 8pm UK time, at most `REMINDER_EMAILS_PER_DAY` a day (50 unless you set it).
+- Every reminder has its own unsubscribe link (separate from announcements), and students can turn reminders and
+  news on or off under **Profile**. Anyone who had unsubscribed from announcements doesn't get reminders either.
+
+They need `RESEND_API_KEY` and `PUBLIC_URL` (the links in them have to point somewhere), and the startup log says
+whether they're on. The owner's **Email everyone** page shows how many went out and has **Email me a sample**.
+`REMINDER_EMAILS=off` turns them off. If CSGame runs as several processes (PM2's cluster mode), each reminder is
+claimed in the database before it's sent, so nobody gets two.
 
 ### Bit, the assistant
 
@@ -542,6 +571,7 @@ lib/homework.js           homework (and how far each student has got), messages 
 lib/mailer.js             sends email with Resend (or prints it in the log until RESEND_API_KEY is set)
 lib/account-email.js      checking email addresses, one-time links (confirm email, reset password), the emails
 lib/broadcast.js          "Email everyone": who the site's owner is, who it reaches, sending, unsubscribing
+lib/reminders.js          reminder emails to students and teachers who haven't been on for a while
 lib/status.js             the status page: checks each service once a minute and keeps 90 days of uptime
 lib/bit.js                Bit, the assistant: built-in answers, and answers from Claude when ANTHROPIC_API_KEY is set
 lib/topics.js             what each spec section has to master (for mastery.js), and the search index (/search.json)
@@ -574,6 +604,8 @@ public/
                           numbers counting up, and no zooming in on iPhone text fields
   js/goals.js             the weekly goal and exam countdown, the class's weekly league, "Get started", challenge links
   js/mastery.js           topic mastery rings and "Revise this next" (home page and spec map)
+  js/mastery-core.js      the mastery working-out, shared with the server's reminder emails
+  js/flashcards.js        the flashcards page · js/flashcards-core.js its spaced repetition (shared with the server)
   js/search.js            search: games, lessons, spec sections and key terms (Ctrl+K)
   js/changelog.js         the updates "What's new" and /changelog show – add one at the top for each update
   js/paper-print.js       prints a paper and its mark scheme (the paper builder and the practice papers page)

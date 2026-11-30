@@ -239,6 +239,21 @@ test("unknown pages and lessons are 404s rendered with the shell", async () => {
   }
 });
 
+test("the flashcards page: every topic, and a topic picked from the address", async () => {
+  let r = await anon("GET", "/flashcards");
+  assert.equal(r.status, 200);
+  assert.match(r.body, /<h1[^>]*>Flashcards<\/h1>/);
+  assert.equal((r.body.match(/<option value="\d\.\d"/g) || []).length, 11);
+  assert.match(r.body, /\/js\/glossary\.js\?v=.*\/js\/flashcards-core\.js\?v=.*\/js\/flashcards\.js\?v=/s);
+  assert.equal(pageData(r.body).topic, "");
+  r = await anon("GET", "/flashcards?topic=1.4");
+  assert.equal(pageData(r.body).topic, "1.4");
+  assert.match(r.body, /<option value="1\.4" selected>/);
+  assert.equal(pageData((await anon("GET", "/flashcards?topic=<script>")).body).topic, "", "only a real section");
+  // Each section of the spec map links to its own cards.
+  assert.match((await anon("GET", "/spec")).body, /href="\/flashcards\?topic=2\.4"/);
+});
+
 test("a mistyped address is the visitor's mistake (400), not a server error", async () => {
   for (const url of ["/learn/%E0%A4%A", "/lessons/%"]) {
     const r = await anon("GET", url);

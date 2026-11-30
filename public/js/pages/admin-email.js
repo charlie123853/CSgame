@@ -102,3 +102,19 @@ form.onsubmit = async e => {
 
 draw();
 poll();
+
+// Reminder emails: send yourself what a student's looks like, filled in with made-up progress.
+const sampleBtn = document.getElementById("reminder-sample");
+sampleBtn?.addEventListener("click", async () => {
+  const note = document.getElementById("reminder-sample-note");
+  sampleBtn.disabled = true;
+  note.textContent = "Sending…";
+  try {
+    const r = await Api.call("POST", "/api/admin/reminders/sample", {});
+    note.textContent = data.configured ? `Sent to ${r.email}.` : "Printed in the server's log (RESEND_API_KEY isn't set).";
+  } catch (err) {
+    note.textContent = err.message;
+  } finally {
+    sampleBtn.disabled = false;
+  }
+});

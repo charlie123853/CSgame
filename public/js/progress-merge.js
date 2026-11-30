@@ -53,6 +53,19 @@ function mergeProfiles(a, b) {
     out.quests = { date: qa.date, progress, done: union("done"), played: union("played"), bonus: Boolean(qa.bonus || qb.bonus) };
   } else out.quests = qa.date > qb.date ? qa : qb;
 
+  // Flashcards (flashcards-core.js): for each card, its latest review wins.
+  if (a.cards || b.cards) {
+    out.cards = {};
+    for (const src of [a.cards, b.cards]) {
+      if (!src || typeof src !== "object") continue;
+      for (const [id, c] of Object.entries(src)) {
+        if (!Array.isArray(c) || !Number.isInteger(c[0]) || typeof c[1] !== "string") continue;
+        const have = out.cards[id], at = num(c[2]), haveAt = have ? num(have[2]) : -1;
+        if (!have || at > haveAt || (at === haveAt && c[0] > have[0])) out.cards[id] = c;
+      }
+    }
+  }
+
   // This week's XP (the weekly goal and the class league): the later week wins; in the same week,
   // the higher XP, every day played, and the goal stays met once it's met.
   const wa = a.week || {}, wb = b.week || {};

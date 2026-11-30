@@ -374,6 +374,7 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 .hero-banner[data-tone="status"]      { --hero-a: #64748b; --hero-b: #0f172a; }
 .hero-banner[data-tone="code"]        { --hero-a: #334155; --hero-b: #020617; }
 .hero-banner[data-tone="teacher"]     { --hero-a: #7c3aed; --hero-b: #1e1b4b; }
+.hero-banner[data-tone="cards"]       { --hero-a: #ec4899; --hero-b: #6d28d9; }
 .hero-banner[data-tone="code"] .hero-banner__art::before {
   background-image: linear-gradient(rgba(74, 222, 128, .12) 1px, transparent 1px); background-size: 100% 22px;
 }
@@ -478,6 +479,7 @@ body:has(.coach-bubble.is-on) .toasts { bottom: 136px; }
 .btn.btn--primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.08), 0 10px 22px -8px color-mix(in srgb, var(--accent-fill) 85%, transparent); }
 .spec-game { gap: 8px; padding-left: 6px; }
 .spec-game .icon-tile svg { color: #fff; }
+.spec-game__cards { background: linear-gradient(160deg, #ec4899, #7c3aed); }
 
 /* Moving between pages: the content fades across while the sidebar stays where it is. Only on wide
    screens: a view-transition-name stops glass inside it blurring the page behind, and on phones the
@@ -768,3 +770,11 @@ html.finder-open { overflow: hidden; }
   .ring__fill, .start-step__go, .mastery-tile, .mastery-next__step, .tabbar__link, .tabbar__link svg { transition: none; }
   .finder, .finder__panel, .challenge-pill { animation: none; }
 }
+
+/* --- Which emails a student gets (profile.ejs) ---------------------------------------------------- */
+.email-prefs { min-width: 0; margin: 20px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--separator); display: flex; flex-direction: column; gap: 12px; }
+.email-prefs legend { float: left; width: 100%; padding: 0; margin-bottom: 2px; }
+.email-pref { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14px; line-height: 1.4; }
+.email-pref input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--accent-fill); }
+.email-pref__hint { display: block; margin-top: 2px; color: var(--label-2); font-size: 13px; }
+.email-prefs .field__hint { margin: 0; }

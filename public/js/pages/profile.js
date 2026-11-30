@@ -78,3 +78,23 @@ document.getElementById("password")?.addEventListener("submit", async e => {
 });
 
 render();
+
+// Which emails a signed-in student gets (PUT /api/account/email-prefs). Saved as soon as a box changes.
+const prefs = $("email-prefs");
+if (prefs) {
+  prefs.addEventListener("change", async e => {
+    const box = e.target;
+    if (!(box instanceof HTMLInputElement)) return;
+    $("email-prefs-error").textContent = "";
+    box.disabled = true;
+    try {
+      await Api.call("PUT", "/api/account/email-prefs", { [box.name]: box.checked });
+      toast(box.checked ? (box.name === "reminders" ? "Reminders on" : "News on") : (box.name === "reminders" ? "Reminders off" : "News off"), { icon: "check-circle" });
+    } catch (err) {
+      box.checked = !box.checked;
+      $("email-prefs-error").textContent = err.message;
+    } finally {
+      box.disabled = false;
+    }
+  });
+}

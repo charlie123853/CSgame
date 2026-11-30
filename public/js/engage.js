@@ -143,6 +143,7 @@ const QUESTS = [
   { id: "rounds", text: "Finish 4 rounds of any games", goal: 4, href: "/#games" },
   { id: "daily", text: "Complete today's challenge", goal: 1, href: "/" },
   { id: "exam", text: "Earn 10 marks in Exam practice", goal: 10, href: "/exam" },
+  { id: "cards", text: "Review 10 flashcards", goal: 10, href: "/flashcards" },
 ];
 const QUEST_XP = 50, BONUS_XP = 100;
 
@@ -240,6 +241,7 @@ Arcade.on("hit", ({ combo }) => questEvent("combo", combo, { max: true }));
 Arcade.on("daily", () => questEvent("daily", 1));
 Arcade.on("python", () => questEvent("python", 1));
 Arcade.on("exam", ({ marks }) => questEvent("exam", marks));
+Arcade.on("cards", ({ count }) => questEvent("cards", count));
 Arcade.on("played", ({ gameId }) => questPlayed(gameId));
 
 // ---------------------------------------------------------------------------

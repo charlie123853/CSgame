@@ -252,3 +252,29 @@
     });
   }
 })();
+
+// Flashcards under "Continue learning": the key terms due today (flashcards-core.js schedules them).
+// Shown to students, and to visitors once they've started; a brand-new visitor sees the landing page.
+(() => {
+  const box = document.querySelector("[data-flashcards-strip]");
+  const F = window.FlashcardsCore;
+  if (!box || !F) return;
+  const total = Number(pageData()?.cardTotal) || 0;
+  const draw = () => {
+    const cards = Profile.get().cards || {};
+    const studied = Object.keys(cards).length, due = F.dueCount(cards, todayKey());
+    const learned = Object.values(cards).filter(F.isLearned).length;
+    if (!studied && document.body.dataset.role !== "student" && !Profile.get().xp) { box.hidden = true; return; }
+    const tally = `You've studied ${fmtNum(studied)} of ${fmtNum(total)} key terms${learned ? ` and learned ${fmtNum(learned)}` : ""}.`;
+    const text = !studied ? `Learn all ${fmtNum(total)} key terms with cards that come back just before you'd forget them.`
+      : due ? `<b>${fmtNum(due)} ${due === 1 ? "key term is" : "key terms are"} ready to review.</b> ${tally}`
+      : `Nothing due today. ${tally}`;
+    box.innerHTML = `<span class="fc-strip__icon" aria-hidden="true">${icon("cards", 20)}</span>
+      <div class="fc-strip__text"><h2 class="fc-strip__title">Flashcards</h2><p>${text}</p></div>
+      <a class="btn ${due || !studied ? "btn--primary" : "btn--secondary"} fc-strip__go" href="/flashcards">${due ? `Review ${fmtNum(Math.min(due, 20))}` : studied ? "Learn more" : "Start"} ${icon("arrow", 15)}</a>`;
+    box.hidden = false;
+  };
+  draw();
+  // Cards reviewed in another tab: catch up when this one is looked at again.
+  addEventListener("focus", draw);
+})();

@@ -45,6 +45,8 @@ const GAMES = [
     blurb: "90-second rounds: binary, hex, binary addition, shifts and file sizes.", daily: { target: 200, text: "Score 200 in Binary Blaster" } },
   { id: "tracer", href: "/tracer", name: "Code Tracer", svg: "file-code", icon: "🧾", spec: "2.2", cat: "Practice",
     blurb: "Predict what Exam Reference Language programs output and hunt down bugs.", daily: { target: 100, text: "Score 100 in Code Tracer" } },
+  { id: "datadash", href: "/datadash", name: "Data Dash", svg: "braces", icon: "🔣", spec: "2.2", cat: "Practice",
+    blurb: "Data types, MOD and DIV, casting, string handling and arrays: work out what each line of code gives, fast.", daily: { target: 1200, text: "Score 1,200 in Data Dash" } },
   { id: "match", href: "/match", name: "Keyword Match", svg: "link", icon: "🧩", spec: "All", cat: "Practice",
     blurb: "Pair key terms with their definitions over five rounds, each board bigger than the last.", daily: { target: 1000, text: "Score 1,000 in Keyword Match" } },
   { id: "law", href: "/law", name: "Cyber Court", svg: "scale", icon: "⚖️", spec: "1.6", cat: "Practice",
@@ -114,7 +116,7 @@ const gameEyebrow = g => (g.spec === "All" ? "All topics · Papers 1 and 2" : `S
 // Games in spec order, for grids and lists (GAMES itself stays in the order it was written).
 const GAMES_BY_SPEC = (() => {
   const order = ["cpu", "cpurace", "storage", "binary", "invaders", "pixels", "sound", "network", "topology", "firewall", "hack", "phish", "cracker", "malware", "hunter", "kernel", "defrag", "law", "dilemma",
-    "flowchart", "algorithms", "trace", "sql", "tracer", "testlab", "gatekeeper", "logic", "gates", "translators", "ide", "quiz", "byteword", "match"];
+    "flowchart", "algorithms", "trace", "sql", "tracer", "datadash", "testlab", "gatekeeper", "logic", "gates", "translators", "ide", "quiz", "byteword", "match"];
   const rank = g => (order.includes(g.id) ? order.indexOf(g.id) : order.length);
   return GAMES.slice().sort((a, b) => rank(a) - rank(b));
 })();
@@ -148,6 +150,8 @@ const BADGES = [
   { id: "night-owl", svg: "moon", icon: "🦉", name: "Night owl", desc: "Finish a game after 9pm" },
   { id: "early-bird", svg: "sunrise", icon: "🐦", name: "Early bird", desc: "Finish a game before 8am" },
   { id: "perfect-quiz", svg: "target", icon: "💯", name: "Perfectionist", desc: "100% on a Quiz Blitz of 10+ questions" },
+  { id: "cards-25", svg: "cards", icon: "🗂️", name: "Word wise", desc: "Learn 25 key terms in Flashcards" },
+  { id: "cards-all", svg: "languages", icon: "📚", name: "Walking glossary", desc: "Learn every key term in Flashcards" },
   { id: "binary-boss", svg: "binary", icon: "🔢", name: "Binary boss", desc: "Score 300 in Binary Blaster" },
   { id: "logic-lord", svg: "gate", icon: "🔌", name: "Logic lord", desc: "Solve 10 circuits in a row" },
   { id: "sort-sensei", svg: "bars", icon: "📊", name: "Sort sensei", desc: "Finish bubble, insertion and merge sort" },
@@ -168,6 +172,7 @@ const BADGES = [
   { id: "flow-master", svg: "flow", icon: "🔀", name: "Flow master", desc: "Finish a round of Flowchart Factory without a mistake" },
   { id: "gatekeeper", svg: "filter", icon: "🚧", name: "Gatekeeper", desc: "Finish a round of Input Gatekeeper without a mistake" },
   { id: "circuit-maker", svg: "circuit", icon: "💡", name: "Circuit maker", desc: "Finish a round of Gate Builder without a mistake" },
+  { id: "type-safe", svg: "braces", icon: "🔣", name: "Type safe", desc: "Finish a round of Data Dash without a mistake" },
   { id: "debugger", svg: "code-window", icon: "🕵️", name: "Debugger", desc: "Finish a round of IDE Detective without a mistake" },
   { id: "ciso", svg: "shield-alert", icon: "🚨", name: "Chief security officer", desc: "Block every attack in all five levels of Hack Attack" },
   { id: "phish-proof", svg: "fish-hook", icon: "🎣", name: "Phish-proof", desc: "Finish a round of Phish Finder without a mistake" },
@@ -260,6 +265,7 @@ const ICONS = {
   trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  cards: '<rect x="8" y="3" width="13" height="16" rx="2"/><path d="M5 6.5 3.1 7.4a1.5 1.5 0 0 0-.7 2l4.7 10.5a1.5 1.5 0 0 0 2 .7l1.9-.9"/><path d="M12 9h5M12 13h3"/>',
   clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -406,6 +412,7 @@ const NAV_LINKS = {
   learn: { id: "learn", href: "/learn", name: "Python lessons", svg: "book" },
   playground: { id: "playground", href: "/playground", name: "Python playground", svg: "terminal" },
   spec: { id: "spec", href: "/spec", name: "Spec map", svg: "map" },
+  flashcards: { id: "flashcards", href: "/flashcards", name: "Flashcards", svg: "cards" },
   leaderboard: { id: "leaderboard", href: "/leaderboard", name: "Leaderboard", svg: "trophy" },
   profile: { id: "profile", href: "/profile", name: "Profile & badges", svg: "user" },
   teacher: { id: "teacher", href: "/teacher", name: "Teacher dashboard", svg: "school" },
@@ -417,9 +424,9 @@ function navFor(role, { admin = false } = {}) {
   const L = NAV_LINKS;
   if (role === "teacher") return [
     { label: "Teaching", links: [{ ...L.teacher, name: "My classes & lessons" }, L.papers, { ...L.leaderboard, name: "Class leaderboards" }, L.spec, ...(admin ? [L.announce, L.status] : [])] },
-    { label: "For students", links: [L.home, L.games, L.exam, L.practice, L.learn, L.playground] },
+    { label: "For students", links: [L.home, L.games, L.exam, L.practice, L.flashcards, L.learn, L.playground] },
   ];
-  const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.practice, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
+  const menu = { label: "Menu", links: [L.home, L.games, L.exam, L.practice, L.flashcards, L.learn, L.playground, L.spec, L.leaderboard, L.profile] };
   if (role === "student") return [{ ...menu, links: [L.home, L.homework, ...menu.links.slice(1)] }];
   return [menu, { label: "Teachers", links: [L.teacher] }];
 }
@@ -434,7 +441,7 @@ const STAR_TARGETS = {
   kernel: [150, 400, 800], storage: [200, 500, 1000], sql: [450, 650, 800], cpu: [80, 150, 400],
   pixels: [150, 300, 500], logic: [60, 150, 300], algorithms: [60, 150, 300], network: [120, 300, 500],
   sound: [120, 300, 500], trace: [80, 200, 380], binary: [100, 200, 350], tracer: [50, 100, 200],
-  match: [500, 1000, 1500], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520],
+  match: [500, 1000, 1500], law: [120, 300, 450], testlab: [150, 300, 360], translators: [200, 400, 520], datadash: [600, 1200, 1700],
   topology: [600, 1200, 1700], hack: [1200, 2400, 3200],
   cpurace: [600, 1200, 1700], defrag: [600, 1200, 1700], dilemma: [600, 1200, 1700], flowchart: [600, 1200, 1700],
   gatekeeper: [600, 1200, 1700], gates: [600, 1200, 1700], ide: [600, 1200, 1700],

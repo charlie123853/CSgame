@@ -243,6 +243,9 @@
           </div>
         </article>
       </div>
+<% if (!isTeacher) { -%>
+      <div class="card fc-strip" data-flashcards-strip hidden></div>
+<% } -%>
     <%- isGuest ? '</section>' : '</div>' %>
 
 <% if (isStudent && (homework.length || messages.length)) { -%>
@@ -355,4 +358,4 @@
       </div>
     </section>
 <% } -%>
-<%- include('partials/bottom', { scripts: ['pages/home', 'mastery'], pageData: { lessons: lessonIndex, topics: isTeacher ? null : topicIndex } }) %>
+<%- include('partials/bottom', { scripts: ['mastery-core', 'flashcards-core', 'pages/home', 'mastery'], pageData: { lessons: lessonIndex, topics: isTeacher ? null : topicIndex, cardTotal } }) %>

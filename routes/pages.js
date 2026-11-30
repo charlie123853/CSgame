@@ -48,6 +48,7 @@ router.get("/", page(async (req, res) => {
   const teacherCount = req.user ? 0 : Number((await db.one("SELECT COUNT(*) AS n FROM teachers")).n);
   res.render("index", {
     title: "CSGame – GCSE Computer Science Games", active: "home", templates: LESSON_TEMPLATES, badgeCount: BADGES.length, homework, messages, teacherCount,
+    cardTotal: Object.values(GLOSSARY).flat().length,
   });
 }));
 
@@ -108,7 +109,7 @@ router.get("/changelog", (req, res) => res.render("changelog", {
 // --- The app ---------------------------------------------------------------------
 // CSGame installs as an app (public/sw.js, public/js/pwa.js). /app says how; /offline is shown when
 // a page the app hasn't saved is opened with no connection; offline-pages.json lists what it saves.
-const OFFLINE_PAGES = ["/", "/offline", "/exam", "/papers", "/spec", "/profile", "/changelog",
+const OFFLINE_PAGES = ["/", "/offline", "/exam", "/papers", "/spec", "/flashcards", "/profile", "/changelog",
   ...GAMES.filter(g => g.ready !== false).map(g => g.href)];
 const offlineGames = () => GAMES.filter(g => g.ready !== false);
 
@@ -180,13 +181,19 @@ router.get("/lessons/:id", page(async (req, res) => {
 router.get("/playground", (req, res) => res.render("playground", { title: "Python Playground – CSGame", active: "playground" }));
 
 // --- Players -----------------------------------------------------------------
-router.get("/profile", (req, res) => (isTeacher(req) ? res.redirect("/teacher") : res.render("profile", {
-  title: "Profile – CSGame", active: "profile",
-  // Not "account": that name is the student's saved progress, which every page carries (app.js).
-  me: isStudent(req) ? m.studentView(req.user.student) : null,
-  email: isStudent(req) ? req.user.student.email : null,
-  classes: isStudent(req) ? req.user.classes : [],
-})));
+router.get("/profile", page(async (req, res) => {
+  if (isTeacher(req)) return res.redirect("/teacher");
+  const student = isStudent(req) ? req.user.student : null;
+  res.render("profile", {
+    title: "Profile – CSGame", active: "profile",
+    // Not "account": that name is the student's saved progress, which every page carries (app.js).
+    me: student ? m.studentView(student) : null,
+    email: student ? student.email : null,
+    classes: student ? req.user.classes : [],
+    // Which emails they get, if they have a confirmed address to get them at.
+    emailPrefs: student && student.email && student.emailVerified ? await announcements.prefsOf("student", student.id) : null,
+  });
+}));
 
 // --- Accounts ----------------------------------------------------------------
 // The numbers on the brand panel beside the log-in and sign-up forms. All real: the teacher count is
@@ -233,9 +240,9 @@ router.get("/reset-password", page(async (req, res) => {
 // --- Emailing everyone (the site's owner only) --------------------------------------------------
 router.get("/admin/email", page(async (req, res, next) => {
   if (!announcements.isAdmin(req.user)) return next();
-  const [summary, sent] = await Promise.all([announcements.summary(), announcements.list()]);
+  const [summary, sent, reminders] = await Promise.all([announcements.summary(), announcements.list(), require("../lib/reminders").overview()]);
   res.render("admin/email", {
-    title: "Email everyone – CSGame", active: "announce", teacher: req.user.teacher, summary, configured: mail.configured(),
+    title: "Email everyone – CSGame", active: "announce", teacher: req.user.teacher, summary, configured: mail.configured(), reminders,
     pageData: { email: req.user.teacher.email, configured: mail.configured(), summary, sent },
   });
 }));
@@ -251,18 +258,21 @@ router.get("/status", page(async (req, res, next) => {
   });
 }));
 
-// The page an announcement's unsubscribe link opens. Opening it changes nothing (mail scanners open
-// links); its button does, through POST /api/unsubscribe.
+// The page an email's unsubscribe link opens: from announcements, or (?from=reminders) from reminder
+// emails. Opening it changes nothing (mail scanners open links); its button does, through POST
+// /api/unsubscribe.
+const listOf = req => (req.query.from === "reminders" ? "reminders" : "announcements");
 router.get("/unsubscribe", page(async (req, res) => {
   const key = String(req.query.k || "");
-  res.render("account/unsubscribe", { title: "Unsubscribe – CSGame", active: "", key, subscriber: await announcements.findByKey(key) });
+  res.render("account/unsubscribe", { title: "Unsubscribe – CSGame", active: "", key, list: listOf(req), subscriber: await announcements.findByKey(key) });
 }));
 
 // "One-click" unsubscribing from a mail app's own Unsubscribe button (RFC 8058): the app posts
 // List-Unsubscribe=One-Click to the link in the email's List-Unsubscribe header.
 router.post("/unsubscribe", express.urlencoded({ extended: false, limit: "1kb" }), page(async (req, res) => {
-  const ok = await announcements.setOptedOut(String(req.query.k || ""), true);
-  res.status(ok ? 200 : 404).type("text/plain").send(ok ? "Unsubscribed from CSGame announcements." : "Unknown link.");
+  const list = listOf(req);
+  const ok = await announcements.setOptedOut(String(req.query.k || ""), true, list);
+  res.status(ok ? 200 : 404).type("text/plain").send(ok ? `Unsubscribed from CSGame ${list}.` : "Unknown link.");
 }));
 
 router.get("/leaderboard", page(async (req, res) => {
@@ -278,6 +288,14 @@ router.get("/leaderboard", page(async (req, res) => {
   const by = game ? "game" : boardParam === "all" || req.query.by === "all" ? "all" : "week";
   if (chosen) board = isStudent(req) && !(await hw.classSettings(chosen.id)).leaderboard ? { hidden: true, class: { id: chosen.id, name: chosen.name } } : await m.leaderboard(chosen.id, game?.id, { by });
   res.render("leaderboard", { title: "Leaderboard – CSGame", active: "leaderboard", board, classes, game, by, meId: isStudent(req) ? req.user.student.id : null });
+}));
+
+// Flashcards: every key term, reviewed with spaced repetition (public/js/flashcards.js). ?topic= picks a section.
+router.get("/flashcards", (req, res) => res.render("flashcards", {
+  title: "Flashcards – CSGame", active: "flashcards",
+  description: "Every key term in the OCR GCSE Computer Science (J277) specification as flashcards that come back just before you forget them.",
+  sections: SPEC_SECTIONS, cardTotal: Object.values(GLOSSARY).flat().length,
+  topic: Object.hasOwn(SPEC_SECTIONS, String(req.query.topic || "")) ? String(req.query.topic) : "",
 }));
 
 router.get("/spec", (req, res) => res.render("spec", {

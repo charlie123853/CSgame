@@ -140,7 +140,7 @@ if (resetForm) {
 const unsubscribeForm = $("unsubscribe-form");
 if (unsubscribeForm) {
   wire(unsubscribeForm, async () => {
-    await Api.call("POST", "/api/unsubscribe", { key: unsubscribeForm.dataset.key, subscribe: unsubscribeForm.dataset.subscribe === "true" });
+    await Api.call("POST", "/api/unsubscribe", { key: unsubscribeForm.dataset.key, subscribe: unsubscribeForm.dataset.subscribe === "true", list: unsubscribeForm.dataset.list || "announcements" });
     location.reload();
   });
 }

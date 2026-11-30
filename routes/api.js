@@ -698,12 +698,35 @@ router.post("/admin/announcements", handle(async req => {
   return { announcement: await announcements.start(teacher, req.body, emails.siteUrl(req)) };
 }));
 
-// The buttons on the page an unsubscribe link opens. { key, subscribe: false | true }
+// The site's owner: email themselves what a student's reminder looks like (lib/reminders.js).
+router.post("/admin/reminders/sample", handle(async req => {
+  const teacher = requireAdmin(req);
+  rateLimit("reminder-sample:" + teacher.id, 10, 60 * 60 * 1000);
+  try {
+    return await require("../lib/reminders").sendSample(teacher, emails.siteUrl(req));
+  } catch (err) {
+    if (err instanceof mail.MailError) throw new HttpError(502, err.detail || err.message);
+    throw err;
+  }
+}));
+
+// The buttons on the page an unsubscribe link opens. { key, subscribe: false | true, list?: "announcements" | "reminders" }
 router.post("/unsubscribe", handle(async req => {
   rateLimit("unsubscribe-ip:" + clientIp(req), 30, 60 * 60 * 1000);
   const subscribe = req.body.subscribe === true;
-  if (!await announcements.setOptedOut(req.body.key, !subscribe)) throw new HttpError(404, "That unsubscribe link isn't right. Use the one in your newest email.");
-  return { subscribed: subscribe };
+  const list = req.body.list === undefined ? "announcements" : req.body.list;
+  if (!announcements.LISTS.includes(list)) throw new HttpError(400, "Unknown kind of email.");
+  if (!await announcements.setOptedOut(req.body.key, !subscribe, list)) throw new HttpError(404, "That unsubscribe link isn't right. Use the one in your newest email.");
+  return { subscribed: subscribe, list };
+}));
+
+// A student's choices on their profile: { reminders?: boolean, announcements?: boolean }.
+router.put("/account/email-prefs", handle(async req => {
+  const student = requireStudent(req);
+  if (!student.email || !student.emailVerified) throw new HttpError(400, "Add and confirm an email address first.");
+  const { reminders, announcements: news } = req.body;
+  for (const v of [reminders, news]) if (v !== undefined && typeof v !== "boolean") throw new HttpError(400, "Choose on or off.");
+  return announcements.setPrefs("student", student, { reminders, announcements: news });
 }));
 
 router.use((req, res, next) => next(new HttpError(404, "Not found.")));

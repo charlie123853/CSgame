@@ -8,6 +8,15 @@
 //            bit? (true: a button that opens Bit), for? ("students" or "teachers": only they see it) }
 const CHANGELOG = [
   {
+    id: "2026-11-30", date: "2026-11-30", title: "Flashcards and Data Dash",
+    items: [
+      { icon: "cards", title: "Flashcards", href: "/flashcards", text: "All 125 key terms as flashcards. The ones you know come back less often and the ones you don't come back tomorrow, so they stick for the exam." },
+      { icon: "braces", title: "New game: Data Dash", href: "/datadash", text: "Data types, MOD and DIV, casting, string handling and arrays in Exam Reference Language (spec 2.2), with new numbers every round." },
+      { icon: "mail", title: "A nudge when you've been away", href: "/profile", for: "students", text: "Haven't played for a week? CSGame emails you what's waiting: homework, a topic to revise and flashcards that are due. You can turn it off on your profile." },
+      { icon: "mail", title: "Your classes, by email", for: "teachers", text: "Away for a couple of weeks? You'll get an email saying how many of each class have played and how their homework is going." },
+    ],
+  },
+  {
     id: "2026-11-18", date: "2026-11-18", title: "Goals, topics and challenges",
     items: [
       { icon: "target", title: "A weekly goal", href: "/", text: "Pick how much XP to earn each week and hit it for a <b>+100 XP</b> bonus. Add your exam date for a countdown." },

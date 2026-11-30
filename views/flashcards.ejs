@@ -1,0 +1,70 @@
+<%- include('partials/top', { title, styles: ['flashcards'], wrap: 'wrap--column' }) %>
+<%- include('partials/page-head', { svg: 'cards', tone: 'cards', eyebrow: 'Revise · Key terms', heading: 'Flashcards', sub: `Every key term in the J277 specification. Say what it means, then flip the card. The ones you know come back less often; the ones you don't come back tomorrow.`, facts: [[cardTotal, 'key terms'], [Object.keys(sections).length, 'topics']] }) %>
+
+    <section class="card fc-home" id="fc-home" aria-labelledby="fc-home-title">
+      <div class="fc-home__head">
+        <h2 class="card__title" id="fc-home-title">Today's cards</h2>
+        <label class="fc-topic"><span class="sr-only">Topic</span>
+          <select class="select" id="fc-topic">
+            <option value="">All topics</option>
+<% for (const [code, name] of Object.entries(sections)) { -%>
+            <option value="<%= code %>"<%= topic === code ? ' selected' : '' %>><%= code %> <%= name %></option>
+<% } -%>
+          </select></label>
+      </div>
+      <dl class="fc-counts" aria-live="polite">
+        <div class="fc-count fc-count--due"><dt>Due</dt><dd id="fc-due">0</dd></div>
+        <div class="fc-count fc-count--new"><dt>New</dt><dd id="fc-new">0</dd></div>
+        <div class="fc-count fc-count--learned"><dt>Learned</dt><dd id="fc-learned">0</dd></div>
+      </dl>
+      <div class="fc-boxes" id="fc-boxes" aria-hidden="true"></div>
+      <p class="fc-home__note" id="fc-note"></p>
+      <div class="fc-home__actions">
+        <button type="button" class="btn btn--primary btn--lg" id="fc-start"><%- icon('play', 16) %> <span>Start</span></button>
+      </div>
+      <p class="kbd-hint">Keys: <span class="kbd">Space</span> flip · <span class="kbd">1</span> not yet · <span class="kbd">2</span> knew it</p>
+    </section>
+
+    <section class="fc-study hidden" id="fc-study" aria-labelledby="fc-study-title">
+      <h2 class="sr-only" id="fc-study-title">Flashcards</h2>
+      <div class="fc-study__bar">
+        <div class="progress progress--sm fc-study__progress"><div id="fc-progress"></div></div>
+        <span class="t-footnote muted" id="fc-left"></span>
+        <button type="button" class="btn btn--ghost btn--sm" id="fc-stop"><%- icon('stop', 14) %><span>Stop</span></button>
+      </div>
+      <button type="button" class="fc-card" id="fc-card" aria-describedby="fc-hint">
+        <span class="fc-card__inner">
+          <span class="fc-card__face fc-card__front">
+            <span class="fc-card__tag spec-tag" id="fc-spec"></span>
+            <span class="fc-card__term" id="fc-term"></span>
+            <span class="fc-card__hint" id="fc-hint">What does it mean? Say it, then tap to flip.</span>
+          </span>
+          <span class="fc-card__face fc-card__back" aria-hidden="true">
+            <span class="fc-card__term fc-card__term--small" id="fc-term-back"></span>
+            <span class="fc-card__def" id="fc-def"></span>
+          </span>
+        </span>
+      </button>
+      <p class="sr-only" id="fc-said" aria-live="polite"></p>
+      <div class="fc-answer" id="fc-answer" role="group" aria-label="Did you know it?" hidden>
+        <button type="button" class="btn btn--secondary btn--lg fc-answer__no" id="fc-no"><span class="kbd" aria-hidden="true">1</span> Not yet</button>
+        <button type="button" class="btn btn--primary btn--lg fc-answer__yes" id="fc-yes"><span class="kbd" aria-hidden="true">2</span> Knew it</button>
+      </div>
+      <button type="button" class="btn btn--primary btn--lg fc-flip" id="fc-flip"><span class="kbd" aria-hidden="true">Space</span> Flip the card</button>
+    </section>
+
+    <section class="card fc-done hidden" id="fc-done" aria-labelledby="fc-done-title" tabindex="-1">
+      <span class="icon-tile icon-tile--lg" aria-hidden="true"><%- icon('check-circle', 26) %></span>
+      <h2 class="t-title-2" id="fc-done-title">Session done</h2>
+      <p class="fc-done__summary" id="fc-summary"></p>
+      <div class="hstack fc-done__actions">
+        <button type="button" class="btn btn--primary" id="fc-again"><%- icon('repeat', 15) %> <span>Keep going</span></button>
+        <a class="btn btn--secondary" href="/#games"><%- icon('gamepad', 15) %> Play a game</a>
+      </div>
+    </section>
+
+    <section class="home-section fc-topics-wrap" aria-labelledby="fc-topics-title">
+      <div class="pane-head"><h2 class="pane-head__title" id="fc-topics-title">By topic</h2></div>
+      <ul class="fc-topics" id="fc-topics"></ul>
+    </section>
+<%- include('partials/bottom', { scripts: ['glossary', 'flashcards-core', 'flashcards'], pageData: { sections, topic } }) %>

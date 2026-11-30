@@ -57,7 +57,9 @@ function start() {
       require("./lib/broadcast").describe().then(console.log, err => console.error(err));
       console.log(require("./lib/status").describe());
       console.log(require("./lib/bit").describe());
+      console.log(require("./lib/reminders").describe());
       require("./lib/status").start({ port: server.address().port });
+      require("./lib/reminders").start();
     });
   }).catch(err => {
     if (!(err instanceof db.DatabaseConfigError)) {

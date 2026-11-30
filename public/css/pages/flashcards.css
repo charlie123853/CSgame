@@ -1,0 +1,106 @@
+/* Flashcards (/flashcards): the overview, a card that flips, and progress by topic. */
+
+/* --- The overview ------------------------------------------------------------------------------- */
+.fc-home { display: flex; flex-direction: column; gap: 16px; }
+.fc-home__head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.fc-home__head .card__title { margin: 0; }
+.fc-topic .select { min-width: 220px; max-width: 100%; }
+.fc-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.fc-count { padding: 14px 16px; border-radius: var(--r-lg); background: var(--quiet-fill); border: 1px solid var(--separator); }
+.fc-count dt { font-size: 12.5px; font-weight: 600; color: var(--label-2); }
+.fc-count dd { margin: 2px 0 0; font-size: 26px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fc-count--due dd { color: var(--accent); }
+.fc-count--learned dd { color: var(--success); }
+/* How many cards are in each box, from shaky (1) to known (5), with new cards last. */
+.fc-boxes { display: flex; gap: 3px; height: 10px; border-radius: var(--r-pill); overflow: hidden; }
+.fc-box { min-width: 6px; flex-basis: 0; background: var(--fill-strong); }
+.fc-box[data-box="1"] { background: #f97316; }
+.fc-box[data-box="2"] { background: #f59e0b; }
+.fc-box[data-box="3"] { background: #84cc16; }
+.fc-box[data-box="4"] { background: #22c55e; }
+.fc-box[data-box="5"] { background: #059669; }
+.fc-box--new { background: var(--fill); }
+.fc-box:not([style*="flex-grow:0"]) { min-width: 6px; }
+.fc-box[style*="flex-grow:0"] { display: none; }
+.fc-home__note { margin: 0; color: var(--label-2); font-size: 15px; }
+.fc-home__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.fc-home .kbd-hint { margin: 0; }
+
+/* --- A session ------------------------------------------------------------------------------------ */
+.fc-study { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-bottom: 24px; scroll-margin-top: 90px; }
+.fc-study__bar { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 640px; }
+.fc-study__progress { flex: 1; }
+.fc-study__progress > div { transition: width 300ms var(--ease); }
+
+.fc-card {
+  position: relative; display: block; width: 100%; max-width: 640px; aspect-ratio: 16 / 10; min-height: 260px; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer; perspective: 1400px; -webkit-tap-highlight-color: transparent;
+}
+.fc-card:focus-visible { outline: none; }
+.fc-card:focus-visible .fc-card__face { box-shadow: var(--shadow-2), 0 0 0 3px var(--accent); }
+.fc-card__inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 520ms cubic-bezier(0.3, 1.25, 0.5, 1); }
+.fc-card.is-flipped .fc-card__inner { transform: rotateY(180deg); }
+.fc-card__face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 28px clamp(20px, 5vw, 48px); border-radius: var(--r-xl); text-align: center;
+  background: var(--bg-elevated); border: 1px solid var(--separator); box-shadow: var(--shadow-card);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.fc-card__front { background: linear-gradient(160deg, color-mix(in srgb, #ec4899 9%, var(--bg-elevated)), var(--bg-elevated) 60%); }
+.fc-card__back { transform: rotateY(180deg); background: linear-gradient(160deg, color-mix(in srgb, #10b981 9%, var(--bg-elevated)), var(--bg-elevated) 60%); }
+.fc-card__tag { position: absolute; top: 16px; left: 16px; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+.fc-card__term { font-size: clamp(26px, 4.6vw, 40px); font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.fc-card__term--small { font-size: 15px; font-weight: 650; color: var(--label-2); letter-spacing: 0; }
+.fc-card__def { font-size: clamp(18px, 2.6vw, 23px); font-weight: 550; line-height: 1.4; text-wrap: pretty; }
+.fc-card__hint { position: absolute; bottom: 16px; left: 16px; right: 16px; font-size: 13px; color: var(--label-3); }
+.fc-card.is-in .fc-card__inner { animation: fc-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes fc-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+.fc-card.is-in.is-flipped .fc-card__inner { animation: none; }
+
+.fc-answer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 640px; }
+.fc-answer[hidden] { display: none; }
+.fc-answer .btn, .fc-flip { justify-content: center; }
+.fc-answer .kbd, .fc-flip .kbd { margin-right: 4px; }
+.fc-answer__no .kbd { background: var(--fill); }
+.fc-flip { width: 100%; max-width: 640px; }
+.fc-flip[hidden] { display: none; }
+
+/* --- The end of a session --------------------------------------------------------------------------- */
+.fc-done { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 16px; text-align: center; }
+.fc-done:focus { outline: none; }
+.fc-done .icon-tile { color: #fff; background: linear-gradient(160deg, #10b981, #047857); }
+.fc-done__summary { margin: 0; max-width: 520px; color: var(--label-2); font-size: 15.5px; }
+.fc-done__actions { justify-content: center; }
+
+/* --- By topic -------------------------------------------------------------------------------------- */
+.fc-topics-wrap { margin-top: 28px; }
+.fc-topics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.fc-topic-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; width: 100%; padding: 12px 14px;
+  border: 1px solid var(--separator); border-radius: var(--r-lg); background: var(--bg-elevated); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  box-shadow: var(--shadow-card); transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.fc-topic-row:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.fc-topic-row.is-on { box-shadow: var(--shadow-card), 0 0 0 2px var(--accent); }
+.fc-topic-row__name { font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-topic-row__meta { grid-column: 2; font-size: 12.5px; color: var(--label-2); }
+.fc-topic-row__meta b { color: var(--accent); font-weight: 650; }
+.fc-topic-row__bar { grid-column: 1 / -1; margin-top: 4px; }
+.fc-topic-row__bar > span { display: block; height: 100%; border-radius: inherit; background: var(--success-solid, #22c55e); }
+
+@media (max-width: 560px) {
+  .fc-card { aspect-ratio: auto; min-height: 300px; }
+  .fc-count { padding: 10px 12px; }
+  .fc-count dd { font-size: 22px; }
+  .fc-topic .select { min-width: 0; width: 100%; }
+  .fc-topic { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-card__inner { transition: none; }
+  .fc-card.is-in .fc-card__inner { animation: none; }
+  /* No turning over: the back simply replaces the front. */
+  .fc-card.is-flipped .fc-card__inner { transform: none; }
+  .fc-card__back { transform: none; visibility: hidden; }
+  .fc-card.is-flipped .fc-card__back { visibility: visible; }
+  .fc-card.is-flipped .fc-card__front { visibility: hidden; }
+}

@@ -194,7 +194,7 @@ test("people can unsubscribe from announcements, and subscribe again", async () 
   assert.deepEqual((await owner("GET", "/api/admin/announcements")).data.summary.optedOut, 0);
 
   r = await client()("POST", "/api/unsubscribe", { key });
-  assert.deepEqual(r.data, { subscribed: false });
+  assert.deepEqual(r.data, { subscribed: false, list: "announcements" });
   assert.match((await client()("GET", `/unsubscribe?k=${key}`)).data, /You won't get announcements/);
   assert.equal((await owner("GET", "/api/admin/announcements")).data.summary.students, 2);
   const before = outbox.length;
@@ -204,7 +204,7 @@ test("people can unsubscribe from announcements, and subscribe again", async () 
   assert.equal(outbox.length - before, 4);
 
   r = await client()("POST", "/api/unsubscribe", { key, subscribe: true });
-  assert.deepEqual(r.data, { subscribed: true });
+  assert.deepEqual(r.data, { subscribed: true, list: "announcements" });
   assert.equal((await owner("GET", "/api/admin/announcements")).data.summary.students, 3);
 
   // A mail app's one-click Unsubscribe button.

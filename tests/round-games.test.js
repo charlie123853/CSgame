@@ -1,6 +1,6 @@
 // The round-of-challenges games (CPU Race, Defrag Dash, Tech Dilemmas, Flowchart Factory, Input
-// Gatekeeper, Gate Builder, IDE Detective, and the network security games Phish Finder, Password
-// Cracker, Malware Lab and Threat Hunter): every round they deal is answerable, and the logic each is
+// Gatekeeper, Gate Builder, IDE Detective, Data Dash, and the network security games Phish Finder,
+// Password Cracker, Malware Lab and Threat Hunter): every round they deal is answerable, and the logic each is
 // built on (the race, the disk, the circuits, the brute-force maths…) gives the right answers.
 "use strict";
 
@@ -28,6 +28,7 @@ const GAMES = [
   ["cpurace", "CpuRace", "1.1"], ["defrag", "DefragDash", "1.5"], ["dilemma", "TechDilemmas", "1.6"], ["flowchart", "FlowchartFactory", "2.1"],
   ["gatekeeper", "InputGatekeeper", "2.3"], ["gates", "GateBuilder", "2.4"], ["ide", "IdeDetective", "2.5"],
   ["phish", "PhishFinder", "1.4"], ["cracker", "PasswordCracker", "1.4"], ["malware", "MalwareLab", "1.4"], ["hunter", "ThreatHunter", "1.4"],
+  ["datadash", "DataDash", "2.2"],
 ];
 const hooks = Object.fromEntries(GAMES.map(([file, hook]) => [file, load(file, hook)]));
 
@@ -226,4 +227,37 @@ test("Threat Hunter: the cipher, the logs and the capture", () => {
     assert.equal(packets.filter(p => p.leak).length, 1);
     assert.equal(packets.find(p => p.leak).proto, "HTTP", "only unencrypted traffic gives anything away");
   }
+});
+
+test("Data Dash: every answer is what the code really gives", () => {
+  const d = hooks.datadash;
+  // Each generator, many times over: the answer matches a plain JavaScript reading of the same code.
+  for (let n = 0; n < 300; n++) {
+    for (const [name, make] of Object.entries(d.OPERATORS)) {
+      const c = make();
+      const [, a, op, b] = c.text.match(/^x = (\d+) (MOD|DIV|\^|\/|\+) (\d+)/) || [];
+      if (name === "order") { const [, x, y, z] = c.text.match(/(\d+) \+ (\d+) \* (\d+)/).map(Number); assert.equal(Number(c.answer), x + y * z); continue; }
+      const A = Number(a), B = Number(b);
+      const want = { MOD: A % B, DIV: Math.floor(A / B), "^": A ** B, "/": A / B }[op];
+      assert.equal(Number(c.answer), want, c.text);
+    }
+    for (const make of d.LOGIC) {
+      const c = make();
+      const x = Number((c.text.match(/^x = (\d+)/) || [])[1]);
+      const line = c.text.split("\n").pop().replace(/^result = /, "");
+      const js = line.replace(/\bAND\b/g, "&&").replace(/\bOR\b/g, "||").replace(/\bNOT\b/g, "!").replace(/\bMOD\b/g, "%").replace(/==/g, "===");
+      assert.equal(Boolean(new Function("x", `return ${js}`)(x)), c.answer, c.text);
+    }
+    const word = "Keyboard";
+    assert.equal(d.STRINGS.length(word).answer, "8");
+    const sub = d.STRINGS.substring(word);
+    const [, start, len] = sub.line.match(/substring\((\d+), (\d+)\)/).map(Number);
+    assert.equal(sub.answer, `"${word.substr(start, len)}"`);
+    const ascii = d.asciiChallenge();
+    if (ascii.text.startsWith("x = ASC")) assert.equal(Number(ascii.answer), ascii.text.match(/"(.)"/)[1].charCodeAt(0));
+    else assert.equal(ascii.answer, `"${String.fromCharCode(Number(ascii.text.match(/\d+/)[0]))}"`);
+  }
+  assert.equal(d.STRINGS.left("Computer").why.includes('"Com'), true);
+  // The five J277 data types, and every item's answer is one of them.
+  for (const [, type] of [...d.TYPE_ITEMS, ...d.TYPE_VALUES]) assert.ok(["integer", "real", "boolean", "character", "string"].includes(type));
 });

@@ -1,4 +1,10 @@
 <%- include('../partials/top', { title }) %>
+<%
+  // Which kind of email the link came from: announcements from the site's owner, or reminders when
+  // someone hasn't been on for a while (lib/reminders.js).
+  const reminders = list === 'reminders';
+  const off = subscriber && (reminders ? subscriber.remindersOff : subscriber.optedOut);
+-%>
     <div class="auth">
       <div class="page-head" style="justify-content:center;text-align:center"><div class="page-head__text">
         <%- mascot({ mood: 'happy', size: 72, wrap: 'auth__bit' }) %>
@@ -6,21 +12,32 @@
         <div class="page-head__eyebrow">Unsubscribe</div>
         <h1 class="t-large-title">This link isn't right</h1>
         <p class="page-head__sub">Use the unsubscribe link at the bottom of your newest CSGame email.</p>
-<% } else if (subscriber.optedOut) { -%>
+<% } else if (off) { -%>
         <div class="page-head__eyebrow">Unsubscribed</div>
+<% if (reminders) { -%>
+        <h1 class="t-large-title">You won't get reminders</h1>
+        <p class="page-head__sub">CSGame won't email <b><%= subscriber.email %></b> when you haven't been on for a while. You'll still get emails about your account, like password resets.</p>
+<% } else { -%>
         <h1 class="t-large-title">You won't get announcements</h1>
         <p class="page-head__sub">CSGame won't send announcements to <b><%= subscriber.email %></b>. You'll still get emails about your account, like password resets.</p>
+<% } -%>
+<% } else { -%>
+<% if (reminders) { -%>
+        <div class="page-head__eyebrow">Reminders</div>
+        <h1 class="t-large-title">Turn off reminder emails?</h1>
+        <p class="page-head__sub">Stop CSGame emailing <b><%= subscriber.email %></b> when you haven't been on for a while. You'll still get emails about your account, like password resets.</p>
 <% } else { -%>
         <div class="page-head__eyebrow">Announcements</div>
         <h1 class="t-large-title">Unsubscribe from announcements?</h1>
         <p class="page-head__sub">Stop CSGame announcements going to <b><%= subscriber.email %></b>. You'll still get emails about your account, like password resets.</p>
 <% } -%>
+<% } -%>
       </div></div>
 <% if (subscriber) { -%>
       <div class="card">
-        <form id="unsubscribe-form" class="vstack" data-key="<%= key %>" data-subscribe="<%= subscriber.optedOut ? 'true' : 'false' %>">
+        <form id="unsubscribe-form" class="vstack" data-key="<%= key %>" data-list="<%= list %>" data-subscribe="<%= off ? 'true' : 'false' %>">
           <div class="field__error" id="form-error" role="alert"></div>
-          <button class="btn <%= subscriber.optedOut ? 'btn--secondary' : 'btn--primary' %> btn--lg btn--block" type="submit"><%= subscriber.optedOut ? 'Subscribe again' : 'Unsubscribe' %></button>
+          <button class="btn <%= off ? 'btn--secondary' : 'btn--primary' %> btn--lg btn--block" type="submit"><%= off ? (reminders ? 'Turn reminders back on' : 'Subscribe again') : (reminders ? 'Turn off reminders' : 'Unsubscribe') %></button>
         </form>
       </div>
 <% } -%>

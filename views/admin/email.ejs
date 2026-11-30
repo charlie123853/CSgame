@@ -43,4 +43,25 @@
         <p class="muted t-callout hidden" id="sent-empty">Nothing yet. Announcements you send appear here.</p>
       </section>
     </div>
+
+    <section class="card reminders-card mt-3" aria-labelledby="reminders-title">
+      <div class="card__head"><div>
+        <h2 class="card__title" id="reminders-title"><%- icon('clock', 16) %> Reminder emails <span class="badge <%= reminders.on ? 'badge--success' : 'badge--warning' %>"><%= reminders.on ? 'On' : 'Not sending' %></span></h2>
+        <p class="card__sub">Sent by themselves, between 4pm and 8pm UK time. Students who haven't been on for <%= reminders.rules.student[0] %> days get a nudge with their homework, a topic to revise, key terms due and the days to their exam, and another after <%= reminders.rules.student[1] %> days. Teachers away for <%= reminders.rules.teacher[0] %> days get a summary of their classes. Then nothing until they're back. Each email can turn them off.</p>
+      </div></div>
+<% if (reminders.blocker) { -%>
+      <div class="notice notice--quiet mb-2"><%- icon('info', 18) %><span class="notice__text"><%= reminders.blocker %></span></div>
+<% } -%>
+      <dl class="reminders-card__facts">
+        <div><dt>Sent today</dt><dd><%= reminders.today %> <span class="muted">of <%= reminders.perDay %> a day</span></dd></div>
+        <div><dt>Last 7 days</dt><dd><%= reminders.week.students %> to students · <%= reminders.week.teachers %> to teachers</dd></div>
+<% if (reminders.last && reminders.last.error) { -%>
+        <div><dt>Last try</dt><dd class="reminders-card__error"><%= reminders.last.error %></dd></div>
+<% } -%>
+      </dl>
+      <div class="hstack mt-2">
+        <button type="button" class="btn btn--secondary" id="reminder-sample"><%- icon('mail', 15) %> Email me a sample</button>
+        <span class="t-footnote muted" id="reminder-sample-note" role="status"></span>
+      </div>
+    </section>
 <%- include('../partials/bottom', { scripts: ['pages/admin-email'] }) %>
